@@ -20,8 +20,6 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
-import java.util.regex.Pattern;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.*;
 import static org.openrewrite.maven.Assertions.pomXml;
@@ -59,12 +57,10 @@ class RemoveUnusedSpringSecurityOpenIdTest implements RewriteTest {
     void removeUnusedOpenId() {
         rewriteRun(
           mavenProject("app",
-            pomXml(POM, spec -> spec.after(actual -> {
-                assertThat(actual)
-                  .doesNotContain("spring-security-openid")
-                  .containsPattern(Pattern.compile("<artifactId>spring-security-core</artifactId>\\s*<version>6\\.0\\.\\d+</version>"));
-                return actual;
-            }))
+            pomXml(POM, spec -> spec.after(actual -> assertThat(actual)
+              .doesNotContain("spring-security-openid")
+              .containsPattern("<artifactId>spring-security-core</artifactId>\\s*<version>6\\.0\\.\\d+</version>")
+              .actual()))
           )
         );
     }
@@ -82,10 +78,7 @@ class RemoveUnusedSpringSecurityOpenIdTest implements RewriteTest {
               """
           )),
           mavenProject("app",
-            pomXml(POM, spec -> spec.after(actual -> {
-                assertThat(actual).contains("spring-security-openid");
-                return actual;
-            })),
+            pomXml(POM, spec -> spec.after(actual -> assertThat(actual).contains("spring-security-openid").actual())),
             srcMainJava(
               //language=java
               java(
