@@ -19,10 +19,12 @@ import org.junit.jupiter.api.Test;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 
 class UpgradeSpringSecurityTest implements RewriteTest {
     @Override
@@ -116,4 +118,109 @@ class UpgradeSpringSecurityTest implements RewriteTest {
         );
     }
 
+    @Test
+    void kotlinWebSecurityConfigurerAdapterToSpringSecurity6() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.spring.security6.UpgradeSpringSecurity_6_0")
+            .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
+              "spring-core-5.3.+",
+              "spring-context-5.3.+",
+              "spring-beans-5.3.+",
+              "spring-web-5.3.+",
+              "spring-security-web-5.8.+",
+              "spring-security-config-5.8.+",
+              "spring-security-core-5.8.+",
+              "spring-security-crypto-5.8.+")),
+          //language=kotlin
+          kotlin(
+            """
+              import org.springframework.beans.factory.annotation.Autowired
+              import org.springframework.context.annotation.Bean
+              import org.springframework.context.annotation.Configuration
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+              import org.springframework.security.config.annotation.web.builders.WebSecurity
+              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+              import org.springframework.security.core.userdetails.UserDetailsService
+              import org.springframework.security.crypto.password.MessageDigestPasswordEncoder
+              import org.springframework.security.crypto.password.PasswordEncoder
+
+              @Configuration
+              @EnableWebSecurity
+              class WebSecurityConfig : WebSecurityConfigurerAdapter() {
+
+                  @Autowired
+                  lateinit var userDetailsService: UserDetailsService
+
+                  @Throws(Exception::class)
+                  override fun configure(http: HttpSecurity) {
+                      http
+                          .csrf().disable()
+                          .authorizeRequests()
+                          .antMatchers("/actuator/**").permitAll()
+                          .anyRequest().authenticated()
+                          .and().httpBasic()
+                  }
+
+                  override fun configure(web: WebSecurity) {
+                      web.ignoring().antMatchers("/static/**")
+                  }
+
+                  override fun userDetailsService() = userDetailsService
+
+                  @Bean
+                  fun passwordEncoder(): PasswordEncoder {
+                      return MessageDigestPasswordEncoder("MD5")
+                  }
+              }
+              """,
+            """
+              import org.springframework.beans.factory.annotation.Autowired
+              import org.springframework.context.annotation.Bean
+              import org.springframework.context.annotation.Configuration
+              import org.springframework.security.config.Customizer.withDefaults
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+              import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
+              import org.springframework.security.core.userdetails.UserDetailsService
+              import org.springframework.security.crypto.password.MessageDigestPasswordEncoder
+              import org.springframework.security.crypto.password.PasswordEncoder
+              import org.springframework.security.web.SecurityFilterChain
+
+              @Configuration
+              @EnableWebSecurity
+              class WebSecurityConfig {
+
+                  @Autowired
+                  lateinit var userDetailsService: UserDetailsService
+
+                  @Bean
+                  @Throws(Exception::class)
+                  fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                      http
+                          .csrf({ csrf ->csrf.disable()})
+                          .authorizeHttpRequests({requests ->requests
+                              .requestMatchers("/actuator/**").permitAll()
+                              .anyRequest().authenticated()}).httpBasic(withDefaults())
+                      return http.build()
+                  }
+
+                  @Bean
+                  fun webSecurityCustomizer(): WebSecurityCustomizer {
+                      return WebSecurityCustomizer { web ->
+                          web.ignoring().requestMatchers("/static/**")
+                      }
+                  }
+
+                  fun userDetailsService() = userDetailsService
+
+                  @Bean
+                  fun passwordEncoder(): PasswordEncoder {
+                      return MessageDigestPasswordEncoder("MD5")
+                  }
+              }
+              """
+          )
+        );
+    }
 }
