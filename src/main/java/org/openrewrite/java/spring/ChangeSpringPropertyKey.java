@@ -84,6 +84,11 @@ public class ChangeSpringPropertyKey extends ScanningRecipe<SpringConfigFiles> {
     @Nullable
     List<String> except;
 
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s` to `%s`", oldPropertyKey, newPropertyKey);
+    }
+
     @NonFinal
     @Getter(AccessLevel.NONE)
     @ToString.Exclude
