@@ -137,6 +137,7 @@ class UpgradeSpringSecurityTest implements RewriteTest {
               import org.springframework.beans.factory.annotation.Autowired
               import org.springframework.context.annotation.Bean
               import org.springframework.context.annotation.Configuration
+              import org.springframework.security.config.Customizer.withDefaults
               import org.springframework.security.config.annotation.web.builders.HttpSecurity
               import org.springframework.security.config.annotation.web.builders.WebSecurity
               import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
@@ -155,11 +156,11 @@ class UpgradeSpringSecurityTest implements RewriteTest {
                   @Throws(Exception::class)
                   override fun configure(http: HttpSecurity) {
                       http
-                          .csrf().disable()
-                          .authorizeRequests()
-                          .antMatchers("/actuator/**").permitAll()
-                          .anyRequest().authenticated()
-                          .and().httpBasic()
+                          .authorizeRequests { requests ->
+                              requests.antMatchers("/actuator/**").permitAll()
+                                  .anyRequest().authenticated()
+                          }
+                          .httpBasic(withDefaults())
                   }
 
                   override fun configure(web: WebSecurity) {
@@ -198,10 +199,11 @@ class UpgradeSpringSecurityTest implements RewriteTest {
                   @Throws(Exception::class)
                   fun filterChain(http: HttpSecurity): SecurityFilterChain {
                       http
-                          .csrf({ csrf ->csrf.disable()})
-                          .authorizeHttpRequests({requests ->requests
-                              .requestMatchers("/actuator/**").permitAll()
-                              .anyRequest().authenticated()}).httpBasic(withDefaults())
+                          .authorizeHttpRequests { requests ->
+                              requests.requestMatchers("/actuator/**").permitAll()
+                                  .anyRequest().authenticated()
+                          }
+                          .httpBasic(withDefaults())
                       return http.build()
                   }
 

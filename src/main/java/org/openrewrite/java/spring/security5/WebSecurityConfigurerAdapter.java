@@ -101,7 +101,7 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
     final String displayName = "Spring Security 5.4 introduces the ability to configure `HttpSecurity` by creating a `SecurityFilterChain` bean";
 
     @Getter
-    final String description = "The Spring Security `WebSecurityConfigurerAdapter` was deprecated 5.7, this recipe will transform `WebSecurityConfigurerAdapter` classes by using a component based approach. Check out the [spring-security-without-the-websecurityconfigureradapter](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) blog for more details. Repositories that still use `@EnableOAuth2Sso` or `@EnableAuthorizationServer` of the end-of-life `spring-security-oauth2` project are left unchanged and their `WebSecurityConfigurerAdapter` configuration classes are marked, as that project registers an adapter of its own that cannot be combined with a `SecurityFilterChain` bean.";
+    final String description = "The Spring Security `WebSecurityConfigurerAdapter` was deprecated 5.7, this recipe will transform `WebSecurityConfigurerAdapter` classes by using a component based approach. Check out the [spring-security-without-the-websecurityconfigureradapter](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) blog for more details. Repositories that still use `@EnableOAuth2Sso` or `@EnableAuthorizationServer` of the end-of-life `spring-security-oauth2` project are left unchanged and their `WebSecurityConfigurerAdapter` configuration classes are marked, as that project registers an adapter of its own that cannot be combined with a `SecurityFilterChain` bean. Kotlin configuration classes are migrated too.";
 
     @Override
     public AtomicBoolean getInitialValue(ExecutionContext ctx) {
@@ -364,7 +364,13 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
             /// for a build without the `kotlin-spring` compiler plugin) is made `open` in place of `override`, as
             /// Spring proxies `@Configuration` classes and their `@Bean` methods.
             private J.MethodDeclaration removeKotlinOverrideModifier(J.MethodDeclaration m, J.ClassDeclaration c) {
-                boolean openClass = c.getModifiers().stream().anyMatch(mod -> "open".equals(mod.getKeyword()) || mod.getType() == J.Modifier.Type.Abstract);
+                boolean openClass = false;
+                for (J.Modifier mod : c.getModifiers()) {
+                    if ("open".equals(mod.getKeyword()) || mod.getType() == J.Modifier.Type.Abstract) {
+                        openClass = true;
+                        break;
+                    }
+                }
                 List<J.Modifier> modifiers = new ArrayList<>(m.getModifiers());
                 for (int i = 0; i < modifiers.size(); i++) {
                     J.Modifier modifier = modifiers.get(i);
