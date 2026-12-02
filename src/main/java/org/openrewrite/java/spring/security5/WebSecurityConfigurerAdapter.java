@@ -418,6 +418,16 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                         .withModifiers(ListUtils.filter(m.getModifiers(), modifier -> !EXPLICIT_ACCESS_LEVELS.contains(modifier.getType())));
                 if (isKotlin()) {
                     m = removeKotlinOverrideModifier(m, c);
+                    // Overrides generated from the Java signature often declare `HttpSecurity?`, which `http.build()` can't
+                    // be called on. Spring never injects `null` into a `@Bean` method, so the parameter is made non-null.
+                    m = m.withParameters(ListUtils.map(m.getParameters(), param -> {
+                        if (param instanceof J.VariableDeclarations && ((J.VariableDeclarations) param).getTypeExpression() instanceof J.NullableType) {
+                            J.VariableDeclarations vd = (J.VariableDeclarations) param;
+                            J.NullableType nullable = (J.NullableType) vd.getTypeExpression();
+                            return vd.withTypeExpression(nullable.getTypeTree().withPrefix(nullable.getPrefix()));
+                        }
+                        return param;
+                    }));
                 }
 
                 if (!keepParams) {
