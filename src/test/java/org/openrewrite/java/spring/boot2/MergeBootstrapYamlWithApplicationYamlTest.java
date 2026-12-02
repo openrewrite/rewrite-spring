@@ -616,4 +616,218 @@ class MergeBootstrapYamlWithApplicationYamlTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void importConfigServerWhenRenamingBootstrap() {
+        rewriteRun(
+          mavenProject("order",
+            pomXml(pomWith("spring-cloud-starter-config")),
+            srcMainResources(
+              //language=yaml
+              yaml(
+                """
+                  spring:
+                    application:
+                      name: order-service
+                    cloud:
+                      config:
+                        uri: ${CONFIG_SERVICE_URL}
+                        fail-fast: true
+                  """,
+                """
+                  spring:
+                    application:
+                      name: order-service
+                    cloud:
+                      config:
+                        uri: ${CONFIG_SERVICE_URL}
+                        fail-fast: true
+                    config:
+                      import: "configserver:"
+                  """,
+                spec -> spec.path("bootstrap.yml")
+                  .afterRecipe(doc -> assertThat(doc.getSourcePath()).isEqualTo(Path.of("order/src/main/resources/application.yml")))
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void importOptionalConfigServerWhenMergingBootstrap() {
+        rewriteRun(
+          mavenProject("discovery",
+            pomXml(pomWith("spring-cloud-starter-config")),
+            srcMainResources(
+              //language=yaml
+              yaml(
+                """
+                  spring:
+                    application:
+                      name: discovery-service
+                  """,
+                doesNotExist(),
+                spec -> spec.path("bootstrap.yml")
+              ),
+              //language=yaml
+              yaml(
+                """
+                  server.port: 2222
+                  """,
+                """
+                  server.port: 2222
+                  spring:
+                    application.name: discovery-service
+                    config.import: "optional:configserver:"
+                  """,
+                spec -> spec.path("application.yml")
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void importConfigServerInGradleProject() {
+        rewriteRun(spec -> spec.beforeRecipe(withToolingApi()),
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+
+              repositories {
+                  mavenCentral()
+              }
+
+              dependencies {
+                  implementation 'org.springframework.cloud:spring-cloud-starter-config:3.1.0'
+              }
+              """
+          ),
+          //language=yaml
+          yaml(
+            """
+              spring.application.name: main
+              """,
+            doesNotExist(),
+            spec -> spec.path("src/main/resources/bootstrap.yaml")
+          ),
+          //language=yaml
+          yaml(
+            """
+              server.port: 8080
+              """,
+            """
+              server.port: 8080
+              spring:
+                application.name: main
+                config.import: "optional:configserver:"
+              """,
+            spec -> spec.path("src/main/resources/application.yaml")
+          )
+        );
+    }
+
+    @Test
+    void keepExistingConfigImport() {
+        rewriteRun(
+          mavenProject("client",
+            pomXml(pomWith("spring-cloud-starter-config")),
+            srcMainResources(
+              //language=yaml
+              yaml(
+                """
+                  spring.cloud.config.uri: http://localhost:8888
+                  """,
+                doesNotExist(),
+                spec -> spec.path("bootstrap.yml")
+              ),
+              //language=yaml
+              yaml(
+                """
+                  spring.config.import: "configserver:http://config:8888"
+                  """,
+                """
+                  spring:
+                    config.import: "configserver:http://config:8888"
+                    cloud.config.uri: http://localhost:8888
+                  """,
+                spec -> spec.path("application.yml")
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void doNotImportConfigServerWhenConfigClientIsDisabled() {
+        rewriteRun(
+          mavenProject("client",
+            pomXml(pomWith("spring-cloud-starter-config")),
+            srcMainResources(
+              //language=yaml
+              yaml(
+                """
+                  spring.application.name: client
+                  """,
+                doesNotExist(),
+                spec -> spec.path("bootstrap.yml")
+              ),
+              //language=yaml
+              yaml(
+                """
+                  spring.cloud.config.enabled: false
+                  """,
+                """
+                  spring:
+                    cloud.config.enabled: false
+                    application.name: client
+                  """,
+                spec -> spec.path("application.yml")
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void doNotImportConfigServerIntoConfigServer() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(1),
+          mavenProject("config",
+            pomXml(pomWith("spring-cloud-config-server")),
+            srcMainResources(
+              //language=yaml
+              yaml(
+                """
+                  spring.cloud.config.server.git.uri: https://example.com/config.git
+                  """,
+                spec -> spec.path("bootstrap.yml")
+                  .afterRecipe(doc -> assertThat(doc.getSourcePath()).isEqualTo(Path.of("config/src/main/resources/application.yml")))
+              )
+            )
+          )
+        );
+    }
+
+    private static String pomWith(String springCloudArtifactId) {
+        //language=xml
+        return """
+          <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>com.example</groupId>
+              <artifactId>demo</artifactId>
+              <version>0.0.1-SNAPSHOT</version>
+              <dependencies>
+                  <dependency>
+                      <groupId>org.springframework.cloud</groupId>
+                      <artifactId>%s</artifactId>
+                      <version>3.1.0</version>
+                  </dependency>
+              </dependencies>
+          </project>
+          """.formatted(springCloudArtifactId);
+    }
 }

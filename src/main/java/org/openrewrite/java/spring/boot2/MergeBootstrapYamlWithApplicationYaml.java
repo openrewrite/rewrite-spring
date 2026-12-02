@@ -33,6 +33,7 @@ import org.openrewrite.yaml.search.FindProperty;
 import org.openrewrite.yaml.tree.Yaml;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -49,7 +50,9 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
             "[disabled by default](https://docs.spring.io/spring-cloud-config/reference/client.html). " +
             "Its properties should be merged with `application.yml` unless `spring-cloud-starter-bootstrap` is present as a dependency. " +
             "Profile-specific `bootstrap-{profile}.yml` files are also merged into their matching `application-{profile}.yml`. " +
-            "A bootstrap file without a matching application file is renamed instead.";
+            "A bootstrap file without a matching application file is renamed instead. " +
+            "In a module that uses the Spring Cloud Config Client, `spring.config.import` is added to name the Config Server, " +
+            "as optional unless `spring.cloud.config.fail-fast` is enabled.";
 
     @Override
     public Accumulator getInitialValue(ExecutionContext ctx) {
@@ -92,6 +95,20 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
                         }
                     });
                 }
+                // A Config Server brings the Config Client too, but disables it
+                source.getMarkers().findFirst(MavenResolutionResult.class).ifPresent(maven -> {
+                    if (!maven.findDependencies("org.springframework.cloud", "spring-cloud-config-client", Scope.Runtime).isEmpty() &&
+                            maven.findDependencies("org.springframework.cloud", "spring-cloud-config-server", Scope.Runtime).isEmpty()) {
+                        acc.getConfigClientModules().add(orRoot(sourcePath.getParent()));
+                    }
+                });
+                source.getMarkers().findFirst(GradleProject.class).ifPresent(gradle -> {
+                    GradleDependencyConfiguration runtime = gradle.getConfiguration("runtimeClasspath");
+                    if (runtime != null && runtime.findResolvedDependency("org.springframework.cloud", "spring-cloud-config-client") != null &&
+                            runtime.findResolvedDependency("org.springframework.cloud", "spring-cloud-config-server") == null) {
+                        acc.getConfigClientModules().add(orRoot(sourcePath.getParent()));
+                    }
+                });
                 return source;
             }
         };
@@ -106,6 +123,7 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
         Map<Path, String> bootstrapByApplicationPath = new HashMap<>();
         Set<Path> bootstrapPathsToDelete = new HashSet<>();
         Map<Path, Path> bootstrapPathsToRename = new HashMap<>();
+        Set<Path> pathsToImportConfigServer = new HashSet<>();
         for (Map.Entry<Path, ConfigFile> entry : acc.getBootstrapYamls().entrySet()) {
             Path applicationStem = entry.getKey();
             ConfigFile bootstrap = entry.getValue();
@@ -114,12 +132,22 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
                 continue;
             }
             ConfigFile application = acc.getApplicationYamls().get(applicationStem);
+            // src/main/resources/bootstrap.yml belongs to the module three directories up
+            Path resources = bootstrap.getSourcePath().getParent();
+            boolean importConfigServer = "application".equals(applicationStem.getFileName().toString()) && resources != null &&
+                    acc.getConfigClientModules().contains(orRoot(parent(parent(resources.getParent()))));
             if (application == null) {
                 String extension = PathUtils.matchesGlob(bootstrap.getSourcePath(), "**/*.yaml") ? ".yaml" : ".yml";
                 bootstrapPathsToRename.put(bootstrap.getSourcePath(), applicationStem.resolveSibling(applicationStem.getFileName() + extension));
+                if (importConfigServer) {
+                    pathsToImportConfigServer.add(bootstrap.getSourcePath());
+                }
             } else if (application.isYaml()) {
                 bootstrapByApplicationPath.put(application.getSourcePath(), bootstrapYaml);
                 bootstrapPathsToDelete.add(bootstrap.getSourcePath());
+                if (importConfigServer) {
+                    pathsToImportConfigServer.add(application.getSourcePath());
+                }
             }
         }
 
@@ -140,18 +168,19 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
                 }
                 Path renamedPath = bootstrapPathsToRename.get(sourcePath);
                 if (renamedPath != null) {
-                    return source.withSourcePath(renamedPath);
+                    SourceFile renamed = source.withSourcePath(renamedPath);
+                    return pathsToImportConfigServer.contains(sourcePath) ? withConfigServerImport((Yaml.Documents) renamed) : renamed;
                 }
                 String bootstrap = bootstrapByApplicationPath.get(sourcePath);
                 if (bootstrap != null && source instanceof Yaml.Documents) {
-                    source = mergeBootstrapInto((Yaml.Documents) source, parse(bootstrap), ctx);
+                    source = mergeBootstrapInto((Yaml.Documents) source, parse(bootstrap), pathsToImportConfigServer.contains(sourcePath), ctx);
                 }
                 return source;
             }
         };
     }
 
-    private static SourceFile mergeBootstrapInto(Yaml.Documents application, Yaml.Documents bootstrap, ExecutionContext ctx) {
+    private static SourceFile mergeBootstrapInto(Yaml.Documents application, Yaml.Documents bootstrap, boolean importConfigServer, ExecutionContext ctx) {
         Yaml.Documents a = (Yaml.Documents) new ExpandProperties(null).getVisitor().visitNonNull(application, ctx);
         Yaml.Documents b = (Yaml.Documents) new ExpandProperties(null).getVisitor().visitNonNull(bootstrap, ctx);
 
@@ -179,6 +208,9 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
                     mergedDocument = mergedDocumentOrNull;
                 }
             }
+            if (importConfigServer) {
+                mergedDocument = withConfigServerImport(mergedDocument, new Cursor(null, a));
+            }
             documents.add(mergedDocument);
             documents.addAll(bootstrapProfileDocuments);
             merged = true;
@@ -201,6 +233,47 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
         SourceFile coalesced = (SourceFile) new CoalescePropertiesVisitor<Integer>(null, null).visitNonNull(a.withDocuments(documents), 0);
         // Expanding and coalescing the properties copies an application file that gains nothing from the merge
         return coalesced.printAll().equals(application.printAll()) ? application : coalesced;
+    }
+
+    private static @Nullable Path parent(@Nullable Path path) {
+        return path == null ? null : path.getParent();
+    }
+
+    private static Path orRoot(@Nullable Path path) {
+        return path == null ? Paths.get("") : path;
+    }
+
+    private static Yaml.Documents withConfigServerImport(Yaml.Documents renamed) {
+        for (Yaml.Document document : renamed.getDocuments()) {
+            if (!isProfileSpecific(document)) {
+                Yaml.Document imported = withConfigServerImport(document, new Cursor(null, renamed));
+                return renamed.withDocuments(ListUtils.map(renamed.getDocuments(), d -> d == document ? imported : d));
+            }
+        }
+        return renamed;
+    }
+
+    // Without the bootstrap context, a Config Client finds the Config Server only through `spring.config.import`
+    private static Yaml.Document withConfigServerImport(Yaml.Document document, Cursor cursor) {
+        // A disabled Config Client cannot resolve `configserver:`, which fails the startup even when optional
+        if (!FindProperty.find(document, "spring.config.import", true).isEmpty() ||
+                hasValue(document, "spring.cloud.config.enabled", "false")) {
+            return document;
+        }
+        // Before, the application started without its Config Server unless fail-fast was enabled
+        String location = hasValue(document, "spring.cloud.config.fail-fast", "true") ? "configserver:" : "optional:configserver:";
+        Yaml.Block configImport = parse("spring:\n  config:\n    import: \"" + location + "\"\n").getDocuments().get(0).getBlock();
+        return (Yaml.Document) new MergeYamlVisitor<Integer>(document.getBlock(), configImport, true, null, null, null)
+                .visitNonNull(document, 0, cursor);
+    }
+
+    private static boolean hasValue(Yaml.Document document, String property, String value) {
+        for (Yaml.Block block : FindProperty.find(document, property, true)) {
+            if (block instanceof Yaml.Scalar && value.equalsIgnoreCase(((Yaml.Scalar) block).getValue())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Yaml.Documents parse(String yaml) {
@@ -235,6 +308,7 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
     static class Accumulator {
         final Map<Path, ConfigFile> bootstrapYamls = new LinkedHashMap<>();
         final Map<Path, ConfigFile> applicationYamls = new LinkedHashMap<>();
+        final Set<Path> configClientModules = new HashSet<>();
         boolean springCloudBootstrapPresent;
     }
 
