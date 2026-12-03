@@ -76,6 +76,11 @@ public class ChangeSpringPropertyValue extends ScanningRecipe<SpringConfigFiles>
     Boolean relaxedBinding;
 
     @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s` to `%s`", propertyKey, newValue);
+    }
+
+    @Override
     public Validated<Object> validate() {
         return super.validate().and(
                 Validated.test("oldValue", "is required if `regex` is enabled", oldValue,

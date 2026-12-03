@@ -61,6 +61,11 @@ public class RenameBean extends ScanningRecipe<List<RenameBean.Rename>> {
             example = "barBean")
     String newName;
 
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s` to `%s`", oldName, newName);
+    }
+
     private static final String FQN_QUALIFIER = "org.springframework.beans.factory.annotation.Qualifier";
 
     private static final String FQN_BEAN = "org.springframework.context.annotation.Bean";

@@ -50,6 +50,11 @@ public class RemoveAutoConfigurationExclude extends Recipe {
             example = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
     String fullyQualifiedName;
 
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s`", fullyQualifiedName);
+    }
+
     String displayName = "Remove auto-configuration exclude";
 
     String description = "Remove a given auto-configuration class from the `exclude` and `excludeName` attributes of " +

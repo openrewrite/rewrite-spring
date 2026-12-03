@@ -43,6 +43,11 @@ public class AddFlywayModuleWithScope extends Recipe {
             example = "flyway-database-postgresql")
     String artifactId;
 
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s`", artifactId);
+    }
+
     String displayName = "Add Flyway database module with matching scope";
     String description = "Add the Flyway database module in the narrowest Maven scope or Gradle configuration " +
                          "that has `flyway-core` on its classpath.";
