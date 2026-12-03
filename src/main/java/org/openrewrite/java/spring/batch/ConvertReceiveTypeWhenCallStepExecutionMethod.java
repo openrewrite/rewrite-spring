@@ -31,7 +31,6 @@ import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
@@ -109,7 +108,7 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
                 if (THEN_RETURN_MATCHER.matches(method)) {
                     if (method.getArguments().get(0).getType() != null &&
                             ("int".equals(method.getArguments().get(0).getType().toString()) ||
-                                    method.getArguments().get(0).getType().isAssignableFrom(Pattern.compile("java.lang.Integer")))) {
+                                    TypeUtils.isAssignableTo("java.lang.Integer", method.getArguments().get(0).getType()))) {
 
                         final AtomicBoolean findWhen = new AtomicBoolean(false);
                         new JavaIsoVisitor<ExecutionContext>() {
