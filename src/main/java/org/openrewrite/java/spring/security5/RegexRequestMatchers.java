@@ -17,14 +17,14 @@ package org.openrewrite.java.spring.security5;
 
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
-import org.openrewrite.java.tree.Expression;
-import org.openrewrite.java.tree.J;
-import org.openrewrite.java.tree.JavaType;
-import org.openrewrite.java.tree.TypeUtils;
+import org.openrewrite.java.JavaVisitor;
+import org.openrewrite.java.tree.*;
+import org.openrewrite.kotlin.tree.K;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,6 +79,31 @@ class RegexRequestMatchers {
                 .imports(REGEX_REQUEST_MATCHER)
                 .javaParser(JavaParser.fromJavaVersion()
                         .classpathFromResources(ctx, "spring-security-config-5.8", "spring-security-web-5.8", "spring-web-5"));
+    }
+
+    /// Kotlin reads an enum's name as the `name` property, so `HttpMethod.GET.name()` becomes `HttpMethod.GET.name` there.
+    static <T extends J> T withKotlinEnumName(T tree, Cursor cursor) {
+        if (cursor.firstEnclosing(K.CompilationUnit.class) == null) {
+            return tree;
+        }
+        //noinspection unchecked
+        return (T) new JavaVisitor<Integer>() {
+            @Override
+            public J visitMethodInvocation(J.MethodInvocation method, Integer p) {
+                J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, p);
+                if ("name".equals(mi.getSimpleName()) && mi.getSelect() != null &&
+                    TypeUtils.isOfClassType(mi.getSelect().getType(), HTTP_METHOD) &&
+                    ListUtils.filter(mi.getArguments(), arg -> !(arg instanceof J.Empty)).isEmpty()) {
+                    JavaType.FullyQualified httpMethod = TypeUtils.asFullyQualified(mi.getSelect().getType());
+                    JavaType.Variable nameField = new JavaType.Variable(null, Flag.Public.getBitMask(), "name", httpMethod,
+                            JavaType.Primitive.String, null);
+                    return new J.FieldAccess(randomId(), mi.getPrefix(), mi.getMarkers(), mi.getSelect(),
+                            JLeftPadded.build(mi.getName().withType(JavaType.Primitive.String).withFieldType(nameField)),
+                            JavaType.Primitive.String);
+                }
+                return mi;
+            }
+        }.visitNonNull(tree, 0);
     }
 
     private static boolean isHttpMethodConstant(Expression expression) {

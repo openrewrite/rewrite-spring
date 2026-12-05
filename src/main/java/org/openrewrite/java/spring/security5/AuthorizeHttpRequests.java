@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
+import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.ChangeType;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -29,6 +30,7 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
 
 import java.util.Arrays;
@@ -75,13 +77,14 @@ public class AuthorizeHttpRequests extends Recipe {
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(new UsesMethod<>(MATCH_AUTHORIZE_REQUESTS), new JavaIsoVisitor<ExecutionContext>() {
             @Override
-            public J.CompilationUnit visitCompilationUnit(J.CompilationUnit cu, ExecutionContext ctx) {
+            public @Nullable J visit(@Nullable Tree tree, ExecutionContext ctx) {
                 // The configurer types are changed throughout the file, so migrate all of it or none. `authorizeRequests`
-                // is still available in Spring Security 6, so leaving it as is keeps the file compiling.
-                if (usesExpressionOnlyApi(cu)) {
-                    return cu;
+                // is still available in Spring Security 6, so leaving it as is keeps the file compiling. Checked here
+                // rather than in `visitCompilationUnit`, which a Kotlin source file never reaches.
+                if (tree instanceof JavaSourceFile && usesExpressionOnlyApi((J) tree)) {
+                    return (J) tree;
                 }
-                return super.visitCompilationUnit(cu, ctx);
+                return super.visit(tree, ctx);
             }
 
             private void changeTypesAfterVisit() {
@@ -146,7 +149,7 @@ public class AuthorizeHttpRequests extends Recipe {
         });
     }
 
-    private static boolean usesExpressionOnlyApi(J.CompilationUnit cu) {
+    private static boolean usesExpressionOnlyApi(J sourceFile) {
         return new JavaIsoVisitor<AtomicBoolean>() {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
@@ -157,7 +160,7 @@ public class AuthorizeHttpRequests extends Recipe {
                 }
                 return super.visitMethodInvocation(method, found);
             }
-        }.reduce(cu, new AtomicBoolean()).get();
+        }.reduce(sourceFile, new AtomicBoolean()).get();
     }
 
     private static @Nullable String webExpression(J.MethodInvocation accessOrHasIpAddress) {

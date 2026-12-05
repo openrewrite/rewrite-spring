@@ -15,18 +15,21 @@
  */
 package org.openrewrite.java.spring.security5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 import org.openrewrite.test.TypeValidation;
 
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.mavenProject;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 
 @SuppressWarnings({"RedundantThrows", "UnnecessaryLocalVariable"})
 class WebSecurityConfigurerAdapterTest implements RewriteTest {
@@ -53,6 +56,18 @@ class WebSecurityConfigurerAdapterTest implements RewriteTest {
             .classpathFromResources(new InMemoryExecutionContext(),
               "spring-boot-autoconfigure-2.7",
               "spring-boot-2.7",
+              "spring-beans-4",
+              "spring-context-4",
+              "spring-web-4",
+              "spring-core-4",
+              "spring-security-core-5.7",
+              "spring-security-crypto-5.8",
+              "spring-security-config-5.7",
+              "spring-security-web-5.7",
+              "tomcat-embed"
+            ))
+          .parser(KotlinParser.builder()
+            .classpathFromResources(new InMemoryExecutionContext(),
               "spring-beans-4",
               "spring-context-4",
               "spring-web-4",
@@ -1177,5 +1192,596 @@ class WebSecurityConfigurerAdapterTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Test
+    void otherAdapterOverrideLosesOverrideAnnotation() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.context.annotation.Configuration;
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+              import org.springframework.security.core.userdetails.UserDetailsService;
+
+              @Configuration
+              class SecurityConfiguration extends WebSecurityConfigurerAdapter {
+                  private final UserDetailsService users;
+
+                  SecurityConfiguration(UserDetailsService users) {
+                      this.users = users;
+                  }
+
+                  @Override
+                  protected void configure(HttpSecurity http) throws Exception {
+                      http.httpBasic();
+                  }
+
+                  @Override
+                  protected UserDetailsService userDetailsService() {
+                      return users;
+                  }
+
+                  @Override
+                  public String toString() {
+                      return "security";
+                  }
+              }
+              """,
+            """
+              import org.springframework.context.annotation.Bean;
+              import org.springframework.context.annotation.Configuration;
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.core.userdetails.UserDetailsService;
+              import org.springframework.security.web.SecurityFilterChain;
+
+              @Configuration
+              class SecurityConfiguration {
+                  private final UserDetailsService users;
+
+                  SecurityConfiguration(UserDetailsService users) {
+                      this.users = users;
+                  }
+
+                  @Bean
+                  SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                      http.httpBasic();
+                      return http.build();
+                  }
+
+                  protected UserDetailsService userDetailsService() {
+                      return users;
+                  }
+
+                  @Override
+                  public String toString() {
+                      return "security";
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Nested
+    class Kotlin {
+
+        @Test
+        void configureHttpSecurityMethod() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+
+                      @Throws(Exception::class)
+                      override fun configure(http: HttpSecurity) {
+                          http
+                              .csrf().disable()
+                              .authorizeRequests()
+                              .anyRequest().authenticated()
+                              .and().httpBasic()
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.web.SecurityFilterChain
+
+                  @Configuration
+                  class SecurityConfiguration {
+
+                      @Bean
+                      @Throws(Exception::class)
+                      fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                          http
+                              .csrf().disable()
+                              .authorizeRequests()
+                              .anyRequest().authenticated()
+                              .and().httpBasic()
+                          return http.build()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void emptyProtectedConfigure() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+                      protected override fun configure(http: HttpSecurity) {
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.web.SecurityFilterChain
+
+                  @Configuration
+                  class SecurityConfiguration {
+                      @Bean
+                      fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                          return http.build()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void nullableHttpSecurityParameter() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+                      override fun configure(http: HttpSecurity?) {
+                          http?.authorizeRequests()
+                              ?.anyRequest()
+                              ?.authenticated()
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.web.SecurityFilterChain
+
+                  @Configuration
+                  class SecurityConfiguration {
+                      @Bean
+                      fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                          http?.authorizeRequests()
+                              ?.anyRequest()
+                              ?.authenticated()
+                          return http.build()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsOtherSupertypes() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  interface Marker
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter(), Marker {
+                      override fun configure(http: HttpSecurity) {
+                          http.httpBasic()
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.web.SecurityFilterChain
+
+                  interface Marker
+
+                  @Configuration
+                  class SecurityConfiguration : Marker {
+                      @Bean
+                      fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                          http.httpBasic()
+                          return http.build()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void openClassKeepsBeanMethodsOpen() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+                  import org.springframework.security.core.userdetails.UserDetailsService
+                  import org.springframework.security.provisioning.InMemoryUserDetailsManager
+
+                  @Configuration
+                  open class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+
+                    override fun configure(http: HttpSecurity) {
+                      http.csrf().disable().authorizeRequests().anyRequest().authenticated().and().httpBasic()
+                    }
+
+                    @Bean
+                    override fun userDetailsService(): UserDetailsService {
+                      return InMemoryUserDetailsManager()
+                    }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.core.userdetails.UserDetailsService
+                  import org.springframework.security.provisioning.InMemoryUserDetailsManager
+                  import org.springframework.security.web.SecurityFilterChain
+
+                  @Configuration
+                  open class SecurityConfiguration {
+
+                    @Bean
+                    open fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                      http.csrf().disable().authorizeRequests().anyRequest().authenticated().and().httpBasic()
+                      return http.build()
+                    }
+
+                    @Bean
+                    open fun userDetailsService(): UserDetailsService {
+                      return InMemoryUserDetailsManager()
+                    }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void otherAdapterOverrideLosesOverride() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.beans.factory.annotation.Autowired
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+                  import org.springframework.security.core.userdetails.UserDetailsService
+
+                  @Configuration
+                  class WebSecurityConfig : WebSecurityConfigurerAdapter() {
+
+                      @Autowired
+                      lateinit var userDetailsService: UserDetailsService
+
+                      override fun configure(http: HttpSecurity) {
+                          http.httpBasic()
+                      }
+
+                      override fun userDetailsService() = userDetailsService
+                  }
+                  """,
+                """
+                  import org.springframework.beans.factory.annotation.Autowired
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.core.userdetails.UserDetailsService
+                  import org.springframework.security.web.SecurityFilterChain
+
+                  @Configuration
+                  class WebSecurityConfig {
+
+                      @Autowired
+                      lateinit var userDetailsService: UserDetailsService
+
+                      @Bean
+                      fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                          http.httpBasic()
+                          return http.build()
+                      }
+
+                      fun userDetailsService() = userDetailsService
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void expressionBodiedConfigure() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+                      override fun configure(http: HttpSecurity) = http.httpBasic().let { }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.web.SecurityFilterChain
+
+                  @Configuration
+                  class SecurityConfiguration {
+                      @Bean
+                      fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                          http.httpBasic().let { }
+                          return http.build()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void configureHttpSecurityMethodInlinesSuperCall() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+                      override fun configure(http: HttpSecurity) {
+                          super.configure(http)
+                          http.csrf().disable()
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.web.SecurityFilterChain
+
+                  @Configuration
+                  class SecurityConfiguration {
+                      @Bean
+                      fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                          http.authorizeRequests { requests -> requests.anyRequest().authenticated() }
+                          http.formLogin()
+                          http.httpBasic()
+                          http.csrf().disable()
+                          return http.build()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void configureWebSecurityMethod() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.builders.WebSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+                      override fun configure(http: HttpSecurity) {
+                          http.authorizeRequests().anyRequest().authenticated()
+                      }
+
+                      override fun configure(web: WebSecurity) {
+                          web.ignoring().antMatchers("/ignore1", "/ignore2")
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
+                  import org.springframework.security.web.SecurityFilterChain
+
+                  @Configuration
+                  class SecurityConfiguration {
+                      @Bean
+                      fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                          http.authorizeRequests().anyRequest().authenticated()
+                          return http.build()
+                      }
+
+                      @Bean
+                      fun webSecurityCustomizer(): WebSecurityCustomizer {
+                          return WebSecurityCustomizer { web ->
+                              web.ignoring().antMatchers("/ignore1", "/ignore2")
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void inMemoryConfigWithMultipleUsers() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+                      override fun configure(auth: AuthenticationManagerBuilder) {
+                          auth.inMemoryAuthentication()
+                              .withUser("user").password("{noop}user").roles("USER")
+                              .and()
+                              .withUser("admin").password("{noop}admin").roles("USER", "ADMIN")
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.core.userdetails.User
+                  import org.springframework.security.provisioning.InMemoryUserDetailsManager
+
+                  @Configuration
+                  class SecurityConfiguration {
+                      @Bean
+                      fun inMemoryAuthManager(): InMemoryUserDetailsManager {
+                          return InMemoryUserDetailsManager(
+                              User.withUsername("user").password("{noop}user").roles("USER").build(),
+                              User.withUsername("admin").password("{noop}admin").roles("USER", "ADMIN").build())
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void inMemoryConfigWithUserDetails() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+                  import org.springframework.security.core.userdetails.User
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+                      @Throws(Exception::class)
+                      override fun configure(auth: AuthenticationManagerBuilder) {
+                          val user = User.withDefaultPasswordEncoder().username("user").password("password").roles("USER").build()
+                          auth.inMemoryAuthentication().withUser(user)
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.core.userdetails.User
+                  import org.springframework.security.provisioning.InMemoryUserDetailsManager
+
+                  @Configuration
+                  class SecurityConfiguration {
+                      @Bean
+                      @Throws(Exception::class)
+                      fun inMemoryAuthManager(): InMemoryUserDetailsManager {
+                          val user = User.withDefaultPasswordEncoder().username("user").password("password").roles("USER").build()
+                          return InMemoryUserDetailsManager(user)
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void conflictingMethodIsMarkedAndClassKept() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.authentication.AuthenticationManager
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+                      override fun configure(http: HttpSecurity) {
+                          http.httpBasic()
+                      }
+
+                      @Bean
+                      override fun authenticationManagerBean(): AuthenticationManager {
+                          return super.authenticationManagerBean()
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.authentication.AuthenticationManager
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+                      override fun configure(http: HttpSecurity) {
+                          http.httpBasic()
+                      }
+
+                      /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Bean
+                      override fun authenticationManagerBean(): AuthenticationManager {
+                          return super.authenticationManagerBean()
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

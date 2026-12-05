@@ -15,15 +15,18 @@
  */
 package org.openrewrite.java.spring.security5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 
 class UseNewRequestMatchersTest implements RewriteTest {
 
@@ -34,6 +37,14 @@ class UseNewRequestMatchersTest implements RewriteTest {
             "spring-context-5.3.+",
             "spring-beans-5.3.+",
             "spring-web-5.3.+",
+            "spring-security-web-5.8.+",
+            "spring-security-config-5.8.+"))
+          .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
+            "spring-context-5.3.+",
+            "spring-beans-5.3.+",
+            "spring-web-5.3.+",
+            "spring-core-5.3.+",
+            "spring-security-core-5.8.+",
             "spring-security-web-5.8.+",
             "spring-security-config-5.8.+"));
     }
@@ -593,5 +604,140 @@ class UseNewRequestMatchersTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class Kotlin {
+
+        @Test
+        void antMatchersInTrailingLambda() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+                  class SecurityConfig {
+                      fun configure(http: HttpSecurity) {
+                          http.authorizeHttpRequests { authz ->
+                              authz.antMatchers("/static/**", "/public/**").permitAll()
+                                  .mvcMatchers("/admin/**").hasRole("ADMIN")
+                                  .anyRequest().authenticated()
+                          }
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+                  class SecurityConfig {
+                      fun configure(http: HttpSecurity) {
+                          http.authorizeHttpRequests { authz ->
+                              authz.requestMatchers("/static/**", "/public/**").permitAll()
+                                  .requestMatchers("/admin/**").hasRole("ADMIN")
+                                  .anyRequest().authenticated()
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void antMatchersWithHttpMethodInChain() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.http.HttpMethod
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+                  class SecurityConfig {
+                      fun configure(http: HttpSecurity) {
+                          http.authorizeRequests()
+                              .antMatchers(HttpMethod.GET, "/actuator/**").permitAll()
+                              .anyRequest().authenticated()
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.http.HttpMethod
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+                  class SecurityConfig {
+                      fun configure(http: HttpSecurity) {
+                          http.authorizeRequests()
+                              .requestMatchers(HttpMethod.GET, "/actuator/**").permitAll()
+                              .anyRequest().authenticated()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void regexMatchers() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.http.HttpMethod
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+                  class SecurityConfig {
+                      fun configure(http: HttpSecurity) {
+                          http.authorizeHttpRequests { authz ->
+                              authz.regexMatchers("/static/.*").permitAll()
+                                  .regexMatchers(HttpMethod.GET, "/api/.*").authenticated()
+                          }
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.http.HttpMethod
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.web.util.matcher.RegexRequestMatcher
+
+                  class SecurityConfig {
+                      fun configure(http: HttpSecurity) {
+                          http.authorizeHttpRequests { authz ->
+                              authz.requestMatchers(RegexRequestMatcher("/static/.*", null)).permitAll()
+                                  .requestMatchers(RegexRequestMatcher("/api/.*", HttpMethod.GET.name)).authenticated()
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void csrfIgnoringAntMatchers() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+                  class SecurityConfig {
+                      fun configure(http: HttpSecurity) {
+                          http.csrf { csrf -> csrf.ignoringAntMatchers("/api/**") }
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+                  class SecurityConfig {
+                      fun configure(http: HttpSecurity) {
+                          http.csrf { csrf -> csrf.ignoringRequestMatchers("/api/**") }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

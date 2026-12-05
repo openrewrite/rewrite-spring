@@ -86,8 +86,8 @@ public class UseNewRequestMatchers extends Recipe {
                             return mi;
                         }
                         maybeAddImport(RegexRequestMatchers.REGEX_REQUEST_MATCHER);
-                        J.MethodInvocation applied = matchers.template("requestMatchers(%s)", ctx)
-                                .build().apply(getCursor(), mi.getCoordinates().replaceMethod(), matchers.getParameters());
+                        J.MethodInvocation applied = RegexRequestMatchers.withKotlinEnumName(matchers.template("requestMatchers(%s)", ctx)
+                                .build().apply(getCursor(), mi.getCoordinates().replaceMethod(), matchers.getParameters()), getCursor());
                         JavaType.Method newMethodType = mi.getMethodType()
                                 .withName("requestMatchers")
                                 .withParameterNames(singletonList("requestMatchers"))
