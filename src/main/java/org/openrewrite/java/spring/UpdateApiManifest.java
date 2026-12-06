@@ -21,17 +21,14 @@ import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
+import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.text.PlainText;
 import org.openrewrite.text.PlainTextParser;
 import org.openrewrite.text.PlainTextVisitor;
 
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Stream;
 
 import static java.util.Collections.emptyList;
@@ -91,7 +88,6 @@ public class UpdateApiManifest extends ScanningRecipe<UpdateApiManifest.ApiManif
     }
 
     private PlainText generateManifest(List<String> apis) {
-        //noinspection OptionalGetWithoutIsPresent
         return new PlainTextParser()
                 .parse(String.join("\n", apis))
                 .findFirst()
@@ -117,12 +113,10 @@ public class UpdateApiManifest extends ScanningRecipe<UpdateApiManifest.ApiManif
                             return ((J.Identifier) arg.getAssignment()).getSimpleName();
                         }
                         if (arg.getAssignment() instanceof J.Literal) {
-                            //noinspection ConstantConditions
                             return (String) ((J.Literal) arg.getAssignment()).getValue();
                         }
                     }
                 } else if (argument instanceof J.Literal && keyNames.contains("value")) {
-                    //noinspection ConstantConditions
                     return (String) ((J.Literal) argument).getValue();
                 }
             }
@@ -139,14 +133,14 @@ public class UpdateApiManifest extends ScanningRecipe<UpdateApiManifest.ApiManif
     private class SpringHttpEndpointCollector extends JavaIsoVisitor<List<String>> {
         @Override
         public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, List<String> apis) {
-            method.getAllAnnotations().stream()
+            service(AnnotationService.class).getAllAnnotations(getCursor()).stream()
                     .filter(this::hasRequestMapping)
                     .findAny()
                     .ifPresent(mapping -> {
                         String path =
                                 getCursor().getPathAsStream()
                                         .filter(J.ClassDeclaration.class::isInstance)
-                                        .map(classDecl -> ((J.ClassDeclaration) classDecl).getAllAnnotations().stream()
+                                        .map(classDecl -> service(AnnotationService.class).getAllAnnotations(new Cursor(getCursor(), classDecl)).stream()
                                                 .filter(this::hasRequestMapping)
                                                 .findAny()
                                                 .map(UpdateApiManifest.this::getPath)

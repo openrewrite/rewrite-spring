@@ -33,6 +33,7 @@ import org.openrewrite.java.tree.JRightPadded;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
@@ -48,6 +49,11 @@ public class RemoveAutoConfigurationExclude extends Recipe {
             description = "The fully qualified name of the auto-configuration class to remove from `exclude` and `excludeName` attributes.",
             example = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
     String fullyQualifiedName;
+
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s`", fullyQualifiedName);
+    }
 
     String displayName = "Remove auto-configuration exclude";
 
@@ -89,7 +95,7 @@ public class RemoveAutoConfigurationExclude extends Recipe {
                     }
 
                     private Expression trimExclusion(Expression original, J.Assignment as, ExecutionContext ctx,
-                                                    java.util.function.Predicate<Expression> matches) {
+                                                    Predicate<Expression> matches) {
                         if (matches.test(as.getAssignment())) {
                             return null;
                         }
@@ -105,7 +111,6 @@ public class RemoveAutoConfigurationExclude extends Recipe {
                             }
                             List<JRightPadded<Expression>> newPadded = ListUtils.filter(padded,
                                     rp -> !matches.test(rp.getElement()));
-                            //noinspection DataFlowIssue
                             if (newPadded.isEmpty()) {
                                 return null;
                             }

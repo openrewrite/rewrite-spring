@@ -28,6 +28,8 @@ recipeList:
   - org.openrewrite.java.spring.cloud2022.DependencyUpgrades
   - org.openrewrite.java.spring.cloud2022.MigrateCloudSleuthToMicrometerTracing
   - org.openrewrite.java.spring.cloud2022.MigrateRequestMappingOnFeignClient
+  - org.openrewrite.java.RemoveAnnotation:
+      annotationPattern: '@org.springframework.cloud.netflix.eureka.EnableEurekaClient'
 
 ---
 type: specs.openrewrite.org/v1beta/recipe
