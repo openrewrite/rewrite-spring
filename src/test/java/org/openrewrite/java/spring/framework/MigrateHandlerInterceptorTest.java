@@ -92,6 +92,64 @@ class MigrateHandlerInterceptorTest implements RewriteTest {
     }
 
     @Test
+    void migrateSuperCallsDeclaredByAdapterBeforeSpring53() {
+        //language=java
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+            "spring-webmvc-5.2",
+            "spring-web-5.2",
+            "spring-core-5",
+            "javax.servlet-api-4")),
+          java(
+            """
+              import javax.servlet.http.*;
+
+              import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+              import org.springframework.web.servlet.ModelAndView;
+
+              class MyInterceptor extends HandlerInterceptorAdapter {
+                  @Override
+                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                      return super.preHandle(request, response, handler);
+                  }
+
+                  @Override
+                  public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+                      super.postHandle(request, response, handler, modelAndView);
+                  }
+
+                  @Override
+                  public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+                      super.afterCompletion(request, response, handler, ex);
+                  }
+              }
+              """,
+            """
+              import javax.servlet.http.*;
+
+              import org.springframework.web.servlet.HandlerInterceptor;
+              import org.springframework.web.servlet.ModelAndView;
+
+              class MyInterceptor implements HandlerInterceptor {
+                  @Override
+                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                      return true;
+                  }
+
+                  @Override
+                  public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+                  }
+
+                  @Override
+                  public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void keepOtherImplementedInterfaces() {
         //language=java
         rewriteRun(
