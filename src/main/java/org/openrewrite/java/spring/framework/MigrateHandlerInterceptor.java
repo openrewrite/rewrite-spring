@@ -28,7 +28,6 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
-import org.openrewrite.java.tree.Statement;
 import org.openrewrite.java.tree.TypeTree;
 import org.openrewrite.java.tree.TypeUtils;
 
@@ -71,13 +70,9 @@ public class MigrateHandlerInterceptor extends Recipe {
             }
 
             private boolean overridesAfterConcurrentHandlingStarted(J.ClassDeclaration cd) {
-                for (Statement statement : cd.getBody().getStatements()) {
-                    if (statement instanceof J.MethodDeclaration &&
-                            AFTER_CONCURRENT_HANDLING_STARTED.matches(((J.MethodDeclaration) statement).getMethodType())) {
-                        return true;
-                    }
-                }
-                return false;
+                return cd.getBody().getStatements().stream()
+                        .anyMatch(s -> s instanceof J.MethodDeclaration &&
+                                AFTER_CONCURRENT_HANDLING_STARTED.matches(((J.MethodDeclaration) s).getMethodType()));
             }
 
             @Override
