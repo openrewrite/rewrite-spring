@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 import org.openrewrite.test.TypeValidation;
@@ -42,7 +43,7 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     void methodReferenceToLambda() {
         //language=java
         rewriteRun(
-          spec -> spec.afterTypeValidationOptions(TypeValidation.all().methodInvocations(false)),
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
           java(
             """
               package test;
@@ -158,7 +159,7 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     void changeMockitoWhen() {
         //language=java
         rewriteRun(
-          spec -> spec.afterTypeValidationOptions(TypeValidation.all().methodInvocations(false)),
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
           java(
             """
               package test;

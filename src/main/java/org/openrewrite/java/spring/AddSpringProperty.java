@@ -59,6 +59,11 @@ public class AddSpringProperty extends Recipe {
     @Nullable
     List<String> pathExpressions;
 
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s`", property);
+    }
+
     String displayName = "Add a Spring configuration property";
 
     String description = "Add a spring configuration property to a configuration file if it does not already exist in that file.";
@@ -66,11 +71,6 @@ public class AddSpringProperty extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return new TreeVisitor<Tree, ExecutionContext>() {
-            @Override
-            public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
-                return sourceFile instanceof Yaml.Documents || sourceFile instanceof Properties.File;
-            }
-
             @Override
             public @Nullable Tree visit(@Nullable Tree t, ExecutionContext ctx) {
                 if (t instanceof Yaml.Documents && sourcePathMatches(((SourceFile) t).getSourcePath(), ctx)) {
@@ -118,7 +118,6 @@ public class AddSpringProperty extends Recipe {
                 yaml.append("\n");
             }
             if (!StringUtils.isBlank(comment)) {
-                //noinspection StringEquality
                 if (part == propertyParts[propertyParts.length - 1]) {
                     yaml.append(indent).append("# ").append(comment).append("\n");
                 }
