@@ -255,5 +255,31 @@ class ReplaceGlobalMethodSecurityWithMethodSecurityTest implements RewriteTest {
               )
             );
         }
+
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/1194")
+        @Test
+        void keepAnnotationOnIndirectGlobalMethodSecurityConfigurationSubclass() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.security.config.annotation.method.configuration.GlobalMethodSecurityConfiguration;
+
+                  abstract class BaseMethodSecurityConfig extends GlobalMethodSecurityConfiguration {
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+
+                  @EnableGlobalMethodSecurity(securedEnabled = true)
+                  class MethodSecurityConfig extends BaseMethodSecurityConfig {
+                  }
+                  """
+              )
+            );
+        }
     }
 }
