@@ -158,6 +158,31 @@ class DeleteSpringPropertyKeyTest implements RewriteTest {
     }
 
     @Test
+    void deleteIndexedChildrenInProperties() {
+        rewriteRun(
+          spec -> spec.recipe(new DeleteSpringProperty("management.endpoint.env.additional-keys-to-sanitize")),
+          mavenProject("project",
+            srcMainResources(
+              properties(
+                """
+                  some=value
+                  management.endpoint.env.additional-keys-to-sanitize[0]=password
+                  management.endpoint.env.additional-keys-to-sanitize[1]=secret
+                  management.endpoint.env.additional-keys-to-sanitize-extra=kept
+                  other=value
+                  """,
+                """
+                  some=value
+                  management.endpoint.env.additional-keys-to-sanitize-extra=kept
+                  other=value
+                  """
+              )
+            )
+          )
+        );
+    }
+
+    @Test
     void deleteParentPropertyInYaml() {
         rewriteRun(
           spec -> spec.recipe(new DeleteSpringProperty("server.servlet.session.cookie")),
