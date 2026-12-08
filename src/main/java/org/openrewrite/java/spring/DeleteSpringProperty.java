@@ -19,7 +19,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
-import org.openrewrite.properties.DeleteProperty;
 import org.openrewrite.properties.tree.Properties;
 import org.openrewrite.yaml.tree.Yaml;
 
@@ -60,17 +59,18 @@ public class DeleteSpringProperty extends ScanningRecipe<SpringConfigFiles> {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(SpringConfigFiles acc) {
-        List<String> keyPatterns = containsGlob(propertyKey) ?
+        boolean containsGlob = propertyKey.indexOf('*') >= 0 || propertyKey.indexOf('?') >= 0;
+        List<String> keyPatterns = containsGlob ?
                 singletonList(propertyKey) :
                 asList(
                     propertyKey,
                     propertyKey + ".*",
-                    propertyKey + "[*");
+                    propertyKey + "[*]*");
         List<org.openrewrite.yaml.DeleteProperty> yamlDeletes = new ArrayList<>(keyPatterns.size());
-        List<DeleteProperty> propertiesDeletes = new ArrayList<>(keyPatterns.size());
+        List<org.openrewrite.properties.DeleteProperty> propertiesDeletes = new ArrayList<>(keyPatterns.size());
         for (String keyPattern : keyPatterns) {
             yamlDeletes.add(new org.openrewrite.yaml.DeleteProperty(keyPattern, false, true, null));
-            propertiesDeletes.add(new DeleteProperty(keyPattern, true));
+            propertiesDeletes.add(new org.openrewrite.properties.DeleteProperty(keyPattern, true));
         }
 
         return Preconditions.check(new IsPossibleSpringConfigFile(acc), new TreeVisitor<Tree, ExecutionContext>() {
@@ -81,16 +81,12 @@ public class DeleteSpringProperty extends ScanningRecipe<SpringConfigFiles> {
                         t = delete.getVisitor().visitNonNull(t, ctx);
                     }
                 } else if (t instanceof Properties.File) {
-                    for (DeleteProperty delete : propertiesDeletes) {
+                    for (org.openrewrite.properties.DeleteProperty delete : propertiesDeletes) {
                         t = delete.getVisitor().visitNonNull(t, ctx);
                     }
                 }
                 return t;
             }
         });
-    }
-
-    private static boolean containsGlob(String propertyKey) {
-        return propertyKey.indexOf('*') >= 0 || propertyKey.indexOf('?') >= 0;
     }
 }
