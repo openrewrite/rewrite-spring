@@ -32,6 +32,11 @@ public class DeleteSpringProperty extends ScanningRecipe<SpringConfigFiles> {
             example = "management.endpoint.configprops.*")
     String propertyKey;
 
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s`", propertyKey);
+    }
+
     String displayName = "Delete a Spring configuration property";
 
     String description = "Delete a spring configuration property from any configuration file that contains a matching key.";
@@ -60,11 +65,6 @@ public class DeleteSpringProperty extends ScanningRecipe<SpringConfigFiles> {
                 descendantPropertyKey == null ? null : new DeleteProperty(descendantPropertyKey, true);
 
         return Preconditions.check(new IsPossibleSpringConfigFile(acc), new TreeVisitor<Tree, ExecutionContext>() {
-            @Override
-            public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
-                return sourceFile instanceof Yaml.Documents || sourceFile instanceof Properties.File;
-            }
-
             @Override
             public @Nullable Tree visit(@Nullable Tree t, ExecutionContext ctx) {
                 if (t instanceof Yaml.Documents) {

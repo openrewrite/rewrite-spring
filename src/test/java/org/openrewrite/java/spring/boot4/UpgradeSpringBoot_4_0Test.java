@@ -17,6 +17,8 @@ package org.openrewrite.java.spring.boot4;
 
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -24,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.gradle.Assertions.buildGradleKts;
 import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
+import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.mavenProject;
 import static org.openrewrite.maven.Assertions.pomXml;
 
@@ -93,11 +96,9 @@ class UpgradeSpringBoot_4_0Test implements RewriteTest {
                   kotlin("plugin.spring") version kotlinVersion
               }
               """,
-            spec -> spec.after(actual -> {
-                return assertThat(actual)
+            spec -> spec.after(actual -> assertThat(actual)
                   .describedAs("Kotlin version should be bumped to 2.2.x for Spring Boot 4")
-                  .containsPattern("val kotlinVersion = \"2\\.2\\.\\d+\"").actual();
-            })
+                  .containsPattern("val kotlinVersion = \"2\\.2\\.\\d+\"").actual())
           )
         );
     }
@@ -143,11 +144,9 @@ class UpgradeSpringBoot_4_0Test implements RewriteTest {
                     </build>
                 </project>
                 """,
-              spec -> spec.after(actual -> {
-                  return assertThat(actual)
+              spec -> spec.after(actual -> assertThat(actual)
                     .describedAs("kotlin.version property should be bumped to 2.2.x")
-                    .containsPattern("<kotlin\\.version>2\\.2\\.\\d+</kotlin\\.version>").actual();
-              })
+                    .containsPattern("<kotlin\\.version>2\\.2\\.\\d+</kotlin\\.version>").actual())
             )
           )
         );
@@ -476,6 +475,41 @@ class UpgradeSpringBoot_4_0Test implements RewriteTest {
                       </dependency>
                   </dependencies>
               </project>
+              """
+          )
+        );
+    }
+
+    @Test
+    void replaceMockBeanAndSpyBeanWithMockitoEquivalents() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+            "spring-boot-test-3.2", "mockito-core-5")),
+          //language=java
+          java(
+            """
+              import org.springframework.boot.test.mock.mockito.MockBean;
+              import org.springframework.boot.test.mock.mockito.SpyBean;
+
+              class SomeTest {
+                  @MockBean
+                  private String someService;
+
+                  @SpyBean
+                  private Object otherService;
+              }
+              """,
+            """
+              import org.springframework.test.context.bean.override.mockito.MockitoBean;
+              import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+
+              class SomeTest {
+                  @MockitoBean
+                  private String someService;
+
+                  @MockitoSpyBean
+                  private Object otherService;
+              }
               """
           )
         );

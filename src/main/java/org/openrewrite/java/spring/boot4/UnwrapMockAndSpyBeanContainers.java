@@ -26,7 +26,6 @@ import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.kotlin.marker.AnnotationConstructor;
-import org.openrewrite.kotlin.marker.Modifier;
 import org.openrewrite.kotlin.tree.K;
 import org.openrewrite.marker.Markers;
 
@@ -87,12 +86,9 @@ public class UnwrapMockAndSpyBeanContainers extends Recipe {
 
                             J.Annotation lifted = innerAnnotations.get(0);
                             if (isKotlin) {
-                                // Inner annotations in Kotlin containers carry markers that suppress the
-                                // leading `@`; strip them so the lifted annotation prints with `@`.
-                                Markers m = lifted.getMarkers();
-                                m = m.removeByType(AnnotationConstructor.class);
-                                m = m.removeByType(Modifier.class);
-                                lifted = lifted.withMarkers(m);
+                                // Inner annotations in Kotlin containers carry a marker that suppresses the
+                                // leading `@`; strip it so the lifted annotation prints with `@`.
+                                lifted = lifted.withMarkers(lifted.getMarkers().removeByType(AnnotationConstructor.class));
                             }
                             return lifted
                                     .withPrefix(annotation.getPrefix())
