@@ -62,7 +62,10 @@ public class DeleteSpringProperty extends ScanningRecipe<SpringConfigFiles> {
     public TreeVisitor<?, ExecutionContext> getVisitor(SpringConfigFiles acc) {
         List<String> keyPatterns = containsGlob(propertyKey) ?
                 singletonList(propertyKey) :
-                asList(propertyKey, propertyKey + ".*", propertyKey + "[*");
+                asList(
+                    propertyKey,
+                    propertyKey + ".*",
+                    propertyKey + "[*");
         List<org.openrewrite.yaml.DeleteProperty> yamlDeletes = new ArrayList<>(keyPatterns.size());
         List<DeleteProperty> propertiesDeletes = new ArrayList<>(keyPatterns.size());
         for (String keyPattern : keyPatterns) {
