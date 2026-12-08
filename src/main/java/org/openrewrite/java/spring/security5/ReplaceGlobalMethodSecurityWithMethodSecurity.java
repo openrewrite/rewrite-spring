@@ -29,6 +29,8 @@ import org.openrewrite.java.RemoveMethodInvocationsVisitor;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.List;
 
@@ -38,6 +40,7 @@ public class ReplaceGlobalMethodSecurityWithMethodSecurity extends Recipe {
 
     private static final String ENABLE_GLOBAL_METHOD_SECURITY_FQN = "org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity";
     private static final String ENABLE_METHOD_SECURITY_FQN = "org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity";
+    private static final String GLOBAL_METHOD_SECURITY_CONFIGURATION_FQN = "org.springframework.security.config.annotation.method.configuration.GlobalMethodSecurityConfiguration";
 
     @Getter
     final String displayName = "Replace global method security with method security";
@@ -45,7 +48,8 @@ public class ReplaceGlobalMethodSecurityWithMethodSecurity extends Recipe {
     @Getter
     final String description = "`@EnableGlobalMethodSecurity` and `<global-method-security>` are deprecated in favor of " +
             "`@EnableMethodSecurity` and `<method-security>`, respectively. The new annotation and XML " +
-            "element activate Spring’s pre-post annotations by default and use AuthorizationManager internally.";
+            "element activate Spring’s pre-post annotations by default and use AuthorizationManager internally. " +
+            "Classes that extend `GlobalMethodSecurityConfiguration` keep `@EnableGlobalMethodSecurity`, which that class requires.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -55,30 +59,39 @@ public class ReplaceGlobalMethodSecurityWithMethodSecurity extends Recipe {
                     @Override
                     public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
                         annotation = super.visitAnnotation(annotation, ctx);
-                        if (ENABLE_GLOBAL_METHOD_SECURITY_MATCHER.matches(annotation)) {
-                            maybeRemoveImport(ENABLE_GLOBAL_METHOD_SECURITY_FQN);
-                            maybeAddImport(ENABLE_METHOD_SECURITY_FQN);
-                            J.Annotation replacementAnnotation = JavaTemplate.builder("@EnableMethodSecurity(prePostEnabled = false)")
-                                    .javaParser(JavaParser.fromJavaVersion()
-                                            .classpathFromResources(ctx, "spring-security-config-5.8.+"))
-                                    .imports(ENABLE_METHOD_SECURITY_FQN)
-                                    .build()
-                                    .apply(getCursor(), annotation.getCoordinates().replace());
-
-                            List<Expression> oldArgs = annotation.getArguments();
-                            if (oldArgs == null || oldArgs.isEmpty() || oldArgs.get(0) instanceof J.Empty) {
-                                return replacementAnnotation;
-                            }
-
-                            List<Expression> newArgs;
-                            if (oldArgs.stream().noneMatch(this::isPrePostEnabled)) {
-                                newArgs = ListUtils.concat(oldArgs, replacementAnnotation.getArguments().get(0));
-                            } else {
-                                newArgs = ListUtils.filter(oldArgs, arg -> !isPrePostEnabledTrue(arg));
-                            }
-                            return autoFormat(replacementAnnotation.withArguments(newArgs), ctx);
+                        if (!ENABLE_GLOBAL_METHOD_SECURITY_MATCHER.matches(annotation)) {
+                            return annotation;
                         }
-                        return annotation;
+                        if (mayExtendGlobalMethodSecurityConfiguration(getCursor().firstEnclosingOrThrow(J.ClassDeclaration.class))) {
+                            return annotation;
+                        }
+
+                        maybeRemoveImport(ENABLE_GLOBAL_METHOD_SECURITY_FQN);
+                        maybeAddImport(ENABLE_METHOD_SECURITY_FQN);
+                        J.Annotation replacementAnnotation = JavaTemplate.builder("@EnableMethodSecurity(prePostEnabled = false)")
+                                .javaParser(JavaParser.fromJavaVersion()
+                                        .classpathFromResources(ctx, "spring-security-config-5.8.+"))
+                                .imports(ENABLE_METHOD_SECURITY_FQN)
+                                .build()
+                                .apply(getCursor(), annotation.getCoordinates().replace());
+
+                        List<Expression> oldArgs = annotation.getArguments();
+                        if (oldArgs == null || oldArgs.isEmpty() || oldArgs.get(0) instanceof J.Empty) {
+                            return replacementAnnotation;
+                        }
+
+                        List<Expression> newArgs;
+                        if (oldArgs.stream().noneMatch(this::isPrePostEnabled)) {
+                            newArgs = ListUtils.concat(oldArgs, replacementAnnotation.getArguments().get(0));
+                        } else {
+                            newArgs = ListUtils.filter(oldArgs, arg -> !isPrePostEnabledTrue(arg));
+                        }
+                        return autoFormat(replacementAnnotation.withArguments(newArgs), ctx);
+                    }
+
+                    private boolean mayExtendGlobalMethodSecurityConfiguration(J.ClassDeclaration classDecl) {
+                        return classDecl.getExtends() != null && classDecl.getExtends().getType() instanceof JavaType.Unknown ||
+                               TypeUtils.isAssignableTo(GLOBAL_METHOD_SECURITY_CONFIGURATION_FQN, classDecl.getType());
                     }
 
                     private boolean isPrePostEnabled(Expression arg) {

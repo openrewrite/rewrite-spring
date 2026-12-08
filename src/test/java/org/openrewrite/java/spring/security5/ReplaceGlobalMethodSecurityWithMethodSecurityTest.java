@@ -15,12 +15,15 @@
  */
 package org.openrewrite.java.spring.security5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+import org.openrewrite.test.TypeValidation;
 
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.xml.Assertions.xml;
@@ -222,5 +225,70 @@ class ReplaceGlobalMethodSecurityWithMethodSecurityTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/1194")
+        @Test
+        void keepAnnotationOnGlobalMethodSecurityConfigurationSubclass() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+                  import org.springframework.security.config.annotation.method.configuration.GlobalMethodSecurityConfiguration;
+
+                  @EnableGlobalMethodSecurity(prePostEnabled = true)
+                  class MethodSecurityConfig extends GlobalMethodSecurityConfiguration {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/1194")
+        @Test
+        void keepAnnotationOnIndirectGlobalMethodSecurityConfigurationSubclass() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.security.config.annotation.method.configuration.GlobalMethodSecurityConfiguration;
+
+                  abstract class BaseMethodSecurityConfig extends GlobalMethodSecurityConfiguration {
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+
+                  @EnableGlobalMethodSecurity(securedEnabled = true)
+                  class MethodSecurityConfig extends BaseMethodSecurityConfig {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepAnnotationWhenSuperclassIsUnresolved() {
+            rewriteRun(
+              spec -> spec.typeValidationOptions(TypeValidation.none()),
+              //language=java
+              java(
+                """
+                  import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+
+                  @EnableGlobalMethodSecurity(securedEnabled = true)
+                  class MethodSecurityConfig extends com.example.UnresolvedBaseConfig {
+                  }
+                  """
+              )
+            );
+        }
     }
 }
