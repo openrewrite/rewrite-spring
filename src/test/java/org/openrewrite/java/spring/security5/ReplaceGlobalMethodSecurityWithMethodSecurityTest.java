@@ -15,9 +15,11 @@
  */
 package org.openrewrite.java.spring.security5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -222,5 +224,36 @@ class ReplaceGlobalMethodSecurityWithMethodSecurityTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/1194")
+        @Test
+        void keepAnnotationOnGlobalMethodSecurityConfigurationSubclass() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                "spring-security-config-5.8",
+                "spring-security-core-6")),
+              //language=java
+              java(
+                """
+                  import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
+                  import org.springframework.security.access.expression.method.MethodSecurityExpressionHandler;
+                  import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+                  import org.springframework.security.config.annotation.method.configuration.GlobalMethodSecurityConfiguration;
+
+                  @EnableGlobalMethodSecurity(prePostEnabled = true)
+                  class MethodSecurityConfig extends GlobalMethodSecurityConfiguration {
+                      @Override
+                      protected MethodSecurityExpressionHandler createExpressionHandler() {
+                          return new DefaultMethodSecurityExpressionHandler();
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }
