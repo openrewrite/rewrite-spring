@@ -29,6 +29,7 @@ import org.openrewrite.java.RemoveMethodInvocationsVisitor;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.List;
@@ -61,8 +62,7 @@ public class ReplaceGlobalMethodSecurityWithMethodSecurity extends Recipe {
                         if (!ENABLE_GLOBAL_METHOD_SECURITY_MATCHER.matches(annotation)) {
                             return annotation;
                         }
-                        J.ClassDeclaration classDecl = getCursor().firstEnclosing(J.ClassDeclaration.class);
-                        if (classDecl != null && TypeUtils.isAssignableTo(GLOBAL_METHOD_SECURITY_CONFIGURATION_FQN, classDecl.getType())) {
+                        if (mayExtendGlobalMethodSecurityConfiguration(getCursor().firstEnclosingOrThrow(J.ClassDeclaration.class))) {
                             return annotation;
                         }
 
@@ -87,6 +87,11 @@ public class ReplaceGlobalMethodSecurityWithMethodSecurity extends Recipe {
                             newArgs = ListUtils.filter(oldArgs, arg -> !isPrePostEnabledTrue(arg));
                         }
                         return autoFormat(replacementAnnotation.withArguments(newArgs), ctx);
+                    }
+
+                    private boolean mayExtendGlobalMethodSecurityConfiguration(J.ClassDeclaration classDecl) {
+                        return classDecl.getExtends() != null && classDecl.getExtends().getType() instanceof JavaType.Unknown ||
+                               TypeUtils.isAssignableTo(GLOBAL_METHOD_SECURITY_CONFIGURATION_FQN, classDecl.getType());
                     }
 
                     private boolean isPrePostEnabled(Expression arg) {

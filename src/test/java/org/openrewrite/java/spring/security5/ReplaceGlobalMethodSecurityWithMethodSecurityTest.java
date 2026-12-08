@@ -23,6 +23,7 @@ import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+import org.openrewrite.test.TypeValidation;
 
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.xml.Assertions.xml;
@@ -276,6 +277,23 @@ class ReplaceGlobalMethodSecurityWithMethodSecurityTest implements RewriteTest {
 
                   @EnableGlobalMethodSecurity(securedEnabled = true)
                   class MethodSecurityConfig extends BaseMethodSecurityConfig {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepAnnotationWhenSuperclassIsUnresolved() {
+            rewriteRun(
+              spec -> spec.typeValidationOptions(TypeValidation.none()),
+              //language=java
+              java(
+                """
+                  import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+
+                  @EnableGlobalMethodSecurity(securedEnabled = true)
+                  class MethodSecurityConfig extends com.example.UnresolvedBaseConfig {
                   }
                   """
               )
