@@ -186,6 +186,39 @@ class UseNewSecurityMatchersTest implements RewriteTest {
     }
 
     @Test
+    void migrateRequestMatcher() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+                      http.requestMatcher(new AntPathRequestMatcher("/actuator/**")).authorizeRequests().anyRequest().authenticated();
+                      return http.build();
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+                      http.securityMatcher(new AntPathRequestMatcher("/actuator/**")).authorizeRequests().anyRequest().authenticated();
+                      return http.build();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void togetherWithRequestMatchers() {
         //language=java
         rewriteRun(
