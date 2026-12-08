@@ -189,6 +189,9 @@ class UseNewSecurityMatchersTest implements RewriteTest {
     void migrateRequestMatcher() {
         //language=java
         rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+            "spring-security-web-5.8.+",
+            "spring-security-config-5.8.+")),
           java(
             """
               import org.springframework.security.config.annotation.web.builders.HttpSecurity;
