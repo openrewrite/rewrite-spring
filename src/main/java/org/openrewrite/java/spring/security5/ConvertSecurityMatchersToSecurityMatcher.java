@@ -31,8 +31,8 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
-import static java.util.Collections.nCopies;
 import static java.util.Collections.singletonList;
+import static java.util.stream.Collectors.joining;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -80,7 +80,7 @@ public class ConvertSecurityMatchersToSecurityMatcher extends Recipe {
                             }
                             mi = withRequestMatcher;
                         } else if (requestMatchers) {
-                            if (mi.getArguments().size() > 1) {
+                            if (mi.getArguments().size() > 1 || mi.getArguments().get(0).getType() instanceof JavaType.Array) {
                                 // `securityMatcher` takes a single `RequestMatcher`
                                 mi = orRequestMatcher(mi, ctx);
                             }
@@ -131,7 +131,9 @@ public class ConvertSecurityMatchersToSecurityMatcher extends Recipe {
 
             private J.MethodInvocation orRequestMatcher(J.MethodInvocation requestMatchers, ExecutionContext ctx) {
                 maybeAddImport(OR_REQUEST_MATCHER);
-                String placeholders = String.join(", ", nCopies(requestMatchers.getArguments().size(), "#{any(" + REQUEST_MATCHER + ")}"));
+                String placeholders = requestMatchers.getArguments().stream()
+                        .map(arg -> arg.getType() instanceof JavaType.Array ? "#{anyArray(" + REQUEST_MATCHER + ")}" : "#{any(" + REQUEST_MATCHER + ")}")
+                        .collect(joining(", "));
                 return JavaTemplate.builder("new OrRequestMatcher(" + placeholders + ")")
                         .imports(OR_REQUEST_MATCHER)
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-security-web-5.8"))
