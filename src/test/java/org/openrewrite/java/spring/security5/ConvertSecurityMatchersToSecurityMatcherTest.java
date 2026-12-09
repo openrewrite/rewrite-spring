@@ -451,6 +451,27 @@ class ConvertSecurityMatchersToSecurityMatcherTest implements RewriteTest {
     }
 
     @Test
+    void noChangeWhenMatchersAreChained() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.RequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher endpoints) throws Exception {
+                      http.requestMatchers().antMatchers("/oauth/**").requestMatchers(endpoints);
+                      return http.build();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void noChangeWhenRequestMatchersHasLambdaArg() {
         //language=java
         rewriteRun(

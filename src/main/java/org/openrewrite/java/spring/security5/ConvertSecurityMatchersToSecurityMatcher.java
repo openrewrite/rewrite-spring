@@ -68,7 +68,7 @@ public class ConvertSecurityMatchersToSecurityMatcher extends Recipe {
 
                 // Match antMatchers/mvcMatchers/regexMatchers/requestMatchers whose select is requestMatchers() on HttpSecurity
                 if ((ANT_MATCHERS.matches(mi) || MVC_MATCHERS.matches(mi) || REGEX_MATCHERS.matches(mi) || REQUEST_MATCHER_MATCHERS.matches(mi)) &&
-                        mi.getSelect() instanceof J.MethodInvocation) {
+                        mi.getSelect() instanceof J.MethodInvocation && !isFollowedByAnotherMatcher(method)) {
                     J.MethodInvocation selectMi = (J.MethodInvocation) mi.getSelect();
                     if (REQUEST_MATCHERS.matches(selectMi) && selectMi.getSelect() != null) {
                         boolean regex = REGEX_MATCHERS.matches(mi);
@@ -127,6 +127,14 @@ public class ConvertSecurityMatchersToSecurityMatcher extends Recipe {
                 }
 
                 return mi;
+            }
+
+            // `securityMatcher` returns `HttpSecurity`, so only `.and()` may follow the converted call
+            private boolean isFollowedByAnotherMatcher(J.MethodInvocation method) {
+                Object parent = getCursor().getParentTreeCursor().getValue();
+                return parent instanceof J.MethodInvocation &&
+                        ((J.MethodInvocation) parent).getSelect() == method &&
+                        !"and".equals(((J.MethodInvocation) parent).getSimpleName());
             }
 
             private J.MethodInvocation orRequestMatcher(J.MethodInvocation requestMatchers, ExecutionContext ctx) {
