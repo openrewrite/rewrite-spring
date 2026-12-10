@@ -1113,14 +1113,13 @@ class RenameBeanTest implements RewriteTest {
                 }
                 """
             );
-            List<RenameBean> found = new ArrayList<>();
-            new JavaIsoVisitor<Integer>() {
+            List<RenameBean> found = new JavaIsoVisitor<List<RenameBean>>() {
                 @Override
-                public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, Integer p) {
+                public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, List<RenameBean> found) {
                     found.add(RenameBean.fromDeclaration(getCursor(), "bar"));
                     return method;
                 }
-            }.visit(cu, 0);
+            }.reduce(cu, new ArrayList<>());
             assertThat(found).containsExactly(new RenameBean("sample.MyType", "foo", "bar"));
         }
 
@@ -1138,14 +1137,13 @@ class RenameBeanTest implements RewriteTest {
                 }
                 """
             );
-            List<RenameBean> found = new ArrayList<>();
-            new JavaIsoVisitor<Integer>() {
+            List<RenameBean> found = new JavaIsoVisitor<List<RenameBean>>() {
                 @Override
-                public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, Integer p) {
+                public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, List<RenameBean> found) {
                     found.add(RenameBean.fromDeclaration(getCursor(), "bar"));
                     return classDecl;
                 }
-            }.visit(cu, 0);
+            }.reduce(cu, new ArrayList<>());
             assertThat(found).containsExactly(new RenameBean("sample.MyComponent", "myComponent", "bar"));
         }
 
@@ -1158,7 +1156,7 @@ class RenameBeanTest implements RewriteTest {
                   class MyType {}
                   """
               )
-              .classpathFromResources(new InMemoryExecutionContext(), "spring-context-6.2", "spring-beans-6.+")
+              .classpathFromResources(new InMemoryExecutionContext(), "spring-context-6.2")
               .build()
               .parse(new InMemoryExecutionContext(), source)
               .findFirst()
