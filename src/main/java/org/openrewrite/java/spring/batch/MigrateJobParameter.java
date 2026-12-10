@@ -31,7 +31,6 @@ import org.openrewrite.java.tree.*;
 import org.openrewrite.marker.Markers;
 
 import java.util.Arrays;
-import java.util.regex.Pattern;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
@@ -58,18 +57,18 @@ public class MigrateJobParameter extends Recipe {
                 new JavaIsoVisitor<ExecutionContext>() {
 
                     private boolean defineMapTypeWithJobParameter(@Nullable JavaType type) {
-                        if (type != null && type.isAssignableFrom(Pattern.compile("java.util.Map")) &&
+                        if (type != null && TypeUtils.isAssignableTo("java.util.Map", type) &&
                                 type instanceof JavaType.Parameterized) {
-                            return ((JavaType.Parameterized) type).getTypeParameters().get(1).isAssignableFrom(Pattern.compile(JOBPARAMETER)) &&
+                            return TypeUtils.isAssignableTo(JOBPARAMETER, ((JavaType.Parameterized) type).getTypeParameters().get(1)) &&
                                     !(((JavaType.Parameterized) type).getTypeParameters().get(1) instanceof JavaType.Parameterized);
                         }
                         return false;
                     }
 
                     private boolean defineMapEntryTypeWithJobParameter(@Nullable JavaType type) {
-                        if (type != null && type.isAssignableFrom(Pattern.compile("java.util.Map.Entry")) &&
+                        if (type != null && TypeUtils.isAssignableTo("java.util.Map.Entry", type) &&
                                 type instanceof JavaType.Parameterized) {
-                            return ((JavaType.Parameterized) type).getTypeParameters().get(1).isAssignableFrom(Pattern.compile(JOBPARAMETER)) &&
+                            return TypeUtils.isAssignableTo(JOBPARAMETER, ((JavaType.Parameterized) type).getTypeParameters().get(1)) &&
                                     !(((JavaType.Parameterized) type).getTypeParameters().get(1) instanceof JavaType.Parameterized);
                         }
                         return false;
@@ -79,7 +78,7 @@ public class MigrateJobParameter extends Recipe {
                     public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                         method = super.visitMethodInvocation(method, ctx);
                         if (method.getType() != null &&
-                                method.getType().isAssignableFrom(Pattern.compile("java.util.Map")) &&
+                                TypeUtils.isAssignableTo("java.util.Map", method.getType()) &&
                                 "of".equals(method.getName().getSimpleName()) && method.getArguments().size() % 2 == 0) {
                             return method.withTypeParameters(null);
                         }
@@ -140,13 +139,24 @@ public class MigrateJobParameter extends Recipe {
                         return null;
                     }
 
+                    private String[] templateImports(@Nullable JavaType javaType) {
+                        if (javaType instanceof JavaType.Class) {
+                            JavaType.FullyQualified topLevel = (JavaType.Class) javaType;
+                            while (topLevel.getOwningClass() != null) {
+                                topLevel = topLevel.getOwningClass();
+                            }
+                            return new String[]{"org.springframework.batch.core.JobParameter", topLevel.getFullyQualifiedName()};
+                        }
+                        return new String[]{"org.springframework.batch.core.JobParameter"};
+                    }
+
                     @Override
                     public J.NewClass visitNewClass(J.NewClass newClass, ExecutionContext ctx) {
                         J.NewClass nc = super.visitNewClass(newClass, ctx);
                         if (nc.getClazz() != null &&
                                 nc.getClazz().getType() != null &&
-                                nc.getClazz().getType().isAssignableFrom(Pattern.compile("org.springframework.batch.core.JobParameter"))) {
-                            if (newClass.getArguments().stream().filter(expression -> expression.getType() != null).anyMatch(expression -> expression.getType().isAssignableFrom(Pattern.compile("java.lang.Class")))) {
+                                TypeUtils.isAssignableTo(JOBPARAMETER, nc.getClazz().getType())) {
+                            if (newClass.getArguments().stream().filter(expression -> expression.getType() != null).anyMatch(expression -> TypeUtils.isAssignableTo("java.lang.Class", expression.getType()))) {
                                 return newClass;
                             }
                             JavaType javaType = nc.getArguments().get(0).getType();
@@ -154,10 +164,14 @@ public class MigrateJobParameter extends Recipe {
                             if (typeString == null) {
                                 return nc;
                             }
+                            String[] imports = templateImports(javaType);
+                            for (String fqn : imports) {
+                                maybeAddImport(fqn);
+                            }
 
                             if (nc.getArguments().size() > 1) {
                                 return JavaTemplate.builder("new JobParameter<>(#{any()}, #{}.class, #{any()})")
-                                        .imports("org.springframework.batch.core.JobParameter")
+                                        .imports(imports)
                                         .javaParser(JavaParser.fromJavaVersion()
                                                 .classpathFromResources(ctx, "spring-batch-core-5.1.+", "spring-batch-infrastructure-5.1.+"))
                                         .build()
@@ -167,7 +181,7 @@ public class MigrateJobParameter extends Recipe {
                                                 nc.getArguments().get(1));
                             }
                             return JavaTemplate.builder("new JobParameter<>(#{any()}, #{}.class)")
-                                    .imports("org.springframework.batch.core.JobParameter")
+                                    .imports(imports)
                                     .javaParser(JavaParser.fromJavaVersion()
                                             .classpathFromResources(ctx, "spring-batch-core-5.1.+", "spring-batch-infrastructure-5.1.+"))
                                     .build()
@@ -213,7 +227,7 @@ public class MigrateJobParameter extends Recipe {
         public J.NewClass visitNewClass(J.NewClass newClass, ExecutionContext ctx) {
             J.NewClass nc = super.visitNewClass(newClass, ctx);
             if (nc.getType() != null &&
-                    nc.getType().isAssignableFrom(Pattern.compile("java.util.Map")) &&
+                    TypeUtils.isAssignableTo("java.util.Map", nc.getType()) &&
                     nc.getClazz() instanceof J.ParameterizedType) {
                 // the diamond, which the parser holds as a parameterized type with an empty type argument
                 return nc.withClazz(((J.ParameterizedType) nc.getClazz())

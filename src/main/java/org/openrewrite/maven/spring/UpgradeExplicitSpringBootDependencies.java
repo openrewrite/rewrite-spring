@@ -52,6 +52,11 @@ public class UpgradeExplicitSpringBootDependencies extends ScanningRecipe<Upgrad
             example = "3.0.0-M3")
     String toVersion;
 
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s` to `%s`", fromVersion, toVersion);
+    }
+
     String displayName = "Upgrade Spring dependencies";
 
     String description = "Upgrades dependencies according to the specified version of spring boot. " +
@@ -204,7 +209,7 @@ public class UpgradeExplicitSpringBootDependencies extends ScanningRecipe<Upgrad
                     if (!version.isPresent() || !version.get().getValue().isPresent()) {
                         return;
                     }
-                    doAfterVisit(new org.openrewrite.java.dependencies.UpgradeDependencyVersion(groupId, artifactId, dependencyVersion, null, true, null)
+                    doAfterVisit(new UpgradeDependencyVersion(groupId, artifactId, dependencyVersion, null, true, null)
                             .getVisitor(acc.getUdvAcc()));
                 }
             }

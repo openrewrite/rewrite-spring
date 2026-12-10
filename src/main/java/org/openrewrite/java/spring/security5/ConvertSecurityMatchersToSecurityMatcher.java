@@ -23,13 +23,16 @@ import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
+import org.openrewrite.java.JavaParser;
+import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
-import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
 import static java.util.Collections.singletonList;
+import static java.util.stream.Collectors.joining;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -46,34 +49,41 @@ public class ConvertSecurityMatchersToSecurityMatcher extends Recipe {
     private static final MethodMatcher ANT_MATCHERS = new MethodMatcher(ABSTRACT_REGISTRY + " antMatchers(..)");
     private static final MethodMatcher MVC_MATCHERS = new MethodMatcher(ABSTRACT_REGISTRY + " mvcMatchers(..)", true);
     private static final MethodMatcher REGEX_MATCHERS = new MethodMatcher(ABSTRACT_REGISTRY + " regexMatchers(..)");
+    private static final MethodMatcher REQUEST_MATCHER_MATCHERS = new MethodMatcher(ABSTRACT_REGISTRY + " requestMatchers(" + REQUEST_MATCHER + "[])");
 
     String displayName = "Convert `requestMatchers` chain to `securityMatcher`";
 
-    String description = "Converts `HttpSecurity.requestMatchers().antMatchers(...)` and similar patterns to " +
+    String description = "Converts `HttpSecurity.requestMatchers().antMatchers(...)`, `requestMatchers().requestMatchers(RequestMatcher...)` and similar patterns to " +
             "`HttpSecurity.securityMatcher(...)`. The no-arg `requestMatchers()` method returns a `RequestMatcherConfigurer` " +
             "that is not a configurer in the lambda DSL sense, so it should be replaced with the `securityMatcher()` method " +
             "introduced in Spring Security 5.8.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new UsesType<>(HTTP_SECURITY, true), new JavaIsoVisitor<ExecutionContext>() {
+        return Preconditions.check(Preconditions.or(new UsesMethod<>(ANT_MATCHERS), new UsesMethod<>(MVC_MATCHERS), new UsesMethod<>(REGEX_MATCHERS), new UsesMethod<>(REQUEST_MATCHER_MATCHERS)), new JavaIsoVisitor<ExecutionContext>() {
 
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
 
-                // Match antMatchers/mvcMatchers/regexMatchers whose select is requestMatchers() on HttpSecurity
-                if ((ANT_MATCHERS.matches(mi) || MVC_MATCHERS.matches(mi) || REGEX_MATCHERS.matches(mi)) &&
-                        mi.getSelect() instanceof J.MethodInvocation) {
+                // Match antMatchers/mvcMatchers/regexMatchers/requestMatchers whose select is requestMatchers() on HttpSecurity
+                if ((ANT_MATCHERS.matches(mi) || MVC_MATCHERS.matches(mi) || REGEX_MATCHERS.matches(mi) || REQUEST_MATCHER_MATCHERS.matches(mi)) &&
+                        mi.getSelect() instanceof J.MethodInvocation && !isFollowedByAnotherMatcher(method)) {
                     J.MethodInvocation selectMi = (J.MethodInvocation) mi.getSelect();
                     if (REQUEST_MATCHERS.matches(selectMi) && selectMi.getSelect() != null) {
                         boolean regex = REGEX_MATCHERS.matches(mi);
+                        boolean requestMatchers = REQUEST_MATCHER_MATCHERS.matches(mi);
                         if (regex) {
                             J.MethodInvocation withRequestMatcher = regexToRequestMatcher(mi, ctx);
                             if (withRequestMatcher == null) {
                                 return mi;
                             }
                             mi = withRequestMatcher;
+                        } else if (requestMatchers) {
+                            if (mi.getArguments().size() > 1 || mi.getArguments().get(0).getType() instanceof JavaType.Array) {
+                                // `securityMatcher` takes a single `RequestMatcher`
+                                mi = orRequestMatcher(mi, ctx);
+                            }
                         } else if (TypeUtils.isOfClassType(mi.getArguments().get(0).getType(), HTTP_METHOD)) {
                             // `HttpSecurity` has no `securityMatcher(HttpMethod, String...)` overload
                             return mi;
@@ -89,7 +99,7 @@ public class ConvertSecurityMatchersToSecurityMatcher extends Recipe {
                                         .withName("securityMatcher")
                                         .withDeclaringType(httpSecurityType)
                                         .withReturnType(httpSecurityType);
-                                if (regex) {
+                                if (regex || requestMatchers) {
                                     newMethodType = newMethodType
                                             .withParameterNames(singletonList("requestMatcher"))
                                             .withParameterTypes(singletonList(JavaType.ShallowClass.build(REQUEST_MATCHER)));
@@ -117,6 +127,26 @@ public class ConvertSecurityMatchersToSecurityMatcher extends Recipe {
                 }
 
                 return mi;
+            }
+
+            // `securityMatcher` returns `HttpSecurity`, so only `.and()` may follow the converted call
+            private boolean isFollowedByAnotherMatcher(J.MethodInvocation method) {
+                Object parent = getCursor().getParentTreeCursor().getValue();
+                return parent instanceof J.MethodInvocation &&
+                        ((J.MethodInvocation) parent).getSelect() == method &&
+                        !"and".equals(((J.MethodInvocation) parent).getSimpleName());
+            }
+
+            private J.MethodInvocation orRequestMatcher(J.MethodInvocation requestMatchers, ExecutionContext ctx) {
+                maybeAddImport(OR_REQUEST_MATCHER);
+                String placeholders = requestMatchers.getArguments().stream()
+                        .map(arg -> arg.getType() instanceof JavaType.Array ? "#{anyArray(" + REQUEST_MATCHER + ")}" : "#{any(" + REQUEST_MATCHER + ")}")
+                        .collect(joining(", "));
+                return JavaTemplate.builder("new OrRequestMatcher(" + placeholders + ")")
+                        .imports(OR_REQUEST_MATCHER)
+                        .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-security-web-5.8"))
+                        .build()
+                        .apply(getCursor(), requestMatchers.getCoordinates().replaceArguments(), requestMatchers.getArguments().toArray());
             }
 
             private J.@Nullable MethodInvocation regexToRequestMatcher(J.MethodInvocation regexMatchers, ExecutionContext ctx) {

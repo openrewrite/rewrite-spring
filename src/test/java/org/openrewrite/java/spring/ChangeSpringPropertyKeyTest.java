@@ -24,6 +24,7 @@ import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RewriteTest;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.openrewrite.java.Assertions.*;
 import static org.openrewrite.kotlin.Assertions.kotlin;
@@ -420,6 +421,33 @@ class ChangeSpringPropertyKeyTest implements RewriteTest {
         );
     }
 
+    @Issue("https://github.com/openrewrite/rewrite-spring/issues/1280")
+    @Test
+    void cassandraSslVerifyHostnameNotMangled() {
+        rewriteRun(
+          spec -> spec.recipeFromResource("/META-INF/rewrite/spring-boot-31-properties.yml", "org.openrewrite.java.spring.boot3.SpringBootProperties_3_1"),
+          mavenProject("project",
+            srcMainResources(
+              //language=properties
+              properties(
+                """
+                  spring.cassandra.ssl.verify-hostname=false
+                  """
+              ),
+              //language=yaml
+              yaml(
+                """
+                  spring:
+                    cassandra:
+                      ssl:
+                        verify-hostname: false
+                  """
+              )
+            )
+          )
+        );
+    }
+
     @Issue("https://github.com/openrewrite/rewrite-spring/issues/1027")
     @Test
     void redisSslBooleanStillRenamed() {
@@ -770,6 +798,30 @@ class ChangeSpringPropertyKeyTest implements RewriteTest {
                   private val useSSl: Boolean = false
               }
               """
+          )
+        );
+    }
+
+    @Test
+    void withOptionsAfterVisitorWasBuilt() {
+        var original = new ChangeSpringPropertyKey("server.servlet-path", "server.servlet.path", null);
+        original.getVisitor(new SpringConfigFiles());
+        rewriteRun(
+          spec -> spec.recipe(original.withOptions(Map.of("oldPropertyKey", "server.context-path", "newPropertyKey", "server.servlet.context-path"))),
+          mavenProject("project",
+            srcMainResources(
+              properties(
+                """
+                  server.context-path=/ctx
+                  server.servlet-path=/tmp/my-server-path
+                  """,
+                """
+                  server.servlet.context-path=/ctx
+                  server.servlet-path=/tmp/my-server-path
+                  """,
+                spec -> spec.path("application.properties")
+              )
+            )
           )
         );
     }

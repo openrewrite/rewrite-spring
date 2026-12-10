@@ -112,7 +112,7 @@ class SuccessFailureCallbackToBiConsumerVisitor extends JavaIsoVisitor<Execution
 
         @Override
         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-            if (GET_FAILED_PRODUCER_RECORD.matches(method) && Objects.equals(method.getSelect().printTrimmed(), name.printTrimmed())) {
+            if (GET_FAILED_PRODUCER_RECORD.matches(method) && Objects.equals(method.getSelect().printTrimmed(getCursor()), name.printTrimmed(getCursor()))) {
                 maybeAddImport(FQN_KAFKA_PRODUCER_EXCEPTION);
 
                 return JavaTemplate.builder("((KafkaProducerException)#{any()}).getFailedProducerRecord()")
