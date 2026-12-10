@@ -19,10 +19,16 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.java.tree.J;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 
 class RenameBeanTest implements RewriteTest {
@@ -1083,6 +1089,80 @@ class RenameBeanTest implements RewriteTest {
                   """
               )
             );
+        }
+    }
+
+    @Nested
+    class FromDeclaration {
+        @Test
+        void beanMethodWithExplicitName() {
+            J.CompilationUnit cu = parse(
+              //language=java
+              """
+                package sample;
+
+                import org.springframework.context.annotation.Bean;
+                import org.springframework.context.annotation.Configuration;
+
+                @Configuration
+                class Config {
+                    @Bean("foo")
+                    MyType myType() {
+                        return null;
+                    }
+                }
+                """
+            );
+            List<RenameBean> found = new ArrayList<>();
+            new JavaIsoVisitor<Integer>() {
+                @Override
+                public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, Integer p) {
+                    found.add(RenameBean.fromDeclaration(getCursor(), "bar"));
+                    return method;
+                }
+            }.visit(cu, 0);
+            assertThat(found).containsExactly(new RenameBean("sample.MyType", "foo", "bar"));
+        }
+
+        @Test
+        void componentWithImpliedName() {
+            J.CompilationUnit cu = parse(
+              //language=java
+              """
+                package sample;
+
+                import org.springframework.stereotype.Component;
+
+                @Component
+                class MyComponent {
+                }
+                """
+            );
+            List<RenameBean> found = new ArrayList<>();
+            new JavaIsoVisitor<Integer>() {
+                @Override
+                public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, Integer p) {
+                    found.add(RenameBean.fromDeclaration(getCursor(), "bar"));
+                    return classDecl;
+                }
+            }.visit(cu, 0);
+            assertThat(found).containsExactly(new RenameBean("sample.MyComponent", "myComponent", "bar"));
+        }
+
+        private J.CompilationUnit parse(String source) {
+            return (J.CompilationUnit) JavaParser.fromJavaVersion()
+              .dependsOn(
+                //language=java
+                """
+                  package sample;
+                  class MyType {}
+                  """
+              )
+              .classpathFromResources(new InMemoryExecutionContext(), "spring-context-6.2", "spring-beans-6.+")
+              .build()
+              .parse(new InMemoryExecutionContext(), source)
+              .findFirst()
+              .orElseThrow(IllegalStateException::new);
         }
     }
 }
