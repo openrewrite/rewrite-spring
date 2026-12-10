@@ -198,7 +198,7 @@ public class RenameBean extends ScanningRecipe<List<RenameBean.Rename>> {
      * @return a recipe for this methodDeclaration if it declares a bean, or null if it does not declare a bean
      */
     public static @Nullable RenameBean fromDeclaration(J.MethodDeclaration methodDeclaration, String newName, @Nullable String type) {
-        BeanSearchResult beanSearchResult = isBean(methodDeclaration.getAllAnnotations(), BEAN_METHOD_ANNOTATIONS);
+        BeanSearchResult beanSearchResult = isBean(allAnnotations(methodDeclaration), BEAN_METHOD_ANNOTATIONS);
         if (!beanSearchResult.isBean || methodDeclaration.getMethodType() == null) {
             return null;
         }
@@ -224,7 +224,7 @@ public class RenameBean extends ScanningRecipe<List<RenameBean.Rename>> {
      * @return a recipe for this classDeclaration if it declares a bean, or null if it does not declare a bean
      */
     public static @Nullable RenameBean fromDeclaration(J.ClassDeclaration classDeclaration, String newName, @Nullable String type) {
-        BeanSearchResult beanSearchResult = isBean(classDeclaration.getAllAnnotations(), BEAN_TYPE_ANNOTATIONS);
+        BeanSearchResult beanSearchResult = isBean(allAnnotations(classDeclaration), BEAN_TYPE_ANNOTATIONS);
         if (!beanSearchResult.isBean || classDeclaration.getType() == null) {
             return null;
         }
@@ -435,5 +435,9 @@ public class RenameBean extends ScanningRecipe<List<RenameBean.Rename>> {
 
     private boolean isRelevantType(@Nullable JavaType javaType) {
         return this.type == null || TypeUtils.isOfClassType(javaType, this.type);
+    }
+
+    private static List<J.Annotation> allAnnotations(J declaration) {
+        return new AnnotationService().getAllAnnotations(new Cursor(null, declaration));
     }
 }
