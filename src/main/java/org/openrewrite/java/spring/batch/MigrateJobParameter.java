@@ -35,6 +35,7 @@ import org.openrewrite.java.tree.JRightPadded;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.NameTree;
 import org.openrewrite.java.tree.Space;
+import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.marker.Markers;
 
 import java.util.Arrays;
@@ -57,10 +58,10 @@ public class MigrateJobParameter extends Recipe {
     private static final MethodMatcher MAP_OF = new MethodMatcher("java.util.Map of(..)");
 
     private static boolean defineMapTypeWithJobParameter(@Nullable JavaType type) {
-        if (type != null && type.isAssignableFrom(Pattern.compile("java.util.Map")) &&
+        if (type != null && TypeUtils.isAssignableTo("java.util.Map", type) &&
                 type instanceof JavaType.Parameterized &&
                 ((JavaType.Parameterized) type).getTypeParameters().size() == 2) {
-            return ((JavaType.Parameterized) type).getTypeParameters().get(1).isAssignableFrom(Pattern.compile(JOBPARAMETER)) &&
+            return TypeUtils.isAssignableTo(JOBPARAMETER, ((JavaType.Parameterized) type).getTypeParameters().get(1)) &&
                     !(((JavaType.Parameterized) type).getTypeParameters().get(1) instanceof JavaType.Parameterized);
         }
         return false;
@@ -250,12 +251,12 @@ public class MigrateJobParameter extends Recipe {
         public J.NewClass visitNewClass(J.NewClass newClass, ExecutionContext ctx) {
             J.NewClass nc = super.visitNewClass(newClass, ctx);
             if (nc.getClazz() instanceof J.ParameterizedType && defineMapTypeWithJobParameter(nc.getClazz().getType())) {
-                    // the diamond, which the parser holds as a parameterized type with an empty type argument
-                    return nc.withClazz(((J.ParameterizedType) nc.getClazz())
-                            .withTypeParameters(singletonList(new J.Empty(randomId(), Space.EMPTY, Markers.EMPTY))));
-                }
-                return nc;
+                // the diamond, which the parser holds as a parameterized type with an empty type argument
+                return nc.withClazz(((J.ParameterizedType) nc.getClazz())
+                        .withTypeParameters(singletonList(new J.Empty(randomId(), Space.EMPTY, Markers.EMPTY))));
             }
+            return nc;
         }
-
     }
+
+}
