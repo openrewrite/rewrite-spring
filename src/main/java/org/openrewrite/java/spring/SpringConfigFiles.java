@@ -75,7 +75,6 @@ public class SpringConfigFiles {
     private static final AnnotationMatcher TEST_PROPERTY_SOURCE =
             new AnnotationMatcher("@org.springframework.test.context.TestPropertySource");
 
-    private final Set<Path> inSourceSets = new HashSet<>();
     private final Set<Path> builds = new HashSet<>();
     private final Set<Path> springBootBuilds = new HashSet<>();
     private final List<Location> locations = new ArrayList<>();
@@ -116,10 +115,12 @@ public class SpringConfigFiles {
     }
 
     /**
-     * Whether the scan found the YAML or properties file at a source path to be Spring configuration.
+     * Whether the scan found the YAML or properties file at a source path to be Spring configuration. Files in a source
+     * set are not recorded, as every instance of the many property recipes would hold them, so use
+     * {@link #isSpringConfigFile(SourceFile)} for those.
      */
     public boolean isSpringConfigFile(Path sourcePath) {
-        return inSourceSets.contains(sourcePath) || discovered.computeIfAbsent(sourcePath, this::discover);
+        return discovered.computeIfAbsent(sourcePath, this::discover);
     }
 
     private void scan(SourceFile source, ExecutionContext ctx) {
@@ -127,9 +128,6 @@ public class SpringConfigFiles {
         discovered.clear();
         Path path = source.getSourcePath();
         if (source instanceof Yaml.Documents || source instanceof Properties.File) {
-            if (source.getMarkers().findFirst(SourceSet.class).isPresent()) {
-                inSourceSets.add(path);
-            }
             if (source instanceof Yaml.Documents) {
                 scanYaml((Yaml.Documents) source, ctx);
             } else {

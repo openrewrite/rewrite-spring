@@ -48,6 +48,11 @@ public class ReplaceSupportClassWithItsInterface extends Recipe {
     String fullyQualifiedInterfaceName;
 
     @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s` with `%s`", fullyQualifiedClassName, fullyQualifiedInterfaceName);
+    }
+
+    @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
 
         return Preconditions.check(new UsesType<>(fullyQualifiedClassName, false), new JavaIsoVisitor<ExecutionContext>() {

@@ -38,7 +38,6 @@ import org.openrewrite.java.tree.Space;
 import org.openrewrite.marker.Markers;
 
 import java.util.Arrays;
-import java.util.regex.Pattern;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
@@ -60,7 +59,7 @@ public class MigrateJobParameter extends Recipe {
     private static boolean defineMapTypeWithJobParameter(@Nullable JavaType type) {
         if (type != null && type.isAssignableFrom(Pattern.compile("java.util.Map")) &&
                 type instanceof JavaType.Parameterized &&
-                ((JavaType.Parameterized)type).getTypeParameters().size() == 2) {
+                ((JavaType.Parameterized) type).getTypeParameters().size() == 2) {
             return ((JavaType.Parameterized) type).getTypeParameters().get(1).isAssignableFrom(Pattern.compile(JOBPARAMETER)) &&
                     !(((JavaType.Parameterized) type).getTypeParameters().get(1) instanceof JavaType.Parameterized);
         }
@@ -77,10 +76,19 @@ public class MigrateJobParameter extends Recipe {
                 ),
                 new JavaIsoVisitor<ExecutionContext>() {
 
-                    private boolean defineMapEntryTypeWithJobParameter(@Nullable JavaType type) {
-                        if (type != null && type.isAssignableFrom(Pattern.compile("java.util.Map.Entry")) &&
+                    private boolean defineMapTypeWithJobParameter(@Nullable JavaType type) {
+                        if (type != null && TypeUtils.isAssignableTo("java.util.Map", type) &&
                                 type instanceof JavaType.Parameterized) {
-                            return ((JavaType.Parameterized) type).getTypeParameters().get(1).isAssignableFrom(Pattern.compile(JOBPARAMETER)) &&
+                            return TypeUtils.isAssignableTo(JOBPARAMETER, ((JavaType.Parameterized) type).getTypeParameters().get(1)) &&
+                                    !(((JavaType.Parameterized) type).getTypeParameters().get(1) instanceof JavaType.Parameterized);
+                        }
+                        return false;
+                    }
+
+                    private boolean defineMapEntryTypeWithJobParameter(@Nullable JavaType type) {
+                        if (type != null && TypeUtils.isAssignableTo("java.util.Map.Entry", type) &&
+                                type instanceof JavaType.Parameterized) {
+                            return TypeUtils.isAssignableTo(JOBPARAMETER, ((JavaType.Parameterized) type).getTypeParameters().get(1)) &&
                                     !(((JavaType.Parameterized) type).getTypeParameters().get(1) instanceof JavaType.Parameterized);
                         }
                         return false;
@@ -170,9 +178,9 @@ public class MigrateJobParameter extends Recipe {
                         J.NewClass nc = super.visitNewClass(newClass, ctx);
                         if (nc.getClazz() != null &&
                                 nc.getClazz().getType() != null &&
-                                nc.getClazz().getType().isAssignableFrom(Pattern.compile("org.springframework.batch.core.JobParameter"))) {
-                            if (nc.getArguments().stream().filter(expression -> expression.getType() != null).anyMatch(expression -> expression.getType().isAssignableFrom(Pattern.compile("java.lang.Class")))) {
-                                return nc;
+                                TypeUtils.isAssignableTo(JOBPARAMETER, nc.getClazz().getType())) {
+                            if (newClass.getArguments().stream().filter(expression -> expression.getType() != null).anyMatch(expression -> TypeUtils.isAssignableTo("java.lang.Class", expression.getType()))) {
+                                return newClass;
                             }
                             JavaType javaType = nc.getArguments().get(0).getType();
                             String typeString = typeString(javaType);
@@ -242,12 +250,12 @@ public class MigrateJobParameter extends Recipe {
         public J.NewClass visitNewClass(J.NewClass newClass, ExecutionContext ctx) {
             J.NewClass nc = super.visitNewClass(newClass, ctx);
             if (nc.getClazz() instanceof J.ParameterizedType && defineMapTypeWithJobParameter(nc.getClazz().getType())) {
-                // the diamond, which the parser holds as a parameterized type with an empty type argument
-                return nc.withClazz(((J.ParameterizedType) nc.getClazz())
-                        .withTypeParameters(singletonList(new J.Empty(randomId(), Space.EMPTY, Markers.EMPTY))));
+                    // the diamond, which the parser holds as a parameterized type with an empty type argument
+                    return nc.withClazz(((J.ParameterizedType) nc.getClazz())
+                            .withTypeParameters(singletonList(new J.Empty(randomId(), Space.EMPTY, Markers.EMPTY))));
+                }
+                return nc;
             }
-            return nc;
         }
-    }
 
-}
+    }

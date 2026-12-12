@@ -897,7 +897,7 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
     }
 
     @Nested
-    class NoChanges {
+    class NoChange {
 
         @Test
         void backOffPolicyHasNoEquivalent() {

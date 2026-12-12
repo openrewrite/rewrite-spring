@@ -50,6 +50,11 @@ public class CommentOutSpringPropertyKey extends ScanningRecipe<SpringConfigFile
     Boolean commentOutProperty;
 
     @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s`", propertyKey);
+    }
+
+    @Override
     public SpringConfigFiles getInitialValue(ExecutionContext ctx) {
         return new SpringConfigFiles();
     }

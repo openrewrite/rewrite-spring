@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
+import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.text.PlainText;
 import org.openrewrite.text.PlainTextParser;
@@ -132,14 +133,14 @@ public class UpdateApiManifest extends ScanningRecipe<UpdateApiManifest.ApiManif
     private class SpringHttpEndpointCollector extends JavaIsoVisitor<List<String>> {
         @Override
         public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, List<String> apis) {
-            method.getAllAnnotations().stream()
+            service(AnnotationService.class).getAllAnnotations(getCursor()).stream()
                     .filter(this::hasRequestMapping)
                     .findAny()
                     .ifPresent(mapping -> {
                         String path =
                                 getCursor().getPathAsStream()
                                         .filter(J.ClassDeclaration.class::isInstance)
-                                        .map(classDecl -> ((J.ClassDeclaration) classDecl).getAllAnnotations().stream()
+                                        .map(classDecl -> service(AnnotationService.class).getAllAnnotations(new Cursor(getCursor(), classDecl)).stream()
                                                 .filter(this::hasRequestMapping)
                                                 .findAny()
                                                 .map(UpdateApiManifest.this::getPath)

@@ -19,9 +19,14 @@ import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
-import org.openrewrite.properties.DeleteProperty;
 import org.openrewrite.properties.tree.Properties;
 import org.openrewrite.yaml.tree.Yaml;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static java.util.Arrays.asList;
+import static java.util.Collections.singletonList;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -32,9 +37,15 @@ public class DeleteSpringProperty extends ScanningRecipe<SpringConfigFiles> {
             example = "management.endpoint.configprops.*")
     String propertyKey;
 
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s`", propertyKey);
+    }
+
     String displayName = "Delete a Spring configuration property";
 
-    String description = "Delete a spring configuration property from any configuration file that contains a matching key.";
+    String description = "Delete a spring configuration property from any configuration file that contains a matching key. " +
+            "Nested keys under a property key without a glob are deleted too.";
 
     @Override
     public SpringConfigFiles getInitialValue(ExecutionContext ctx) {
@@ -48,15 +59,31 @@ public class DeleteSpringProperty extends ScanningRecipe<SpringConfigFiles> {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(SpringConfigFiles acc) {
+        boolean containsGlob = propertyKey.indexOf('*') >= 0 || propertyKey.indexOf('?') >= 0;
+        List<String> keyPatterns = containsGlob ?
+                singletonList(propertyKey) :
+                asList(
+                    propertyKey,
+                    propertyKey + ".*",
+                    propertyKey + "[*]*");
+        List<org.openrewrite.yaml.DeleteProperty> yamlDeletes = new ArrayList<>(keyPatterns.size());
+        List<org.openrewrite.properties.DeleteProperty> propertiesDeletes = new ArrayList<>(keyPatterns.size());
+        for (String keyPattern : keyPatterns) {
+            yamlDeletes.add(new org.openrewrite.yaml.DeleteProperty(keyPattern, false, true, null));
+            propertiesDeletes.add(new org.openrewrite.properties.DeleteProperty(keyPattern, true));
+        }
+
         return Preconditions.check(new IsPossibleSpringConfigFile(acc), new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public @Nullable Tree visit(@Nullable Tree t, ExecutionContext ctx) {
                 if (t instanceof Yaml.Documents) {
-                    t = new org.openrewrite.yaml.DeleteProperty(propertyKey, false, true, null)
-                            .getVisitor().visitNonNull(t, ctx);
+                    for (org.openrewrite.yaml.DeleteProperty delete : yamlDeletes) {
+                        t = delete.getVisitor().visitNonNull(t, ctx);
+                    }
                 } else if (t instanceof Properties.File) {
-                    t = new DeleteProperty(propertyKey, true)
-                            .getVisitor().visitNonNull(t, ctx);
+                    for (org.openrewrite.properties.DeleteProperty delete : propertiesDeletes) {
+                        t = delete.getVisitor().visitNonNull(t, ctx);
+                    }
                 }
                 return t;
             }

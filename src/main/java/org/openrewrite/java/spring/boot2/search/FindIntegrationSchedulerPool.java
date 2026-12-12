@@ -22,6 +22,7 @@ import org.openrewrite.*;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.marker.JavaProject;
+import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
@@ -235,7 +236,7 @@ public class FindIntegrationSchedulerPool extends ScanningRecipe<FindIntegration
                     JavaIsoVisitor<ExecutionContext> commentVisitor = new JavaIsoVisitor<ExecutionContext>() {
                         @Override
                         public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
-                            if (classDecl.getAllAnnotations().stream().anyMatch(SPRING_BOOT_APPLICATION_MATCHER::matches)) {
+                            if (service(AnnotationService.class).getAllAnnotations(getCursor()).stream().anyMatch(SPRING_BOOT_APPLICATION_MATCHER::matches)) {
                                 return Comments.of(getCursor()).comment(GENERAL_MIGRATION_MESSAGE, Comments.Placement.BEFORE, "\n" + classDecl.getPrefix().getIndent());
                             }
                             return super.visitClassDeclaration(classDecl, ctx);

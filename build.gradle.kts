@@ -199,6 +199,7 @@ recipeDependencies {
     testParserClasspath("org.springframework:spring-web:6.0.+")
     testParserClasspath("org.springframework:spring-web:6.1.8")
     testParserClasspath("org.springframework:spring-webflux:6.1.16")
+    testParserClasspath("org.springframework:spring-webmvc:5.2.+")
 }
 
 val rewriteVersion = rewriteRecipe.rewriteVersion.get()

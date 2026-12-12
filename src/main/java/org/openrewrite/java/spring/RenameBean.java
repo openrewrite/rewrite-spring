@@ -31,6 +31,7 @@ import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
@@ -60,6 +61,11 @@ public class RenameBean extends ScanningRecipe<List<RenameBean.Rename>> {
             description = "The new name to give the matching bean.",
             example = "barBean")
     String newName;
+
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s` to `%s`", oldName, newName);
+    }
 
     private static final String FQN_QUALIFIER = "org.springframework.beans.factory.annotation.Qualifier";
 
@@ -177,10 +183,48 @@ public class RenameBean extends ScanningRecipe<List<RenameBean.Rename>> {
     }
 
     /**
+     * @param declaration a cursor to a class or method declaration, which may or may not declare a bean
+     * @param newName     for the potential bean
+     * @return a recipe for this declaration if it declares a bean, or null if it does not declare a bean
+     */
+    public static @Nullable RenameBean fromDeclaration(Cursor declaration, String newName) {
+        Object value = declaration.getValue();
+        if (value instanceof J.MethodDeclaration) {
+            JavaType.Method methodType = ((J.MethodDeclaration) value).getMethodType();
+            return methodType == null ? null : fromDeclaration(declaration, newName, methodType.getReturnType().toString());
+        }
+        if (value instanceof J.ClassDeclaration) {
+            JavaType.FullyQualified classType = ((J.ClassDeclaration) value).getType();
+            return classType == null ? null : fromDeclaration(declaration, newName, classType.toString());
+        }
+        return null;
+    }
+
+    /**
+     * @param declaration a cursor to a class or method declaration, which may or may not declare a bean
+     * @param newName     for the potential bean
+     * @param type        to override the type field on the returned RenameBean instance
+     * @return a recipe for this declaration if it declares a bean, or null if it does not declare a bean
+     */
+    public static @Nullable RenameBean fromDeclaration(Cursor declaration, String newName, @Nullable String type) {
+        Object value = declaration.getValue();
+        if (!(value instanceof J.MethodDeclaration) && !(value instanceof J.ClassDeclaration)) {
+            return null;
+        }
+        List<J.Annotation> annotations = declaration.firstEnclosingOrThrow(JavaSourceFile.class)
+                .service(AnnotationService.class).getAllAnnotations(declaration);
+        return value instanceof J.MethodDeclaration ?
+                fromMethod((J.MethodDeclaration) value, annotations, newName, type) :
+                fromClass((J.ClassDeclaration) value, annotations, newName, type);
+    }
+
+    /**
      * @param methodDeclaration, which may or may not declare a bean
      * @param newName,           for the potential bean
      * @return a recipe for this methodDeclaration if it declares a bean, or null if it does not declare a bean
+     * @deprecated Use {@link #fromDeclaration(Cursor, String)}, which reads the annotations through {@link AnnotationService}.
      */
+    @Deprecated
     public static @Nullable RenameBean fromDeclaration(J.MethodDeclaration methodDeclaration, String newName) {
         return methodDeclaration.getMethodType() == null ? null :
                 fromDeclaration(methodDeclaration, newName, methodDeclaration.getMethodType().getReturnType().toString());
@@ -191,9 +235,15 @@ public class RenameBean extends ScanningRecipe<List<RenameBean.Rename>> {
      * @param newName,           for the potential bean
      * @param type,              to override the type field on the returned RenameBean instance
      * @return a recipe for this methodDeclaration if it declares a bean, or null if it does not declare a bean
+     * @deprecated Use {@link #fromDeclaration(Cursor, String, String)}, which reads the annotations through {@link AnnotationService}.
      */
+    @Deprecated
     public static @Nullable RenameBean fromDeclaration(J.MethodDeclaration methodDeclaration, String newName, @Nullable String type) {
-        BeanSearchResult beanSearchResult = isBean(methodDeclaration.getAllAnnotations(), BEAN_METHOD_ANNOTATIONS);
+        return fromMethod(methodDeclaration, methodDeclaration.getAllAnnotations(), newName, type);
+    }
+
+    private static @Nullable RenameBean fromMethod(J.MethodDeclaration methodDeclaration, List<J.Annotation> annotations, String newName, @Nullable String type) {
+        BeanSearchResult beanSearchResult = isBean(annotations, BEAN_METHOD_ANNOTATIONS);
         if (!beanSearchResult.isBean || methodDeclaration.getMethodType() == null) {
             return null;
         }
@@ -206,7 +256,9 @@ public class RenameBean extends ScanningRecipe<List<RenameBean.Rename>> {
      * @param classDeclaration, which may or may not declare a bean
      * @param newName,          for the potential bean
      * @return a recipe for this classDeclaration if it declares a bean, or null if it does not declare a bean
+     * @deprecated Use {@link #fromDeclaration(Cursor, String)}, which reads the annotations through {@link AnnotationService}.
      */
+    @Deprecated
     public static @Nullable RenameBean fromDeclaration(J.ClassDeclaration classDeclaration, String newName) {
         return classDeclaration.getType() == null ? null :
                 fromDeclaration(classDeclaration, newName, classDeclaration.getType().toString());
@@ -217,9 +269,15 @@ public class RenameBean extends ScanningRecipe<List<RenameBean.Rename>> {
      * @param newName,          for the potential bean
      * @param type,             to override the type field on the returned RenameBean instance
      * @return a recipe for this classDeclaration if it declares a bean, or null if it does not declare a bean
+     * @deprecated Use {@link #fromDeclaration(Cursor, String, String)}, which reads the annotations through {@link AnnotationService}.
      */
+    @Deprecated
     public static @Nullable RenameBean fromDeclaration(J.ClassDeclaration classDeclaration, String newName, @Nullable String type) {
-        BeanSearchResult beanSearchResult = isBean(classDeclaration.getAllAnnotations(), BEAN_TYPE_ANNOTATIONS);
+        return fromClass(classDeclaration, classDeclaration.getAllAnnotations(), newName, type);
+    }
+
+    private static @Nullable RenameBean fromClass(J.ClassDeclaration classDeclaration, List<J.Annotation> annotations, String newName, @Nullable String type) {
+        BeanSearchResult beanSearchResult = isBean(annotations, BEAN_TYPE_ANNOTATIONS);
         if (!beanSearchResult.isBean || classDeclaration.getType() == null) {
             return null;
         }

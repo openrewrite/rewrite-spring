@@ -58,6 +58,11 @@ public class ConvertAutoConfigurationExcludeToExcludeName extends Recipe {
             example = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
     String fullyQualifiedName;
 
+    @Override
+    public String getInstanceNameSuffix() {
+        return String.format("`%s`", fullyQualifiedName);
+    }
+
     String displayName = "Convert auto-configuration `exclude` to `excludeName`";
 
     String description = "Rewrite a class literal in the `exclude` attribute of `@SpringBootApplication` or " +
