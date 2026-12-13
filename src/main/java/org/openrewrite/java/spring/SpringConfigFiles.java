@@ -28,6 +28,7 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.kotlin.tree.K;
 import org.openrewrite.marker.SourceSet;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.Pom;
 import org.openrewrite.properties.tree.Properties;
@@ -135,7 +136,7 @@ public class SpringConfigFiles {
             }
         } else if (isBuildFile(path)) {
             builds.add(parent(path));
-            if (usesSpringBoot(source)) {
+            if (usesSpringBoot(source, ctx)) {
                 springBootBuilds.add(parent(path));
             }
             // Like the arguments of the Spring Boot plugin's run goal or task
@@ -452,8 +453,8 @@ public class SpringConfigFiles {
                 new UsesType<>("org.springframework.test.context.TestPropertySource", false));
     }
 
-    private static boolean usesSpringBoot(SourceFile build) {
-        MavenResolutionResult maven = build.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+    private static boolean usesSpringBoot(SourceFile build, ExecutionContext ctx) {
+        MavenResolutionResult maven = MavenExecutionContextView.view(ctx).getResolutionResult(build).orElse(null);
         if (maven != null) {
             Pom pom = maven.getPom().getRequested();
             return !maven.findDependencies(SPRING_BOOT, "*", null).isEmpty() ||
