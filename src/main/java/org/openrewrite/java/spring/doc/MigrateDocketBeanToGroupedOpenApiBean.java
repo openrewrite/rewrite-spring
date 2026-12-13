@@ -27,6 +27,7 @@ import org.openrewrite.java.spring.IsPossibleSpringConfigFile;
 import org.openrewrite.java.spring.SpringConfigFiles;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.marker.SourceSet;
 import org.openrewrite.properties.tree.Properties;
 import org.openrewrite.yaml.tree.Yaml;
 
@@ -74,7 +75,12 @@ public class MigrateDocketBeanToGroupedOpenApiBean extends ScanningRecipe<Migrat
                 if (tree instanceof J.CompilationUnit && usesDocketBean().visit(tree, ctx) != tree) {
                     new JavaBeanConfigurationScanner(acc).visit(tree, ctx);
                 } else if (isApplicationProperties(tree)) {
-                    acc.applicationProperties.add(((SourceFile) tree).getSourcePath());
+                    // the scan only resolves files outside a source set by their path
+                    if (((SourceFile) tree).getMarkers().findFirst(SourceSet.class).isPresent()) {
+                        acc.applicationPropertiesInSourceSet = true;
+                    } else {
+                        acc.applicationProperties.add(((SourceFile) tree).getSourcePath());
+                    }
                 }
                 return tree;
             }
@@ -126,7 +132,8 @@ public class MigrateDocketBeanToGroupedOpenApiBean extends ScanningRecipe<Migrat
     }
 
     private static boolean canConfigureInProperties(DocketBeanAccumulator acc, DocketDefinition docketDefinition) {
-        return acc.applicationProperties.stream().anyMatch(acc.springConfigFiles::isSpringConfigFile) &&
+        return (acc.applicationPropertiesInSourceSet ||
+                acc.applicationProperties.stream().anyMatch(acc.springConfigFiles::isSpringConfigFile)) &&
                 docketDefinition.configurableInProperties;
     }
 
@@ -265,6 +272,7 @@ public class MigrateDocketBeanToGroupedOpenApiBean extends ScanningRecipe<Migrat
 
     public static class DocketBeanAccumulator {
         public SpringConfigFiles springConfigFiles = new SpringConfigFiles();
+        public boolean applicationPropertiesInSourceSet;
         public List<Path> applicationProperties = new ArrayList<>();
         public List<DocketDefinition> docketDefinitions = new ArrayList<>();
     }

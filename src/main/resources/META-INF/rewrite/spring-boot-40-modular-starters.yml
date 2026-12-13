@@ -498,6 +498,12 @@ recipeList:
       newPackageName: org.springframework.boot.security.autoconfigure.actuate.web.servlet
       recursive: true
   # spring-boot-actuator → spring-boot-health
+  # HealthIndicator#getHealth(boolean) becomes health(boolean). This runs before the package move, which replaces
+  # HealthIndicator by a type that lists no methods to check overrides against.
+  - org.openrewrite.java.ChangeMethodName:
+      methodPattern: org.springframework.boot.actuate.health.HealthIndicator getHealth(..)
+      newMethodName: health
+      matchOverrides: true
   # Types that move to health.actuate.endpoint (must be listed before the catch-all ChangePackage)
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.boot.actuate.health.AdditionalHealthEndpointPath
@@ -562,11 +568,6 @@ recipeList:
       oldPackageName: org.springframework.boot.actuate.health
       newPackageName: org.springframework.boot.health.contributor
       recursive: true
-  # the functional interface HealthIndicator lost the method getHealth(boolean includeDetails) in favor of health(boolean includeDetails)
-  - org.openrewrite.java.ChangeMethodName:
-      methodPattern: org.springframework.boot.health.contributor.HealthIndicator getHealth(..)
-      newMethodName: health
-      matchOverrides: true
   # spring-boot-jackson
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration

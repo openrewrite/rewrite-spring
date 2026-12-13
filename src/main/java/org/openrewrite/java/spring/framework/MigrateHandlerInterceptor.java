@@ -28,6 +28,7 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.Statement;
 import org.openrewrite.java.tree.TypeTree;
 import org.openrewrite.java.tree.TypeUtils;
 
@@ -35,10 +36,12 @@ public class MigrateHandlerInterceptor extends Recipe {
 
     private static final String HANDLER_INTERCEPTOR_ADAPTER = "org.springframework.web.servlet.handler.HandlerInterceptorAdapter";
     private static final String HANDLER_INTERCEPTOR_INTERFACE = "org.springframework.web.servlet.HandlerInterceptor";
+    private static final String ASYNC_HANDLER_INTERCEPTOR_INTERFACE = "org.springframework.web.servlet.AsyncHandlerInterceptor";
 
-    private static final MethodMatcher PRE_HANDLE = new MethodMatcher("org.springframework.web.servlet.HandlerInterceptor preHandle(..)");
-    private static final MethodMatcher POST_HANDLE = new MethodMatcher("org.springframework.web.servlet.HandlerInterceptor postHandle(..)");
-    private static final MethodMatcher AFTER_COMPLETION = new MethodMatcher("org.springframework.web.servlet.HandlerInterceptor afterCompletion(..)");
+    private static final MethodMatcher PRE_HANDLE = new MethodMatcher("org.springframework.web.servlet.HandlerInterceptor preHandle(..)", true);
+    private static final MethodMatcher POST_HANDLE = new MethodMatcher("org.springframework.web.servlet.HandlerInterceptor postHandle(..)", true);
+    private static final MethodMatcher AFTER_COMPLETION = new MethodMatcher("org.springframework.web.servlet.HandlerInterceptor afterCompletion(..)", true);
+    private static final MethodMatcher AFTER_CONCURRENT_HANDLING_STARTED = new MethodMatcher("org.springframework.web.servlet.AsyncHandlerInterceptor afterConcurrentHandlingStarted(..)", true);
 
     @Getter
     final String displayName = "Migrate `HandlerInterceptorAdapter` to `HandlerInterceptor`";
@@ -56,26 +59,41 @@ public class MigrateHandlerInterceptor extends Recipe {
                     return cd;
                 }
 
+                String interfaceName = overridesAfterConcurrentHandlingStarted(cd) ?
+                        ASYNC_HANDLER_INTERCEPTOR_INTERFACE : HANDLER_INTERCEPTOR_INTERFACE;
                 maybeRemoveImport(HANDLER_INTERCEPTOR_ADAPTER);
-                maybeAddImport(HANDLER_INTERCEPTOR_INTERFACE);
+                maybeAddImport(interfaceName);
 
-                TypeTree handlerInterceptor = TypeTree.build("HandlerInterceptor")
-                        .withType(JavaType.buildType(HANDLER_INTERCEPTOR_INTERFACE));
+                JavaType.ShallowClass interfaceType = JavaType.ShallowClass.build(interfaceName);
+                TypeTree handlerInterceptor = TypeTree.build(interfaceType.getClassName()).withType(interfaceType);
                 cd = cd.withExtends(null).withImplements(ListUtils.concat(cd.getImplements(), handlerInterceptor));
                 return autoFormat(cd, handlerInterceptor, ctx, getCursor().getParentOrThrow());
+            }
+
+            private boolean overridesAfterConcurrentHandlingStarted(J.ClassDeclaration cd) {
+                for (Statement statement : cd.getBody().getStatements()) {
+                    if (statement instanceof J.MethodDeclaration &&
+                            AFTER_CONCURRENT_HANDLING_STARTED.matches(((J.MethodDeclaration) statement).getMethodType())) {
+                        return true;
+                    }
+                }
+                return false;
             }
 
             @Override
             public @Nullable J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
+                // Before Spring 5.3 the adapter declares these methods itself, so the calls resolve to it
                 if (mi.getMethodType() != null &&
-                        TypeUtils.isOfClassType(mi.getMethodType().getDeclaringType(), HANDLER_INTERCEPTOR_INTERFACE) &&
+                        (TypeUtils.isOfClassType(mi.getMethodType().getDeclaringType(), HANDLER_INTERCEPTOR_INTERFACE) ||
+                                TypeUtils.isOfClassType(mi.getMethodType().getDeclaringType(), ASYNC_HANDLER_INTERCEPTOR_INTERFACE) ||
+                                TypeUtils.isOfClassType(mi.getMethodType().getDeclaringType(), HANDLER_INTERCEPTOR_ADAPTER)) &&
                         mi.getSelect() instanceof J.Identifier && "super".equals(((J.Identifier) mi.getSelect()).getSimpleName())) {
                     if (PRE_HANDLE.matches(mi)) {
                         // No need to call super for the hardcoded `true` return value there
                         return JavaTemplate.apply("true", getCursor(), mi.getCoordinates().replace());
                     }
-                    if (POST_HANDLE.matches(mi) || AFTER_COMPLETION.matches(mi)) {
+                    if (POST_HANDLE.matches(mi) || AFTER_COMPLETION.matches(mi) || AFTER_CONCURRENT_HANDLING_STARTED.matches(mi)) {
                         return null; // No need to call super for empty methods there
                     }
                 }

@@ -724,8 +724,18 @@ class MigrateToModularStartersTest implements RewriteTest {
 
                   class MyHealthIndicator implements HealthIndicator {
                       @Override
-                      public Health getHealth() {
+                      public Health health() {
                           return Health.up().build();
+                      }
+
+                      @Override
+                      public Health getHealth(boolean includeDetails) {
+                          return health();
+                      }
+
+                      Health check(MyHealthIndicator mine, HealthIndicator any) {
+                          mine.getHealth(true);
+                          return any.getHealth(false);
                       }
                   }
                   """,
@@ -737,6 +747,16 @@ class MigrateToModularStartersTest implements RewriteTest {
                       @Override
                       public Health health() {
                           return Health.up().build();
+                      }
+
+                      @Override
+                      public Health health(boolean includeDetails) {
+                          return health();
+                      }
+
+                      Health check(MyHealthIndicator mine, HealthIndicator any) {
+                          mine.health(true);
+                          return any.health(false);
                       }
                   }
                   """

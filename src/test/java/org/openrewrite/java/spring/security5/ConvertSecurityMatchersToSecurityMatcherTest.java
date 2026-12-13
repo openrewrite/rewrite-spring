@@ -271,6 +271,115 @@ class ConvertSecurityMatchersToSecurityMatcherTest implements RewriteTest {
     }
 
     @Test
+    void requestMatchersWithRequestMatcherToSecurityMatcher() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.RequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher endpoints) throws Exception {
+                      http
+                              .requestMatchers()
+                                  .requestMatchers(endpoints)
+                                  .and()
+                              .authorizeRequests()
+                                  .anyRequest().authenticated();
+                      return http.build();
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.RequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher endpoints) throws Exception {
+                      http
+                              .securityMatcher(endpoints)
+                              .authorizeRequests()
+                                  .anyRequest().authenticated();
+                      return http.build();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void requestMatchersWithMultipleRequestMatchersToSecurityMatcher() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.RequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher api, RequestMatcher oidc) throws Exception {
+                      http.requestMatchers().requestMatchers(api, oidc);
+                      return http.build();
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.OrRequestMatcher;
+              import org.springframework.security.web.util.matcher.RequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher api, RequestMatcher oidc) throws Exception {
+                      http.securityMatcher(new OrRequestMatcher(api, oidc));
+                      return http.build();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void requestMatchersWithRequestMatcherArrayToSecurityMatcher() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.RequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher[] endpoints) throws Exception {
+                      http.requestMatchers().requestMatchers(endpoints);
+                      return http.build();
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.OrRequestMatcher;
+              import org.springframework.security.web.util.matcher.RequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher[] endpoints) throws Exception {
+                      http.securityMatcher(new OrRequestMatcher(endpoints));
+                      return http.build();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void noChangeWhenAntMatchersHasHttpMethod() {
         //language=java
         rewriteRun(
@@ -312,6 +421,48 @@ class ConvertSecurityMatchersToSecurityMatcherTest implements RewriteTest {
                               .authorizeRequests()
                                   .antMatchers("/public/**").permitAll()
                                   .anyRequest().authenticated();
+                      return http.build();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void noChangeWhenRequestMatchersInsideAuthorizeRequests() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.RequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher endpoints) throws Exception {
+                      http.authorizeRequests().requestMatchers(endpoints).permitAll();
+                      return http.build();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void noChangeWhenMatchersAreChained() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.SecurityFilterChain;
+              import org.springframework.security.web.util.matcher.RequestMatcher;
+
+              class SecurityConfig {
+                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher endpoints) throws Exception {
+                      http.requestMatchers().antMatchers("/oauth/**").requestMatchers(endpoints);
                       return http.build();
                   }
               }
