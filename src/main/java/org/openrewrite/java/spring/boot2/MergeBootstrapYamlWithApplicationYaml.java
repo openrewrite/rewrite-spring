@@ -24,7 +24,7 @@ import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.spring.ExpandProperties;
-import org.openrewrite.maven.tree.MavenResolutionResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.Scope;
 import org.openrewrite.yaml.CoalescePropertiesVisitor;
 import org.openrewrite.yaml.MergeYamlVisitor;
@@ -78,7 +78,7 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
                     }
                 }
                 if (!acc.isSpringCloudBootstrapPresent()) {
-                    source.getMarkers().findFirst(MavenResolutionResult.class).ifPresent(maven -> {
+                    MavenExecutionContextView.view(ctx).getResolutionResult(source).ifPresent(maven -> {
                         if (!maven.findDependencies("org.springframework.cloud", "spring-cloud-starter-bootstrap", Scope.Compile).isEmpty()) {
                             acc.setSpringCloudBootstrapPresent(true);
                         }

@@ -28,6 +28,7 @@ import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.Space;
 import org.openrewrite.java.tree.TextComment;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedDependency;
 import org.openrewrite.maven.tree.Scope;
@@ -70,11 +71,11 @@ public class FindIntegrationSchedulerPool extends ScanningRecipe<FindIntegration
             "uses the auto-configured task scheduler that has a pool size of 1. To restore Spring Integration’s " +
             "default of 10 threads, use the `spring.task.scheduling.pool.size` property.";
 
-    private boolean isApplicableMavenProject(Xml.Document maven) {
+    private boolean isApplicableMavenProject(Xml.Document maven, ExecutionContext ctx) {
         DependencyMatcher boot25Matcher = requireNonNull(DependencyMatcher.build("org.springframework.boot:spring-boot:2.4.X").getValue());
         DependencyMatcher integrationMatcher = requireNonNull(DependencyMatcher.build("org.springframework.integration:spring-integration-core").getValue());
 
-        List<ResolvedDependency> deps = maven.getMarkers().findFirst(MavenResolutionResult.class)
+        List<ResolvedDependency> deps = MavenExecutionContextView.view(ctx).getResolutionResult(maven)
                 .orElseThrow(() -> new IllegalStateException("Maven visitors should not be visiting XML documents without a Maven marker"))
                 .getDependencies().getOrDefault(Scope.Compile, emptyList());
 
@@ -162,7 +163,7 @@ public class FindIntegrationSchedulerPool extends ScanningRecipe<FindIntegration
                 if (source instanceof Xml.Document) {
                     Xml.Document xml = (Xml.Document) source;
                     Optional<MavenResolutionResult> maybeMavenMarker = source.getMarkers().findFirst(MavenResolutionResult.class);
-                    if (maybeMavenMarker.isPresent() && isApplicableMavenProject(xml)) {
+                    if (maybeMavenMarker.isPresent() && isApplicableMavenProject(xml, ctx)) {
                         acc.getApplicableProjects().add(javaProject);
                     }
                 } else if (source instanceof Properties && APP_PROPS_FILE_REGEX.matcher(fileName).matches()) {
