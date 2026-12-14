@@ -17,10 +17,10 @@ package org.openrewrite.java.spring.security5;
 
 import lombok.EqualsAndHashCode;
 import lombok.Value;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
-import org.openrewrite.SourceFile;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.MethodMatcher;
@@ -76,23 +76,21 @@ public class UseNewRequestMatchers extends Recipe {
                     }
 
                     private J.MethodInvocation regexToRequestMatchers(J.MethodInvocation mi, ExecutionContext ctx) {
-                        if (!(getCursor().firstEnclosing(SourceFile.class) instanceof J.CompilationUnit)) {
-                            // The `new RegexRequestMatcher(..)` arguments are Java code
-                            return mi;
-                        }
                         RegexRequestMatchers matchers = RegexRequestMatchers.from(mi.getArguments());
                         if (matchers == null || mi.getMethodType() == null) {
                             return mi;
                         }
                         maybeAddImport(RegexRequestMatchers.REGEX_REQUEST_MATCHER);
+                        // The select is put back below, so the template doesn't have to print it, which fails on
+                        // other languages such as Kotlin's `?.`
+                        J.MethodInvocation withoutSelect = mi.withSelect(null);
                         J.MethodInvocation applied = RegexRequestMatchers.withKotlinEnumName(matchers.template("requestMatchers(%s)", ctx)
-                                .build().apply(getCursor(), mi.getCoordinates().replaceMethod(), matchers.getParameters()), getCursor());
+                                .build().apply(new Cursor(getCursor().getParent(), withoutSelect), withoutSelect.getCoordinates().replaceMethod(), matchers.getParameters()), getCursor());
                         JavaType.Method newMethodType = mi.getMethodType()
                                 .withName("requestMatchers")
                                 .withParameterNames(singletonList("requestMatchers"))
                                 .withParameterTypes(singletonList(new JavaType.Array(null, JavaType.ShallowClass.build(REQUEST_MATCHER), null)));
-                        return applied
-                                .withSelect(mi.getSelect())
+                        return applied.getPadding().withSelect(mi.getPadding().getSelect())
                                 .withName(mi.getName().withSimpleName("requestMatchers").withType(newMethodType))
                                 .withMethodType(newMethodType);
                     }

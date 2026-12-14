@@ -17,6 +17,7 @@ package org.openrewrite.java.spring.security5;
 
 import lombok.EqualsAndHashCode;
 import lombok.Value;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -64,7 +65,19 @@ public class UseNewSecurityMatchers extends Recipe {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
                 if (!(getCursor().firstEnclosing(SourceFile.class) instanceof J.CompilationUnit)) {
                     // A `JavaTemplate` prints the code around the call as Java, which fails on other languages such as
-                    // Kotlin, so rename the call instead. `regexMatcher` needs a `new RegexRequestMatcher(..)` in Java.
+                    // Kotlin, so rename the call instead, or template it without its select and put that back.
+                    if (REGEX_MATCHER.matches(mi) && mi.getSelect() != null) {
+                        RegexRequestMatchers matchers = RegexRequestMatchers.from(mi.getArguments());
+                        if (matchers == null) {
+                            return mi;
+                        }
+                        maybeAddImport(RegexRequestMatchers.REGEX_REQUEST_MATCHER);
+                        J.MethodInvocation withoutSelect = mi.withSelect(null);
+                        J.MethodInvocation applied = RegexRequestMatchers.withKotlinEnumName(matchers.template("securityMatcher(%s)", ctx)
+                                .build()
+                                .apply(new Cursor(getCursor().getParent(), withoutSelect), withoutSelect.getCoordinates().replaceMethod(), matchers.getParameters()), getCursor());
+                        return applied.getPadding().withSelect(mi.getPadding().getSelect());
+                    }
                     if (HTTP_SECURITY_MATCHER.matches(mi) && !REGEX_MATCHER.matches(mi) && mi.getMethodType() != null &&
                             !"securityMatcher".equals(mi.getSimpleName())) {
                         JavaType.Method newMethodType = mi.getMethodType().withName("securityMatcher");

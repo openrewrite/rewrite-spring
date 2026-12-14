@@ -360,7 +360,7 @@ class UseNewSecurityMatchersTest implements RewriteTest {
     }
 
     @Test
-    void kotlinKeepsRegexMatcher() {
+    void kotlinRegexMatcher() {
         rewriteRun(
           //language=kotlin
           kotlin(
@@ -368,8 +368,18 @@ class UseNewSecurityMatchersTest implements RewriteTest {
               import org.springframework.security.config.annotation.web.builders.HttpSecurity
 
               class SecurityConfig {
-                  fun configure(http: HttpSecurity) {
-                      http.regexMatcher("/api/.*").authorizeRequests().anyRequest().authenticated()
+                  fun configure(http: HttpSecurity?) {
+                      http?.regexMatcher("/api/.*")?.authorizeRequests()?.anyRequest()?.authenticated()
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+              import org.springframework.security.web.util.matcher.RegexRequestMatcher
+
+              class SecurityConfig {
+                  fun configure(http: HttpSecurity?) {
+                      http?.securityMatcher(RegexRequestMatcher("/api/.*", null))?.authorizeRequests()?.anyRequest()?.authenticated()
                   }
               }
               """

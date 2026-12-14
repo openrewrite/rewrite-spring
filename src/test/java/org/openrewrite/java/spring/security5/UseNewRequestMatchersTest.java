@@ -726,16 +726,30 @@ class UseNewRequestMatchersTest implements RewriteTest {
     }
 
     @Test
-    void kotlinKeepsRegexMatchers() {
+    void kotlinNullSafeRegexMatchers() {
         rewriteRun(
           //language=kotlin
           kotlin(
             """
+              import org.springframework.http.HttpMethod
               import org.springframework.security.config.annotation.web.builders.HttpSecurity
 
               class SecurityConfig {
                   fun configure(http: HttpSecurity?) {
                       http?.authorizeRequests()?.regexMatchers("/api/.*")?.authenticated()
+                          ?.regexMatchers(HttpMethod.GET, "/admin/.*")?.hasRole("ADMIN")
+                  }
+              }
+              """,
+            """
+              import org.springframework.http.HttpMethod
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+              import org.springframework.security.web.util.matcher.RegexRequestMatcher
+
+              class SecurityConfig {
+                  fun configure(http: HttpSecurity?) {
+                      http?.authorizeRequests()?.requestMatchers(RegexRequestMatcher("/api/.*", null))?.authenticated()
+                          ?.requestMatchers(RegexRequestMatcher("/admin/.*", HttpMethod.GET.name))?.hasRole("ADMIN")
                   }
               }
               """
