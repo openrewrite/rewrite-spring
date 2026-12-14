@@ -24,6 +24,7 @@ import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.dependencies.UpgradeDependencyVersion;
 import org.openrewrite.marker.SearchResult;
 import org.openrewrite.maven.MavenDownloadingException;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.MavenIsoVisitor;
 import org.openrewrite.maven.internal.MavenPomDownloader;
 import org.openrewrite.maven.tree.*;
@@ -128,8 +129,8 @@ public class UpgradeExplicitSpringBootDependencies extends ScanningRecipe<Upgrad
                     GradleProject gp = maybeGp.get();
                     acc.repositories.addAll(gp.getMavenRepositories());
                 }
-                Optional<MavenResolutionResult> maybeMrr = tree.getMarkers()
-                        .findFirst(MavenResolutionResult.class);
+                Optional<MavenResolutionResult> maybeMrr = tree.getMarkers().findFirst(MavenResolutionResult.class)
+                        .map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr));
                 if (maybeMrr.isPresent()) {
                     MavenResolutionResult mrr = maybeMrr.get();
                     acc.repositories.addAll(mrr.getPom().getRepositories());
