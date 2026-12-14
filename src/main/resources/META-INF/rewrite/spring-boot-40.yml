@@ -94,6 +94,10 @@ recipeList:
       artifactId: "*"
       newVersion: 2.2.x
       overrideManagedVersion: true
+  # The Boot 3 chain's Java 17 upgrade keeps Gradle builds at the Java version their Kotlin compiler supports,
+  # which a Kotlin 1.x build leaves below 17. With Kotlin on 2.2, upgrade again.
+  - org.openrewrite.java.migrate.UpgradeJavaVersion:
+      version: 17
 
   # Modular starters must run after parent/BOM upgrades so that
   # AddDependency can see the new artifacts are managed and omit explicit versions
