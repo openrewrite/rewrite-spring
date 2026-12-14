@@ -20,13 +20,16 @@ import lombok.Value;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
-import org.openrewrite.SourceFile;
 import org.openrewrite.TreeVisitor;
+import org.openrewrite.java.ChangeMethodName;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+
+import java.util.Arrays;
+import java.util.List;
 
 import static java.util.Collections.singletonList;
 
@@ -35,11 +38,9 @@ import static java.util.Collections.singletonList;
 public class UseNewRequestMatchers extends Recipe {
 
     private static final String CLAZZ = "org.springframework.security.config.annotation.web.AbstractRequestMatcherRegistry";
-    private static final MethodMatcher ANT_MATCHERS = new MethodMatcher(CLAZZ + " antMatchers(..)");
-    private static final MethodMatcher MVC_MATCHERS = new MethodMatcher(CLAZZ + " mvcMatchers(..)", true);
     private static final MethodMatcher REGEX_MATCHERS = new MethodMatcher(CLAZZ + " regexMatchers(..)");
     private static final String REQUEST_MATCHER = "org.springframework.security.web.util.matcher.RequestMatcher";
-    private static final MethodMatcher CSRF_MATCHERS = new MethodMatcher("org.springframework.security.config.annotation.web.configurers.CsrfConfigurer ignoringAntMatchers(..)");
+    private static final String CSRF_CONFIGURER = "org.springframework.security.config.annotation.web.configurers.CsrfConfigurer";
 
     String displayName = "Use the new `requestMatchers` methods";
 
@@ -48,12 +49,17 @@ public class UseNewRequestMatchers extends Recipe {
             "for more information.";
 
     @Override
+    public List<Recipe> getRecipeList() {
+        // Each takes the same arguments as the method that replaces it
+        return Arrays.asList(
+                new ChangeMethodName(CLAZZ + " antMatchers(..)", "requestMatchers", null, null),
+                new ChangeMethodName(CLAZZ + " mvcMatchers(..)", "requestMatchers", true, null),
+                new ChangeMethodName(CSRF_CONFIGURER + " ignoringAntMatchers(..)", "ignoringRequestMatchers", null, null));
+    }
+
+    @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(Preconditions.or(
-                        new UsesMethod<>(ANT_MATCHERS),
-                        new UsesMethod<>(MVC_MATCHERS),
-                        new UsesMethod<>(REGEX_MATCHERS),
-                        new UsesMethod<>(CSRF_MATCHERS)),
+        return Preconditions.check(new UsesMethod<>(REGEX_MATCHERS),
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
@@ -61,40 +67,21 @@ public class UseNewRequestMatchers extends Recipe {
                         if (REGEX_MATCHERS.matches(mi) && mi.getSelect() != null) {
                             return regexToRequestMatchers(mi, ctx);
                         }
-                        boolean isCsrfMatcher = CSRF_MATCHERS.matches(mi);
-                        if ((ANT_MATCHERS.matches(mi) || MVC_MATCHERS.matches(mi) || isCsrfMatcher) &&
-                                mi.getSelect() != null && mi.getMethodType() != null) {
-                            // The replacement takes the same arguments, so renaming the call is enough. A `JavaTemplate`
-                            // would print the select as Java, which fails on other languages such as Kotlin's `?.`.
-                            String replacementMethodName = isCsrfMatcher ? "ignoringRequestMatchers" : "requestMatchers";
-                            JavaType.Method newMethodType = mi.getMethodType().withName(replacementMethodName);
-                            return mi
-                                    .withName(mi.getName().withSimpleName(replacementMethodName).withType(newMethodType))
-                                    .withMethodType(newMethodType);
-                        }
                         return mi;
                     }
 
                     private J.MethodInvocation regexToRequestMatchers(J.MethodInvocation mi, ExecutionContext ctx) {
-                        if (!(getCursor().firstEnclosing(SourceFile.class) instanceof J.CompilationUnit)) {
-                            // The `new RegexRequestMatcher(..)` arguments are Java code
-                            return mi;
-                        }
-                        RegexRequestMatchers matchers = RegexRequestMatchers.from(mi.getArguments());
+                        RegexRequestMatchers matchers = RegexRequestMatchers.from(mi.getArguments(), getCursor());
                         if (matchers == null || mi.getMethodType() == null) {
                             return mi;
                         }
                         maybeAddImport(RegexRequestMatchers.REGEX_REQUEST_MATCHER);
-                        J.MethodInvocation applied = matchers.template("requestMatchers(%s)", ctx)
-                                .build().apply(getCursor(), mi.getCoordinates().replaceMethod(), matchers.getParameters());
+                        J.MethodInvocation applied = matchers.replace("requestMatchers", mi, getCursor(), ctx);
                         JavaType.Method newMethodType = mi.getMethodType()
                                 .withName("requestMatchers")
                                 .withParameterNames(singletonList("requestMatchers"))
                                 .withParameterTypes(singletonList(new JavaType.Array(null, JavaType.ShallowClass.build(REQUEST_MATCHER), null)));
-                        return applied
-                                .withSelect(mi.getSelect())
-                                .withName(mi.getName().withSimpleName("requestMatchers").withType(newMethodType))
-                                .withMethodType(newMethodType);
+                        return applied.withName(applied.getName().withType(newMethodType));
                     }
                 });
     }
