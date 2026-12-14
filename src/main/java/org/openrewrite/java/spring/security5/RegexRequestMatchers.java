@@ -17,6 +17,7 @@ package org.openrewrite.java.spring.security5;
 
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaParser;
@@ -25,6 +26,7 @@ import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
+import org.openrewrite.kotlin.tree.K;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +47,7 @@ class RegexRequestMatchers {
 
     /// @return `null` when the arguments can't be converted faithfully, such as a `String[]` of patterns,
     /// or an `HttpMethod` that is not a constant.
-    static @Nullable RegexRequestMatchers from(List<Expression> arguments) {
+    static @Nullable RegexRequestMatchers from(List<Expression> arguments, Cursor cursor) {
         List<Expression> args = ListUtils.filter(arguments, arg -> !(arg instanceof J.Empty));
         Expression httpMethod = null;
         if (!args.isEmpty() && TypeUtils.isOfClassType(args.get(0).getType(), HTTP_METHOD)) {
@@ -61,7 +63,7 @@ class RegexRequestMatchers {
 
         String matcher = httpMethod == null ?
                 "new RegexRequestMatcher(#{any(java.lang.String)}, null)" :
-                "new RegexRequestMatcher(#{any(java.lang.String)}, #{any(" + HTTP_METHOD + ")}.name())";
+                "new RegexRequestMatcher(#{any(java.lang.String)}, #{any(" + HTTP_METHOD + ")}." + httpMethodName(cursor) + ")";
         List<Object> parameters = new ArrayList<>();
         for (Expression pattern : args) {
             parameters.add(pattern);
@@ -79,6 +81,21 @@ class RegexRequestMatchers {
                 .imports(REGEX_REQUEST_MATCHER)
                 .javaParser(JavaParser.fromJavaVersion()
                         .classpathFromResources(ctx, "spring-security-config-5.8", "spring-security-web-5.8", "spring-web-5"));
+    }
+
+    /// Replaces `select.regexMatchers(..)` with `select.<name>(<the RegexRequestMatchers>)`. The template is applied to the
+    /// call without its select, which it would otherwise print as Java, failing on other languages such as Kotlin's `?.`.
+    J.MethodInvocation replace(String name, J.MethodInvocation mi, Cursor cursor, ExecutionContext ctx) {
+        J.MethodInvocation withoutSelect = mi.withSelect(null);
+        J.MethodInvocation applied = template(name + "(%s)", ctx).build()
+                .apply(new Cursor(cursor.getParentOrThrow(), withoutSelect), withoutSelect.getCoordinates().replaceMethod(), parameters);
+        return applied.getPadding().withSelect(mi.getPadding().getSelect());
+    }
+
+    /// `HttpMethod` is an enum in Spring Framework 5 and a class in 6. Kotlin reads an enum's name as the `name`
+    /// property, which the class doesn't have, while `toString()` returns the name in both.
+    private static String httpMethodName(Cursor cursor) {
+        return cursor.firstEnclosing(K.CompilationUnit.class) == null ? "name()" : "toString()";
     }
 
     private static boolean isHttpMethodConstant(Expression expression) {
