@@ -22,12 +22,14 @@ import org.openrewrite.ExecutionContext;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Tree;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 import static org.openrewrite.test.RewriteTest.toRecipe;
 
 class UseNewSecurityMatchersTest implements RewriteTest {
@@ -36,6 +38,12 @@ class UseNewSecurityMatchersTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseNewSecurityMatchers())
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+            "spring-context-5.3.+",
+            "spring-beans-5.3.+",
+            "spring-web-5.3.+",
+            "spring-security-web-5.7.+",
+            "spring-security-config-5.7.+"))
+          .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
             "spring-context-5.3.+",
             "spring-beans-5.3.+",
             "spring-web-5.3.+",
@@ -285,4 +293,87 @@ class UseNewSecurityMatchersTest implements RewriteTest {
         );
     }
 
+    @Test
+    void kotlinAntMatcherBeforeLambdaDsl() {
+        rewriteRun(
+          //language=kotlin
+          kotlin(
+            """
+              import org.springframework.security.config.Customizer.withDefaults
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+              class SecurityConfig {
+                  fun configure(http: HttpSecurity) {
+                      http.antMatcher("/**")
+                          .authorizeHttpRequests({requests ->requests
+                              .antMatchers("/api/user/sign-in").permitAll()
+                              .anyRequest().authenticated()})
+                          .cors(withDefaults())
+                          .csrf({ csrf ->csrf.disable()})
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.Customizer.withDefaults
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+              class SecurityConfig {
+                  fun configure(http: HttpSecurity) {
+                      http.securityMatcher("/**")
+                          .authorizeHttpRequests({requests ->requests
+                              .antMatchers("/api/user/sign-in").permitAll()
+                              .anyRequest().authenticated()})
+                          .cors(withDefaults())
+                          .csrf({ csrf ->csrf.disable()})
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinNullSafeMvcMatcher() {
+        rewriteRun(
+          //language=kotlin
+          kotlin(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+              class SecurityConfig {
+                  fun configure(http: HttpSecurity?) {
+                      http?.mvcMatcher("/api/**")?.authorizeRequests()?.anyRequest()?.authenticated()
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+              class SecurityConfig {
+                  fun configure(http: HttpSecurity?) {
+                      http?.securityMatcher("/api/**")?.authorizeRequests()?.anyRequest()?.authenticated()
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinKeepsRegexMatcher() {
+        rewriteRun(
+          //language=kotlin
+          kotlin(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+              class SecurityConfig {
+                  fun configure(http: HttpSecurity) {
+                      http.regexMatcher("/api/.*").authorizeRequests().anyRequest().authenticated()
+                  }
+              }
+              """
+          )
+        );
+    }
 }
