@@ -20,17 +20,15 @@ import lombok.Value;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
+import org.openrewrite.SourceFile;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
-import org.openrewrite.java.JavaParser;
-import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 
 import static java.util.Collections.singletonList;
-import static java.util.stream.Collectors.joining;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -65,15 +63,12 @@ public class UseNewRequestMatchers extends Recipe {
                         }
                         boolean isCsrfMatcher = CSRF_MATCHERS.matches(mi);
                         if ((ANT_MATCHERS.matches(mi) || MVC_MATCHERS.matches(mi) || isCsrfMatcher) &&
-                                mi.getSelect() != null) {
-                            String parametersTemplate = mi.getArguments().stream().map(arg -> "#{any()}").collect(joining(", "));
+                                mi.getSelect() != null && mi.getMethodType() != null) {
+                            // The replacement takes the same arguments, so renaming the call is enough. A `JavaTemplate`
+                            // would print the select as Java, which fails on other languages such as Kotlin's `?.`.
                             String replacementMethodName = isCsrfMatcher ? "ignoringRequestMatchers" : "requestMatchers";
-                            J.MethodInvocation applied = JavaTemplate.builder(String.format("%s(%s)", replacementMethodName, parametersTemplate))
-                                    .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-security-config-5.8"))
-                                    .build().apply(getCursor(), mi.getCoordinates().replaceMethod(), mi.getArguments().toArray());
                             JavaType.Method newMethodType = mi.getMethodType().withName(replacementMethodName);
-                            return applied
-                                    .withSelect(mi.getSelect())
+                            return mi
                                     .withName(mi.getName().withSimpleName(replacementMethodName).withType(newMethodType))
                                     .withMethodType(newMethodType);
                         }
@@ -81,6 +76,10 @@ public class UseNewRequestMatchers extends Recipe {
                     }
 
                     private J.MethodInvocation regexToRequestMatchers(J.MethodInvocation mi, ExecutionContext ctx) {
+                        if (!(getCursor().firstEnclosing(SourceFile.class) instanceof J.CompilationUnit)) {
+                            // The `new RegexRequestMatcher(..)` arguments are Java code
+                            return mi;
+                        }
                         RegexRequestMatchers matchers = RegexRequestMatchers.from(mi.getArguments());
                         if (matchers == null || mi.getMethodType() == null) {
                             return mi;

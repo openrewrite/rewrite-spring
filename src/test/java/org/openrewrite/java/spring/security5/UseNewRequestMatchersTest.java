@@ -20,10 +20,12 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 
 class UseNewRequestMatchersTest implements RewriteTest {
 
@@ -31,6 +33,12 @@ class UseNewRequestMatchersTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseNewRequestMatchers())
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+            "spring-context-5.3.+",
+            "spring-beans-5.3.+",
+            "spring-web-5.3.+",
+            "spring-security-web-5.8.+",
+            "spring-security-config-5.8.+"))
+          .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
             "spring-context-5.3.+",
             "spring-beans-5.3.+",
             "spring-web-5.3.+",
@@ -588,6 +596,143 @@ class UseNewRequestMatchersTest implements RewriteTest {
                   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
                       http.csrf().ignoringRequestMatchers("/admin/**");
                       return http.build();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinNullSafeCalls() {
+        rewriteRun(
+          //language=kotlin
+          kotlin(
+            """
+              import org.springframework.http.HttpMethod
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+              class SecurityConfiguration {
+                  fun configure(http: HttpSecurity?) {
+                      http?.
+                      csrf()?.disable()?.
+                      authorizeRequests()?.
+                      antMatchers("/topicos")?.hasAuthority("LEITURA_ESCRITA")?.
+                      antMatchers(HttpMethod.POST,"/login")?.permitAll()?.
+                      mvcMatchers(HttpMethod.GET, "/swagger-ui/*")?.permitAll()?.
+                      anyRequest()?.
+                      authenticated()
+                  }
+              }
+              """,
+            """
+              import org.springframework.http.HttpMethod
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+              class SecurityConfiguration {
+                  fun configure(http: HttpSecurity?) {
+                      http?.
+                      csrf()?.disable()?.
+                      authorizeRequests()?.
+                      requestMatchers("/topicos")?.hasAuthority("LEITURA_ESCRITA")?.
+                      requestMatchers(HttpMethod.POST,"/login")?.permitAll()?.
+                      requestMatchers(HttpMethod.GET, "/swagger-ui/*")?.permitAll()?.
+                      anyRequest()?.
+                      authenticated()
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinNullSafeVarargs() {
+        rewriteRun(
+          //language=kotlin
+          kotlin(
+            """
+              import org.springframework.security.config.annotation.web.builders.WebSecurity
+
+              class SecurityConfig {
+                  fun configure(web: WebSecurity?) {
+                      web?.ignoring()
+                          ?.antMatchers(
+                              "/v2/api-docs",
+                              "/swagger-ui/**")
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.annotation.web.builders.WebSecurity
+
+              class SecurityConfig {
+                  fun configure(web: WebSecurity?) {
+                      web?.ignoring()
+                          ?.requestMatchers(
+                              "/v2/api-docs",
+                              "/swagger-ui/**")
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinLambdaDsl() {
+        rewriteRun(
+          //language=kotlin
+          kotlin(
+            """
+              import org.springframework.http.HttpMethod
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+              import org.springframework.security.web.SecurityFilterChain
+
+              class SecurityConfig {
+                  fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                      http.csrf { csrf -> csrf.ignoringAntMatchers("/h2-console/**") }
+                          .authorizeHttpRequests { requests ->
+                              requests
+                                  .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                                  .anyRequest().authenticated()
+                          }
+                      return http.build()
+                  }
+              }
+              """,
+            """
+              import org.springframework.http.HttpMethod
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+              import org.springframework.security.web.SecurityFilterChain
+
+              class SecurityConfig {
+                  fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                      http.csrf { csrf -> csrf.ignoringRequestMatchers("/h2-console/**") }
+                          .authorizeHttpRequests { requests ->
+                              requests
+                                  .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                                  .anyRequest().authenticated()
+                          }
+                      return http.build()
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinKeepsRegexMatchers() {
+        rewriteRun(
+          //language=kotlin
+          kotlin(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity
+
+              class SecurityConfig {
+                  fun configure(http: HttpSecurity?) {
+                      http?.authorizeRequests()?.regexMatchers("/api/.*")?.authenticated()
                   }
               }
               """

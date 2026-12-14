@@ -20,6 +20,7 @@ import lombok.Value;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
+import org.openrewrite.SourceFile;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.ChangeMethodName;
 import org.openrewrite.java.JavaIsoVisitor;
@@ -28,6 +29,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 
 import java.util.List;
 
@@ -60,6 +62,18 @@ public class UseNewSecurityMatchers extends Recipe {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
+                if (!(getCursor().firstEnclosing(SourceFile.class) instanceof J.CompilationUnit)) {
+                    // A `JavaTemplate` prints the code around the call as Java, which fails on other languages such as
+                    // Kotlin, so rename the call instead. `regexMatcher` needs a `new RegexRequestMatcher(..)` in Java.
+                    if (HTTP_SECURITY_MATCHER.matches(mi) && !REGEX_MATCHER.matches(mi) && mi.getMethodType() != null &&
+                            !"securityMatcher".equals(mi.getSimpleName())) {
+                        JavaType.Method newMethodType = mi.getMethodType().withName("securityMatcher");
+                        return mi
+                                .withName(mi.getName().withSimpleName("securityMatcher").withType(newMethodType))
+                                .withMethodType(newMethodType);
+                    }
+                    return mi;
+                }
                 if (REGEX_MATCHER.matches(mi)) {
                     RegexRequestMatchers matchers = RegexRequestMatchers.from(mi.getArguments());
                     if (matchers == null) {
