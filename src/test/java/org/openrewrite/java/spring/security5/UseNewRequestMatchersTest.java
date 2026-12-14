@@ -749,7 +749,7 @@ class UseNewRequestMatchersTest implements RewriteTest {
               class SecurityConfig {
                   fun configure(http: HttpSecurity?) {
                       http?.authorizeRequests()?.requestMatchers(RegexRequestMatcher("/api/.*", null))?.authenticated()
-                          ?.requestMatchers(RegexRequestMatcher("/admin/.*", HttpMethod.GET.name))?.hasRole("ADMIN")
+                          ?.requestMatchers(RegexRequestMatcher("/admin/.*", HttpMethod.GET.toString()))?.hasRole("ADMIN")
                   }
               }
               """
@@ -855,7 +855,7 @@ class UseNewRequestMatchersTest implements RewriteTest {
                       fun configure(http: HttpSecurity) {
                           http.authorizeHttpRequests { authz ->
                               authz.requestMatchers(RegexRequestMatcher("/static/.*", null)).permitAll()
-                                  .requestMatchers(RegexRequestMatcher("/api/.*", HttpMethod.GET.name)).authenticated()
+                                  .requestMatchers(RegexRequestMatcher("/api/.*", HttpMethod.GET.toString())).authenticated()
                           }
                       }
                   }

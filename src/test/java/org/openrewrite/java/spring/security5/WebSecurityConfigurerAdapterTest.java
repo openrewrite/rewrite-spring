@@ -1569,6 +1569,46 @@ class WebSecurityConfigurerAdapterTest implements RewriteTest {
         }
 
         @Test
+        void multilineExpressionBodiedConfigure() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+
+                  @Configuration
+                  class SecurityConfiguration : WebSecurityConfigurerAdapter() {
+                      override fun configure(http: HttpSecurity) = http
+                          .httpBasic()
+                          .and()
+                          .csrf().disable().let { }
+                  }
+                  """,
+                """
+                  import org.springframework.context.annotation.Bean
+                  import org.springframework.context.annotation.Configuration
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                  import org.springframework.security.web.SecurityFilterChain
+
+                  @Configuration
+                  class SecurityConfiguration {
+                      @Bean
+                      fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                          http
+                              .httpBasic()
+                              .and()
+                              .csrf().disable().let { }
+                          return http.build()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void configureHttpSecurityMethodInlinesSuperCall() {
             rewriteRun(
               //language=kotlin

@@ -15,22 +15,16 @@
  */
 package org.openrewrite.java.spring.security5;
 
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
-import org.openrewrite.ExecutionContext;
 import org.openrewrite.InMemoryExecutionContext;
-import org.openrewrite.Tree;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.kotlin.KotlinParser;
-import org.openrewrite.java.JavaVisitor;
-import org.openrewrite.java.tree.J;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.kotlin.Assertions.kotlin;
-import static org.openrewrite.test.RewriteTest.toRecipe;
 
 class UseNewSecurityMatchersTest implements RewriteTest {
 
@@ -233,14 +227,7 @@ class UseNewSecurityMatchersTest implements RewriteTest {
     void togetherWithRequestMatchers() {
         //language=java
         rewriteRun(
-          spec -> spec.recipe(toRecipe(() -> new JavaVisitor<>() {
-              @Override
-              public @Nullable J visit(@Nullable Tree tree, ExecutionContext ctx) {
-                  tree = new UseNewRequestMatchers().getVisitor().visit(tree, ctx);
-                  tree = new UseNewSecurityMatchers().getVisitor().visit(tree, ctx);
-                  return (J) tree;
-              }
-          })),
+          spec -> spec.recipes(new UseNewRequestMatchers(), new UseNewSecurityMatchers()),
           java(
             """
               package com.example;

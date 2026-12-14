@@ -22,8 +22,10 @@ import org.openrewrite.ExecutionContext;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
-import org.openrewrite.java.JavaVisitor;
-import org.openrewrite.java.tree.*;
+import org.openrewrite.java.tree.Expression;
+import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.kotlin.tree.K;
 
 import java.util.ArrayList;
@@ -45,7 +47,7 @@ class RegexRequestMatchers {
 
     /// @return `null` when the arguments can't be converted faithfully, such as a `String[]` of patterns,
     /// or an `HttpMethod` that is not a constant.
-    static @Nullable RegexRequestMatchers from(List<Expression> arguments) {
+    static @Nullable RegexRequestMatchers from(List<Expression> arguments, Cursor cursor) {
         List<Expression> args = ListUtils.filter(arguments, arg -> !(arg instanceof J.Empty));
         Expression httpMethod = null;
         if (!args.isEmpty() && TypeUtils.isOfClassType(args.get(0).getType(), HTTP_METHOD)) {
@@ -61,7 +63,7 @@ class RegexRequestMatchers {
 
         String matcher = httpMethod == null ?
                 "new RegexRequestMatcher(#{any(java.lang.String)}, null)" :
-                "new RegexRequestMatcher(#{any(java.lang.String)}, #{any(" + HTTP_METHOD + ")}.name())";
+                "new RegexRequestMatcher(#{any(java.lang.String)}, #{any(" + HTTP_METHOD + ")}." + httpMethodName(cursor) + ")";
         List<Object> parameters = new ArrayList<>();
         for (Expression pattern : args) {
             parameters.add(pattern);
@@ -81,29 +83,19 @@ class RegexRequestMatchers {
                         .classpathFromResources(ctx, "spring-security-config-5.8", "spring-security-web-5.8", "spring-web-5"));
     }
 
-    /// Kotlin reads an enum's name as the `name` property, so `HttpMethod.GET.name()` becomes `HttpMethod.GET.name` there.
-    static <T extends J> T withKotlinEnumName(T tree, Cursor cursor) {
-        if (cursor.firstEnclosing(K.CompilationUnit.class) == null) {
-            return tree;
-        }
-        //noinspection unchecked
-        return (T) new JavaVisitor<Integer>() {
-            @Override
-            public J visitMethodInvocation(J.MethodInvocation method, Integer p) {
-                J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, p);
-                if ("name".equals(mi.getSimpleName()) && mi.getSelect() != null &&
-                    TypeUtils.isOfClassType(mi.getSelect().getType(), HTTP_METHOD) &&
-                    ListUtils.filter(mi.getArguments(), arg -> !(arg instanceof J.Empty)).isEmpty()) {
-                    JavaType.FullyQualified httpMethod = TypeUtils.asFullyQualified(mi.getSelect().getType());
-                    JavaType.Variable nameField = new JavaType.Variable(null, Flag.Public.getBitMask(), "name", httpMethod,
-                            JavaType.Primitive.String, null);
-                    return new J.FieldAccess(randomId(), mi.getPrefix(), mi.getMarkers(), mi.getSelect(),
-                            JLeftPadded.build(mi.getName().withType(JavaType.Primitive.String).withFieldType(nameField)),
-                            JavaType.Primitive.String);
-                }
-                return mi;
-            }
-        }.visitNonNull(tree, 0);
+    /// Replaces `select.regexMatchers(..)` with `select.<name>(<the RegexRequestMatchers>)`. The template is applied to the
+    /// call without its select, which it would otherwise print as Java, failing on other languages such as Kotlin's `?.`.
+    J.MethodInvocation replace(String name, J.MethodInvocation mi, Cursor cursor, ExecutionContext ctx) {
+        J.MethodInvocation withoutSelect = mi.withSelect(null);
+        J.MethodInvocation applied = template(name + "(%s)", ctx).build()
+                .apply(new Cursor(cursor.getParentOrThrow(), withoutSelect), withoutSelect.getCoordinates().replaceMethod(), parameters);
+        return applied.getPadding().withSelect(mi.getPadding().getSelect());
+    }
+
+    /// `HttpMethod` is an enum in Spring Framework 5 and a class in 6. Kotlin reads an enum's name as the `name`
+    /// property, which the class doesn't have, while `toString()` returns the name in both.
+    private static String httpMethodName(Cursor cursor) {
+        return cursor.firstEnclosing(K.CompilationUnit.class) == null ? "name()" : "toString()";
     }
 
     private static boolean isHttpMethodConstant(Expression expression) {
