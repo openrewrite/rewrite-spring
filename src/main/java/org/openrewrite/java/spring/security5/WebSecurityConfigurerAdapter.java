@@ -20,12 +20,19 @@ import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
+import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
+import org.openrewrite.java.RemoveAnnotationVisitor;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.*;
+import org.openrewrite.kotlin.KotlinParser;
+import org.openrewrite.kotlin.KotlinTemplate;
+import org.openrewrite.kotlin.marker.OmitBraces;
+import org.openrewrite.kotlin.marker.SingleExpressionBlock;
+import org.openrewrite.kotlin.tree.K;
 import org.openrewrite.marker.Markers;
 import org.openrewrite.marker.SearchResult;
 
@@ -94,7 +101,7 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
     final String displayName = "Spring Security 5.4 introduces the ability to configure `HttpSecurity` by creating a `SecurityFilterChain` bean";
 
     @Getter
-    final String description = "The Spring Security `WebSecurityConfigurerAdapter` was deprecated 5.7, this recipe will transform `WebSecurityConfigurerAdapter` classes by using a component based approach. Check out the [spring-security-without-the-websecurityconfigureradapter](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) blog for more details. Repositories that still use `@EnableOAuth2Sso` or `@EnableAuthorizationServer` of the end-of-life `spring-security-oauth2` project are left unchanged and their `WebSecurityConfigurerAdapter` configuration classes are marked, as that project registers an adapter of its own that cannot be combined with a `SecurityFilterChain` bean.";
+    final String description = "The Spring Security `WebSecurityConfigurerAdapter` was deprecated 5.7, this recipe will transform `WebSecurityConfigurerAdapter` classes by using a component based approach. Check out the [spring-security-without-the-websecurityconfigureradapter](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) blog for more details. Repositories that still use `@EnableOAuth2Sso` or `@EnableAuthorizationServer` of the end-of-life `spring-security-oauth2` project are left unchanged and their `WebSecurityConfigurerAdapter` configuration classes are marked, as that project registers an adapter of its own that cannot be combined with a `SecurityFilterChain` bean. Kotlin configuration classes are migrated too.";
 
     @Override
     public AtomicBoolean getInitialValue(ExecutionContext ctx) {
@@ -163,7 +170,7 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
             }
 
             private J.@Nullable ClassDeclaration processSecurityAdapterClass(J.ClassDeclaration classDecl) {
-                classDecl = classDecl.withExtends(null);
+                classDecl = isKotlin() ? removeKotlinAdapterSupertype(classDecl) : classDecl.withExtends(null);
                 // Flatten configuration classes if applicable
                 Cursor enclosingClassCursor = getCursor().getParent();
                 while (enclosingClassCursor != null && !(enclosingClassCursor.getValue() instanceof J.ClassDeclaration)) {
@@ -185,6 +192,34 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                     }
                 }
                 return classDecl;
+            }
+
+            /// Kotlin holds `: WebSecurityConfigurerAdapter()` among the class's supertypes, as a constructor invocation.
+            private J.ClassDeclaration removeKotlinAdapterSupertype(J.ClassDeclaration classDecl) {
+                JContainer<TypeTree> supertypes = classDecl.getPadding().getImplements();
+                if (supertypes == null) {
+                    return classDecl;
+                }
+                List<JRightPadded<TypeTree>> elements = supertypes.getPadding().getElements();
+                for (int i = 0; i < elements.size(); i++) {
+                    TypeTree supertype = elements.get(i).getElement();
+                    if (TypeUtils.isOfClassType(supertype.getType(), FQN_WEB_SECURITY_CONFIGURER_ADAPTER)) {
+                        List<JRightPadded<TypeTree>> remaining = new ArrayList<>(elements);
+                        remaining.remove(i);
+                        if (remaining.isEmpty()) {
+                            return classDecl.getPadding().withImplements(null);
+                        }
+                        if (i == 0 && remaining.get(0).getElement().getPrefix().isEmpty()) {
+                            remaining.set(0, remaining.get(0).map(t -> t.withPrefix(Space.SINGLE_SPACE)));
+                        }
+                        return classDecl.getPadding().withImplements(supertypes.getPadding().withElements(remaining));
+                    }
+                }
+                return classDecl;
+            }
+
+            private boolean isKotlin() {
+                return getCursor().firstEnclosing(K.CompilationUnit.class) != null;
             }
 
             private boolean canMergeClassDeclarations(J.ClassDeclaration a, J.ClassDeclaration b) {
@@ -247,9 +282,10 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                                     String uniqueName = computeBeanNameFromClassName(fc.getSimpleName(), beanType.getClassName());
                                     List<J.Annotation> fcLeadingAnnotations = ListUtils.filter(fc.getLeadingAnnotations(),
                                             anno -> !TypeUtils.isOfClassType(anno.getType(), FQN_CONFIGURATION));
+                                    JavaType.Method uniqueType = m.getMethodType().withName(uniqueName);
                                     s = m
-                                            .withName(m.getName().withSimpleName(uniqueName))
-                                            .withMethodType(m.getMethodType().withName(uniqueName))
+                                            .withName(m.getName().withSimpleName(uniqueName).withType(uniqueType))
+                                            .withMethodType(uniqueType)
                                             .withLeadingAnnotations(ListUtils.concatAll(m.getLeadingAnnotations(), fcLeadingAnnotations));
                                     s = autoFormat(s, ctx, new Cursor(getCursor(), classDecl.getBody()));
                                 }
@@ -304,9 +340,56 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                             default:
                                 throw new IllegalStateException();
                         }
+                    } else if (overridesOnlyAdapterMethod(m.getMethodType(), c)) {
+                        // The method no longer has anything to override once the adapter is gone
+                        m = removeOverride(m, c, ctx);
                     }
                 }
                 return super.visitMethodDeclaration(m, ctx);
+            }
+
+            private J.MethodDeclaration removeOverride(J.MethodDeclaration m, J.ClassDeclaration c, ExecutionContext ctx) {
+                if (isKotlin()) {
+                    return removeKotlinOverrideModifier(m, c);
+                }
+                J.MethodDeclaration withoutOverride = (J.MethodDeclaration) new RemoveAnnotationVisitor(new AnnotationMatcher("@" + FQN_OVERRIDE))
+                        .visitNonNull(m, ctx, getCursor().getParentOrThrow());
+                if (withoutOverride != m) {
+                    maybeRemoveImport(FQN_OVERRIDE);
+                }
+                return withoutOverride;
+            }
+
+            /// Kotlin members are final unless they override something, so a method of an `open` class (one written
+            /// for a build without the `kotlin-spring` compiler plugin) is made `open` in place of `override`, as
+            /// Spring proxies `@Configuration` classes and their `@Bean` methods.
+            private J.MethodDeclaration removeKotlinOverrideModifier(J.MethodDeclaration m, J.ClassDeclaration c) {
+                boolean openClass = false;
+                for (J.Modifier mod : c.getModifiers()) {
+                    if ("open".equals(mod.getKeyword()) || mod.getType() == J.Modifier.Type.Abstract) {
+                        openClass = true;
+                        break;
+                    }
+                }
+                List<J.Modifier> modifiers = new ArrayList<>(m.getModifiers());
+                for (int i = 0; i < modifiers.size(); i++) {
+                    J.Modifier modifier = modifiers.get(i);
+                    if (modifier.getType() == J.Modifier.Type.LanguageExtension && "override".equals(modifier.getKeyword())) {
+                        if (openClass) {
+                            modifiers.set(i, modifier.withKeyword("open"));
+                        } else {
+                            modifiers.remove(i);
+                            for (int j = i; j < modifiers.size(); j++) {
+                                if (modifiers.get(j).getKeyword() != null) {
+                                    modifiers.set(j, modifiers.get(j).withPrefix(modifier.getPrefix()));
+                                    break;
+                                }
+                            }
+                        }
+                        return m.withModifiers(modifiers);
+                    }
+                }
+                return m;
             }
 
             private J.MethodDeclaration changeToBeanMethod(J.MethodDeclaration m, J.ClassDeclaration c, String fqnReturnType, String newMethodName, boolean keepParams, ExecutionContext ctx) {
@@ -330,9 +413,22 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                             return anno;
                         }))
                         .withReturnTypeExpression(new J.Identifier(Tree.randomId(), returnPrefix, Markers.EMPTY, emptyList(), inmemoryAuthConfigType.getClassName(), inmemoryAuthConfigType, null))
-                        .withName(m.getName().withSimpleName(newMethodName))
+                        .withName(m.getName().withSimpleName(newMethodName).withType(type))
                         .withMethodType(type)
                         .withModifiers(ListUtils.filter(m.getModifiers(), modifier -> !EXPLICIT_ACCESS_LEVELS.contains(modifier.getType())));
+                if (isKotlin()) {
+                    m = removeKotlinOverrideModifier(m, c);
+                    // Overrides generated from the Java signature often declare `HttpSecurity?`, which `http.build()` can't
+                    // be called on. Spring never injects `null` into a `@Bean` method, so the parameter is made non-null.
+                    m = m.withParameters(ListUtils.map(m.getParameters(), param -> {
+                        if (param instanceof J.VariableDeclarations && ((J.VariableDeclarations) param).getTypeExpression() instanceof J.NullableType) {
+                            J.VariableDeclarations vd = (J.VariableDeclarations) param;
+                            J.NullableType nullable = (J.NullableType) vd.getTypeExpression();
+                            return vd.withTypeExpression(nullable.getTypeTree().withPrefix(nullable.getPrefix()));
+                        }
+                        return param;
+                    }));
+                }
 
                 if (!keepParams) {
                     m = m.withParameters(emptyList());
@@ -361,10 +457,14 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                     }
                     J.ClassDeclaration classDecl = classDeclCursor.getValue();
                     if (!classDeclCursor.getMessage(HAS_CONFLICT, true)) {
+                        if (isKotlin() && isConvertedMethod(parentMethod, classDecl)) {
+                            b = toBlockBody(b, parentMethod, classDecl);
+                            updateCursor(b);
+                        }
                         if (CONFIGURE_HTTP_SECURITY_METHOD_MATCHER.matches(parentMethod, classDecl)) {
-                            b = handleHttpSecurity(b, parentMethod, ctx);
+                            b = isKotlin() ? handleKotlinHttpSecurity(b, parentMethod, ctx) : handleHttpSecurity(b, parentMethod, ctx);
                         } else if (CONFIGURE_WEB_SECURITY_METHOD_MATCHER.matches(parentMethod, classDecl)) {
-                            b = handleWebSecurity(b, parentMethod);
+                            b = isKotlin() ? handleKotlinWebSecurity(b, parentMethod, ctx) : handleWebSecurity(b, parentMethod);
                         } else if (CONFIGURE_AUTH_MANAGER_SECURITY_METHOD_MATCHER.matches(parentMethod, classDecl)) {
                             AuthType authType = getAuthType(parentMethod);
                             switch (authType) {
@@ -382,6 +482,120 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                     }
                 }
                 return b;
+            }
+
+            private boolean isConvertedMethod(J.MethodDeclaration m, J.ClassDeclaration c) {
+                return CONFIGURE_HTTP_SECURITY_METHOD_MATCHER.matches(m, c) ||
+                       CONFIGURE_WEB_SECURITY_METHOD_MATCHER.matches(m, c) ||
+                       CONFIGURE_AUTH_MANAGER_SECURITY_METHOD_MATCHER.matches(m, c) && getAuthType(m) == AuthType.INMEMORY;
+            }
+
+            /// Turns a Kotlin expression body, `fun configure(http: HttpSecurity) = http.x()`, into a block body.
+            private J.Block toBlockBody(J.Block b, J.MethodDeclaration method, J.ClassDeclaration c) {
+                if (!b.getMarkers().findFirst(SingleExpressionBlock.class).isPresent() || b.getStatements().size() != 1) {
+                    return b;
+                }
+                Statement statement = b.getStatements().get(0);
+                J expression = statement instanceof K.Return ? ((K.Return) statement).getExpression().getExpression() :
+                        statement instanceof J.Return ? ((J.Return) statement).getExpression() : statement;
+                if (!(expression instanceof Statement)) {
+                    return b;
+                }
+                String indent = indentOf(method.getPrefix());
+                String step = indent.length() > indentOf(c.getPrefix()).length() ? indent.substring(indentOf(c.getPrefix()).length()) : "    ";
+                return b.withMarkers(b.getMarkers().removeByType(SingleExpressionBlock.class).removeByType(OmitBraces.class)
+                                .removeByType(org.openrewrite.java.marker.OmitBraces.class))
+                        .withStatements(Collections.singletonList(((Statement) expression).withPrefix(Space.format("\n" + indent + step))))
+                        .withEnd(Space.format("\n" + indent));
+            }
+
+            private String indentOf(Space prefix) {
+                String whitespace = prefix.getLastWhitespace();
+                return whitespace.substring(whitespace.lastIndexOf('\n') + 1);
+            }
+
+            private Space statementPrefix(J.Block b, J.MethodDeclaration method) {
+                if (!b.getStatements().isEmpty()) {
+                    return Space.format(b.getStatements().get(b.getStatements().size() - 1).getPrefix().getWhitespace());
+                }
+                return Space.format("\n" + indentOf(method.getPrefix()) + "    ");
+            }
+
+            private J.Block handleKotlinHttpSecurity(J.Block b, J.MethodDeclaration parentMethod, ExecutionContext ctx) {
+                J.Identifier http = ((J.VariableDeclarations) parentMethod.getParameters().get(0)).getVariables().get(0).getName();
+                List<Statement> statements = b.getStatements();
+                for (int i = 0; i < statements.size(); i++) {
+                    Statement stmt = statements.get(i);
+                    if (stmt instanceof J.MethodInvocation && CONFIGURE_HTTP_SECURITY_METHOD_MATCHER.matches(((J.MethodInvocation) stmt).getMethodType())) {
+                        // Inline the defaults that `WebSecurityConfigurerAdapter#configure(HttpSecurity)` applied
+                        Expression arg = ((J.MethodInvocation) stmt).getArguments().get(0);
+                        List<Statement> defaults = new ArrayList<>();
+                        for (String call : Arrays.asList(".authorizeRequests { requests -> requests.anyRequest().authenticated() }", ".formLogin()", ".httpBasic()")) {
+                            J.Block replaced = KotlinTemplate.builder("#{any(org.springframework.security.config.annotation.web.builders.HttpSecurity)}" + call)
+                                    .parser(KotlinParser.builder().classpathFromResources(ctx, "spring-security-config-5.8", "spring-security-web-5.8"))
+                                    .build()
+                                    .apply(updateCursor(b), stmt.getCoordinates().replace(), arg);
+                            defaults.add(replaced.getStatements().get(i).withPrefix(stmt.getPrefix()));
+                        }
+                        List<Statement> inlined = new ArrayList<>(statements.subList(0, i));
+                        inlined.addAll(defaults);
+                        inlined.addAll(statements.subList(i + 1, statements.size()));
+                        b = b.withStatements(inlined);
+                        break;
+                    }
+                }
+                Space prefix = statementPrefix(b, parentMethod);
+                b = KotlinTemplate.builder("return #{any(org.springframework.security.config.annotation.web.builders.HttpSecurity)}.build()")
+                        .parser(KotlinParser.builder().classpathFromResources(ctx, "spring-security-config-5.8", "spring-security-web-5.8"))
+                        .build()
+                        .apply(updateCursor(b), b.getCoordinates().lastStatement(), http);
+                return b.withStatements(ListUtils.mapLast(b.getStatements(), last -> last.withPrefix(prefix)));
+            }
+
+            private J.Block handleKotlinWebSecurity(J.Block b, J.MethodDeclaration parentMethod, ExecutionContext ctx) {
+                String web = ((J.VariableDeclarations) parentMethod.getParameters().get(0)).getVariables().get(0).getName().getSimpleName();
+                List<Statement> statements = b.getStatements();
+                Space prefix = statementPrefix(b, parentMethod);
+                String step = prefix.getIndent().length() > b.getEnd().getIndent().length() ?
+                        prefix.getIndent().substring(b.getEnd().getIndent().length()) : "    ";
+                maybeAddImport(FQN_WEB_SECURITY_CUSTOMIZER);
+                b = KotlinTemplate.builder("return WebSecurityCustomizer { " + web + " -> }")
+                        .imports(FQN_WEB_SECURITY_CUSTOMIZER)
+                        .parser(KotlinParser.builder().classpathFromResources(ctx, "spring-security-config-5.8", "spring-security-web-5.8"))
+                        .build()
+                        .apply(updateCursor(b.withStatements(emptyList())), b.withStatements(emptyList()).getCoordinates().lastStatement());
+                Statement returnStatement = b.getStatements().get(0);
+                J.Return returnCustomizer = returnStatement instanceof K.Return ? ((K.Return) returnStatement).getExpression() : (J.Return) returnStatement;
+                J.Return customizer = returnCustomizer
+                        .withExpression((Expression) new JavaIsoVisitor<Integer>() {
+                            @Override
+                            public J.Lambda visitLambda(J.Lambda lambda, Integer p) {
+                                if (!(lambda.getBody() instanceof J.Block)) {
+                                    return lambda;
+                                }
+                                J.Block body = (J.Block) lambda.getBody();
+                                return lambda.withBody(body
+                                        .withStatements(ListUtils.map(statements, st -> shiftRight(st, step)))
+                                        .withEnd(Space.format(prefix.getWhitespace())));
+                            }
+                        }.visitNonNull(returnCustomizer.getExpression(), 0));
+                return b.withStatements(Collections.singletonList(returnStatement instanceof K.Return ?
+                        ((K.Return) returnStatement).withExpression(customizer).withPrefix(prefix) : customizer.withPrefix(prefix)));
+            }
+
+            /// Indents every line of the tree by one more step.
+            private <T extends J> T shiftRight(T tree, String step) {
+                //noinspection unchecked
+                return (T) new JavaIsoVisitor<Integer>() {
+                    @Override
+                    public Space visitSpace(@Nullable Space space, Space.Location loc, Integer p) {
+                        if (space == null) {
+                            return Space.EMPTY;
+                        }
+                        Space s = space.getWhitespace().contains("\n") ? space.withWhitespace(space.getWhitespace().replace("\n", "\n" + step)) : space;
+                        return s.withComments(ListUtils.map(s.getComments(), c -> c.getSuffix().contains("\n") ? c.withSuffix(c.getSuffix().replace("\n", "\n" + step)) : c));
+                    }
+                }.visitNonNull(tree, 0);
             }
 
             private J.Block handleHttpSecurity(J.Block b, J.MethodDeclaration parentMethod, ExecutionContext ctx) {
@@ -437,7 +651,12 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                     return b;
                 }
                 maybeAddImport(FQN_USER);
-                JavaTemplate template = JavaTemplate.builder("return new InMemoryUserDetailsManager(" + users.getTemplate() + ");")
+                JavaTemplate template = isKotlin() ?
+                        KotlinTemplate.builder("return InMemoryUserDetailsManager(" + users.getTemplate() + ")")
+                                .parser(KotlinParser.builder().classpathFromResources(ctx, "spring-security-core-6"))
+                                .imports(FQN_INMEMORY_AUTH_MANAGER, FQN_USER)
+                                .build() :
+                        JavaTemplate.builder("return new InMemoryUserDetailsManager(" + users.getTemplate() + ");")
                         .contextSensitive()
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-security-core-6"))
                         .imports(FQN_INMEMORY_AUTH_MANAGER, FQN_USER)
@@ -464,6 +683,69 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
             newName = newName + beanType;
         }
         return newName;
+    }
+
+    /// Whether the method overrides one the adapter declares or inherits, and nothing else the class still extends.
+    private static boolean overridesOnlyAdapterMethod(JavaType.@Nullable Method method, J.ClassDeclaration c) {
+        if (method == null || c.getType() == null || method.hasFlags(Flag.Static)) {
+            return false;
+        }
+        JavaType.FullyQualified adapter = null;
+        List<JavaType.FullyQualified> others = new ArrayList<>();
+        for (JavaType.FullyQualified supertype : supertypesOf(c.getType())) {
+            if (TypeUtils.isOfClassType(supertype, FQN_WEB_SECURITY_CONFIGURER_ADAPTER)) {
+                adapter = supertype;
+            } else {
+                others.add(supertype);
+            }
+        }
+        if (adapter == null || !declares(adapter, method, new HashSet<>())) {
+            return false;
+        }
+        for (JavaType.FullyQualified other : others) {
+            if (declares(other, method, new HashSet<>())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static List<JavaType.FullyQualified> supertypesOf(JavaType.FullyQualified type) {
+        List<JavaType.FullyQualified> supertypes = new ArrayList<>();
+        if (type.getSupertype() != null) {
+            supertypes.add(type.getSupertype());
+        }
+        supertypes.addAll(type.getInterfaces());
+        return supertypes;
+    }
+
+    private static boolean declares(JavaType.FullyQualified type, JavaType.Method method, Set<String> visited) {
+        // Methods of `Object` are still overridden once the adapter is gone
+        if (!visited.add(type.getFullyQualifiedName()) || "java.lang.Object".equals(type.getFullyQualifiedName())) {
+            return false;
+        }
+        for (JavaType.Method m : type.getMethods()) {
+            if (m.getName().equals(method.getName()) && !m.hasFlags(Flag.Private) && !m.hasFlags(Flag.Static) &&
+                m.getParameterTypes().size() == method.getParameterTypes().size()) {
+                boolean same = true;
+                for (int i = 0; i < m.getParameterTypes().size(); i++) {
+                    if (!TypeUtils.isOfType(TypeUtils.asFullyQualified(m.getParameterTypes().get(i)), TypeUtils.asFullyQualified(method.getParameterTypes().get(i))) &&
+                        !TypeUtils.isOfType(m.getParameterTypes().get(i), method.getParameterTypes().get(i))) {
+                        same = false;
+                        break;
+                    }
+                }
+                if (same) {
+                    return true;
+                }
+            }
+        }
+        for (JavaType.FullyQualified supertype : supertypesOf(type)) {
+            if (declares(supertype, method, visited)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isAdapterConfigurationClass(J.ClassDeclaration classDecl) {
