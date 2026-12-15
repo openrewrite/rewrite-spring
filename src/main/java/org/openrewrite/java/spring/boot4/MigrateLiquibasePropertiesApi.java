@@ -64,8 +64,7 @@ public class MigrateLiquibasePropertiesApi extends Recipe {
                                      "getLabels".equals(getter.getSimpleName()) || "getLabelFilter".equals(getter.getSimpleName()))) {
                                 String getterName = contexts ? "getContexts" : "getLabelFilter";
                                 getterType = getterType.withName(getterName).withReturnType(JavaType.buildType("java.util.List"));
-                                getter = getter.withName(getter.getName().withSimpleName(getterName).withType(getterType))
-                                        .withMethodType(getterType);
+                                getter = getter.withName(getter.getName().withSimpleName(getterName).withType(getterType));
                                 maybeAddImport("org.springframework.util.StringUtils");
                                 J.MethodInvocation converted = JavaTemplate.builder("StringUtils.collectionToCommaDelimitedString(#{any(java.util.Collection)})")
                                         .imports("org.springframework.util.StringUtils")
