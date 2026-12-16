@@ -18,6 +18,7 @@ package org.openrewrite.java.spring.batch;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.openrewrite.*;
+import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
@@ -64,25 +65,36 @@ public class ReplaceSupportClassWithItsInterface extends Recipe {
                         TypeUtils.isOfClassType(cd.getExtends().getType(), fullyQualifiedClassName)) {
                     cd = cd.withExtends(null);
                     updateCursor(cd);
+                    boolean alreadyImplements = false;
                     // This is an interesting one... JobExecutionListenerSupport implements
                     // JobExecutionListener
                     // remove the super type from the class type to prevent a stack-overflow
                     // exception when the JavaTemplate visits class type.
                     JavaType.Class type = (JavaType.Class) cd.getType();
                     if (type != null) {
-                        cd = cd.withType(type.withSupertype(null));
+                        JavaType.Class withoutSupertype = type.withSupertype(null);
+                        alreadyImplements = TypeUtils.isAssignableTo(fullyQualifiedInterfaceName, withoutSupertype);
+                        if (!alreadyImplements) {
+                            withoutSupertype = withoutSupertype.withInterfaces(ListUtils.concat(
+                                    type.getInterfaces(),
+                                    JavaType.ShallowClass.build(fullyQualifiedInterfaceName)
+                            ));
+                        }
+                        cd = cd.withType(withoutSupertype);
                         updateCursor(cd);
                     }
 
-                    cd = JavaTemplate
-                            .builder(JavaType.ShallowClass.build(fullyQualifiedInterfaceName).getClassName())
-                            .imports(fullyQualifiedInterfaceName)
-                            .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-batch-core-5", "spring-batch-infrastructure-5"))
-                            .build()
-                            .apply(
-                                    getCursor(),
-                                    cd.getCoordinates().addImplementsClause()
-                            );
+                    if (!alreadyImplements) {
+                        cd = JavaTemplate
+                                .builder(JavaType.ShallowClass.build(fullyQualifiedInterfaceName).getClassName())
+                                .imports(fullyQualifiedInterfaceName)
+                                .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-batch-core-5", "spring-batch-infrastructure-5"))
+                                .build()
+                                .apply(
+                                        getCursor(),
+                                        cd.getCoordinates().addImplementsClause()
+                                );
+                    }
                     cd = (J.ClassDeclaration) new AdapterSuperCallsToInterface(fullyQualifiedClassName, fullyQualifiedInterfaceName)
                             .visitNonNull(cd, ctx, getCursor().getParentOrThrow());
                     maybeRemoveImport(fullyQualifiedClassName);
