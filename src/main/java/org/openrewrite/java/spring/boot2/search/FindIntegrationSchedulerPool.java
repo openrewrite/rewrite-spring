@@ -146,13 +146,13 @@ public class FindIntegrationSchedulerPool extends ScanningRecipe<FindIntegration
                 }
                 if (hasMigrationComment((SourceFile) tree)) {
                     // already processed in a previous cycle or run
-                    tree.getMarkers().findFirst(JavaProject.class).ifPresent(acc.getProcessedProjects()::add);
-                    tree.getMarkers().findFirst(JavaProject.class).ifPresent(acc.getApplicableProjects()::remove);
+                    tree.getMarkers().findFirst(JavaProject.class).ifPresent(acc.processedProjects::add);
+                    tree.getMarkers().findFirst(JavaProject.class).ifPresent(acc.applicableProjects::remove);
                     return tree;
                 }
 
                 Optional<JavaProject> maybeJavaProject = tree.getMarkers().findFirst(JavaProject.class);
-                if (!maybeJavaProject.isPresent() || acc.getProcessedProjects().contains(maybeJavaProject.get())) {
+                if (!maybeJavaProject.isPresent() || acc.processedProjects.contains(maybeJavaProject.get())) {
                     return tree;
                 }
 
@@ -164,24 +164,24 @@ public class FindIntegrationSchedulerPool extends ScanningRecipe<FindIntegration
                     Xml.Document xml = (Xml.Document) source;
                     Optional<MavenResolutionResult> maybeMavenMarker = source.getMarkers().findFirst(MavenResolutionResult.class);
                     if (maybeMavenMarker.isPresent() && isApplicableMavenProject(xml, ctx)) {
-                        acc.getApplicableProjects().add(javaProject);
+                        acc.applicableProjects.add(javaProject);
                     }
                 } else if (source instanceof Properties && APP_PROPS_FILE_REGEX.matcher(fileName).matches()) {
                     if (!FindProperties.find((Properties) source, PROPERTY_KEY, false).isEmpty()) {
-                        acc.getSourceToCommentByProject().put(javaProject, source.getSourcePath());
+                        acc.sourceToCommentByProject.put(javaProject, source.getSourcePath());
                     }
                 } else if (source instanceof Yaml.Documents && APP_YAML_FILE_REGEX.matcher(fileName).matches()) {
                     if (!FindProperty.find((Yaml) source, PROPERTY_KEY, false).isEmpty()) {
-                        acc.getSourceToCommentByProject().put(javaProject, source.getSourcePath());
+                        acc.sourceToCommentByProject.put(javaProject, source.getSourcePath());
                     }
-                } else if (source instanceof JavaSourceFile && acc.getSourceToCommentByProject().get(javaProject) == null) {
+                } else if (source instanceof JavaSourceFile && acc.sourceToCommentByProject.get(javaProject) == null) {
                     JavaSourceFile javaSourceFile = (JavaSourceFile) source;
                     if (usesSpringBootApplication(javaSourceFile)) {
                         new JavaIsoVisitor<Integer>() {
                             @Override
                             public J.Annotation visitAnnotation(J.Annotation annotation, Integer p) {
                                 if (SPRING_BOOT_APPLICATION_MATCHER.matches(annotation)) {
-                                    acc.getSourceToCommentByProject().put(javaProject, source.getSourcePath());
+                                    acc.sourceToCommentByProject.put(javaProject, source.getSourcePath());
                                 }
                                 return annotation;
                             }
@@ -195,8 +195,8 @@ public class FindIntegrationSchedulerPool extends ScanningRecipe<FindIntegration
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(JavaProjects acc) {
-        Set<Path> sourcesToComment = acc.getSourceToCommentByProject().entrySet().stream()
-                .filter(e -> acc.getApplicableProjects().contains(e.getKey()))
+        Set<Path> sourcesToComment = acc.sourceToCommentByProject.entrySet().stream()
+                .filter(e -> acc.applicableProjects.contains(e.getKey()))
                 .map(Map.Entry::getValue).collect(toSet());
 
         if (sourcesToComment.isEmpty()) {

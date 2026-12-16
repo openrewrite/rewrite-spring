@@ -72,21 +72,21 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
                         Path applicationStem = sourcePath.resolveSibling("application" + (matcher.group(2) == null ? "" : matcher.group(2)));
                         boolean bootstrap = "bootstrap".equals(matcher.group(1));
                         boolean yaml = source instanceof Yaml.Documents;
-                        Map<Path, ConfigFile> yamls = bootstrap ? acc.getBootstrapYamls() : acc.getApplicationYamls();
+                        Map<Path, ConfigFile> yamls = bootstrap ? acc.bootstrapYamls : acc.applicationYamls;
                         yamls.computeIfAbsent(applicationStem, stem -> new ConfigFile(sourcePath, yaml, bootstrap && yaml ?
                                 source.printAll(new PrintOutputCapture<>(0, PrintOutputCapture.MarkerPrinter.SANITIZED)) : null));
                     }
                 }
-                if (!acc.isSpringCloudBootstrapPresent()) {
+                if (!acc.springCloudBootstrapPresent) {
                     MavenExecutionContextView.view(ctx).getResolutionResult(source).ifPresent(maven -> {
                         if (!maven.findDependencies("org.springframework.cloud", "spring-cloud-starter-bootstrap", Scope.Compile).isEmpty()) {
-                            acc.setSpringCloudBootstrapPresent(true);
+                            acc.springCloudBootstrapPresent = true;
                         }
                     });
                     source.getMarkers().findFirst(GradleProject.class).ifPresent(gradle -> {
                         for (GradleDependencyConfiguration config : gradle.getConfigurations()) {
                             if (config.findResolvedDependency("org.springframework.cloud", "spring-cloud-starter-bootstrap") != null) {
-                                acc.setSpringCloudBootstrapPresent(true);
+                                acc.springCloudBootstrapPresent = true;
                                 break;
                             }
                         }
@@ -99,21 +99,21 @@ public class MergeBootstrapYamlWithApplicationYaml extends ScanningRecipe<MergeB
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(Accumulator acc) {
-        if (acc.isSpringCloudBootstrapPresent()) {
+        if (acc.springCloudBootstrapPresent) {
             return TreeVisitor.noop();
         }
 
         Map<Path, String> bootstrapByApplicationPath = new HashMap<>();
         Set<Path> bootstrapPathsToDelete = new HashSet<>();
         Map<Path, Path> bootstrapPathsToRename = new HashMap<>();
-        for (Map.Entry<Path, ConfigFile> entry : acc.getBootstrapYamls().entrySet()) {
+        for (Map.Entry<Path, ConfigFile> entry : acc.bootstrapYamls.entrySet()) {
             Path applicationStem = entry.getKey();
             ConfigFile bootstrap = entry.getValue();
             String bootstrapYaml = bootstrap.getText();
             if (bootstrapYaml == null) {
                 continue;
             }
-            ConfigFile application = acc.getApplicationYamls().get(applicationStem);
+            ConfigFile application = acc.applicationYamls.get(applicationStem);
             if (application == null) {
                 String extension = PathUtils.matchesGlob(bootstrap.getSourcePath(), "**/*.yaml") ? ".yaml" : ".yml";
                 bootstrapPathsToRename.put(bootstrap.getSourcePath(), applicationStem.resolveSibling(applicationStem.getFileName() + extension));
