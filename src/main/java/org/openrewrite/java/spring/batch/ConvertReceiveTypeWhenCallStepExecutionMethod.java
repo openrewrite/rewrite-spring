@@ -121,7 +121,7 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
                             }
                         }.visit(method, ctx);
                         if (findWhen.get()) {
-                            j = JavaTemplate.builder("#{any(org.mockito.stubbing.OngoingStubbing)}.thenReturn((long) #{})")
+                            j = JavaTemplate.builder("#{any(org.mockito.stubbing.OngoingStubbing)}.thenReturn((long) #{any(int)})")
                                     .contextSensitive()
                                     .build().apply(getCursor(), method.getCoordinates().replace(), method.getSelect(), method.getArguments().get(0))
                                     .withPrefix(method.getPrefix());
