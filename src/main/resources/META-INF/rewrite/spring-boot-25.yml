@@ -109,8 +109,6 @@ description: >-
 tags:
   - spring
   - boot
-preconditions:
-  - org.openrewrite.Singleton
 recipeList:
   - org.openrewrite.java.spring.boot2.search.MessagesInTheDefaultErrorView
   - org.openrewrite.java.spring.boot2.search.CustomizingJooqDefaultConfiguration
@@ -127,8 +125,6 @@ description: |-
 tags:
   - spring
   - boot
-preconditions:
-  - org.openrewrite.Singleton
 recipeList:
   - org.openrewrite.maven.search.FindDependency:
       groupId: org.springframework
