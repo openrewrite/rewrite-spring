@@ -63,10 +63,9 @@ public class ReplaceSupportClassWithItsInterface extends Recipe {
                 J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
                 if (cd.getExtends() != null &&
                         TypeUtils.isOfClassType(cd.getExtends().getType(), fullyQualifiedClassName)) {
-                    boolean alreadyImplements = cd.getImplements() != null && cd.getImplements().stream()
-                            .anyMatch(i -> TypeUtils.isOfClassType(i.getType(), fullyQualifiedInterfaceName));
                     cd = cd.withExtends(null);
                     updateCursor(cd);
+                    boolean alreadyImplements = false;
                     // This is an interesting one... JobExecutionListenerSupport implements
                     // JobExecutionListener
                     // remove the super type from the class type to prevent a stack-overflow
@@ -74,7 +73,8 @@ public class ReplaceSupportClassWithItsInterface extends Recipe {
                     JavaType.Class type = (JavaType.Class) cd.getType();
                     if (type != null) {
                         JavaType.Class withoutSupertype = type.withSupertype(null);
-                        if (type.getInterfaces().stream().noneMatch(i -> TypeUtils.isOfClassType(i, fullyQualifiedInterfaceName))) {
+                        alreadyImplements = TypeUtils.isAssignableTo(fullyQualifiedInterfaceName, withoutSupertype);
+                        if (!alreadyImplements) {
                             withoutSupertype = withoutSupertype.withInterfaces(ListUtils.concat(
                                     type.getInterfaces(),
                                     JavaType.ShallowClass.build(fullyQualifiedInterfaceName)
