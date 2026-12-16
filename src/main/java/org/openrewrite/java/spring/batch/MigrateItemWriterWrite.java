@@ -25,6 +25,7 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.DeclaresMethod;
+import org.openrewrite.java.search.SemanticallyEqual;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.spring.internal.NamedTypes;
@@ -32,7 +33,6 @@ import org.openrewrite.java.tree.*;
 import org.openrewrite.marker.Markers;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 import static java.util.Collections.emptyList;
@@ -82,8 +82,7 @@ public class MigrateItemWriterWrite extends Recipe {
             }
 
             private boolean isEnclosingWriteParameter(J.Identifier ident) {
-                JavaType.Variable identVariable = ident.getFieldType();
-                if (identVariable == null) {
+                if (ident.getFieldType() == null) {
                     return false;
                 }
                 Cursor c = getCursor();
@@ -94,7 +93,7 @@ public class MigrateItemWriterWrite extends Recipe {
                             return false;
                         }
                         J.VariableDeclarations param = (J.VariableDeclarations) md.getParameters().get(0);
-                        return isSameVariable(identVariable, param.getVariables().get(0).getVariableType());
+                        return SemanticallyEqual.areEqual(ident, param.getVariables().get(0).getName());
                     }
                     c = c.getParent();
                 }
@@ -127,7 +126,7 @@ public class MigrateItemWriterWrite extends Recipe {
                         .distinct()
                         .collect(joining("\n"));
 
-                m = (J.MethodDeclaration) new UpdateListMethodInvocations(parameter.getVariables().get(0).getVariableType()).visit(m, ctx, getCursor().getParentTreeCursor());
+                m = (J.MethodDeclaration) new UpdateListMethodInvocations(parameter.getVariables().get(0).getName()).visit(m, ctx, getCursor().getParentTreeCursor());
                 updateCursor(m);
 
                 JContainer<NameTree> declaredThrows = m.getPadding().getThrows();
@@ -167,15 +166,11 @@ public class MigrateItemWriterWrite extends Recipe {
         });
     }
 
-    private static boolean isSameVariable(JavaType.@Nullable Variable a, JavaType.@Nullable Variable b) {
-        return a != null && b != null && a.getName().equals(b.getName()) && Objects.equals(a.getOwner(), b.getOwner());
-    }
-
     @RequiredArgsConstructor
     private static class UpdateListMethodInvocations extends JavaIsoVisitor<ExecutionContext> {
         private static final String ITERABLE_FQN = "java.lang.Iterable";
         private static final String GET_ITEMS_METHOD = "getItems";
-        private final JavaType.@Nullable Variable parameter;
+        private final J.Identifier parameter;
 
         private static final MethodMatcher COLLECTION_MATCHER = new MethodMatcher("java.util.Collection *(..)", true);
         private static final MethodMatcher LIST_MATCHER = new MethodMatcher("java.util.List *(..)", true);
@@ -242,7 +237,7 @@ public class MigrateItemWriterWrite extends Recipe {
 
         private boolean isParameter(@Nullable Expression maybeParameter) {
             return maybeParameter instanceof J.Identifier &&
-                    isSameVariable(((J.Identifier)maybeParameter).getFieldType(), parameter);
+                    SemanticallyEqual.areEqual(maybeParameter, parameter);
         }
 
         private static J.MethodInvocation newGetItemsMethodInvocation(JRightPadded<Expression> select) {
