@@ -108,9 +108,7 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
             J j = super.visitMethodInvocation(method, ctx);
             if (method != selfMethodInvocation) {
                 if (THEN_RETURN_MATCHER.matches(method)) {
-                    if (method.getArguments().get(0).getType() != null &&
-                            ("int".equals(method.getArguments().get(0).getType().toString()) ||
-                                    TypeUtils.isAssignableTo("java.lang.Integer", method.getArguments().get(0).getType()))) {
+                    if (isInt(method.getArguments().get(0))) {
 
                         final AtomicBoolean findWhen = new AtomicBoolean(false);
                         new JavaIsoVisitor<ExecutionContext>() {
@@ -125,8 +123,7 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
                         if (findWhen.get()) {
                             JavaTemplate castToLong = JavaTemplate.builder("(long) #{any(int)}").build();
                             j = method.withArguments(ListUtils.map(method.getArguments(), arg ->
-                                    arg.getType() == JavaType.Primitive.Int || TypeUtils.isOfClassType(arg.getType(), "java.lang.Integer") ?
-                                            castToLong.apply(new Cursor(getCursor(), arg), arg.getCoordinates().replace(), arg) : arg));
+                                    isInt(arg) ? castToLong.apply(new Cursor(getCursor(), arg), arg.getCoordinates().replace(), arg) : arg));
                         }
                     }
                     return j;
@@ -144,6 +141,10 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
             }
             return j;
 
+        }
+
+        private boolean isInt(Expression e) {
+            return e.getType() == JavaType.Primitive.Int || TypeUtils.isAssignableTo("java.lang.Integer", e.getType());
         }
 
         @Override
