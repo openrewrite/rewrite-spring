@@ -83,17 +83,17 @@ public class MoveAutoConfigurationToImportsFile extends ScanningRecipe<MoveAutoC
                         Set<String> configs = new HashSet<>();
                         extractAutoConfigsFromSpringFactory(source, configs);
                         if (!configs.isEmpty()) {
-                            acc.getExistingSpringFactories().add(sourcePath);
+                            acc.existingSpringFactories.add(sourcePath);
                             // A source set is kept without its classpath, which would stay in memory all cycle
-                            acc.getTargetImports().put(sourcePath.getParent().resolve("spring/" + AUTOCONFIGURATION_FILE),
+                            acc.targetImports.put(sourcePath.getParent().resolve("spring/" + AUTOCONFIGURATION_FILE),
                                     new TargetImports(configs, ListUtils.map(source.getMarkers().getMarkers(), m ->
                                             m instanceof JavaSourceSet ?
                                                     new JavaSourceSet(m.getId(), ((JavaSourceSet) m).getName(), emptyList(), emptyMap()) :
                                                     m)));
-                            acc.getAllFoundConfigs().addAll(configs);
+                            acc.allFoundConfigs.addAll(configs);
                         }
                     } else if (sourcePath.endsWith(AUTOCONFIGURATION_FILE)) {
-                        acc.getExistingImportFiles().add(sourcePath);
+                        acc.existingImportFiles.add(sourcePath);
                     }
                 }
                 return tree;
@@ -104,8 +104,8 @@ public class MoveAutoConfigurationToImportsFile extends ScanningRecipe<MoveAutoC
     @Override
     public Collection<SourceFile> generate(Accumulator acc, ExecutionContext ctx) {
         List<SourceFile> newImportFiles = new ArrayList<>();
-        for (Map.Entry<Path, TargetImports> entry : acc.getTargetImports().entrySet()) {
-            if (entry.getValue().getAutoConfigurations().isEmpty() || acc.getExistingImportFiles().contains(entry.getKey())) {
+        for (Map.Entry<Path, TargetImports> entry : acc.targetImports.entrySet()) {
+            if (entry.getValue().getAutoConfigurations().isEmpty() || acc.existingImportFiles.contains(entry.getKey())) {
                 continue;
             }
 
@@ -131,8 +131,8 @@ public class MoveAutoConfigurationToImportsFile extends ScanningRecipe<MoveAutoC
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(Accumulator acc) {
-        Set<Path> mergeTargets = acc.getExistingImportFiles().stream().filter(acc.getTargetImports()::containsKey).collect(toSet());
-        if (mergeTargets.isEmpty() && acc.getAllFoundConfigs().isEmpty() && acc.getExistingSpringFactories().isEmpty()) {
+        Set<Path> mergeTargets = acc.existingImportFiles.stream().filter(acc.targetImports::containsKey).collect(toSet());
+        if (mergeTargets.isEmpty() && acc.allFoundConfigs.isEmpty() && acc.existingSpringFactories.isEmpty()) {
             return TreeVisitor.noop();
         }
 
@@ -147,12 +147,12 @@ public class MoveAutoConfigurationToImportsFile extends ScanningRecipe<MoveAutoC
                 if (tree instanceof PlainText) {
                     if (mergeTargets.contains(sourcePath)) {
                         //If there is both a spring.factories and an existing imports file, merge the contents of both into the import
-                        tree = mergeEntries(source, acc.getTargetImports().get(sourcePath).getAutoConfigurations());
-                    } else if (acc.getExistingSpringFactories().contains(sourcePath)) {
+                        tree = mergeEntries(source, acc.targetImports.get(sourcePath).getAutoConfigurations());
+                    } else if (acc.existingSpringFactories.contains(sourcePath)) {
                         tree = extractAutoConfigsFromSpringFactory((PlainText) source, new HashSet<>());
                     }
                 } else if (tree instanceof J.CompilationUnit) {
-                    tree = new AddAutoConfigurationAnnotation(acc.getAllFoundConfigs()).visit(tree, ctx);
+                    tree = new AddAutoConfigurationAnnotation(acc.allFoundConfigs).visit(tree, ctx);
                 }
                 return tree;
             }

@@ -60,8 +60,6 @@ tags:
   - spring
   - security
   - search
-preconditions:
-  - org.openrewrite.Singleton
 recipeList:
   - org.openrewrite.java.search.FindMethods:
       methodPattern: org.springframework.security.crypto.encrypt.Encryptors queryableText(..)

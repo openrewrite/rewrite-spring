@@ -28,6 +28,7 @@ import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.java.spring.AddSpringProperty;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.Scope;
 
@@ -63,7 +64,8 @@ public class AddLoggingPatternLevelForSleuth extends ScanningRecipe<Set<JavaProj
                 if (!maybeJavaProject.isPresent() || acc.contains(maybeJavaProject.get())) {
                     return tree;
                 }
-                Optional<MavenResolutionResult> maven = tree.getMarkers().findFirst(MavenResolutionResult.class);
+                Optional<MavenResolutionResult> maven = tree.getMarkers().findFirst(MavenResolutionResult.class)
+                        .map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr));
                 if (maven.isPresent()) {
                     if (!maven.get().findDependencies(SLEUTH_GROUP_ID, SLEUTH_ARTIFACT_ID, Scope.Compile).isEmpty()) {
                         acc.add(maybeJavaProject.get());

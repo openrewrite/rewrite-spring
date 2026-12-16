@@ -25,6 +25,7 @@ import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.Scope;
 import org.openrewrite.xml.tree.Xml;
@@ -69,7 +70,7 @@ public class AddFlywayModuleWithScope extends Recipe {
     }
 
     private Xml.Document addToMaven(Xml.Document pom, ExecutionContext ctx) {
-        MavenResolutionResult mrr = pom.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+        MavenResolutionResult mrr = MavenExecutionContextView.view(ctx).getResolutionResult(pom).orElse(null);
         if (mrr == null) {
             return pom;
         }

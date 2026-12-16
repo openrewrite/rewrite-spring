@@ -21,6 +21,7 @@ import org.openrewrite.*;
 import org.openrewrite.gradle.search.FindPlugins;
 import org.openrewrite.java.dependencies.DependencyInsight;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.Pom;
 
@@ -68,13 +69,13 @@ public class UsesSpringBoot extends ScanningRecipe<UsesSpringBoot.Accumulator> {
                 if (!acc.boot) {
                     acc.boot = dependencies.visit(tree, ctx) != tree ||
                                !"pom.xml".equals(file) && plugins.visit(tree, ctx) != tree ||
-                               bootParentOrBom(source);
+                               bootParentOrBom(source, ctx);
                 }
                 return tree;
             }
 
-            private boolean bootParentOrBom(SourceFile source) {
-                MavenResolutionResult resolution = source.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+            private boolean bootParentOrBom(SourceFile source, ExecutionContext ctx) {
+                MavenResolutionResult resolution = MavenExecutionContextView.view(ctx).getResolutionResult(source).orElse(null);
                 if (resolution == null) {
                     return false;
                 }

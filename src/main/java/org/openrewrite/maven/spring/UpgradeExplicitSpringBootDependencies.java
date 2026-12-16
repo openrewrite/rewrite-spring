@@ -24,6 +24,7 @@ import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.dependencies.UpgradeDependencyVersion;
 import org.openrewrite.marker.SearchResult;
 import org.openrewrite.maven.MavenDownloadingException;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.MavenIsoVisitor;
 import org.openrewrite.maven.internal.MavenPomDownloader;
 import org.openrewrite.maven.tree.*;
@@ -117,7 +118,7 @@ public class UpgradeExplicitSpringBootDependencies extends ScanningRecipe<Upgrad
             @Override
             public Tree visit(Tree tree, ExecutionContext ctx) {
                 TreeVisitor<?, ExecutionContext> udvScanner = new UpgradeDependencyVersion("", "", "", null, null, null)
-                        .getScanner(acc.getUdvAcc());
+                        .getScanner(acc.udvAcc);
                 if (udvScanner.isAcceptable((SourceFile) tree, ctx)) {
                     udvScanner.visit(tree, ctx);
                 }
@@ -128,8 +129,8 @@ public class UpgradeExplicitSpringBootDependencies extends ScanningRecipe<Upgrad
                     GradleProject gp = maybeGp.get();
                     acc.repositories.addAll(gp.getMavenRepositories());
                 }
-                Optional<MavenResolutionResult> maybeMrr = tree.getMarkers()
-                        .findFirst(MavenResolutionResult.class);
+                Optional<MavenResolutionResult> maybeMrr = tree.getMarkers().findFirst(MavenResolutionResult.class)
+                        .map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr));
                 if (maybeMrr.isPresent()) {
                     MavenResolutionResult mrr = maybeMrr.get();
                     acc.repositories.addAll(mrr.getPom().getRepositories());
@@ -142,7 +143,7 @@ public class UpgradeExplicitSpringBootDependencies extends ScanningRecipe<Upgrad
 
     @Override
     public Collection<? extends SourceFile> generate(Accumulator acc, Collection<SourceFile> generatedInThisCycle, ExecutionContext ctx) {
-        List<MavenRepository> repositories = acc.getRepositories();
+        List<MavenRepository> repositories = acc.repositories;
         repositories.add(MavenRepository.builder()
                 .id("spring-release")
                 .uri("https://repo.spring.io/release")
@@ -161,7 +162,7 @@ public class UpgradeExplicitSpringBootDependencies extends ScanningRecipe<Upgrad
             dependencyManagement
                     .stream()
                     .filter(d -> d.getVersion() != null)
-                    .forEach(d -> acc.getSpringBootDependenciesMap().put(d.getGroupId() + ":" + d.getArtifactId().toLowerCase(), d.getVersion()));
+                    .forEach(d -> acc.springBootDependenciesMap.put(d.getGroupId() + ":" + d.getArtifactId().toLowerCase(), d.getVersion()));
         } catch (MavenDownloadingException e) {
             acc.mavenDownloadingException = e;
         }
@@ -210,7 +211,7 @@ public class UpgradeExplicitSpringBootDependencies extends ScanningRecipe<Upgrad
                         return;
                     }
                     doAfterVisit(new UpgradeDependencyVersion(groupId, artifactId, dependencyVersion, null, true, null)
-                            .getVisitor(acc.getUdvAcc()));
+                            .getVisitor(acc.udvAcc));
                 }
             }
         });

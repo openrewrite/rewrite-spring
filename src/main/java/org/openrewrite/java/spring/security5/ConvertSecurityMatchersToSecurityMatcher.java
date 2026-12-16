@@ -150,7 +150,7 @@ public class ConvertSecurityMatchersToSecurityMatcher extends Recipe {
             }
 
             private J.@Nullable MethodInvocation regexToRequestMatcher(J.MethodInvocation regexMatchers, ExecutionContext ctx) {
-                RegexRequestMatchers matchers = RegexRequestMatchers.from(regexMatchers.getArguments());
+                RegexRequestMatchers matchers = RegexRequestMatchers.from(regexMatchers.getArguments(), getCursor());
                 if (matchers == null) {
                     return null;
                 }

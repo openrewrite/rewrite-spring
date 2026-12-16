@@ -17,16 +17,31 @@ package org.openrewrite.java.spring;
 
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.ExecutionContext;
 import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.SourceFile;
 import org.openrewrite.gradle.marker.GradlePluginDescriptor;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.spring.boot2.MigrateArtemisProperties;
+import org.openrewrite.maven.MavenExecutionContextView;
+import org.openrewrite.maven.MavenParser;
+import org.openrewrite.maven.tree.Dependency;
+import org.openrewrite.maven.tree.GroupArtifactVersion;
+import org.openrewrite.maven.tree.MavenResolutionResult;
+import org.openrewrite.maven.tree.ResolvedDependency;
+import org.openrewrite.maven.tree.ResolvedGroupArtifactVersion;
+import org.openrewrite.maven.tree.Scope;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import java.nio.file.Path;
 import java.util.List;
 
+import static java.util.Collections.singletonList;
+import static java.util.Collections.singletonMap;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.openrewrite.Tree.randomId;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.java.Assertions.*;
 import static org.openrewrite.maven.Assertions.pomXml;
@@ -36,6 +51,36 @@ import static org.openrewrite.test.SourceSpecs.text;
 import static org.openrewrite.yaml.Assertions.yaml;
 
 class SpringConfigFilesTest implements RewriteTest {
+
+    @Test
+    void discoversBootConfigurationFromUpdatedParentResolutionOfUntouchedChild() {
+        ExecutionContext ctx = new InMemoryExecutionContext();
+        SourceFile child = MavenParser.builder().build().parse(ctx,
+          """
+            <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>com.example</groupId>
+                <artifactId>child</artifactId>
+                <version>1</version>
+            </project>
+            """).findFirst().orElseThrow().withSourcePath(Path.of("child/pom.xml"));
+        MavenResolutionResult original = child.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow();
+        Dependency requested = Dependency.builder().gav(new GroupArtifactVersion("org.springframework.boot", "spring-boot", "3.5.7")).build();
+        ResolvedDependency boot = ResolvedDependency.builder()
+          .gav(new ResolvedGroupArtifactVersion(null, "org.springframework.boot", "spring-boot", "3.5.7", null))
+          .requested(requested).build();
+        MavenResolutionResult updated = original.withDependencies(singletonMap(Scope.Compile, singletonList(boot)));
+        MavenResolutionResult parent = original.withId(randomId()).withModules(singletonList(original));
+        MavenExecutionContextView.view(ctx).updateResolutionResult(parent, parent.withModules(singletonList(updated)));
+        SpringConfigFiles files = new SpringConfigFiles();
+        files.getScanner().visit(child, ctx);
+
+        assertThat(files.isSpringConfigFile(Path.of("child/application.properties"))).isTrue();
+        assertThat(child.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow()).isSameAs(original);
+        SpringConfigFiles freshRun = new SpringConfigFiles();
+        freshRun.getScanner().visit(child, new InMemoryExecutionContext());
+        assertThat(freshRun.isSpringConfigFile(Path.of("child/application.properties"))).isFalse();
+    }
 
     @Override
     public void defaults(RecipeSpec spec) {

@@ -60,9 +60,9 @@ public class UpdateApiManifest extends ScanningRecipe<UpdateApiManifest.ApiManif
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 if (tree instanceof JavaSourceFile) {
-                    new SpringHttpEndpointCollector().visit(tree, acc.getApis());
+                    new SpringHttpEndpointCollector().visit(tree, acc.apis);
                 } else if (tree instanceof PlainText && ((PlainText) tree).getSourcePath().equals(Paths.get("META-INF/api-manifest.txt"))) {
-                    acc.setGenerate(false);
+                    acc.generate = false;
                 }
                 return tree;
             }
@@ -71,16 +71,16 @@ public class UpdateApiManifest extends ScanningRecipe<UpdateApiManifest.ApiManif
 
     @Override
     public Collection<SourceFile> generate(ApiManifest acc, ExecutionContext ctx) {
-        return acc.isGenerate() ? singletonList(generateManifest(acc.getApis())) : emptyList();
+        return acc.generate ? singletonList(generateManifest(acc.apis)) : emptyList();
     }
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(ApiManifest acc) {
-        return Preconditions.check(!acc.isGenerate(), new PlainTextVisitor<ExecutionContext>() {
+        return Preconditions.check(!acc.generate, new PlainTextVisitor<ExecutionContext>() {
             @Override
             public PlainText visitText(PlainText text, ExecutionContext ctx) {
                 if (text.getSourcePath().equals(Paths.get("META-INF/api-manifest.txt"))) {
-                    return text.withText(generateManifest(acc.getApis()).getText());
+                    return text.withText(generateManifest(acc.apis).getText());
                 }
                 return text;
             }
