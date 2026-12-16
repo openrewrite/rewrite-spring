@@ -17,10 +17,12 @@ package org.openrewrite.java.spring.batch;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
+import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.*;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
@@ -121,10 +123,9 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
                             }
                         }.visit(method, ctx);
                         if (findWhen.get()) {
-                            j = JavaTemplate.builder("#{any(org.mockito.stubbing.OngoingStubbing)}.thenReturn((long) #{any(int)})")
-                                    .contextSensitive()
-                                    .build().apply(getCursor(), method.getCoordinates().replace(), method.getSelect(), method.getArguments().get(0))
-                                    .withPrefix(method.getPrefix());
+                            JavaTemplate castToLong = JavaTemplate.builder("(long) #{any(int)}").build();
+                            j = method.withArguments(ListUtils.map(method.getArguments(), arg ->
+                                    castToLong.apply(new Cursor(getCursor(), arg), arg.getCoordinates().replace(), arg)));
                         }
                     }
                     return j;

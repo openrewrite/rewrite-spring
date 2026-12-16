@@ -265,6 +265,42 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     }
 
     @Test
+    void changeMockitoWhenReturningConsecutiveValues() {
+        //language=java
+        rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
+          java(
+            """
+              package test;
+
+              import org.springframework.batch.core.StepExecution;
+              import org.mockito.Mockito;
+              public class ProfileUpdateWriter {
+
+                  private void populateJobMetrics(StepExecution stepExecution) {
+                    Mockito.when(stepExecution.getRollbackCount()).thenReturn(1, 2);
+                  }
+
+              }
+              """,
+            """
+              package test;
+
+              import org.springframework.batch.core.StepExecution;
+              import org.mockito.Mockito;
+              public class ProfileUpdateWriter {
+
+                  private void populateJobMetrics(StepExecution stepExecution) {
+                    Mockito.when(stepExecution.getRollbackCount()).thenReturn((long) 1, (long) 2);
+                  }
+
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void mixedIntAndLongAssignment() {
         //language=java
         rewriteRun(
