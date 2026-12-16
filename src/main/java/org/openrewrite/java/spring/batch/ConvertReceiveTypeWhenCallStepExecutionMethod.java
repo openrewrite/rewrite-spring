@@ -125,7 +125,8 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
                         if (findWhen.get()) {
                             JavaTemplate castToLong = JavaTemplate.builder("(long) #{any(int)}").build();
                             j = method.withArguments(ListUtils.map(method.getArguments(), arg ->
-                                    castToLong.apply(new Cursor(getCursor(), arg), arg.getCoordinates().replace(), arg)));
+                                    arg.getType() == JavaType.Primitive.Int || TypeUtils.isOfClassType(arg.getType(), "java.lang.Integer") ?
+                                            castToLong.apply(new Cursor(getCursor(), arg), arg.getCoordinates().replace(), arg) : arg));
                         }
                     }
                     return j;
