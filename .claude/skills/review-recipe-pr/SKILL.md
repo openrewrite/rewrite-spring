@@ -71,7 +71,10 @@ Most of this is mechanical, so fix it directly:
 - **Java 8:** main sources compile for Java 8, so no `List.of`, `var` or text blocks (#903).
 - **Types over strings:** `MethodMatcher`, `TypeMatcher` and `AnnotationMatcher` instead of comparing simple names. Put the matched attribute in the matcher pattern, e.g. `nativeQuery = true` (#752).
 - **Constants:** FQNs and matchers as `private static final` fields. Build `JavaTemplate` inline.
-- **`JavaTemplate`:** pass existing LST elements as `#{any()}` arguments instead of calling `toString()`, which loses type information and forces `contextSensitive()` (#727).
+- **`JavaTemplate`:**
+  - Pass existing LST elements as `#{any()}` arguments instead of calling `toString()`, which loses type information and forces `contextSensitive()` (#727).
+  - `#{any()}` already takes the argument's type, generics included, so declare a type only to pick an overload. Never declare a raw generic type such as `#{any(java.util.List)}`, which erases the generics of the result (#1295).
+  - Keep a bare `#{}` for text such as names, keywords and type names. Given any tree other than a literal or block it throws, and tests that only pass literals don't catch that (#1366).
 - **No options for one behaviour:** if only one value makes sense, drop the option and make it the default (#752).
 - **Structure:**
   - Inline single-use helpers and fields (#821, #1189).
