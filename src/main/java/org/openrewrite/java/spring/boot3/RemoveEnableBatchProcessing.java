@@ -86,7 +86,7 @@ public class RemoveEnableBatchProcessing extends ScanningRecipe<Set<Optional<Jav
             }
 
             private boolean inBootProject() {
-                return bootProjects.contains(getCursor().firstEnclosingOrThrow(J.CompilationUnit.class).getMarkers().findFirst(JavaProject.class));
+                return bootProjects.contains(getCursor().firstEnclosingOrThrow(SourceFile.class).getMarkers().findFirst(JavaProject.class));
             }
         });
     }
