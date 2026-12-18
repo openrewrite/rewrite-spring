@@ -81,6 +81,7 @@ recipeList:
   - org.openrewrite.java.spring.boot3.ConfigurationOverEnableSecurity
   - org.openrewrite.java.spring.boot3.SpringBootProperties_3_0
   - org.openrewrite.java.spring.boot3.MigrateThymeleafDependencies
+  - org.openrewrite.java.spring.boot3.MigrateThymeleafWebExpressionObjects
   - org.openrewrite.java.spring.boot3.MigrateDropWizardDependencies
   - org.openrewrite.java.spring.boot3.RenameLogbackToLogbackSpring
   - org.openrewrite.java.spring.boot3.RemoveSolrAutoConfigurationExclude
@@ -180,6 +181,104 @@ recipeList:
       newArtifactId: thymeleaf-extras-springsecurity6
       newVersion: 3.1.x
 
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.spring.boot3.MigrateThymeleafWebExpressionObjects
+displayName: Migrate removed Thymeleaf web expression objects
+description: >-
+  Thymeleaf 3.1 removed the `#request`, `#session`, `#servletContext` and `#response` expression utility objects, and with
+  them the `#httpServletRequest` and `#httpSession` objects that Thymeleaf 3.0 had deprecated. A template that still uses
+  them fails to render with a 500. Rewrite the uses that have a replacement that works in every kind of expression: the
+  remote user through the Spring Security dialect's `#authentication`, the context path, request URI and query string
+  through Spring's `springRequestContext`, and session and application attributes through the `session` and `application`
+  variables. Mark the other uses, which need a model attribute instead.
+tags:
+  - spring
+  - boot
+  - thymeleaf
+preconditions:
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: org.thymeleaf
+      artifactIdPattern: thymeleaf
+recipeList:
+  - org.openrewrite.java.spring.boot3.MigrateThymeleafRemoteUser
+  - org.openrewrite.text.FindAndReplace:
+      find: '#(?:httpServletRequest|request)\??\.(?:contextPath\b|getContextPath\(\))'
+      replace: "springRequestContext.contextPath"
+      regex: true
+      caseSensitive: true
+      filePattern: '**/*.html'
+  - org.openrewrite.text.FindAndReplace:
+      find: '#(?:httpServletRequest|request)\??\.(?:requestURI\b|getRequestURI\(\))'
+      replace: "springRequestContext.requestUri"
+      regex: true
+      caseSensitive: true
+      filePattern: '**/*.html'
+  - org.openrewrite.text.FindAndReplace:
+      find: '#(?:httpServletRequest|request)\??\.(?:queryString\b|getQueryString\(\))'
+      replace: "springRequestContext.queryString"
+      regex: true
+      caseSensitive: true
+      filePattern: '**/*.html'
+  - org.openrewrite.text.FindAndReplace:
+      find: '#(?:httpSession|session)\??\.getAttribute\(\s*''([A-Za-z_][A-Za-z0-9_]*)''\s*\)'
+      replace: "session.$1"
+      regex: true
+      caseSensitive: true
+      filePattern: '**/*.html'
+  - org.openrewrite.text.FindAndReplace:
+      find: '#servletContext\??\.getAttribute\(\s*''([A-Za-z_][A-Za-z0-9_]*)''\s*\)'
+      replace: "application.$1"
+      regex: true
+      caseSensitive: true
+      filePattern: '**/*.html'
+  - org.openrewrite.text.Find:
+      find: '#(?:httpServletRequest|httpSession|servletContext)\b|\$\{[^}]*#(?:request|response|session)\b'
+      regex: true
+      caseSensitive: true
+      filePattern: '**/*.html'
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.spring.boot3.MigrateThymeleafRemoteUser
+displayName: Read the remote user in Thymeleaf templates through the Spring Security dialect
+description: >-
+  Replace `#httpServletRequest.remoteUser` and `#request.remoteUser`, which Thymeleaf 3.1 removed, with the name of the
+  authenticated user from the Spring Security dialect, `null` for an anonymous user as before. Add
+  `thymeleaf-extras-springsecurity6` to modules whose templates need it.
+tags:
+  - spring
+  - boot
+  - thymeleaf
+  - security
+preconditions:
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: org.springframework.security
+      artifactIdPattern: spring-security-web
+recipeList:
+  - org.openrewrite.java.spring.boot3.AddThymeleafSpringSecurityDialect
+  - org.openrewrite.text.FindAndReplace:
+      find: '#(?:httpServletRequest|request)\??\.(?:remoteUser\b|getRemoteUser\(\))'
+      replace: "(#authorization.expression('isAuthenticated()') ? #authentication.name : null)"
+      regex: true
+      caseSensitive: true
+      filePattern: '**/*.html'
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.spring.boot3.AddThymeleafSpringSecurityDialect
+displayName: Add the Thymeleaf Spring Security dialect where templates read the remote user
+description: Add `thymeleaf-extras-springsecurity6` to modules whose Thymeleaf templates read `#httpServletRequest.remoteUser` or `#request.remoteUser`.
+tags:
+  - spring
+  - boot
+  - thymeleaf
+  - security
+preconditions:
+  - org.openrewrite.java.spring.boot3.ModuleUsesThymeleafRemoteUser
+recipeList:
+  - org.openrewrite.java.dependencies.AddDependency:
+      groupId: org.thymeleaf.extras
+      artifactId: thymeleaf-extras-springsecurity6
+      version: 3.1.x
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.spring.boot3.MigrateDropWizardDependencies
