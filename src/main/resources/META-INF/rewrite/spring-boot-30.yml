@@ -236,7 +236,11 @@ displayName: Upgrade MyBatis to Spring Boot 3.0
 description: >-
   Upgrade MyBatis Spring modules to a version corresponding to Spring Boot 3.0. Also upgrade the PageHelper Spring Boot
   starter to 1.4.6 or later, as older versions only register their auto-configuration in `spring.factories`, which
-  Spring Boot 3 ignores, so pagination is silently turned off.
+  Spring Boot 3 ignores, so pagination is silently turned off. MyBatis-Plus moves from `mybatis-plus-boot-starter`,
+  whose auto-configuration Spring Boot 3 ignores for the same reason, to `mybatis-plus-spring-boot3-starter` 3.5.5 or
+  later, the first whose mapper scanning works on Spring Framework 6.1. In the code generator,
+  `OutputFile.mapperXml` becomes `OutputFile.xml`, and the removed `GlobalConfig.Builder#fileOverride()` is dropped:
+  the generator then keeps existing files unless `enableFileOverride()` is called on the builders of `StrategyConfig`.
 preconditions:
   - org.openrewrite.Singleton
 recipeList:
@@ -250,6 +254,24 @@ recipeList:
       groupId: com.github.pagehelper
       artifactId: pagehelper-spring-boot-*
       newVersion: 1.4.x
+  # Upgrade first, so that a version property the MyBatis-Plus modules share stays shared
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: com.baomidou
+      artifactId: mybatis-plus*
+      newVersion: 3.5.5
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: com.baomidou
+      oldArtifactId: mybatis-plus-boot-starter
+      newArtifactId: mybatis-plus-spring-boot3-starter
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: com.baomidou
+      oldArtifactId: mybatis-plus-boot-starter-test
+      newArtifactId: mybatis-plus-spring-boot3-starter-test
+  - org.openrewrite.java.ReplaceConstantWithAnotherConstant:
+      existingFullyQualifiedConstantName: com.baomidou.mybatisplus.generator.config.OutputFile.mapperXml
+      fullyQualifiedConstantName: com.baomidou.mybatisplus.generator.config.OutputFile.xml
+  - org.openrewrite.java.RemoveMethodInvocations:
+      methodPattern: com.baomidou.mybatisplus.generator.config.GlobalConfig$Builder fileOverride()
 
 ---
 type: specs.openrewrite.org/v1beta/recipe
