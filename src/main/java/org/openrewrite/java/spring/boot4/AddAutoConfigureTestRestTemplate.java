@@ -33,9 +33,8 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
 
     private static final String SIMPLE_NAME = "AutoConfigureTestRestTemplate";
     private static final String FULLY_QUALIFIED = "org.springframework.boot.resttestclient.autoconfigure." + SIMPLE_NAME;
-    // Matches both the Spring Boot 4 and the earlier package of TestRestTemplate
-    private static final String TEST_REST_TEMPLATE = "org.springframework.boot..*TestRestTemplate";
-    private static final TypeMatcher TEST_REST_TEMPLATE_MATCHER = new TypeMatcher(TEST_REST_TEMPLATE);
+    private static final String TEST_REST_TEMPLATE_NEW = "org.springframework.boot.resttestclient.TestRestTemplate";
+    private static final String TEST_REST_TEMPLATE_OLD = "org.springframework.boot.test.web.client.TestRestTemplate";
 
     private static final AnnotationMatcher AUTO_CONFIGURE_TEST_REST_TEMPLATE = new AnnotationMatcher("@" + FULLY_QUALIFIED, true);
     private static final AnnotationMatcher SPRING_BOOT_TEST = new AnnotationMatcher("@org.springframework.boot.test.context.SpringBootTest", true);
@@ -56,10 +55,11 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
 
     @Override
     public TreeVisitor<?, ExecutionContext> getScanner(Set<String> fullyQualifiedNames) {
-        return Preconditions.check(new UsesType<>(TEST_REST_TEMPLATE, true), new JavaIsoVisitor<ExecutionContext>() {
+        return Preconditions.check(usesTestRestTemplate(), new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.Identifier visitIdentifier(J.Identifier identifier, ExecutionContext ctx) {
-                if (TEST_REST_TEMPLATE_MATCHER.matches(identifier.getType())) {
+                if (TypeUtils.isOfClassType(identifier.getType(), TEST_REST_TEMPLATE_NEW) ||
+                        TypeUtils.isOfClassType(identifier.getType(), TEST_REST_TEMPLATE_OLD)) {
                     Cursor classCursor = getCursor().dropParentUntil(it -> it instanceof J.ClassDeclaration || it == Cursor.ROOT_VALUE);
                     JavaType.FullyQualified classType = classCursor.getValue() instanceof J.ClassDeclaration ?
                             ((J.ClassDeclaration) classCursor.getValue()).getType() : null;
@@ -76,7 +76,7 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(Set<String> fullyQualifiedNames) {
         return Preconditions.check(
-                Preconditions.or(new UsesType<>(TEST_REST_TEMPLATE, true), usesAnyOf(fullyQualifiedNames)),
+                Preconditions.or(usesTestRestTemplate(), usesAnyOf(fullyQualifiedNames)),
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
@@ -86,7 +86,7 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
                         JavaSourceFile sourceFile = getCursor().firstEnclosingOrThrow(JavaSourceFile.class);
                         if (annotationService.matches(getCursor(), SPRING_BOOT_TEST) &&
                                 !annotationService.matches(getCursor(), AUTO_CONFIGURE_TEST_REST_TEMPLATE) &&
-                                (new UsesType<>(TEST_REST_TEMPLATE, true).visit(sourceFile, ctx) != sourceFile || injectsOrExtends(cd, fullyQualifiedNames))) {
+                                (usesTestRestTemplate().visit(sourceFile, ctx) != sourceFile || injectsOrExtends(cd, fullyQualifiedNames))) {
                             maybeAddImport(FULLY_QUALIFIED);
                             return JavaTemplate.builder("@" + SIMPLE_NAME)
                                     .imports(FULLY_QUALIFIED)
@@ -98,6 +98,12 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
                         return cd;
                     }
                 });
+    }
+
+    private static TreeVisitor<?, ExecutionContext> usesTestRestTemplate() {
+        return Preconditions.or(
+                new UsesType<>(TEST_REST_TEMPLATE_NEW, true),
+                new UsesType<>(TEST_REST_TEMPLATE_OLD, true));
     }
 
     private static TreeVisitor<?, ExecutionContext> usesAnyOf(Set<String> fullyQualifiedNames) {
@@ -146,8 +152,7 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
 
     private static boolean isOfOneOf(Statement statement, Set<String> fullyQualifiedNames) {
         if (statement instanceof J.VariableDeclarations) {
-            JavaType.FullyQualified type = TypeUtils.asFullyQualified(((J.VariableDeclarations) statement).getType());
-            return type != null && fullyQualifiedNames.contains(type.getFullyQualifiedName());
+            return isOrExtendsOneOf(TypeUtils.asFullyQualified(((J.VariableDeclarations) statement).getType()), fullyQualifiedNames);
         }
         return false;
     }

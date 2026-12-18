@@ -238,8 +238,82 @@ class AddAutoConfigureTestRestTemplateTest implements RewriteTest {
         );
     }
 
+    @Test
+    void shouldAddAnnotationIfInjectedSubclassOfComponentUsesType() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.boot.resttestclient.TestRestTemplate;
+
+              class HttpClient {
+                  TestRestTemplate restTemplate;
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              class AdminClient extends HttpClient {
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              import org.springframework.beans.factory.annotation.Autowired;
+              import org.springframework.boot.test.context.SpringBootTest;
+
+              @SpringBootTest
+              class ExampleTest {
+                  @Autowired
+                  AdminClient client;
+              }
+              """,
+            """
+              import org.springframework.beans.factory.annotation.Autowired;
+              import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+              import org.springframework.boot.test.context.SpringBootTest;
+
+              @AutoConfigureTestRestTemplate
+              @SpringBootTest
+              class ExampleTest {
+                  @Autowired
+                  AdminClient client;
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
+        @Test
+        void shouldNotAddAnnotationIfBaseClassOnlyHasTheAnnotation() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+
+                  @AutoConfigureTestRestTemplate
+                  abstract class AbstractIntegrationTest {
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import org.springframework.boot.test.context.SpringBootTest;
+
+                  @SpringBootTest
+                  class ExampleTest extends AbstractIntegrationTest {
+                  }
+                  """
+              )
+            );
+        }
+
         @Test
         void shouldNotAddAnnotationIfNoTestRestTemplate() {
             rewriteRun(
