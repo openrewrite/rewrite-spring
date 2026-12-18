@@ -26,8 +26,8 @@ import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import java.util.List;
+import java.util.Map;
 
-import static java.util.Collections.emptyMap;
 import static org.openrewrite.Tree.randomId;
 import static org.openrewrite.java.Assertions.java;
 
@@ -37,7 +37,11 @@ class KeepNotFoundForUnmappedUrlsInCatchAllExceptionHandlerTest implements Rewri
     public void defaults(RecipeSpec spec) {
         spec.recipe(new KeepNotFoundForUnmappedUrlsInCatchAllExceptionHandler())
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-core-5", "spring-beans-5", "spring-context-5", "spring-web-5", "spring-webmvc-5"));
+            "spring-core-5",
+            "spring-beans-5",
+            "spring-context-5",
+            "spring-web-5",
+            "spring-webmvc-5"));
     }
 
     @DocumentExample
@@ -252,7 +256,7 @@ class KeepNotFoundForUnmappedUrlsInCatchAllExceptionHandlerTest implements Rewri
                   }
                   """,
                 spec -> spec.markers(new JavaSourceSet(randomId(), "main",
-                  List.of(JavaType.ShallowClass.build("org.springframework.web.reactive.DispatcherHandler")), emptyMap()))
+                  List.of(JavaType.ShallowClass.build("org.springframework.web.reactive.DispatcherHandler")), Map.of()))
               )
             );
         }
