@@ -174,7 +174,7 @@ class PreserveHibernate5IdGenerationTest implements RewriteTest {
           ),
           properties(
             """
-              spring.datasource.url=jdbc:mariadb://localhost:3306/alovoa
+              spring.datasource.url=jdbc:p6spy:mariadb://postgres-host:3306/alovoa
               spring.jpa.hibernate.use-new-id-generator-mappings=false
               """,
             s -> s.path("src/main/resources/application.properties")

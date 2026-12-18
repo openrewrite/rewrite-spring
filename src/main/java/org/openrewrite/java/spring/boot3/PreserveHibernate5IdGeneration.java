@@ -56,6 +56,7 @@ public class PreserveHibernate5IdGeneration extends ScanningRecipe<PreserveHiber
             "mysql", "mariadb", "h2", "hsql", "sqlserver", "sql_server", "db2", "derby", "sybase");
     private static final List<String> SEQUENCE_DATABASES = Arrays.asList(
             "postgres", "oracle", "cockroach");
+    private static final List<String> JDBC_WRAPPERS = Arrays.asList("p6spy", "log4jdbc", "tracing", "otel");
 
     @Getter
     final String displayName = "Preserve Hibernate 5 id generation for `GenerationType.AUTO`";
@@ -232,6 +233,11 @@ public class PreserveHibernate5IdGeneration extends ScanningRecipe<PreserveHiber
             return null;
         }
         String lower = value.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("jdbc:")) {
+            // Only the subprotocol, as in `jdbc:mysql://postgres-host/app`, after a wrapper such as `jdbc:p6spy:mysql:`
+            String[] parts = lower.split(":");
+            lower = parts.length > 2 && JDBC_WRAPPERS.contains(parts[1]) ? parts[2] : parts[1];
+        }
         for (String database : SEQUENCE_DATABASES) {
             if (lower.contains(database)) {
                 return "sequence";
