@@ -56,7 +56,7 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
 
     @Override
     public TreeVisitor<?, ExecutionContext> getScanner(Set<String> fullyQualifiedNames) {
-        return Preconditions.check(usesTestRestTemplate(), new JavaIsoVisitor<ExecutionContext>() {
+        return Preconditions.check(new UsesType<>(TEST_REST_TEMPLATE, true), new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.Identifier visitIdentifier(J.Identifier identifier, ExecutionContext ctx) {
                 if (TEST_REST_TEMPLATE_MATCHER.matches(identifier.getType())) {
@@ -76,7 +76,7 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(Set<String> fullyQualifiedNames) {
         return Preconditions.check(
-                Preconditions.or(usesTestRestTemplate(), usesAnyOf(fullyQualifiedNames)),
+                Preconditions.or(new UsesType<>(TEST_REST_TEMPLATE, true), usesAnyOf(fullyQualifiedNames)),
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
@@ -86,7 +86,7 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
                         JavaSourceFile sourceFile = getCursor().firstEnclosingOrThrow(JavaSourceFile.class);
                         if (annotationService.matches(getCursor(), SPRING_BOOT_TEST) &&
                                 !annotationService.matches(getCursor(), AUTO_CONFIGURE_TEST_REST_TEMPLATE) &&
-                                (usesTestRestTemplate().visit(sourceFile, ctx) != sourceFile || injectsOrExtends(cd, fullyQualifiedNames))) {
+                                (new UsesType<>(TEST_REST_TEMPLATE, true).visit(sourceFile, ctx) != sourceFile || injectsOrExtends(cd, fullyQualifiedNames))) {
                             maybeAddImport(FULLY_QUALIFIED);
                             return JavaTemplate.builder("@" + SIMPLE_NAME)
                                     .imports(FULLY_QUALIFIED)
@@ -150,9 +150,5 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
             return type != null && fullyQualifiedNames.contains(type.getFullyQualifiedName());
         }
         return false;
-    }
-
-    private static TreeVisitor<?, ExecutionContext> usesTestRestTemplate() {
-        return new UsesType<>(TEST_REST_TEMPLATE, true);
     }
 }
