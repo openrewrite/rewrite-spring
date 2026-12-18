@@ -31,7 +31,11 @@ class MigrateRequestMappingInfoPatternsConditionTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateRequestMappingInfoPatternsCondition())
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-core-5", "spring-beans-5", "spring-context-5", "spring-web-5", "spring-webmvc-5"));
+            "spring-core-5",
+            "spring-beans-5",
+            "spring-context-5",
+            "spring-web-5",
+            "spring-webmvc-5"));
     }
 
     @DocumentExample

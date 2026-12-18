@@ -101,7 +101,7 @@ public class MigrateRequestMappingInfoPatternsCondition extends Recipe {
             return false;
         }
         Expression other = binary.getLeft() == operand ? binary.getRight() : binary.getLeft();
-        return other instanceof J.Literal && ((J.Literal) other).getValue() == null;
+        return J.Literal.isLiteralValue(other, null);
     }
 
     private static J.MethodInvocation rename(J.MethodInvocation m, String name) {
