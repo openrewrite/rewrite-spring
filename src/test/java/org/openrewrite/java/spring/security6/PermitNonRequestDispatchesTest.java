@@ -31,8 +31,12 @@ class PermitNonRequestDispatchesTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec.recipe(new PermitNonRequestDispatches())
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-context-6", "spring-beans-6", "spring-web-6", "jakarta.servlet-api-6",
-            "spring-security-config-6.0", "spring-security-web-6.0"));
+            "spring-context-6",
+            "spring-beans-6",
+            "spring-web-6",
+            "jakarta.servlet-api-6",
+            "spring-security-config-6.0",
+            "spring-security-web-6.0"));
     }
 
     @DocumentExample
@@ -261,8 +265,13 @@ class PermitNonRequestDispatchesTest implements RewriteTest {
         rewriteRun(
           spec -> spec.recipeFromResources("org.openrewrite.java.spring.security6.UpgradeSpringSecurity_6_0")
             .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-              "spring-core-5.3", "spring-context-5.3", "spring-beans-5.3", "spring-web-5.3",
-              "spring-security-web-5.8", "spring-security-config-5.8", "spring-security-core-5.8")),
+              "spring-core-5.3",
+              "spring-context-5.3",
+              "spring-beans-5.3",
+              "spring-web-5.3",
+              "spring-security-web-5.8",
+              "spring-security-config-5.8",
+              "spring-security-core-5.8")),
           java(
             """
               import org.springframework.context.annotation.Bean;
