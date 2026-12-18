@@ -18,12 +18,14 @@ package org.openrewrite.java.spring.boot3;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
+import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.maven.Assertions.pomXml;
 
 class UpgradeMyBatisToSpringBoot_3_0Test implements RewriteTest {
@@ -252,6 +254,66 @@ class UpgradeMyBatisToSpringBoot_3_0Test implements RewriteTest {
               }
               dependencies {
                   implementation "com.baomidou:mybatis-plus-spring-boot3-starter:3.5.5"
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void migrateCodeGeneratorApiRemovedIn354() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+            //language=java
+            """
+              package com.baomidou.mybatisplus.generator.config;
+              public enum OutputFile { mapperXml, xml }
+              """,
+            //language=java
+            """
+              package com.baomidou.mybatisplus.generator.config;
+              public class GlobalConfig {
+                  public static class Builder {
+                      public Builder author(String author) { return this; }
+                      public Builder fileOverride() { return this; }
+                      public GlobalConfig build() { return new GlobalConfig(); }
+                  }
+              }
+              """
+          )),
+          //language=java
+          java(
+            """
+              import com.baomidou.mybatisplus.generator.config.GlobalConfig;
+              import com.baomidou.mybatisplus.generator.config.OutputFile;
+
+              class Generator {
+                  GlobalConfig globalConfig() {
+                      return new GlobalConfig.Builder()
+                              .author("macro")
+                              .fileOverride()
+                              .build();
+                  }
+
+                  OutputFile xml() {
+                      return OutputFile.mapperXml;
+                  }
+              }
+              """,
+            """
+              import com.baomidou.mybatisplus.generator.config.GlobalConfig;
+              import com.baomidou.mybatisplus.generator.config.OutputFile;
+
+              class Generator {
+                  GlobalConfig globalConfig() {
+                      return new GlobalConfig.Builder()
+                              .author("macro")
+                              .build();
+                  }
+
+                  OutputFile xml() {
+                      return OutputFile.xml;
+                  }
               }
               """
           )
