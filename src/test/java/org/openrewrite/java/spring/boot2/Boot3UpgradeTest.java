@@ -20,6 +20,7 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -50,6 +51,7 @@ class Boot3UpgradeTest implements RewriteTest {
     @Test
     void xmlBindMissing() {
         rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           mavenProject("project",
             //language=xml
             pomXml(

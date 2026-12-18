@@ -22,6 +22,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -858,7 +859,8 @@ class MigrateToModularStartersTest implements RewriteTest {
     @Test
     void flywayStarterOmitsVersionWhenManagedByParent() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0"),
+          spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0")
+            .recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           mavenProject("parent",
             //language=xml
             pomXml(

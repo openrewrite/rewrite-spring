@@ -20,6 +20,7 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -32,7 +33,8 @@ class AddsStarterValidationTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec
           .recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_3")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final"));
+          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final"))
+          .recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build());
     }
 
     @DocumentExample

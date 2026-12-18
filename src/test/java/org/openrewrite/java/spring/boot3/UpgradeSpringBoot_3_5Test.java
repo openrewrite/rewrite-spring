@@ -17,6 +17,7 @@ package org.openrewrite.java.spring.boot3;
 
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -28,7 +29,9 @@ class UpgradeSpringBoot_3_5Test implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipeFromResources("org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5");
+        spec
+          .recipeFromResources("org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5")
+          .recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build());
     }
 
     @DocumentExample

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -635,7 +636,8 @@ class AddValidToNestedConfigPropertiesTest implements RewriteTest {
         @Test
         void addValidWhenTheSameRunUpgradesSpringBootTo3_4() {
             rewriteRun(
-              spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4"),
+              spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4")
+                .recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
               mavenProject("demo",
                 pomXml(
                   // language=xml

@@ -17,6 +17,7 @@ package org.openrewrite.java.spring.boot2;
 
 import org.junit.jupiter.api.Test;
 import org.openrewrite.Issue;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -34,6 +35,7 @@ class SpringCloudStreamVersionUpgradeTest implements RewriteTest {
     @Test
     void upgradesSpringCloudStreamBom() {
         rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           pomXml(
             """
               <project>

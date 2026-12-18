@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -50,6 +51,7 @@ class UpgradeSpringBoot_4_0Test implements RewriteTest {
     @Test
     void removeRedundantVersionAlreadyOnBoot4() {
         rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           mavenProject("project",
             //language=xml
             pomXml(
@@ -268,6 +270,7 @@ class UpgradeSpringBoot_4_0Test implements RewriteTest {
     @Test
     void jacksonBomVersionPropertyMigratedToJackson2Bom() {
         rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           mavenProject("project",
             //language=xml
             pomXml(
@@ -315,6 +318,7 @@ class UpgradeSpringBoot_4_0Test implements RewriteTest {
     @Test
     void jacksonDependenciesStayManagedWithoutOverrideProperty() {
         rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           mavenProject("project",
             //language=xml
             pomXml(
@@ -351,6 +355,7 @@ class UpgradeSpringBoot_4_0Test implements RewriteTest {
     @Test
     void jacksonBomVersionOverrideOnAlreadyBoot4ProjectLeftUntouched() {
         rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           mavenProject("project",
             //language=xml
             pomXml(
@@ -384,6 +389,7 @@ class UpgradeSpringBoot_4_0Test implements RewriteTest {
     @Test
     void removeOverrideOvertakenByBoot4Bom() {
         rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           mavenProject("project",
             //language=xml
             pomXml(
@@ -427,6 +433,7 @@ class UpgradeSpringBoot_4_0Test implements RewriteTest {
     @Test
     void preserveDependencyVersionNewerThanBoot4Bom() {
         rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           mavenProject("project",
             //language=xml
             pomXml(

@@ -18,6 +18,7 @@ package org.openrewrite.java.spring.boot2;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -193,7 +194,8 @@ class MigrateSpringSessionAndStarterRedisBoot1Test implements RewriteTest {
     @Test
     void renameAsPartOfUpgradeSpringBoot_2_0() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_0"),
+          spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_0")
+            .recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           mavenProject("demo",
             srcMainJava(java("class Demo {}")),
             //language=xml

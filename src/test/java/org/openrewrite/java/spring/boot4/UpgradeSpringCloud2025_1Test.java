@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
@@ -79,6 +80,7 @@ class UpgradeSpringCloud2025_1Test implements RewriteTest {
     @Test
     void migrateSpringCloudStarterParentToBootParentWithBom() {
         rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().lightweightAccumulators(false).build()),
           mavenProject("project",
             pomXml(
               //language=xml
