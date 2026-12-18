@@ -61,13 +61,10 @@ class MigrateSpringBatchStarterToJdbcTest implements RewriteTest {
                 </dependencies>
               </project>
               """,
-            spec -> spec.after(pom -> {
-                assertThat(pom)
-                  .contains("<artifactId>spring-boot-starter-batch-jdbc</artifactId>\n    </dependency>")
-                  .doesNotContain("<artifactId>spring-boot-starter-batch</artifactId>")
-                  .containsPattern("<version>4\\.0\\.\\d+</version>");
-                return pom;
-            })))
+            spec -> spec.after(pom -> assertThat(pom)
+                        .contains("<artifactId>spring-boot-starter-batch-jdbc</artifactId>\n    </dependency>")
+                        .doesNotContain("<artifactId>spring-boot-starter-batch</artifactId>")
+                        .containsPattern("<version>4\\.0\\.\\d+</version>").actual())))
         );
     }
 
@@ -154,12 +151,9 @@ class MigrateSpringBatchStarterToJdbcTest implements RewriteTest {
                     </dependencies>
                   </project>
                   """,
-                spec -> spec.after(pom -> {
-                    assertThat(pom)
-                      .contains("<artifactId>spring-boot-starter-batch</artifactId>")
-                      .doesNotContain("spring-boot-starter-batch-jdbc");
-                    return pom;
-                })))
+                spec -> spec.after(pom -> assertThat(pom)
+                            .contains("<artifactId>spring-boot-starter-batch</artifactId>")
+                            .doesNotContain("spring-boot-starter-batch-jdbc").actual())))
             );
         }
     }
