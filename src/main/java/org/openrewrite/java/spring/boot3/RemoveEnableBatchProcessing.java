@@ -82,7 +82,7 @@ public class RemoveEnableBatchProcessing extends ScanningRecipe<Set<Optional<Jav
                     return cd;
                 }
                 maybeRemoveImport(ENABLE_BATCH_PROCESSING);
-                return cd.withLeadingAnnotations(ListUtils.map(cd.getLeadingAnnotations(), a -> a == enableBatchProcessing ? null : a));
+                return cd.withLeadingAnnotations(ListUtils.filter(cd.getLeadingAnnotations(), a -> a != enableBatchProcessing));
             }
 
             private boolean inBootProject() {
