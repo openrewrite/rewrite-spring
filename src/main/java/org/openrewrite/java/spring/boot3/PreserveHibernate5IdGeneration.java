@@ -291,10 +291,13 @@ public class PreserveHibernate5IdGeneration extends ScanningRecipe<PreserveHiber
                 J.Identifier constant = assignment.getAssignment() instanceof J.FieldAccess ?
                         ((J.FieldAccess) assignment.getAssignment()).getName() :
                         assignment.getAssignment() instanceof J.Identifier && !autoOnly ? (J.Identifier) assignment.getAssignment() : null;
-                if (constant == null) {
+                JavaType.Variable fieldType = constant == null ? null : constant.getFieldType();
+                if (fieldType == null ||
+                    !TypeUtils.isOfClassType(fieldType.getOwner(), "javax.persistence.GenerationType") &&
+                    !TypeUtils.isOfClassType(fieldType.getOwner(), "jakarta.persistence.GenerationType")) {
                     return false;
                 }
-                strategy = constant.getSimpleName();
+                strategy = fieldType.getName();
             }
         }
         if (!"AUTO".equals(strategy) && (autoOnly || !"SEQUENCE".equals(strategy) && !"TABLE".equals(strategy))) {
