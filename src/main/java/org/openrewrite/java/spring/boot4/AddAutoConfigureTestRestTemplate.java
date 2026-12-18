@@ -16,27 +16,26 @@
 package org.openrewrite.java.spring.boot4;
 
 import lombok.Getter;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.Preconditions;
-import org.openrewrite.Recipe;
-import org.openrewrite.TreeVisitor;
-import org.openrewrite.java.AnnotationMatcher;
-import org.openrewrite.java.JavaIsoVisitor;
-import org.openrewrite.java.JavaParser;
-import org.openrewrite.java.JavaTemplate;
+import org.jspecify.annotations.Nullable;
+import org.openrewrite.*;
+import org.openrewrite.java.*;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.service.AnnotationService;
-import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.*;
+import org.openrewrite.marker.SearchResult;
+
+import java.util.HashSet;
+import java.util.Set;
 
 import static java.util.Comparator.comparing;
-import static org.openrewrite.Preconditions.or;
 
-public class AddAutoConfigureTestRestTemplate extends Recipe {
+public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>> {
 
     private static final String SIMPLE_NAME = "AutoConfigureTestRestTemplate";
     private static final String FULLY_QUALIFIED = "org.springframework.boot.resttestclient.autoconfigure." + SIMPLE_NAME;
-    private static final String TEST_REST_TEMPLATE_NEW = "org.springframework.boot.resttestclient.TestRestTemplate";
-    private static final String TEST_REST_TEMPLATE_OLD = "org.springframework.boot.test.web.client.TestRestTemplate";
+    // Matches both the Spring Boot 4 and the earlier package of TestRestTemplate
+    private static final String TEST_REST_TEMPLATE = "org.springframework.boot..*TestRestTemplate";
+    private static final TypeMatcher TEST_REST_TEMPLATE_MATCHER = new TypeMatcher(TEST_REST_TEMPLATE);
 
     private static final AnnotationMatcher AUTO_CONFIGURE_TEST_REST_TEMPLATE = new AnnotationMatcher("@" + FULLY_QUALIFIED, true);
     private static final AnnotationMatcher SPRING_BOOT_TEST = new AnnotationMatcher("@org.springframework.boot.test.context.SpringBootTest", true);
@@ -46,24 +45,48 @@ public class AddAutoConfigureTestRestTemplate extends Recipe {
 
     @Getter
     final String description = "Adds `@AutoConfigureTestRestTemplate` to test classes annotated with " +
-            "`@SpringBootTest` that use `TestRestTemplate` since this bean is no longer auto-configured as described " +
+            "`@SpringBootTest` that use `TestRestTemplate`, directly or through a type that uses it, such as an injected " +
+            "test helper or a base class, since this bean is no longer auto-configured as described " +
             "in the [Spring Boot 4 migration guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide#using-webclient-or-testresttemplate-and-springboottest).";
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    public Set<String> getInitialValue(ExecutionContext ctx) {
+        return new HashSet<>();
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getScanner(Set<String> typesUsingTestRestTemplate) {
+        return Preconditions.check(usesTestRestTemplate(), new JavaIsoVisitor<ExecutionContext>() {
+            @Override
+            public J.Identifier visitIdentifier(J.Identifier identifier, ExecutionContext ctx) {
+                if (TEST_REST_TEMPLATE_MATCHER.matches(identifier.getType())) {
+                    Cursor classCursor = getCursor().dropParentUntil(it -> it instanceof J.ClassDeclaration || it == Cursor.ROOT_VALUE);
+                    JavaType.FullyQualified classType = classCursor.getValue() instanceof J.ClassDeclaration ?
+                            ((J.ClassDeclaration) classCursor.getValue()).getType() : null;
+                    // A @SpringBootTest class gets the annotation itself, so it does not make its users need it
+                    if (classType != null && !service(AnnotationService.class).matches(classCursor, SPRING_BOOT_TEST)) {
+                        typesUsingTestRestTemplate.add(classType.getFullyQualifiedName());
+                    }
+                }
+                return super.visitIdentifier(identifier, ctx);
+            }
+        });
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getVisitor(Set<String> typesUsingTestRestTemplate) {
         return Preconditions.check(
-                or(
-                        new UsesType<>(TEST_REST_TEMPLATE_NEW, true),
-                        new UsesType<>(TEST_REST_TEMPLATE_OLD, true)
-                ),
+                Preconditions.or(usesTestRestTemplate(), usesAnyOf(typesUsingTestRestTemplate)),
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                         J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
 
                         AnnotationService annotationService = service(AnnotationService.class);
+                        JavaSourceFile sourceFile = getCursor().firstEnclosingOrThrow(JavaSourceFile.class);
                         if (annotationService.matches(getCursor(), SPRING_BOOT_TEST) &&
-                                !annotationService.matches(getCursor(), AUTO_CONFIGURE_TEST_REST_TEMPLATE)) {
+                                !annotationService.matches(getCursor(), AUTO_CONFIGURE_TEST_REST_TEMPLATE) &&
+                                (usesTestRestTemplate().visit(sourceFile, ctx) != sourceFile || injectsOrExtends(cd, typesUsingTestRestTemplate))) {
                             maybeAddImport(FULLY_QUALIFIED);
                             return JavaTemplate.builder("@" + SIMPLE_NAME)
                                     .imports(FULLY_QUALIFIED)
@@ -75,5 +98,61 @@ public class AddAutoConfigureTestRestTemplate extends Recipe {
                         return cd;
                     }
                 });
+    }
+
+    private static TreeVisitor<?, ExecutionContext> usesAnyOf(Set<String> types) {
+        return new TreeVisitor<Tree, ExecutionContext>() {
+            @Override
+            public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
+                if (tree instanceof JavaSourceFile) {
+                    for (JavaType type : ((JavaSourceFile) tree).getTypesInUse().getTypesInUse()) {
+                        if (isOrExtendsOneOf(TypeUtils.asFullyQualified(type), types)) {
+                            return SearchResult.found(tree);
+                        }
+                    }
+                }
+                return tree;
+            }
+        };
+    }
+
+    private static boolean injectsOrExtends(J.ClassDeclaration classDecl, Set<String> types) {
+        if (classDecl.getType() != null && isOrExtendsOneOf(classDecl.getType().getSupertype(), types)) {
+            return true;
+        }
+        for (Statement statement : classDecl.getBody().getStatements()) {
+            if (isOfOneOf(statement, types)) {
+                return true;
+            }
+            if (statement instanceof J.MethodDeclaration) {
+                for (Statement parameter : ((J.MethodDeclaration) statement).getParameters()) {
+                    if (isOfOneOf(parameter, types)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isOrExtendsOneOf(JavaType.@Nullable FullyQualified type, Set<String> types) {
+        for (JavaType.FullyQualified t = type; t != null; t = t.getSupertype()) {
+            if (types.contains(t.getFullyQualifiedName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isOfOneOf(Statement statement, Set<String> types) {
+        if (statement instanceof J.VariableDeclarations) {
+            JavaType.FullyQualified type = TypeUtils.asFullyQualified(((J.VariableDeclarations) statement).getType());
+            return type != null && types.contains(type.getFullyQualifiedName());
+        }
+        return false;
+    }
+
+    private static TreeVisitor<?, ExecutionContext> usesTestRestTemplate() {
+        return new UsesType<>(TEST_REST_TEMPLATE, true);
     }
 }
