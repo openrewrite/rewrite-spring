@@ -66,6 +66,31 @@ class ChangeSpringPropertyKeyTest implements RewriteTest {
     }
 
     @Test
+    void relaxedBindingAppliesToEachSegment() {
+        rewriteRun(
+          spec -> spec.recipe(new ChangeSpringPropertyKey(
+            "spring.jackson.serialization.write-dates-as-timestamps",
+            "spring.jackson.datatype.datetime.write-dates-as-timestamps", null)),
+          mavenProject("project",
+            srcMainResources(
+              //language=properties
+              properties(
+                """
+                  spring.jackson.serialization.WRITE_DATES_AS_TIMESTAMPS=false
+                  spring.jackson.serialization.WRITE_DATES_WITH_ZONE_ID=false
+                  """,
+                """
+                  spring.jackson.datatype.datetime.write-dates-as-timestamps=false
+                  spring.jackson.serialization.WRITE_DATES_WITH_ZONE_ID=false
+                  """,
+                spec -> spec.path("application.properties")
+              )
+            )
+          )
+        );
+    }
+
+    @Test
     void changePropertyPath() {
         rewriteRun(
           spec -> spec.recipe(new ChangeSpringPropertyKey("session.cookie.path", "servlet.session.cookie.path", null)),
