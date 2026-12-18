@@ -55,7 +55,7 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
     }
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getScanner(Set<String> typesUsingTestRestTemplate) {
+    public TreeVisitor<?, ExecutionContext> getScanner(Set<String> fullyQualifiedNames) {
         return Preconditions.check(usesTestRestTemplate(), new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.Identifier visitIdentifier(J.Identifier identifier, ExecutionContext ctx) {
@@ -65,7 +65,7 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
                             ((J.ClassDeclaration) classCursor.getValue()).getType() : null;
                     // A @SpringBootTest class gets the annotation itself, so it does not make its users need it
                     if (classType != null && !service(AnnotationService.class).matches(classCursor, SPRING_BOOT_TEST)) {
-                        typesUsingTestRestTemplate.add(classType.getFullyQualifiedName());
+                        fullyQualifiedNames.add(classType.getFullyQualifiedName());
                     }
                 }
                 return super.visitIdentifier(identifier, ctx);
@@ -74,9 +74,9 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
     }
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor(Set<String> typesUsingTestRestTemplate) {
+    public TreeVisitor<?, ExecutionContext> getVisitor(Set<String> fullyQualifiedNames) {
         return Preconditions.check(
-                Preconditions.or(usesTestRestTemplate(), usesAnyOf(typesUsingTestRestTemplate)),
+                Preconditions.or(usesTestRestTemplate(), usesAnyOf(fullyQualifiedNames)),
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
@@ -86,7 +86,7 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
                         JavaSourceFile sourceFile = getCursor().firstEnclosingOrThrow(JavaSourceFile.class);
                         if (annotationService.matches(getCursor(), SPRING_BOOT_TEST) &&
                                 !annotationService.matches(getCursor(), AUTO_CONFIGURE_TEST_REST_TEMPLATE) &&
-                                (usesTestRestTemplate().visit(sourceFile, ctx) != sourceFile || injectsOrExtends(cd, typesUsingTestRestTemplate))) {
+                                (usesTestRestTemplate().visit(sourceFile, ctx) != sourceFile || injectsOrExtends(cd, fullyQualifiedNames))) {
                             maybeAddImport(FULLY_QUALIFIED);
                             return JavaTemplate.builder("@" + SIMPLE_NAME)
                                     .imports(FULLY_QUALIFIED)
@@ -100,13 +100,13 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
                 });
     }
 
-    private static TreeVisitor<?, ExecutionContext> usesAnyOf(Set<String> types) {
+    private static TreeVisitor<?, ExecutionContext> usesAnyOf(Set<String> fullyQualifiedNames) {
         return new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 if (tree instanceof JavaSourceFile) {
                     for (JavaType type : ((JavaSourceFile) tree).getTypesInUse().getTypesInUse()) {
-                        if (isOrExtendsOneOf(TypeUtils.asFullyQualified(type), types)) {
+                        if (isOrExtendsOneOf(TypeUtils.asFullyQualified(type), fullyQualifiedNames)) {
                             return SearchResult.found(tree);
                         }
                     }
@@ -116,17 +116,17 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
         };
     }
 
-    private static boolean injectsOrExtends(J.ClassDeclaration classDecl, Set<String> types) {
-        if (classDecl.getType() != null && isOrExtendsOneOf(classDecl.getType().getSupertype(), types)) {
+    private static boolean injectsOrExtends(J.ClassDeclaration classDecl, Set<String> fullyQualifiedNames) {
+        if (classDecl.getType() != null && isOrExtendsOneOf(classDecl.getType().getSupertype(), fullyQualifiedNames)) {
             return true;
         }
         for (Statement statement : classDecl.getBody().getStatements()) {
-            if (isOfOneOf(statement, types)) {
+            if (isOfOneOf(statement, fullyQualifiedNames)) {
                 return true;
             }
             if (statement instanceof J.MethodDeclaration) {
                 for (Statement parameter : ((J.MethodDeclaration) statement).getParameters()) {
-                    if (isOfOneOf(parameter, types)) {
+                    if (isOfOneOf(parameter, fullyQualifiedNames)) {
                         return true;
                     }
                 }
@@ -135,19 +135,19 @@ public class AddAutoConfigureTestRestTemplate extends ScanningRecipe<Set<String>
         return false;
     }
 
-    private static boolean isOrExtendsOneOf(JavaType.@Nullable FullyQualified type, Set<String> types) {
+    private static boolean isOrExtendsOneOf(JavaType.@Nullable FullyQualified type, Set<String> fullyQualifiedNames) {
         for (JavaType.FullyQualified t = type; t != null; t = t.getSupertype()) {
-            if (types.contains(t.getFullyQualifiedName())) {
+            if (fullyQualifiedNames.contains(t.getFullyQualifiedName())) {
                 return true;
             }
         }
         return false;
     }
 
-    private static boolean isOfOneOf(Statement statement, Set<String> types) {
+    private static boolean isOfOneOf(Statement statement, Set<String> fullyQualifiedNames) {
         if (statement instanceof J.VariableDeclarations) {
             JavaType.FullyQualified type = TypeUtils.asFullyQualified(((J.VariableDeclarations) statement).getType());
-            return type != null && types.contains(type.getFullyQualifiedName());
+            return type != null && fullyQualifiedNames.contains(type.getFullyQualifiedName());
         }
         return false;
     }
