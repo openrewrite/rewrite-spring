@@ -149,6 +149,7 @@ recipeList:
       oldArtifactId: spring-boot-starter-aop
       newArtifactId: spring-boot-starter-aspectj
       newVersion: 4.0.x
+  - org.openrewrite.java.spring.boot4.MigrateSpringBatchStarterToJdbc
 
   # Additional dependencies that need to move in sync
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
@@ -238,3 +239,42 @@ recipeList:
   - org.openrewrite.maven.RenamePropertyKey:
       oldKey: jackson-bom.version
       newKey: jackson-2-bom.version
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.spring.boot4.MigrateSpringBatchStarterToJdbc
+displayName: Keep Spring Batch's JDBC job repository with `spring-boot-starter-batch-jdbc`
+description: >-
+  Spring Boot 3's `spring-boot-starter-batch` brought JDBC, a JDBC job repository and the initialization of the batch
+  schema. Spring Boot 4 moved those to `spring-boot-starter-batch-jdbc`, and its `spring-boot-starter-batch` keeps the
+  job repository in memory. Changes `spring-boot-starter-batch` to `spring-boot-starter-batch-jdbc` in modules on
+  Spring Batch 5 or older, so that job executions are still stored in the database.
+preconditions:
+  # Scanned before the migration upgrades Spring Batch, so a module already on Spring Batch 6 keeps its choice
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: org.springframework.batch
+      artifactIdPattern: spring-batch-core
+      version: "[4,6)"
+recipeList:
+  - org.openrewrite.java.spring.boot4.MigrateSpringBatchStarterToJdbcManagedVersion
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.springframework.boot
+      oldArtifactId: spring-boot-starter-batch
+      newArtifactId: spring-boot-starter-batch-jdbc
+      newVersion: 4.0.x
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.spring.boot4.MigrateSpringBatchStarterToJdbcManagedVersion
+displayName: Change `spring-boot-starter-batch` to `spring-boot-starter-batch-jdbc` with a managed version
+description: >-
+  Changes `spring-boot-starter-batch` to `spring-boot-starter-batch-jdbc` without adding an explicit version,
+  for use in projects where the `io.spring.dependency-management` plugin manages versions via BOM.
+preconditions:
+  - org.openrewrite.gradle.search.ModuleHasPlugin:
+      pluginId: io.spring.dependency-management
+recipeList:
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: org.springframework.boot
+      oldArtifactId: spring-boot-starter-batch
+      newArtifactId: spring-boot-starter-batch-jdbc
