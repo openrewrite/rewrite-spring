@@ -206,91 +206,78 @@ recipeList:
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpServletRequest|request)\??\.(?:userPrincipal\b|getUserPrincipal\(\))'
       replace: '#ctx.exchange.principal'
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpServletRequest|request)\??\.(?:contextPath\b|getContextPath\(\))'
       replace: '#ctx.exchange.request.contextPath'
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpServletRequest|request)\??\.(?:requestURI\b|getRequestURI\(\))'
       replace: '#ctx.exchange.request.requestURI'
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpServletRequest|request)\??\.(?:queryString\b|getQueryString\(\))'
       replace: '#ctx.exchange.request.queryString'
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpServletRequest|request)\??\.(?:serverName\b|getServerName\(\))'
       replace: '#ctx.exchange.request.serverName'
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpServletRequest|request)\??\.(?:scheme\b|getScheme\(\))'
       replace: '#ctx.exchange.request.scheme'
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpServletRequest|request)\??\.(?:method\b|getMethod\(\))'
       replace: '#ctx.exchange.request.method'
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpServletRequest|request)\??\.getParameter\('
       replace: '#ctx.exchange.request.getParameterValue('
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpServletRequest|request)\??\.getHeader\('
       replace: '#ctx.exchange.request.getHeaderValue('
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpServletRequest|request)\??\.getAttribute\('
       replace: '#ctx.exchange.getAttributeValue('
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#(?:httpSession|session)\??\.getAttribute\('
       replace: '#ctx.exchange.session.getAttributeValue('
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.FindAndReplace:
       find: '#servletContext\??\.getAttribute\('
       replace: '#ctx.exchange.application.getAttributeValue('
       regex: true
       caseSensitive: true
       filePattern: '**/*.html'
-      plaintextOnly: true
   - org.openrewrite.text.Find:
       find: '#(?:httpServletRequest|httpSession|servletContext)\b|\$\{[^}]*#(?:request|response|session)\b'
       regex: true
