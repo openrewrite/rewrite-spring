@@ -36,6 +36,7 @@ What we want from a PR here:
    - **`recipes.csv`:** `./gradlew recipeCsvGenerate`, after merging `main`. Commit only this PR's rows and its composites' counts. Never hand-edit the file.
    - **License headers:** `./gradlew licenseFormat`.
    - **Type tables:** if the PR adds `parserClasspath` or `testParserClasspath` entries, regenerate with `./gradlew createTypeTable` or `createTestTypeTable`, and splice in only the new rows, since version ranges cause unrelated drift.
+   - **Main type table:** every artifact and version that a recipe in `src/main` names in `classpathFromResources`, in Java or in YAML such as `InlineMethodCalls`, must be in the main table. Tests read the main and test tables together, so an entry that is only in the test table passes every test and then fails for users. List the main table's entries with `gzip -dc src/main/resources/META-INF/rewrite/classpath.tsv.gz | cut -f2,3 | sort -u`. If one is missing, change its `testParserClasspath` to `parserClasspath` and move its rows to the main table.
 5. **Run the built-in reviews.** `/code-review --fix` for correctness bugs and `/simplify` for cleanups. Review their changes as you would a contributor's before committing them.
 
 ## 1. Is this the right change?
