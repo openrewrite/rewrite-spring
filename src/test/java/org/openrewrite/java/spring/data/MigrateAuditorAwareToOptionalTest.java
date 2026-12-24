@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.data;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -209,97 +210,6 @@ class MigrateAuditorAwareToOptionalTest implements RewriteTest {
     }
 
     @Test
-    void dontRewriteImplementation() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.data.domain.AuditorAware;
-
-              import java.util.Optional;
-
-              public class MyAuditorAware implements AuditorAware<String> {
-                  @Override
-                  public Optional<String> getCurrentAuditor() {
-                      return Optional.ofNullable("admin");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void dontRewriteLambdaLiteral() {
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-data-commons-2")),
-          //language=java
-          java(
-            """
-              import org.springframework.data.domain.AuditorAware;
-
-              import java.util.Optional;
-
-              public class Configuration {
-                  public AuditorAware<String> auditorAware() {
-                      return () -> Optional.ofNullable("admin");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void dontRewriteLambdaBlock() {
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-data-commons-2")),
-          //language=java
-          java(
-            """
-              import org.springframework.data.domain.AuditorAware;
-
-              import java.util.Objects;
-              import java.util.Optional;
-
-              public class Configuration {
-                  public AuditorAware<String> auditorAware() {
-                      return () -> {
-                          return Optional.ofNullable(Objects.toString("admin"));
-                      };
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void dontRewriteInterfaceInstantiation() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.data.domain.AuditorAware;
-
-              import java.util.Optional;
-
-              public class Configuration {
-                  public AuditorAware<String> auditorAware() {
-                      return new AuditorAware<String>() {
-                          @Override
-                          public Optional<String> getCurrentAuditor() {
-                              return Optional.ofNullable("admin");
-                          }
-                      };
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void complexerObjects() {
         rewriteRun(
           //language=java
@@ -347,63 +257,6 @@ class MigrateAuditorAwareToOptionalTest implements RewriteTest {
                       public User(String name) {
                           this.name = name;
                       }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void dontRewriteOptionalObjectMethodReference() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.data.domain.AuditorAware;
-
-              import java.util.Optional;
-
-              public class Configuration {
-
-                  public AuditorAware<User> auditorAware() {
-                      return this::determineUser;
-                  }
-
-                  public Optional<User> determineUser() {
-                      return Optional.of(new User("admin"));
-                  }
-
-                  public static class User {
-                      private final String name;
-
-                      public User(String name) {
-                          this.name = name;
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void dontRewriteOptionalMethodReference() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.data.domain.AuditorAware;
-
-              import java.util.Optional;
-
-              public class Configuration {
-                  public AuditorAware<String> auditorAware() {
-                      return this::getCurrentAuditor;
-                  }
-
-                  public Optional<String> getCurrentAuditor() {
-                      return Optional.ofNullable("admin");
                   }
               }
               """
@@ -473,68 +326,6 @@ class MigrateAuditorAwareToOptionalTest implements RewriteTest {
                       public String getName() {
                           return name;
                       }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void dontRewriteOptionalObjectMethodInvocations() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.data.domain.AuditorAware;
-
-              import java.util.Optional;
-
-              public class Configuration {
-
-                  public AuditorAware<String> auditorAware() {
-                      return () -> {
-                          User u = this.determineUser();
-                          return u.getName();
-                      };
-                  }
-
-                  public User determineUser() {
-                      return new User("admin");
-                  }
-
-                  public static class User {
-                      private final String name;
-
-                      public User(String name) {
-                          this.name = name;
-                      }
-
-                      public Optional<String> getName() {
-                          return Optional.ofNullable(name);
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void dontRewriteAuditorAwareMethodInvocation() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.mockito.Mockito.mock;
-
-              import org.springframework.data.domain.AuditorAware;
-
-
-
-              public class Configuration {
-                  public AuditorAware<String> auditorAware() {
-                      return mock(AuditorAware.class);
                   }
               }
               """
@@ -626,5 +417,219 @@ class MigrateAuditorAwareToOptionalTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void dontRewriteImplementation() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.data.domain.AuditorAware;
+
+                  import java.util.Optional;
+
+                  public class MyAuditorAware implements AuditorAware<String> {
+                      @Override
+                      public Optional<String> getCurrentAuditor() {
+                          return Optional.ofNullable("admin");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void dontRewriteLambdaLiteral() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-data-commons-2")),
+              //language=java
+              java(
+                """
+                  import org.springframework.data.domain.AuditorAware;
+
+                  import java.util.Optional;
+
+                  public class Configuration {
+                      public AuditorAware<String> auditorAware() {
+                          return () -> Optional.ofNullable("admin");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void dontRewriteLambdaBlock() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-data-commons-2")),
+              //language=java
+              java(
+                """
+                  import org.springframework.data.domain.AuditorAware;
+
+                  import java.util.Objects;
+                  import java.util.Optional;
+
+                  public class Configuration {
+                      public AuditorAware<String> auditorAware() {
+                          return () -> {
+                              return Optional.ofNullable(Objects.toString("admin"));
+                          };
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void dontRewriteInterfaceInstantiation() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.data.domain.AuditorAware;
+
+                  import java.util.Optional;
+
+                  public class Configuration {
+                      public AuditorAware<String> auditorAware() {
+                          return new AuditorAware<String>() {
+                              @Override
+                              public Optional<String> getCurrentAuditor() {
+                                  return Optional.ofNullable("admin");
+                              }
+                          };
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void dontRewriteOptionalObjectMethodReference() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.data.domain.AuditorAware;
+
+                  import java.util.Optional;
+
+                  public class Configuration {
+
+                      public AuditorAware<User> auditorAware() {
+                          return this::determineUser;
+                      }
+
+                      public Optional<User> determineUser() {
+                          return Optional.of(new User("admin"));
+                      }
+
+                      public static class User {
+                          private final String name;
+
+                          public User(String name) {
+                              this.name = name;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void dontRewriteOptionalMethodReference() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.data.domain.AuditorAware;
+
+                  import java.util.Optional;
+
+                  public class Configuration {
+                      public AuditorAware<String> auditorAware() {
+                          return this::getCurrentAuditor;
+                      }
+
+                      public Optional<String> getCurrentAuditor() {
+                          return Optional.ofNullable("admin");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void dontRewriteOptionalObjectMethodInvocations() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.data.domain.AuditorAware;
+
+                  import java.util.Optional;
+
+                  public class Configuration {
+
+                      public AuditorAware<String> auditorAware() {
+                          return () -> {
+                              User u = this.determineUser();
+                              return u.getName();
+                          };
+                      }
+
+                      public User determineUser() {
+                          return new User("admin");
+                      }
+
+                      public static class User {
+                          private final String name;
+
+                          public User(String name) {
+                              this.name = name;
+                          }
+
+                          public Optional<String> getName() {
+                              return Optional.ofNullable(name);
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void dontRewriteAuditorAwareMethodInvocation() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.mockito.Mockito.mock;
+
+                  import org.springframework.data.domain.AuditorAware;
+
+
+
+                  public class Configuration {
+                      public AuditorAware<String> auditorAware() {
+                          return mock(AuditorAware.class);
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

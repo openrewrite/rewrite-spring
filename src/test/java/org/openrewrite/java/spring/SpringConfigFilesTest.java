@@ -32,9 +32,8 @@ import org.openrewrite.test.RewriteTest;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
-import static java.util.Collections.singletonList;
-import static java.util.Collections.singletonMap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.Tree.randomId;
 import static org.openrewrite.gradle.Assertions.buildGradle;
@@ -46,36 +45,6 @@ import static org.openrewrite.test.SourceSpecs.text;
 import static org.openrewrite.yaml.Assertions.yaml;
 
 class SpringConfigFilesTest implements RewriteTest {
-
-    @Test
-    void discoversBootConfigurationFromUpdatedParentResolutionOfUntouchedChild() {
-        ExecutionContext ctx = new InMemoryExecutionContext();
-        SourceFile child = MavenParser.builder().build().parse(ctx,
-          """
-            <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>child</artifactId>
-                <version>1</version>
-            </project>
-            """).findFirst().orElseThrow().withSourcePath(Path.of("child/pom.xml"));
-        MavenResolutionResult original = child.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow();
-        Dependency requested = Dependency.builder().gav(new GroupArtifactVersion("org.springframework.boot", "spring-boot", "3.5.7")).build();
-        ResolvedDependency boot = ResolvedDependency.builder()
-          .gav(new ResolvedGroupArtifactVersion(null, "org.springframework.boot", "spring-boot", "3.5.7", null))
-          .requested(requested).build();
-        MavenResolutionResult updated = original.withDependencies(singletonMap(Scope.Compile, singletonList(boot)));
-        MavenResolutionResult parent = original.withId(randomId()).withModules(singletonList(original));
-        MavenExecutionContextView.view(ctx).updateResolutionResult(parent, parent.withModules(singletonList(updated)));
-        SpringConfigFiles files = new SpringConfigFiles();
-        files.getScanner().visit(child, ctx);
-
-        assertThat(files.isSpringConfigFile(Path.of("child/application.properties"))).isTrue();
-        assertThat(child.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow()).isSameAs(original);
-        SpringConfigFiles freshRun = new SpringConfigFiles();
-        freshRun.getScanner().visit(child, new InMemoryExecutionContext());
-        assertThat(freshRun.isSpringConfigFile(Path.of("child/application.properties"))).isFalse();
-    }
 
     @Override
     public void defaults(RecipeSpec spec) {
@@ -108,6 +77,36 @@ class SpringConfigFilesTest implements RewriteTest {
             spec -> spec.path("config/extra.properties")
           )
         );
+    }
+
+    @Test
+    void discoversBootConfigurationFromUpdatedParentResolutionOfUntouchedChild() {
+        ExecutionContext ctx = new InMemoryExecutionContext();
+        SourceFile child = MavenParser.builder().build().parse(ctx,
+          """
+            <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>com.example</groupId>
+                <artifactId>child</artifactId>
+                <version>1</version>
+            </project>
+            """).findFirst().orElseThrow().withSourcePath(Path.of("child/pom.xml"));
+        MavenResolutionResult original = child.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow();
+        Dependency requested = Dependency.builder().gav(new GroupArtifactVersion("org.springframework.boot", "spring-boot", "3.5.7")).build();
+        ResolvedDependency boot = ResolvedDependency.builder()
+          .gav(new ResolvedGroupArtifactVersion(null, "org.springframework.boot", "spring-boot", "3.5.7", null))
+          .requested(requested).build();
+        MavenResolutionResult updated = original.withDependencies(Map.of(Scope.Compile,  List.of(boot)));
+        MavenResolutionResult parent = original.withId(randomId()).withModules(List.of(original));
+        MavenExecutionContextView.view(ctx).updateResolutionResult(parent, parent.withModules(List.of(updated)));
+        var files = new SpringConfigFiles();
+        files.getScanner().visit(child, ctx);
+
+        assertThat(files.isSpringConfigFile(Path.of("child/application.properties"))).isTrue();
+        assertThat(child.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow()).isSameAs(original);
+        var freshRun = new SpringConfigFiles();
+        freshRun.getScanner().visit(child, new InMemoryExecutionContext());
+        assertThat(freshRun.isSpringConfigFile(Path.of("child/application.properties"))).isFalse();
     }
 
     @Test

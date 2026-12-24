@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -285,34 +286,6 @@ class ChangeSpringPropertyKeyTest implements RewriteTest {
     }
 
     @Test
-    void except() {
-        rewriteRun(
-          spec -> spec.recipe(new ChangeSpringPropertyKey("spring.profiles", "spring.config.activate.on-profile", List.of("active", "default", "group", "include"))),
-          mavenProject("project",
-            srcMainResources(
-              //language=properties
-              properties(
-                """
-                  spring.profiles.group.local= local-security, local-db
-                  """
-              ),
-              //language=yaml
-              yaml(
-                """
-                  spring:
-                    profiles:
-                      group:
-                        local:
-                          - local-security
-                          - local-db
-                  """
-              )
-            )
-          )
-        );
-    }
-
-    @Test
     void avoidRegenerativeChangesInYaml() {
         rewriteRun(
           spec -> spec.recipe(new ChangeSpringPropertyKey("logging.file", "logging.file.name", null)),
@@ -383,65 +356,6 @@ class ChangeSpringPropertyKeyTest implements RewriteTest {
                 logging.file.max-history=10
                 logging.file.path=${user.home}/some-folder
                 """
-              )
-            )
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-spring/issues/1027")
-    @Test
-    void redisSslBundleNotMangled() {
-        rewriteRun(
-          spec -> spec.recipeFromResource("/META-INF/rewrite/spring-boot-31-properties.yml", "org.openrewrite.java.spring.boot3.SpringBootProperties_3_1"),
-          mavenProject("project",
-            srcMainResources(
-              //language=properties
-              properties(
-                """
-                  spring.data.redis.ssl.bundle=redis
-                  spring.cassandra.ssl.bundle=cassandra
-                  """
-              ),
-              //language=yaml
-              yaml(
-                """
-                  spring:
-                    data:
-                      redis:
-                        ssl:
-                          bundle: redis
-                    cassandra:
-                      ssl:
-                        bundle: cassandra
-                  """
-              )
-            )
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-spring/issues/1280")
-    @Test
-    void cassandraSslVerifyHostnameNotMangled() {
-        rewriteRun(
-          spec -> spec.recipeFromResource("/META-INF/rewrite/spring-boot-31-properties.yml", "org.openrewrite.java.spring.boot3.SpringBootProperties_3_1"),
-          mavenProject("project",
-            srcMainResources(
-              //language=properties
-              properties(
-                """
-                  spring.cassandra.ssl.verify-hostname=false
-                  """
-              ),
-              //language=yaml
-              yaml(
-                """
-                  spring:
-                    cassandra:
-                      ssl:
-                        verify-hostname: false
-                  """
               )
             )
           )
@@ -740,33 +654,6 @@ class ChangeSpringPropertyKeyTest implements RewriteTest {
     }
 
     @Test
-    void avoidRegenerativeChangesInAnnotation() {
-        rewriteRun(
-          spec -> spec
-            .recipe(
-              new ChangeSpringPropertyKey("spring.data.redis.ssl", "spring.data.redis.ssl.enabled", List.of()))
-            .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-5",
-              "spring-boot-test-3.2",
-              "spring-boot-autoconfigure-2.7")),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Value;
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-
-              @SpringBootTest({ "spring.data.redis.ssl.enabled=true" })
-              @ConditionalOnProperty(name = "spring.data.redis.ssl.enabled", havingValue = "true")
-              class MyConfiguration {
-                  @Value("${spring.data.redis.ssl.enabled:false}")
-                  private boolean redisSslEnabled;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void supportKotlinAnnotations() {
         rewriteRun(
           spec -> spec
@@ -824,5 +711,123 @@ class ChangeSpringPropertyKeyTest implements RewriteTest {
             )
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void except() {
+            rewriteRun(
+              spec -> spec.recipe(new ChangeSpringPropertyKey("spring.profiles", "spring.config.activate.on-profile", List.of("active", "default", "group", "include"))),
+              mavenProject("project",
+                srcMainResources(
+                  //language=properties
+                  properties(
+                    """
+                      spring.profiles.group.local= local-security, local-db
+                      """
+                  ),
+                  //language=yaml
+                  yaml(
+                    """
+                      spring:
+                        profiles:
+                          group:
+                            local:
+                              - local-security
+                              - local-db
+                      """
+                  )
+                )
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/1027")
+        @Test
+        void redisSslBundleNotMangled() {
+            rewriteRun(
+              spec -> spec.recipeFromResource("/META-INF/rewrite/spring-boot-31-properties.yml", "org.openrewrite.java.spring.boot3.SpringBootProperties_3_1"),
+              mavenProject("project",
+                srcMainResources(
+                  //language=properties
+                  properties(
+                    """
+                      spring.data.redis.ssl.bundle=redis
+                      spring.cassandra.ssl.bundle=cassandra
+                      """
+                  ),
+                  //language=yaml
+                  yaml(
+                    """
+                      spring:
+                        data:
+                          redis:
+                            ssl:
+                              bundle: redis
+                        cassandra:
+                          ssl:
+                            bundle: cassandra
+                      """
+                  )
+                )
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/1280")
+        @Test
+        void cassandraSslVerifyHostnameNotMangled() {
+            rewriteRun(
+              spec -> spec.recipeFromResource("/META-INF/rewrite/spring-boot-31-properties.yml", "org.openrewrite.java.spring.boot3.SpringBootProperties_3_1"),
+              mavenProject("project",
+                srcMainResources(
+                  //language=properties
+                  properties(
+                    """
+                      spring.cassandra.ssl.verify-hostname=false
+                      """
+                  ),
+                  //language=yaml
+                  yaml(
+                    """
+                      spring:
+                        cassandra:
+                          ssl:
+                            verify-hostname: false
+                      """
+                  )
+                )
+              )
+            );
+        }
+
+        @Test
+        void avoidRegenerativeChangesInAnnotation() {
+            rewriteRun(
+              spec -> spec
+                .recipe(
+                  new ChangeSpringPropertyKey("spring.data.redis.ssl", "spring.data.redis.ssl.enabled", List.of()))
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                  "spring-beans-5",
+                  "spring-boot-test-3.2",
+                  "spring-boot-autoconfigure-2.7")),
+              java(
+                """
+                  import org.springframework.beans.factory.annotation.Value;
+                  import org.springframework.boot.test.context.SpringBootTest;
+                  import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+
+                  @SpringBootTest({ "spring.data.redis.ssl.enabled=true" })
+                  @ConditionalOnProperty(name = "spring.data.redis.ssl.enabled", havingValue = "true")
+                  class MyConfiguration {
+                      @Value("${spring.data.redis.ssl.enabled:false}")
+                      private boolean redisSslEnabled;
+                  }
+                  """
+              )
+            );
+        }
     }
 }

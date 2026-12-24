@@ -15,19 +15,25 @@
  */
 package org.openrewrite.maven.spring;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.maven.Assertions.pomXml;
 
 class UpgradeExplicitSpringBootDependenciesTest implements RewriteTest {
 
+    @Override
+    public void defaults(RecipeSpec spec) {
+        spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0"));
+    }
+
     @DocumentExample
     @Test
     void shouldUpdateExplicitDependenciesTo30() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0")),
           //language=xml
           pomXml(
             """
@@ -87,114 +93,8 @@ class UpgradeExplicitSpringBootDependenciesTest implements RewriteTest {
     }
 
     @Test
-    void shouldNotUpdateIfNoSpringDependencies() {
-        rewriteRun(
-          spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0")),
-          pomXml(
-            //language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>explicit-deps-app</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>io.dropwizard.metrics</groupId>
-                          <artifactId>metrics-annotation</artifactId>
-                          <version>4.2.8</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
-    void shouldNotUpdateForOldVersion() {
-        rewriteRun(
-          spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("3.0.0", "2.7.+")),
-          pomXml(
-            //language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>explicit-deps-app</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-web</artifactId>
-                          <version>2.6.0</version>
-                      </dependency>
-                      <dependency>
-                          <groupId>io.dropwizard.metrics</groupId>
-                          <artifactId>metrics-annotation</artifactId>
-                          <version>4.2.8</version>
-                      </dependency>
-                  </dependencies>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-maven-plugin</artifactId>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
-    void shouldNotUpdateIfParentAndNoExplicitDeps() {
-        rewriteRun(
-          spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0")),
-          pomXml(
-            //language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                 <parent>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-parent</artifactId>
-                      <version>2.7.1</version>
-                      <relativePath/> <!-- lookup parent from repository -->
-                  </parent>
-                  <groupId>com.example</groupId>
-                  <artifactId>explicit-deps-app</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-web</artifactId>
-                      </dependency>
-                      <dependency>
-                          <groupId>io.dropwizard.metrics</groupId>
-                          <artifactId>metrics-annotation</artifactId>
-                      </dependency>
-                  </dependencies>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-maven-plugin</artifactId>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
     void shouldUpdateIfSpringParentAndExplicitDependency() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0")),
           //language=xml
           pomXml(
             """
@@ -258,48 +158,8 @@ class UpgradeExplicitSpringBootDependenciesTest implements RewriteTest {
     }
 
     @Test
-    void shouldNotUpdateIfDependencyImportAndNoExplicitDeps() {
-        rewriteRun(
-          spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0")),
-          pomXml(
-            //language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>explicit-deps-app</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <dependencyManagement>
-                       <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-dependencies</artifactId>
-                              <version>2.7.0</version>
-                              <type>pom</type>
-                              <scope>import</scope>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-web</artifactId>
-                      </dependency>
-                      <dependency>
-                          <groupId>io.dropwizard.metrics</groupId>
-                          <artifactId>metrics-annotation</artifactId>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
     void shouldUpdateWithVersionsAsProperty() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0")),
           //language=xml
           pomXml(
             """
@@ -369,7 +229,6 @@ class UpgradeExplicitSpringBootDependenciesTest implements RewriteTest {
     @Test
     void shouldNotTouchNewerVersions() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0")),
           //language=xml
           pomXml(
             """
@@ -434,5 +293,153 @@ class UpgradeExplicitSpringBootDependenciesTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void shouldNotUpdateIfNoSpringDependencies() {
+            rewriteRun(
+              spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0")),
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>com.example</groupId>
+                      <artifactId>explicit-deps-app</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>io.dropwizard.metrics</groupId>
+                              <artifactId>metrics-annotation</artifactId>
+                              <version>4.2.8</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void shouldNotUpdateForOldVersion() {
+            rewriteRun(
+              spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("3.0.0", "2.7.+")),
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>com.example</groupId>
+                      <artifactId>explicit-deps-app</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.springframework.boot</groupId>
+                              <artifactId>spring-boot-starter-web</artifactId>
+                              <version>2.6.0</version>
+                          </dependency>
+                          <dependency>
+                              <groupId>io.dropwizard.metrics</groupId>
+                              <artifactId>metrics-annotation</artifactId>
+                              <version>4.2.8</version>
+                          </dependency>
+                      </dependencies>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.springframework.boot</groupId>
+                                  <artifactId>spring-boot-maven-plugin</artifactId>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void shouldNotUpdateIfParentAndNoExplicitDeps() {
+            rewriteRun(
+              spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0")),
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                     <parent>
+                          <groupId>org.springframework.boot</groupId>
+                          <artifactId>spring-boot-starter-parent</artifactId>
+                          <version>2.7.1</version>
+                          <relativePath/> <!-- lookup parent from repository -->
+                      </parent>
+                      <groupId>com.example</groupId>
+                      <artifactId>explicit-deps-app</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.springframework.boot</groupId>
+                              <artifactId>spring-boot-starter-web</artifactId>
+                          </dependency>
+                          <dependency>
+                              <groupId>io.dropwizard.metrics</groupId>
+                              <artifactId>metrics-annotation</artifactId>
+                          </dependency>
+                      </dependencies>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.springframework.boot</groupId>
+                                  <artifactId>spring-boot-maven-plugin</artifactId>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void shouldNotUpdateIfDependencyImportAndNoExplicitDeps() {
+            rewriteRun(
+              spec -> spec.recipe(new UpgradeExplicitSpringBootDependencies("2.7.X", "3.0.0")),
+              pomXml(
+                //language=xml
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>com.example</groupId>
+                      <artifactId>explicit-deps-app</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <dependencyManagement>
+                           <dependencies>
+                              <dependency>
+                                  <groupId>org.springframework.boot</groupId>
+                                  <artifactId>spring-boot-dependencies</artifactId>
+                                  <version>2.7.0</version>
+                                  <type>pom</type>
+                                  <scope>import</scope>
+                              </dependency>
+                          </dependencies>
+                      </dependencyManagement>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.springframework.boot</groupId>
+                              <artifactId>spring-boot-starter-web</artifactId>
+                          </dependency>
+                          <dependency>
+                              <groupId>io.dropwizard.metrics</groupId>
+                              <artifactId>metrics-annotation</artifactId>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
     }
 }
