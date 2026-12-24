@@ -16,6 +16,7 @@
 package org.openrewrite.java.spring.security5;
 
 import org.junit.jupiter.api.Test;
+import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
@@ -118,6 +119,7 @@ class UpgradeSpringSecurityTest implements RewriteTest {
         );
     }
 
+    @DocumentExample
     @Test
     void kotlinWebSecurityConfigurerAdapterToSpringSecurity6() {
         rewriteRun(

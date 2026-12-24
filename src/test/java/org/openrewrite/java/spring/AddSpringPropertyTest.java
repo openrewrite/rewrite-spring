@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RewriteTest;
@@ -82,55 +83,6 @@ class AddSpringPropertyTest implements RewriteTest {
               server:
                 port: 8888
               fred: fred
-              """
-          )
-        );
-    }
-
-    @Test
-    void propertyAlreadyExists() {
-        rewriteRun(
-          spec -> spec.recipe(new AddSpringProperty("fred", "fred", null, List.of("*"))),
-          //language=properties
-          properties(
-            """
-              servlet.session.cookie.path=/cookie-monster
-              fred=doNotChangeThis
-              """
-          ),
-          //language=yaml
-          yaml(
-            """
-              server:
-                port: 8888
-              fred: doNotChangeThis
-              """
-          )
-        );
-    }
-
-    @Test
-    void propertyAlreadyExistsAsFlattenedYamlKey() {
-        rewriteRun(
-          spec -> spec.recipe(new AddSpringProperty("some.property", "true", null, List.of("*"))),
-          //language=yaml
-          yaml(
-            """
-              some.property: true
-              """
-          )
-        );
-    }
-
-    @Test
-    void propertyAlreadyExistsAsPartiallyFlattenedYamlKey() {
-        rewriteRun(
-          spec -> spec.recipe(new AddSpringProperty("some.nested.property", "true", null, List.of("*"))),
-          //language=yaml
-          yaml(
-            """
-              some:
-                nested.property: true
               """
           )
         );
@@ -232,25 +184,78 @@ class AddSpringPropertyTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotChangeToFilesThatDoNotMatch() {
-        rewriteRun(
-          spec -> spec.recipe(new AddSpringProperty("server.servlet.path", "/tmp/my-server-path", null, List.of("**/application.properties", "**/application.yml"))),
-          properties(
-            //language=properties
-            """
-              server.port=8080
-              """,
-            s -> s.path("src/main/resources/application-test.properties")
-          ),
-          yaml(
-            //language=yaml
-            """
-              server:
-                port: 8080
-              """,
-            s -> s.path("src/main/resources/application-dev.yml")
-          )
-        );
+    @Nested
+    class NoChange {
+
+        @Test
+        void propertyAlreadyExists() {
+            rewriteRun(
+              spec -> spec.recipe(new AddSpringProperty("fred", "fred", null, List.of("*"))),
+              //language=properties
+              properties(
+                """
+                  servlet.session.cookie.path=/cookie-monster
+                  fred=doNotChangeThis
+                  """
+              ),
+              //language=yaml
+              yaml(
+                """
+                  server:
+                    port: 8888
+                  fred: doNotChangeThis
+                  """
+              )
+            );
+        }
+
+        @Test
+        void propertyAlreadyExistsAsFlattenedYamlKey() {
+            rewriteRun(
+              spec -> spec.recipe(new AddSpringProperty("some.property", "true", null, List.of("*"))),
+              //language=yaml
+              yaml(
+                """
+                  some.property: true
+                  """
+              )
+            );
+        }
+
+        @Test
+        void propertyAlreadyExistsAsPartiallyFlattenedYamlKey() {
+            rewriteRun(
+              spec -> spec.recipe(new AddSpringProperty("some.nested.property", "true", null, List.of("*"))),
+              //language=yaml
+              yaml(
+                """
+                  some:
+                    nested.property: true
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeToFilesThatDoNotMatch() {
+            rewriteRun(
+              spec -> spec.recipe(new AddSpringProperty("server.servlet.path", "/tmp/my-server-path", null, List.of("**/application.properties", "**/application.yml"))),
+              properties(
+                //language=properties
+                """
+                  server.port=8080
+                  """,
+                s -> s.path("src/main/resources/application-test.properties")
+              ),
+              yaml(
+                //language=yaml
+                """
+                  server:
+                    port: 8080
+                  """,
+                s -> s.path("src/main/resources/application-dev.yml")
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.boot3;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -190,114 +191,118 @@ class PreciseBeanTypeTest implements RewriteTest {
         );
     }
 
-    @Test
-    void differentTypesFromReturns() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import java.util.ArrayList;
-              import java.util.LinkedList;
-              import java.util.List;
+    @Nested
+    class NoChange {
 
-              class A {
-                  @Bean
-                  List bean1(boolean linked) {
-                      if (linked) {
-                          return new LinkedList();
-                      }
-                      return new ArrayList();
-                  }
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void differentTypesFromReturns() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.context.annotation.Bean;
+                  import java.util.ArrayList;
+                  import java.util.LinkedList;
+                  import java.util.List;
 
-    @Test
-    void notApplicableCase() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import java.util.ArrayList;
-
-              class A {
-                  @Bean
-                  ArrayList bean1() {
-                      return new ArrayList();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notApplicablePrimitiveTypeCase() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-
-              class A {
-                  @Bean
-                  String bean1() {
-                      return "hello";
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void anonymousClassKeepsDeclaredType() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-
-              class A {
-                  @Bean
-                  Runnable bean1() {
-                      return new Runnable() {
-                          @Override
-                          public void run() {
+                  class A {
+                      @Bean
+                      List bean1(boolean linked) {
+                          if (linked) {
+                              return new LinkedList();
                           }
-                      };
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void localClassKeepsDeclaredType() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-
-              class A {
-                  @Bean
-                  Runnable bean1() {
-                      class Task implements Runnable {
-                          @Override
-                          public void run() {
-                          }
+                          return new ArrayList();
                       }
-                      return new Task();
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notApplicableCase() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.context.annotation.Bean;
+                  import java.util.ArrayList;
+
+                  class A {
+                      @Bean
+                      ArrayList bean1() {
+                          return new ArrayList();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notApplicablePrimitiveTypeCase() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.context.annotation.Bean;
+
+                  class A {
+                      @Bean
+                      String bean1() {
+                          return "hello";
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void anonymousClassKeepsDeclaredType() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.context.annotation.Bean;
+
+                  class A {
+                      @Bean
+                      Runnable bean1() {
+                          return new Runnable() {
+                              @Override
+                              public void run() {
+                              }
+                          };
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void localClassKeepsDeclaredType() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.context.annotation.Bean;
+
+                  class A {
+                      @Bean
+                      Runnable bean1() {
+                          class Task implements Runnable {
+                              @Override
+                              public void run() {
+                              }
+                          }
+                          return new Task();
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }
