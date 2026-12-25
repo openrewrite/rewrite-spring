@@ -82,6 +82,7 @@ recipeList:
   - org.openrewrite.java.spring.boot3.SpringBootProperties_3_0
   - org.openrewrite.java.spring.boot3.MigrateThymeleafDependencies
   - org.openrewrite.java.spring.boot3.MigrateDropWizardDependencies
+  - org.openrewrite.java.spring.boot3.MigrateDruidToSpringBoot3Starter
   - org.openrewrite.java.spring.boot3.RenameLogbackToLogbackSpring
   - org.openrewrite.java.spring.boot3.RemoveSolrAutoConfigurationExclude
   - org.openrewrite.java.spring.boot3.MigrateWebMvcTagsToObservationConvention
@@ -179,6 +180,36 @@ recipeList:
       oldArtifactId: thymeleaf-extras-springsecurity5
       newArtifactId: thymeleaf-extras-springsecurity6
       newVersion: 3.1.x
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.spring.boot3.MigrateDruidToSpringBoot3Starter
+displayName: Migrate the Druid Spring Boot starter to Spring Boot 3
+description: >-
+  Replace `druid-spring-boot-starter` with `druid-spring-boot-3-starter` 1.2.20 or later, and move imports from the
+  `com.alibaba.druid.spring.boot.autoconfigure` packages to `com.alibaba.druid.spring.boot3.autoconfigure`.
+  `druid-spring-boot-starter` registers its auto-configuration only in `spring.factories`, which Spring Boot 3 ignores,
+  so the Druid data source and its `DruidStatProperties`, stat filter and stat view servlet are no longer configured.
+tags:
+  - spring
+  - boot
+  - druid
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: com.alibaba.druid.spring.boot.autoconfigure
+      newPackageName: com.alibaba.druid.spring.boot3.autoconfigure
+      recursive: true
+  # Upgrade first, so that a version property shared with `com.alibaba:druid` stays shared
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: com.alibaba
+      artifactId: druid*
+      newVersion: 1.2.20
+  - org.openrewrite.java.dependencies.ChangeDependency:
+      oldGroupId: com.alibaba
+      oldArtifactId: druid-spring-boot-starter
+      newArtifactId: druid-spring-boot-3-starter
 
 ---
 type: specs.openrewrite.org/v1beta/recipe
