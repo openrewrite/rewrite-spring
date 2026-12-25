@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.batch;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -63,40 +64,6 @@ class MigrateJobBuilderFactoryTest implements RewriteTest {
                   }
               }
               """,
-            """
-              import org.springframework.batch.core.Job;
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.job.builder.JobBuilder;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.context.annotation.Bean;
-
-              class MyJobConfig {
-
-                  @Bean
-                  Job myJob(Step step, JobRepository jobRepository) {
-                      return new JobBuilder("myJob", jobRepository)
-                          .start(step)
-                          .build();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeCurrentApi() {
-        rewriteRun(
-          // This test's source is already the migrated (Spring Batch 5) API, so it must be
-          // parsed against Spring Batch 5 rather than the class default of Spring Batch 4.
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-5.2",
-            "spring-batch-infrastructure-5.2",
-            "spring-beans-5.+",
-            "spring-core-5.+",
-            "spring-context-5.+")),
-          // language=java
-          java(
             """
               import org.springframework.batch.core.Job;
               import org.springframework.batch.core.Step;
@@ -491,60 +458,98 @@ class MigrateJobBuilderFactoryTest implements RewriteTest {
         );
     }
 
-    @Test
-    void leaveHelperMethodsWithoutJobRepositoryUnchanged() {
-        // language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Job;
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
+    @Nested
+    class NoChange {
 
-              class MyJobConfig {
+        @Test
+        void doNotChangeCurrentApi() {
+            rewriteRun(
+              // This test's source is already the migrated (Spring Batch 5) API, so it must be
+              // parsed against Spring Batch 5 rather than the class default of Spring Batch 4.
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                "spring-batch-core-5.2",
+                "spring-batch-infrastructure-5.2",
+                "spring-beans-5.+",
+                "spring-core-5.+",
+                "spring-context-5.+")),
+              // language=java
+              java(
+                """
+                  import org.springframework.batch.core.Job;
+                  import org.springframework.batch.core.Step;
+                  import org.springframework.batch.core.job.builder.JobBuilder;
+                  import org.springframework.batch.core.repository.JobRepository;
+                  import org.springframework.context.annotation.Bean;
 
-                  @Autowired
-                  private JobBuilderFactory jobBuilderFactory;
+                  class MyJobConfig {
 
-                  @Bean
-                  Job myJob(Step step) {
-                      return job("myJob", step);
+                      @Bean
+                      Job myJob(Step step, JobRepository jobRepository) {
+                          return new JobBuilder("myJob", jobRepository)
+                              .start(step)
+                              .build();
+                      }
                   }
+                  """
+              )
+            );
+        }
 
-                  Job job(String name, Step step) {
-                      return jobBuilderFactory.get(name)
-                          .start(step)
-                          .build();
+        @Test
+        void leaveHelperMethodsWithoutJobRepositoryUnchanged() {
+            // language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.batch.core.Job;
+                  import org.springframework.batch.core.Step;
+                  import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
+                  import org.springframework.beans.factory.annotation.Autowired;
+                  import org.springframework.context.annotation.Bean;
+
+                  class MyJobConfig {
+
+                      @Autowired
+                      private JobBuilderFactory jobBuilderFactory;
+
+                      @Bean
+                      Job myJob(Step step) {
+                          return job("myJob", step);
+                      }
+
+                      Job job(String name, Step step) {
+                          return jobBuilderFactory.get(name)
+                              .start(step)
+                              .build();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void leaveFieldInitializerUnchanged() {
-        // language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.function.Function;
+        @Test
+        void leaveFieldInitializerUnchanged() {
+            // language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.function.Function;
 
-              import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
-              import org.springframework.batch.core.job.builder.JobBuilder;
-              import org.springframework.beans.factory.annotation.Autowired;
+                  import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
+                  import org.springframework.batch.core.job.builder.JobBuilder;
+                  import org.springframework.beans.factory.annotation.Autowired;
 
-              class MyJobConfig {
+                  class MyJobConfig {
 
-                  @Autowired
-                  private JobBuilderFactory jobBuilderFactory;
+                      @Autowired
+                      private JobBuilderFactory jobBuilderFactory;
 
-                  private final Function<String, JobBuilder> jobs = name -> jobBuilderFactory.get(name);
-              }
-              """
-          )
-        );
+                      private final Function<String, JobBuilder> jobs = name -> jobBuilderFactory.get(name);
+                  }
+                  """
+              )
+            );
+        }
     }
 }

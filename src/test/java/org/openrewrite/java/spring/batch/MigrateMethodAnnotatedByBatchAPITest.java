@@ -46,23 +46,23 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
              import org.springframework.batch.core.annotation.BeforeWrite;
              import org.springframework.batch.core.annotation.AfterWrite;
              import org.springframework.batch.core.annotation.OnWriteError;
-             
+
              public class ProfileUpdateWriter {
-             
+
                  @BeforeWrite
                  public void beforeWrite(List<? extends List<String>> items) throws Exception {
                      for (List<String> subList : items) {
                          System.out.println(subList);
                      }
                  }
-             
+
                  @AfterWrite
                  public void afterWrite(List<? extends List<String>> items) throws Exception {
                      for (List<String> subList : items) {
                          System.out.println(subList);
                      }
                  }
-             
+
                  @OnWriteError
                  public void onWriteError(Exception e, List<?  extends List<String>> items) throws Exception {
                    System.out.println("ItemWriteListener - onWriteError: " + e);
@@ -78,9 +78,9 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
              import org.springframework.batch.core.annotation.AfterWrite;
              import org.springframework.batch.core.annotation.OnWriteError;
              import org.springframework.batch.item.Chunk;
-             
+
              public class ProfileUpdateWriter {
-             
+
                  @BeforeWrite
                  public void beforeWrite(Chunk<? extends List<String>> chunk) throws Exception {
                      List<? extends List<String>> items = chunk.getItems();
@@ -88,7 +88,7 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
                          System.out.println(subList);
                      }
                  }
-             
+
                  @AfterWrite
                  public void afterWrite(Chunk<? extends List<String>> chunk) throws Exception {
                      List<? extends List<String>> items = chunk.getItems();
@@ -96,7 +96,7 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
                          System.out.println(subList);
                      }
                  }
-             
+
                  @OnWriteError
                  public void onWriteError(Exception e, Chunk<? extends List<String>> chunk) throws Exception {
                      List<? extends List<String>> items = chunk.getItems();
@@ -119,9 +119,9 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
             """
              import java.util.List;
              import org.springframework.batch.core.annotation.OnWriteError;
-             
+
              public class ProfileUpdateWriter {
-             
+
                  @OnWriteError
                  public void onWriteError(Exception e, List<?  extends List<String>> items) throws Exception {
                      System.out.println("ItemWriteListener - onWriteError items size: " + items.size());
@@ -133,9 +133,9 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
              import java.util.List;
              import org.springframework.batch.core.annotation.OnWriteError;
              import org.springframework.batch.item.Chunk;
-             
+
              public class ProfileUpdateWriter {
-             
+
                  @OnWriteError
                  public void onWriteError(Exception e, Chunk<? extends List<String>> chunk) throws Exception {
                      List<? extends List<String>> items = chunk.getItems();
@@ -195,15 +195,15 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
              import org.springframework.batch.core.annotation.BeforeWrite;
              import org.springframework.batch.core.annotation.AfterWrite;
              import org.springframework.batch.core.annotation.OnWriteError;
-             
+
              public class ProfileUpdateWriter {
-             
+
                  @BeforeWrite
                  public void beforeWrite(List<? extends List<String>> items);
-             
+
                  @AfterWrite
                  public void afterWrite(List<? extends List<String>> items);
-             
+
                  @OnWriteError
                  public void onWriteError(Exception e, List<?  extends List<String>> items);
              }
@@ -214,15 +214,15 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
              import org.springframework.batch.core.annotation.AfterWrite;
              import org.springframework.batch.core.annotation.OnWriteError;
              import org.springframework.batch.item.Chunk;
-             
+
              public class ProfileUpdateWriter {
-             
+
                  @BeforeWrite
                  public void beforeWrite(Chunk<? extends List<String>> chunk);
-             
+
                  @AfterWrite
                  public void afterWrite(Chunk<? extends List<String>> chunk);
-             
+
                  @OnWriteError
                  public void onWriteError(Exception e, Chunk<? extends List<String>> chunk);
              }
@@ -243,9 +243,9 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
              import org.springframework.batch.core.annotation.BeforeWrite;
              import org.springframework.batch.core.annotation.AfterWrite;
              import org.springframework.batch.item.Chunk;
-             
+
              public class ProfileUpdateWriter {
-             
+
                  @BeforeWrite
                  public void beforeWrite(Chunk<? extends List<String>> chunk) throws Exception {
                      List<? extends List<String>> items = chunk.getItems();
@@ -253,7 +253,7 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
                          System.out.println(subList);
                      }
                  }
-             
+
                  @AfterWrite
                  public void afterWrite(Chunk<? extends List<String>> chunk) throws Exception {
                      List<? extends List<String>> items = chunk.getItems();
