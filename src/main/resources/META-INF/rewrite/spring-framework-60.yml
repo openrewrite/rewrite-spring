@@ -49,6 +49,7 @@ recipeList:
   - org.openrewrite.java.spring.framework.MigrateResponseEntityExceptionHandlerHttpStatusToHttpStatusCode
   - org.openrewrite.java.spring.framework.MigrateResponseStatusException
   - org.openrewrite.java.spring.framework.MigrateClientHttpResponseGetRawStatusCodeMethod
+  - org.openrewrite.java.spring.framework.MigrateRequestMappingInfoPatternsCondition
   - org.openrewrite.java.ChangeMethodInvocationReturnType:
       methodPattern: org.springframework.http.ResponseEntity getStatusCode()
       newReturnType: org.springframework.http.HttpStatusCode
