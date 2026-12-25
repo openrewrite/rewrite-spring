@@ -32,7 +32,12 @@ import org.openrewrite.java.tree.Statement;
 
 public class NoAutowiredOnConstructor extends Recipe {
     private static final AnnotationMatcher AUTOWIRED_ANNOTATION_MATCHER =
-            new AnnotationMatcher("@org.springframework.beans.factory.annotation.Autowired(true)");
+            new AnnotationMatcher("@org.springframework.beans.factory.annotation.Autowired") {
+                @Override
+                public boolean matches(J.Annotation annotation) {
+                    return annotation.getArguments() == null && super.matches(annotation);
+                }
+            };
 
     @Getter
     final String displayName = "Remove the `@Autowired` annotation on inferred constructor";
