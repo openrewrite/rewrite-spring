@@ -41,6 +41,10 @@ class GeneratePropertiesMigratorConfiguration {
     private static final Map<String, String> UPSTREAM_TYPO_CORRECTIONS = Map.of(
       "management.promethus.metrics.export.pushgateway.base-url", "management.prometheus.metrics.export.pushgateway.base-url"
     );
+    /**
+     * Only existed in Spring Boot 4.0 milestones, and Spring Boot 4.1 reuses the names for Jackson's stream features.
+     */
+    private static final Set<String> REUSED_PROPERTIES = Set.of("spring.jackson.read", "spring.jackson.write");
 
     public static void main(String[] args) throws IOException {
         var springBootReleases = new SpringBootReleases(true); // `true` for release candidates
@@ -111,6 +115,7 @@ class GeneratePropertiesMigratorConfiguration {
                       var metadata = objectMapper.readValue(inputStream2, SpringConfigurationMetadata.class);
                       return metadata.properties().stream()
                         .filter(p -> p.deprecation() != null)
+                        .filter(p -> !REUSED_PROPERTIES.contains(p.name()))
                         .map(GeneratePropertiesMigratorConfiguration::correctUpstreamTypo)
                         .filter(p -> alreadyDefined.add(getPropertyKey(p)));
                   } catch (IOException e) {
