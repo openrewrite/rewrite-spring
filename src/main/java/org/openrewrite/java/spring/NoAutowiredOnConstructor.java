@@ -27,15 +27,24 @@ import org.openrewrite.java.RemoveAnnotationVisitor;
 import org.openrewrite.java.search.FindAnnotations;
 import org.openrewrite.java.search.IsLikelyTest;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.Statement;
 
+import java.util.List;
+
 public class NoAutowiredOnConstructor extends Recipe {
+    private static final AnnotationMatcher EXPLICITLY_REQUIRED_MATCHER =
+            new AnnotationMatcher("@org.springframework.beans.factory.annotation.Autowired(required = true)");
     private static final AnnotationMatcher AUTOWIRED_ANNOTATION_MATCHER =
             new AnnotationMatcher("@org.springframework.beans.factory.annotation.Autowired") {
                 @Override
                 public boolean matches(J.Annotation annotation) {
-                    return annotation.getArguments() == null && super.matches(annotation);
+                    List<Expression> arguments = annotation.getArguments();
+                    if (arguments == null || arguments.stream().allMatch(J.Empty.class::isInstance)) {
+                        return super.matches(annotation);
+                    }
+                    return EXPLICITLY_REQUIRED_MATCHER.matches(annotation);
                 }
             };
 
