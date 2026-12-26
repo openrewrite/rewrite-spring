@@ -29,8 +29,8 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RequireExplicitSavingOfSecurityContextRepository())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-security-config-5.8.+", "spring-security-web-5.8.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-security-config-5.8.+", "spring-security-web-5.8.+"));
     }
 
     @DocumentExample
@@ -38,35 +38,35 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void firstInChain() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) {
-                      http.securityContext((securityContext) -> securityContext
-                              .requireExplicitSave(true)
-                              .requireExplicitSave(false)
-                          );
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) {
+                                        http.securityContext((securityContext) -> securityContext
+                                                .requireExplicitSave(true)
+                                                .requireExplicitSave(false)
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) {
-                      http.securityContext((securityContext) -> securityContext
-                              .requireExplicitSave(false)
-                          );
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) {
+                                        http.securityContext((securityContext) -> securityContext
+                                                .requireExplicitSave(false)
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -74,37 +74,37 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void middleOfChain() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) {
-                      http.securityContext((securityContext) -> securityContext
-                              .requireExplicitSave(false)
-                              .requireExplicitSave(true)
-                              .requireExplicitSave(false)
-                          );
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) {
+                                        http.securityContext((securityContext) -> securityContext
+                                                .requireExplicitSave(false)
+                                                .requireExplicitSave(true)
+                                                .requireExplicitSave(false)
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) {
-                      http.securityContext((securityContext) -> securityContext
-                              .requireExplicitSave(false)
-                              .requireExplicitSave(false)
-                          );
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) {
+                                        http.securityContext((securityContext) -> securityContext
+                                                .requireExplicitSave(false)
+                                                .requireExplicitSave(false)
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -112,35 +112,35 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void lastInChain() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) {
-                      http.securityContext((securityContext) -> securityContext
-                              .requireExplicitSave(false)
-                              .requireExplicitSave(true)
-                          );
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) {
+                                        http.securityContext((securityContext) -> securityContext
+                                                .requireExplicitSave(false)
+                                                .requireExplicitSave(true)
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) {
-                      http.securityContext((securityContext) -> securityContext
-                              .requireExplicitSave(false)
-                          );
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) {
+                                        http.securityContext((securityContext) -> securityContext
+                                                .requireExplicitSave(false)
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -148,79 +148,79 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void onlyInChain() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) throws Exception {
-                      http.securityContext(securityContext -> securityContext
-                              .requireExplicitSave(true)
-                              // some comments
-                          );
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+                                        http.securityContext(securityContext -> securityContext
+                                                .requireExplicitSave(true)
+                                                // some comments
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) throws Exception {
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     void consumer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
 
-              import java.util.function.Consumer;
-              import java.util.function.Function;
+                                import java.util.function.Consumer;
+                                import java.util.function.Function;
 
-              public class config2 {
-                  public void doSomething(
-                      Consumer<SecurityContextConfigurer<HttpSecurity>> f1) {
-                  }
+                                public class config2 {
+                                    public void doSomething(
+                                        Consumer<SecurityContextConfigurer<HttpSecurity>> f1) {
+                                    }
 
-                  void method() throws Exception {
-                      doSomething(configurer -> {
-                              configurer.requireExplicitSave(true);
-                          }
-                      );
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
+                                    void method() throws Exception {
+                                        doSomething(configurer -> {
+                                                configurer.requireExplicitSave(true);
+                                            }
+                                        );
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
 
-              import java.util.function.Consumer;
-              import java.util.function.Function;
+                                import java.util.function.Consumer;
+                                import java.util.function.Function;
 
-              public class config2 {
-                  public void doSomething(
-                      Consumer<SecurityContextConfigurer<HttpSecurity>> f1) {
-                  }
+                                public class config2 {
+                                    public void doSomething(
+                                        Consumer<SecurityContextConfigurer<HttpSecurity>> f1) {
+                                    }
 
-                  void method() throws Exception {
-                      doSomething(configurer -> {
-                          }
-                      );
-                  }
-              }
-              """
-          )
+                                    void method() throws Exception {
+                                        doSomething(configurer -> {
+                                            }
+                                        );
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -228,45 +228,45 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void customizer() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.Customizer;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.security.config.Customizer;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              public class config2 {
-                  public SecurityFilterChain chain(HttpSecurity http) throws Exception {
-                      this.customize(securityContext -> securityContext
-                          .requireExplicitSave(true)
-                      );
-                      return http.build();
-                  }
+                                public class config2 {
+                                    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+                                        this.customize(securityContext -> securityContext
+                                            .requireExplicitSave(true)
+                                        );
+                                        return http.build();
+                                    }
 
-                  public void customize(Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
-                      // do something else
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.Customizer;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
-              import org.springframework.security.web.SecurityFilterChain;
+                                    public void customize(Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
+                                        // do something else
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.Customizer;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              public class config2 {
-                  public SecurityFilterChain chain(HttpSecurity http) throws Exception {
-                      this.customize(securityContext -> {}
-                      );
-                      return http.build();
-                  }
+                                public class config2 {
+                                    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+                                        this.customize(securityContext -> {}
+                                        );
+                                        return http.build();
+                                    }
 
-                  public void customize(Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
-                      // do something else
-                  }
-              }
-              """
-          )
+                                    public void customize(Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
+                                        // do something else
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -275,31 +275,31 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void onlyInChainWithBlockBody() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) {
-                      http.securityContext((securityContext) -> {
-                              securityContext.requireExplicitSave(true);
-                          });
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) {
+                                        http.securityContext((securityContext) -> {
+                                                securityContext.requireExplicitSave(true);
+                                            });
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) {
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) {
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -307,37 +307,37 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void withLeadingOuterChain() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) {
-                      http.securityContext(securityContext -> securityContext
-                              .requireExplicitSave(false)
-                          )
-                          .securityContext(securityContext -> securityContext
-                              .requireExplicitSave(true)
-                          );
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) {
+                                        http.securityContext(securityContext -> securityContext
+                                                .requireExplicitSave(false)
+                                            )
+                                            .securityContext(securityContext -> securityContext
+                                                .requireExplicitSave(true)
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class T {
-                  public SecurityFilterChain chain(HttpSecurity http) {
-                      http.securityContext(securityContext -> securityContext
-                              .requireExplicitSave(false)
-                          );
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    public SecurityFilterChain chain(HttpSecurity http) {
+                                        http.securityContext(securityContext -> securityContext
+                                                .requireExplicitSave(false)
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -345,15 +345,15 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void unrelatedEmptyLambda() {
         // language=java
         rewriteRun(
-          java(
-            """
-              class T {
-                  public void m() {
-                      java.util.function.Consumer<Object> consumer = (o) -> {};
-                 }
-              }
-              """
-          )
+                java(
+                        """
+                                class T {
+                                    public void m() {
+                                        java.util.function.Consumer<Object> consumer = (o) -> {};
+                                   }
+                                }
+                                """
+                )
         );
     }
 
@@ -361,52 +361,52 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void callChainWithDifferentTypes() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.Customizer;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
-              import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
+                java(
+                        """
+                                import org.springframework.security.config.Customizer;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
+                                import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
 
-              public class T {
-                  SecurityContextConfigurer<HttpSecurity> mySecurityContext;
-                  OAuth2LoginConfigurer<HttpSecurity> myOAuth2;
+                                public class T {
+                                    SecurityContextConfigurer<HttpSecurity> mySecurityContext;
+                                    OAuth2LoginConfigurer<HttpSecurity> myOAuth2;
 
-                  public OAuth2LoginConfigurer<HttpSecurity> customize(
-                      Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
-                      securityContextCustomizer.customize(mySecurityContext);
-                      return myOAuth2;
-                  }
+                                    public OAuth2LoginConfigurer<HttpSecurity> customize(
+                                        Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
+                                        securityContextCustomizer.customize(mySecurityContext);
+                                        return myOAuth2;
+                                    }
 
-                  public void doSomething(SecurityContextConfigurer<HttpSecurity> myConfigurer) {
-                      OAuth2LoginConfigurer<HttpSecurity> auth = this.customize(securityContext -> {
-                          securityContext.requireExplicitSave(true);
-                      }).permitAll();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.Customizer;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
-              import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
+                                    public void doSomething(SecurityContextConfigurer<HttpSecurity> myConfigurer) {
+                                        OAuth2LoginConfigurer<HttpSecurity> auth = this.customize(securityContext -> {
+                                            securityContext.requireExplicitSave(true);
+                                        }).permitAll();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.Customizer;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
+                                import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
 
-              public class T {
-                  SecurityContextConfigurer<HttpSecurity> mySecurityContext;
-                  OAuth2LoginConfigurer<HttpSecurity> myOAuth2;
+                                public class T {
+                                    SecurityContextConfigurer<HttpSecurity> mySecurityContext;
+                                    OAuth2LoginConfigurer<HttpSecurity> myOAuth2;
 
-                  public OAuth2LoginConfigurer<HttpSecurity> customize(
-                      Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
-                      securityContextCustomizer.customize(mySecurityContext);
-                      return myOAuth2;
-                  }
+                                    public OAuth2LoginConfigurer<HttpSecurity> customize(
+                                        Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
+                                        securityContextCustomizer.customize(mySecurityContext);
+                                        return myOAuth2;
+                                    }
 
-                  public void doSomething(SecurityContextConfigurer<HttpSecurity> myConfigurer) {
-                      OAuth2LoginConfigurer<HttpSecurity> auth = this.customize(securityContext -> {}).permitAll();
-                  }
-              }
-              """
-          )
+                                    public void doSomething(SecurityContextConfigurer<HttpSecurity> myConfigurer) {
+                                        OAuth2LoginConfigurer<HttpSecurity> auth = this.customize(securityContext -> {}).permitAll();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -414,45 +414,45 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void customize() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.Customizer;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.security.config.Customizer;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              public class config2 {
-                  public SecurityFilterChain chain(HttpSecurity http) throws Exception {
-                      this.customize(securityContext -> securityContext
-                          .requireExplicitSave(true)
-                      );
-                      return http.build();
-                  }
+                                public class config2 {
+                                    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+                                        this.customize(securityContext -> securityContext
+                                            .requireExplicitSave(true)
+                                        );
+                                        return http.build();
+                                    }
 
-                  public void customize(Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
-                      // do something else
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.Customizer;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
-              import org.springframework.security.web.SecurityFilterChain;
+                                    public void customize(Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
+                                        // do something else
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.Customizer;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              public class config2 {
-                  public SecurityFilterChain chain(HttpSecurity http) throws Exception {
-                      this.customize(securityContext -> {}
-                      );
-                      return http.build();
-                  }
+                                public class config2 {
+                                    public SecurityFilterChain chain(HttpSecurity http) throws Exception {
+                                        this.customize(securityContext -> {}
+                                        );
+                                        return http.build();
+                                    }
 
-                  public void customize(Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
-                      // do something else
-                  }
-              }
-              """
-          )
+                                    public void customize(Customizer<SecurityContextConfigurer<HttpSecurity>> securityContextCustomizer) {
+                                        // do something else
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -460,21 +460,21 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     void lambdaOnCapturedConfigurerIsUnchanged() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.Customizer;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
+                java(
+                        """
+                                import org.springframework.security.config.Customizer;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.SecurityContextConfigurer;
 
-              public class config2 {
-                  void method() {
-                      SecurityContextConfigurer<HttpSecurity> configurer = new SecurityContextConfigurer<>();
-                      Customizer<SecurityContextConfigurer<HttpSecurity>> customizer = x -> configurer.requireExplicitSave(true);
-                      customizer.toString();
-                  }
-              }
-              """
-          )
+                                public class config2 {
+                                    void method() {
+                                        SecurityContextConfigurer<HttpSecurity> configurer = new SecurityContextConfigurer<>();
+                                        Customizer<SecurityContextConfigurer<HttpSecurity>> customizer = x -> configurer.requireExplicitSave(true);
+                                        customizer.toString();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

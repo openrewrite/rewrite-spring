@@ -29,40 +29,40 @@ class SpringBoot33BestPracticesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot3.SpringBoot33BestPractices")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-context-6"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-context-6"));
     }
 
     @DocumentExample
     @Test
     void beanMethodsNotPublic() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
+                //language=java
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class MyConfiguration {
-                  @Bean
-                  public String greeting() {
-                      return "Hello";
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
+                                @Configuration
+                                class MyConfiguration {
+                                    @Bean
+                                    public String greeting() {
+                                        return "Hello";
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class MyConfiguration {
-                  @Bean
-                  String greeting() {
-                      return "Hello";
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                class MyConfiguration {
+                                    @Bean
+                                    String greeting() {
+                                        return "Hello";
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

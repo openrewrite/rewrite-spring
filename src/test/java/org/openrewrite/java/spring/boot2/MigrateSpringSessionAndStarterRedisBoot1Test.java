@@ -39,214 +39,214 @@ class MigrateSpringSessionAndStarterRedisBoot1Test implements RewriteTest {
     @Test
     void renameSpringSessionAndStarterRedis() {
         rewriteRun(
-          mavenProject("demo",
-            srcMainJava(java("class Demo {}")),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>1.5.8.RELEASE</version>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>1.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-redis</artifactId>
-                            <version>1.4.7.RELEASE</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.session</groupId>
-                            <artifactId>spring-session</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>1.5.8.RELEASE</version>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>1.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-data-redis</artifactId>
-                            <version>1.4.7.RELEASE</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.session</groupId>
-                            <artifactId>spring-session-data-redis</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                mavenProject("demo",
+                        srcMainJava(java("class Demo {}")),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>1.5.8.RELEASE</version>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>1.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-redis</artifactId>
+                                                    <version>1.4.7.RELEASE</version>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.session</groupId>
+                                                    <artifactId>spring-session</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>1.5.8.RELEASE</version>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>1.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-data-redis</artifactId>
+                                                    <version>1.4.7.RELEASE</version>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.session</groupId>
+                                                    <artifactId>spring-session-data-redis</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void renameSpringSessionWithStarterDataRedis() {
         rewriteRun(
-          mavenProject("demo",
-            srcMainJava(java("class Demo {}")),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>1.5.8.RELEASE</version>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>1.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-data-redis</artifactId>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.session</groupId>
-                            <artifactId>spring-session</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>1.5.8.RELEASE</version>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>1.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-data-redis</artifactId>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.session</groupId>
-                            <artifactId>spring-session-data-redis</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                mavenProject("demo",
+                        srcMainJava(java("class Demo {}")),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>1.5.8.RELEASE</version>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>1.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-data-redis</artifactId>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.session</groupId>
+                                                    <artifactId>spring-session</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>1.5.8.RELEASE</version>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>1.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-data-redis</artifactId>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.session</groupId>
+                                                    <artifactId>spring-session-data-redis</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void renameInGradleBuild() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()),
-          mavenProject("demo",
-            srcMainJava(java("class Demo {}")),
-            buildGradle(
-              """
-                plugins {
-                    id "java"
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation "org.springframework.boot:spring-boot-starter-redis:1.4.7.RELEASE"
-                    implementation "org.springframework.session:spring-session:1.3.1.RELEASE"
-                }
-                """,
-              """
-                plugins {
-                    id "java"
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation "org.springframework.boot:spring-boot-starter-data-redis:1.4.7.RELEASE"
-                    implementation "org.springframework.session:spring-session-data-redis:1.3.1.RELEASE"
-                }
-                """
-            )
-          )
+                spec -> spec.beforeRecipe(withToolingApi()),
+                mavenProject("demo",
+                        srcMainJava(java("class Demo {}")),
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id "java"
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation "org.springframework.boot:spring-boot-starter-redis:1.4.7.RELEASE"
+                                            implementation "org.springframework.session:spring-session:1.3.1.RELEASE"
+                                        }
+                                        """,
+                                """
+                                        plugins {
+                                            id "java"
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation "org.springframework.boot:spring-boot-starter-data-redis:1.4.7.RELEASE"
+                                            implementation "org.springframework.session:spring-session-data-redis:1.3.1.RELEASE"
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void renameAsPartOfUpgradeSpringBoot_2_0() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_0"),
-          mavenProject("demo",
-            srcMainJava(java("class Demo {}")),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>1.5.8.RELEASE</version>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>1.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-redis</artifactId>
-                            <version>1.4.7.RELEASE</version>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.session</groupId>
-                            <artifactId>spring-session</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>2.0.9.RELEASE</version>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>1.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-data-redis</artifactId>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.session</groupId>
-                            <artifactId>spring-session-data-redis</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_0"),
+                mavenProject("demo",
+                        srcMainJava(java("class Demo {}")),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>1.5.8.RELEASE</version>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>1.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-redis</artifactId>
+                                                    <version>1.4.7.RELEASE</version>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.session</groupId>
+                                                    <artifactId>spring-session</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.0.9.RELEASE</version>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>demo</artifactId>
+                                            <version>1.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-data-redis</artifactId>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.session</groupId>
+                                                    <artifactId>spring-session-data-redis</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
@@ -255,70 +255,70 @@ class MigrateSpringSessionAndStarterRedisBoot1Test implements RewriteTest {
         @Test
         void alreadyMigratedBoot2Dependencies() {
             rewriteRun(
-              mavenProject("demo",
-                srcMainJava(java("class Demo {}")),
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <parent>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-parent</artifactId>
-                            <version>2.0.9.RELEASE</version>
-                        </parent>
-                        <groupId>com.example</groupId>
-                        <artifactId>demo</artifactId>
-                        <version>1.0</version>
-                        <dependencies>
-                            <dependency>
-                                <groupId>org.springframework.boot</groupId>
-                                <artifactId>spring-boot-starter-data-redis</artifactId>
-                            </dependency>
-                            <dependency>
-                                <groupId>org.springframework.session</groupId>
-                                <artifactId>spring-session-data-redis</artifactId>
-                            </dependency>
-                        </dependencies>
-                    </project>
-                    """
-                )
-              )
+                    mavenProject("demo",
+                            srcMainJava(java("class Demo {}")),
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                                <modelVersion>4.0.0</modelVersion>
+                                                <parent>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-parent</artifactId>
+                                                    <version>2.0.9.RELEASE</version>
+                                                </parent>
+                                                <groupId>com.example</groupId>
+                                                <artifactId>demo</artifactId>
+                                                <version>1.0</version>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>org.springframework.boot</groupId>
+                                                        <artifactId>spring-boot-starter-data-redis</artifactId>
+                                                    </dependency>
+                                                    <dependency>
+                                                        <groupId>org.springframework.session</groupId>
+                                                        <artifactId>spring-session-data-redis</artifactId>
+                                                    </dependency>
+                                                </dependencies>
+                                            </project>
+                                            """
+                            )
+                    )
             );
         }
 
         @Test
         void springSessionWithoutRedis() {
             rewriteRun(
-              mavenProject("demo",
-                srcMainJava(java("class Demo {}")),
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <parent>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-parent</artifactId>
-                            <version>1.5.8.RELEASE</version>
-                        </parent>
-                        <groupId>com.example</groupId>
-                        <artifactId>demo</artifactId>
-                        <version>1.0</version>
-                        <dependencies>
-                            <dependency>
-                                <groupId>org.springframework.boot</groupId>
-                                <artifactId>spring-boot-starter-jdbc</artifactId>
-                            </dependency>
-                            <dependency>
-                                <groupId>org.springframework.session</groupId>
-                                <artifactId>spring-session</artifactId>
-                            </dependency>
-                        </dependencies>
-                    </project>
-                    """
-                )
-              )
+                    mavenProject("demo",
+                            srcMainJava(java("class Demo {}")),
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                                <modelVersion>4.0.0</modelVersion>
+                                                <parent>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-parent</artifactId>
+                                                    <version>1.5.8.RELEASE</version>
+                                                </parent>
+                                                <groupId>com.example</groupId>
+                                                <artifactId>demo</artifactId>
+                                                <version>1.0</version>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>org.springframework.boot</groupId>
+                                                        <artifactId>spring-boot-starter-jdbc</artifactId>
+                                                    </dependency>
+                                                    <dependency>
+                                                        <groupId>org.springframework.session</groupId>
+                                                        <artifactId>spring-session</artifactId>
+                                                    </dependency>
+                                                </dependencies>
+                                            </project>
+                                            """
+                            )
+                    )
             );
         }
     }

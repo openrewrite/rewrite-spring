@@ -33,177 +33,177 @@ class NormalizeSpringfoxPathSelectorsRegexToAntTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new NormalizeSpringfoxPathSelectorsRegexToAnt())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-core-5",
-            "spring-context-5",
-            "spring-beans-5",
-            "spring-plugin-core",
-            "springfox-core",
-            "springfox-spring-web",
-            "springfox-spi"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-core-5",
+                        "spring-context-5",
+                        "spring-beans-5",
+                        "spring-plugin-core",
+                        "springfox-core",
+                        "springfox-spring-web",
+                        "springfox-spi"));
     }
 
     @DocumentExample
     @Test
     void rewriteSafeRegexPrefixToAnt() {
         rewriteRun(
-          srcMainJava(
-            //language=java
-            java(
-              """
-                package org.project.example;
+                srcMainJava(
+                        //language=java
+                        java(
+                                """
+                                        package org.project.example;
 
-                import org.springframework.context.annotation.Bean;
-                import springfox.documentation.builders.PathSelectors;
-                import springfox.documentation.builders.RequestHandlerSelectors;
-                import springfox.documentation.spi.DocumentationType;
-                import springfox.documentation.spring.web.plugins.Docket;
+                                        import org.springframework.context.annotation.Bean;
+                                        import springfox.documentation.builders.PathSelectors;
+                                        import springfox.documentation.builders.RequestHandlerSelectors;
+                                        import springfox.documentation.spi.DocumentationType;
+                                        import springfox.documentation.spring.web.plugins.Docket;
 
-                class ApplicationConfiguration {
-                    @Bean
-                    public Docket publicApi() {
-                        return new Docket(DocumentationType.SWAGGER_2)
-                                .select()
-                                .apis(RequestHandlerSelectors.basePackage("com.example"))
-                                .paths(PathSelectors.regex("/api/v1/.*"))
-                                .build();
-                    }
-                }
-                """,
-              """
-                package org.project.example;
+                                        class ApplicationConfiguration {
+                                            @Bean
+                                            public Docket publicApi() {
+                                                return new Docket(DocumentationType.SWAGGER_2)
+                                                        .select()
+                                                        .apis(RequestHandlerSelectors.basePackage("com.example"))
+                                                        .paths(PathSelectors.regex("/api/v1/.*"))
+                                                        .build();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package org.project.example;
 
-                import org.springframework.context.annotation.Bean;
-                import springfox.documentation.builders.PathSelectors;
-                import springfox.documentation.builders.RequestHandlerSelectors;
-                import springfox.documentation.spi.DocumentationType;
-                import springfox.documentation.spring.web.plugins.Docket;
+                                        import org.springframework.context.annotation.Bean;
+                                        import springfox.documentation.builders.PathSelectors;
+                                        import springfox.documentation.builders.RequestHandlerSelectors;
+                                        import springfox.documentation.spi.DocumentationType;
+                                        import springfox.documentation.spring.web.plugins.Docket;
 
-                class ApplicationConfiguration {
-                    @Bean
-                    public Docket publicApi() {
-                        return new Docket(DocumentationType.SWAGGER_2)
-                                .select()
-                                .apis(RequestHandlerSelectors.basePackage("com.example"))
-                                .paths(PathSelectors.ant("/api/v1/**"))
-                                .build();
-                    }
-                }
-                """
-            )
-          )
+                                        class ApplicationConfiguration {
+                                            @Bean
+                                            public Docket publicApi() {
+                                                return new Docket(DocumentationType.SWAGGER_2)
+                                                        .select()
+                                                        .apis(RequestHandlerSelectors.basePackage("com.example"))
+                                                        .paths(PathSelectors.ant("/api/v1/**"))
+                                                        .build();
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void keepStaticImportStyle() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import springfox.documentation.spring.web.plugins.ApiSelectorBuilder;
+                //language=java
+                java(
+                        """
+                                import springfox.documentation.spring.web.plugins.ApiSelectorBuilder;
 
-              import static springfox.documentation.builders.PathSelectors.regex;
+                                import static springfox.documentation.builders.PathSelectors.regex;
 
-              class ApplicationConfiguration {
-                  ApiSelectorBuilder publicApi(ApiSelectorBuilder selector) {
-                      return selector.paths(regex("/api/v1/.*"));
-                  }
-              }
-              """,
-            """
-              import springfox.documentation.spring.web.plugins.ApiSelectorBuilder;
+                                class ApplicationConfiguration {
+                                    ApiSelectorBuilder publicApi(ApiSelectorBuilder selector) {
+                                        return selector.paths(regex("/api/v1/.*"));
+                                    }
+                                }
+                                """,
+                        """
+                                import springfox.documentation.spring.web.plugins.ApiSelectorBuilder;
 
-              import static springfox.documentation.builders.PathSelectors.ant;
+                                import static springfox.documentation.builders.PathSelectors.ant;
 
-              class ApplicationConfiguration {
-                  ApiSelectorBuilder publicApi(ApiSelectorBuilder selector) {
-                      return selector.paths(ant("/api/v1/**"));
-                  }
-              }
-              """
-          )
+                                class ApplicationConfiguration {
+                                    ApiSelectorBuilder publicApi(ApiSelectorBuilder selector) {
+                                        return selector.paths(ant("/api/v1/**"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepStaticRegexImportWhileStillUsed() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import springfox.documentation.spring.web.plugins.ApiSelectorBuilder;
+                //language=java
+                java(
+                        """
+                                import springfox.documentation.spring.web.plugins.ApiSelectorBuilder;
 
-              import static springfox.documentation.builders.PathSelectors.regex;
+                                import static springfox.documentation.builders.PathSelectors.regex;
 
-              class ApplicationConfiguration {
-                  ApiSelectorBuilder publicApi(ApiSelectorBuilder selector) {
-                      return selector.paths(regex("/api/v1/.*"));
-                  }
+                                class ApplicationConfiguration {
+                                    ApiSelectorBuilder publicApi(ApiSelectorBuilder selector) {
+                                        return selector.paths(regex("/api/v1/.*"));
+                                    }
 
-                  ApiSelectorBuilder versionedApi(ApiSelectorBuilder selector) {
-                      return selector.paths(regex("/api/v[0-9]+/.*"));
-                  }
-              }
-              """,
-            """
-              import springfox.documentation.spring.web.plugins.ApiSelectorBuilder;
+                                    ApiSelectorBuilder versionedApi(ApiSelectorBuilder selector) {
+                                        return selector.paths(regex("/api/v[0-9]+/.*"));
+                                    }
+                                }
+                                """,
+                        """
+                                import springfox.documentation.spring.web.plugins.ApiSelectorBuilder;
 
-              import static springfox.documentation.builders.PathSelectors.ant;
-              import static springfox.documentation.builders.PathSelectors.regex;
+                                import static springfox.documentation.builders.PathSelectors.ant;
+                                import static springfox.documentation.builders.PathSelectors.regex;
 
-              class ApplicationConfiguration {
-                  ApiSelectorBuilder publicApi(ApiSelectorBuilder selector) {
-                      return selector.paths(ant("/api/v1/**"));
-                  }
+                                class ApplicationConfiguration {
+                                    ApiSelectorBuilder publicApi(ApiSelectorBuilder selector) {
+                                        return selector.paths(ant("/api/v1/**"));
+                                    }
 
-                  ApiSelectorBuilder versionedApi(ApiSelectorBuilder selector) {
-                      return selector.paths(regex("/api/v[0-9]+/.*"));
-                  }
-              }
-              """
-          )
+                                    ApiSelectorBuilder versionedApi(ApiSelectorBuilder selector) {
+                                        return selector.paths(regex("/api/v[0-9]+/.*"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void leaveRegexWithCharacterClassAlone() {
         rewriteRun(
-          srcMainJava(
-            //language=java
-            java(
-              """
-                package org.project.example;
+                srcMainJava(
+                        //language=java
+                        java(
+                                """
+                                        package org.project.example;
 
-                import org.springframework.context.annotation.Bean;
-                import springfox.documentation.builders.PathSelectors;
-                import springfox.documentation.builders.RequestHandlerSelectors;
-                import springfox.documentation.spi.DocumentationType;
-                import springfox.documentation.spring.web.plugins.Docket;
+                                        import org.springframework.context.annotation.Bean;
+                                        import springfox.documentation.builders.PathSelectors;
+                                        import springfox.documentation.builders.RequestHandlerSelectors;
+                                        import springfox.documentation.spi.DocumentationType;
+                                        import springfox.documentation.spring.web.plugins.Docket;
 
-                class ApplicationConfiguration {
-                    @Bean
-                    public Docket publicApi() {
-                        return new Docket(DocumentationType.SWAGGER_2)
-                                .select()
-                                .apis(RequestHandlerSelectors.basePackage("com.example"))
-                                .paths(PathSelectors.regex("/api/v[0-9]+/.*"))
-                                .build();
-                    }
-                }
-                """
-            )
-          )
+                                        class ApplicationConfiguration {
+                                            @Bean
+                                            public Docket publicApi() {
+                                                return new Docket(DocumentationType.SWAGGER_2)
+                                                        .select()
+                                                        .apis(RequestHandlerSelectors.basePackage("com.example"))
+                                                        .paths(PathSelectors.regex("/api/v[0-9]+/.*"))
+                                                        .build();
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @CsvSource(delimiter = '|', value = {
-      "'.*'                | '/**'",
-      "'/.*'               | '/**'",
-      "'^.*$'              | '/**'",
-      "'/api/v1/.*'        | '/api/v1/**'",
-      "'^/api/v1/.*$'      | '/api/v1/**'",
-      "'/api-v1/foo/.*'    | '/api-v1/foo/**'",
+            "'.*'                | '/**'",
+            "'/.*'               | '/**'",
+            "'^.*$'              | '/**'",
+            "'/api/v1/.*'        | '/api/v1/**'",
+            "'^/api/v1/.*$'      | '/api/v1/**'",
+            "'/api-v1/foo/.*'    | '/api-v1/foo/**'",
     })
     @ParameterizedTest
     void safeShapesAreTranslated(String regex, String ant) {
@@ -211,12 +211,12 @@ class NormalizeSpringfoxPathSelectorsRegexToAntTest implements RewriteTest {
     }
 
     @CsvSource(delimiter = '|', value = {
-      "'/api/v[0-9]+/.*'",
-      "'/api/(v1|v2)/.*'",
-      "'/api/v1/.*/foo'",
-      "'/api/v1/foo\\\\.json'",
-      "'/api/v1/foo.*bar'",
-      "'/api/v1'",
+            "'/api/v[0-9]+/.*'",
+            "'/api/(v1|v2)/.*'",
+            "'/api/v1/.*/foo'",
+            "'/api/v1/foo\\\\.json'",
+            "'/api/v1/foo.*bar'",
+            "'/api/v1'",
     })
     @ParameterizedTest
     void unsafeShapesAreLeftAlone(String regex) {

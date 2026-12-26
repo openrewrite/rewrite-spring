@@ -29,8 +29,8 @@ class UseJpaRepositoryGetReferenceByIdTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-data-commons-2.7", "spring-data-jpa-2.7"))
-          .recipeFromResource("/META-INF/rewrite/spring-data-2.yml", "org.openrewrite.java.spring.data.UpgradeSpringData_2_7");
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-data-commons-2.7", "spring-data-jpa-2.7"))
+                .recipeFromResource("/META-INF/rewrite/spring-data-2.yml", "org.openrewrite.java.spring.data.UpgradeSpringData_2_7");
     }
 
     @DocumentExample
@@ -38,42 +38,42 @@ class UseJpaRepositoryGetReferenceByIdTest implements RewriteTest {
     void matchAndUpdateReferences() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package foo;
-              public class Book {}
-              """
-          ),
-          java(
-            """
-              package foo;
-              import org.springframework.data.jpa.repository.JpaRepository;
-              public interface BookRepository extends JpaRepository<Book, Long> {
-              }
-              """
-          ),
-          java(
-            """
-              import foo.*;
-              class A {
-                  BookRepository repo;
-                  void method(Long id) {
-                      repo.getById(id);
-                      repo.getOne(id);
-                  }
-              }
-              """,
-            """
-              import foo.*;
-              class A {
-                  BookRepository repo;
-                  void method(Long id) {
-                      repo.getReferenceById(id);
-                      repo.getReferenceById(id);
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                package foo;
+                                public class Book {}
+                                """
+                ),
+                java(
+                        """
+                                package foo;
+                                import org.springframework.data.jpa.repository.JpaRepository;
+                                public interface BookRepository extends JpaRepository<Book, Long> {
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import foo.*;
+                                class A {
+                                    BookRepository repo;
+                                    void method(Long id) {
+                                        repo.getById(id);
+                                        repo.getOne(id);
+                                    }
+                                }
+                                """,
+                        """
+                                import foo.*;
+                                class A {
+                                    BookRepository repo;
+                                    void method(Long id) {
+                                        repo.getReferenceById(id);
+                                        repo.getReferenceById(id);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

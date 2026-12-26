@@ -29,14 +29,14 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new CustomizingJooqDefaultConfiguration())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-5",
-              "spring-context-5",
-              "spring-boot-2.4",
-              "spring-jdbc-4",
-              "spring-orm-5",
-              "jooq-3"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-beans-5",
+                                "spring-context-5",
+                                "spring-boot-2.4",
+                                "spring-jdbc-4",
+                                "spring-orm-5",
+                                "jooq-3"));
     }
 
     @DocumentExample
@@ -44,36 +44,36 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     void jooqSettings() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jooq.conf.Settings;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.jooq.conf.Settings;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class PersistenceConfiguration {
+                                @Configuration
+                                class PersistenceConfiguration {
 
-                  @Bean
-                  Settings settings() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.jooq.conf.Settings;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    Settings settings() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jooq.conf.Settings;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class PersistenceConfiguration {
+                                @Configuration
+                                class PersistenceConfiguration {
 
-                  /*~~>*/@Bean
-                  Settings settings() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    /*~~>*/@Bean
+                                    Settings settings() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -81,40 +81,40 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     void jooqConnectionProvider() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jooq.ConnectionProvider;
-              import org.jooq.impl.DataSourceConnectionProvider;
-              import javax.sql.DataSource;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.jooq.ConnectionProvider;
+                                import org.jooq.impl.DataSourceConnectionProvider;
+                                import javax.sql.DataSource;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class PersistenceConfiguration {
+                                @Configuration
+                                class PersistenceConfiguration {
 
-                  @Bean
-                  ConnectionProvider connectionProvider(DataSource dataSource) {
-                      return new DataSourceConnectionProvider(dataSource);
-                  }
-              }
-              """,
-            """
-              import org.jooq.ConnectionProvider;
-              import org.jooq.impl.DataSourceConnectionProvider;
-              import javax.sql.DataSource;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    ConnectionProvider connectionProvider(DataSource dataSource) {
+                                        return new DataSourceConnectionProvider(dataSource);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jooq.ConnectionProvider;
+                                import org.jooq.impl.DataSourceConnectionProvider;
+                                import javax.sql.DataSource;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class PersistenceConfiguration {
+                                @Configuration
+                                class PersistenceConfiguration {
 
-                  /*~~>*/@Bean
-                  ConnectionProvider connectionProvider(DataSource dataSource) {
-                      return new DataSourceConnectionProvider(dataSource);
-                  }
-              }
-              """
-          )
+                                    /*~~>*/@Bean
+                                    ConnectionProvider connectionProvider(DataSource dataSource) {
+                                        return new DataSourceConnectionProvider(dataSource);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -122,36 +122,36 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     void jooqExecutionProvider() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jooq.ExecutorProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.jooq.ExecutorProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  @Bean
-                  ExecutorProvider executorProvider() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.jooq.ExecutorProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    ExecutorProvider executorProvider() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jooq.ExecutorProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  /*~~>*/@Bean
-                  ExecutorProvider executorProvider() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    /*~~>*/@Bean
+                                    ExecutorProvider executorProvider() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -159,36 +159,36 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     void jooqTransactionProvider() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jooq.TransactionProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.jooq.TransactionProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  @Bean
-                  TransactionProvider transactionProvider() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.jooq.TransactionProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    TransactionProvider transactionProvider() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jooq.TransactionProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  /*~~>*/@Bean
-                  TransactionProvider transactionProvider() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    /*~~>*/@Bean
+                                    TransactionProvider transactionProvider() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -196,36 +196,36 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     void jooqRecordMapperProvider() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jooq.RecordMapperProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.jooq.RecordMapperProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  @Bean
-                  RecordMapperProvider recordMapperProvider() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.jooq.RecordMapperProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    RecordMapperProvider recordMapperProvider() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jooq.RecordMapperProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  /*~~>*/@Bean
-                  RecordMapperProvider recordMapperProvider() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    /*~~>*/@Bean
+                                    RecordMapperProvider recordMapperProvider() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -233,36 +233,36 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     void jooqRecordUnmapperProvider() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jooq.RecordUnmapperProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.jooq.RecordUnmapperProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  @Bean
-                  RecordUnmapperProvider recordUnmapperProvider() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.jooq.RecordUnmapperProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    RecordUnmapperProvider recordUnmapperProvider() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jooq.RecordUnmapperProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  /*~~>*/@Bean
-                  RecordUnmapperProvider recordUnmapperProvider() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    /*~~>*/@Bean
+                                    RecordUnmapperProvider recordUnmapperProvider() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -270,36 +270,36 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     void jooqRecordListenerProvider() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jooq.RecordListenerProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.jooq.RecordListenerProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  @Bean
-                  RecordListenerProvider recordListenerProvider() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.jooq.RecordListenerProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    RecordListenerProvider recordListenerProvider() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jooq.RecordListenerProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  /*~~>*/@Bean
-                  RecordListenerProvider recordListenerProvider() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    /*~~>*/@Bean
+                                    RecordListenerProvider recordListenerProvider() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -307,36 +307,36 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     void jooqExecuteListenerProvider() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jooq.ExecuteListenerProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.jooq.ExecuteListenerProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  @Bean
-                  ExecuteListenerProvider executeListenerProvider() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.jooq.ExecuteListenerProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    ExecuteListenerProvider executeListenerProvider() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jooq.ExecuteListenerProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  /*~~>*/@Bean
-                  ExecuteListenerProvider executeListenerProvider() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    /*~~>*/@Bean
+                                    ExecuteListenerProvider executeListenerProvider() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -344,36 +344,36 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     void jooqVisitListenerProvider() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jooq.VisitListenerProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.jooq.VisitListenerProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  @Bean
-                  VisitListenerProvider visitListenerProvider() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.jooq.VisitListenerProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    VisitListenerProvider visitListenerProvider() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jooq.VisitListenerProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  /*~~>*/@Bean
-                  VisitListenerProvider visitListenerProvider() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    /*~~>*/@Bean
+                                    VisitListenerProvider visitListenerProvider() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -381,36 +381,36 @@ class CustomizingJooqDefaultConfigurationTest implements RewriteTest {
     void jooqTransactionListenerProvider() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jooq.TransactionListenerProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.jooq.TransactionListenerProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  @Bean
-                  TransactionListenerProvider transactionListenerProvider() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.jooq.TransactionListenerProvider;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    TransactionListenerProvider transactionListenerProvider() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jooq.TransactionListenerProvider;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Bean;
 
-              @Configuration
-              class BeanConfiguration {
+                                @Configuration
+                                class BeanConfiguration {
 
-                  /*~~>*/@Bean
-                  TransactionListenerProvider transactionListenerProvider() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    /*~~>*/@Bean
+                                    TransactionListenerProvider transactionListenerProvider() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

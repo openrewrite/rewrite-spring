@@ -31,91 +31,91 @@ class UpgradeSpringSecurityTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-core-5.3.+",
-            "spring-context-5.3.+",
-            "spring-beans-5.3.+",
-            "spring-web-5.3.+",
-            "spring-security-web-5.8.+",
-            "spring-security-config-5.8.+",
-            "spring-security-core-5.8.+",
-            "tomcat-embed"))
-          .recipeFromResources("org.openrewrite.java.spring.security5.UpgradeSpringSecurity_5_8");
+                "spring-core-5.3.+",
+                "spring-context-5.3.+",
+                "spring-beans-5.3.+",
+                "spring-web-5.3.+",
+                "spring-security-web-5.8.+",
+                "spring-security-config-5.8.+",
+                "spring-security-core-5.8.+",
+                "tomcat-embed"))
+                .recipeFromResources("org.openrewrite.java.spring.security5.UpgradeSpringSecurity_5_8");
     }
 
     @Issue("https://github.com/openrewrite/rewrite-spring/pull/757")
     @Test
     void canBeUpgradedIfAuthenticationManagerBuilderConfigurationPresent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package com.example;
+                //language=java
+                java(
+                        """
+                                package com.example;
 
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.config.http.SessionCreationPolicy;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                import org.springframework.security.config.http.SessionCreationPolicy;
 
-              /**
-               * Security configuration.
-               */
-              @Configuration
-              @EnableWebSecurity
-              public class  WebSecurityConfig extends WebSecurityConfigurerAdapter {
+                                /**
+                                 * Security configuration.
+                                 */
+                                @Configuration
+                                @EnableWebSecurity
+                                public class  WebSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Configuration
-                  public static class AdminWebSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Configuration
+                                    public static class AdminWebSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                      @Override
-                      protected void configure( final AuthenticationManagerBuilder auth ) throws Exception {}
+                                        @Override
+                                        protected void configure( final AuthenticationManagerBuilder auth ) throws Exception {}
 
-                      @Override
-                      protected void configure( final HttpSecurity http ) throws Exception {
-                          http.antMatcher( "***" )
-                              .authorizeRequests().anyRequest().hasAuthority( "***" )
-                              .and()
-                              .sessionManagement().sessionCreationPolicy( SessionCreationPolicy.STATELESS )
-                              .and().httpBasic().authenticationEntryPoint( null )
-                              .and().csrf().disable();
-                      }
-                  }
-              }
-              """,
-            """
-              package com.example;
+                                        @Override
+                                        protected void configure( final HttpSecurity http ) throws Exception {
+                                            http.antMatcher( "***" )
+                                                .authorizeRequests().anyRequest().hasAuthority( "***" )
+                                                .and()
+                                                .sessionManagement().sessionCreationPolicy( SessionCreationPolicy.STATELESS )
+                                                .and().httpBasic().authenticationEntryPoint( null )
+                                                .and().csrf().disable();
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                package com.example;
 
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.config.http.SessionCreationPolicy;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                import org.springframework.security.config.http.SessionCreationPolicy;
 
-              /**
-               * Security configuration.
-               */
-              @Configuration
-              @EnableWebSecurity
-              public class  WebSecurityConfig {
+                                /**
+                                 * Security configuration.
+                                 */
+                                @Configuration
+                                @EnableWebSecurity
+                                public class  WebSecurityConfig {
 
-                  @Configuration
-                  public static class AdminWebSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Configuration
+                                    public static class AdminWebSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                      /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Override
-                      protected void configure( final AuthenticationManagerBuilder auth ) throws Exception {}
+                                        /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Override
+                                        protected void configure( final AuthenticationManagerBuilder auth ) throws Exception {}
 
-                      @Override
-                      protected void configure( final HttpSecurity http ) throws Exception {
-                          http.securityMatcher("***")
-                                  .authorizeHttpRequests(requests -> requests.anyRequest().hasAuthority("***"))
-                                  .sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).httpBasic(basic -> basic.authenticationEntryPoint(null)).csrf(csrf -> csrf.disable());
-                      }
-                  }
-              }
-              """
-          )
+                                        @Override
+                                        protected void configure( final HttpSecurity http ) throws Exception {
+                                            http.securityMatcher("***")
+                                                    .authorizeHttpRequests(requests -> requests.anyRequest().hasAuthority("***"))
+                                                    .sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).httpBasic(basic -> basic.authenticationEntryPoint(null)).csrf(csrf -> csrf.disable());
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -123,108 +123,108 @@ class UpgradeSpringSecurityTest implements RewriteTest {
     @Test
     void kotlinWebSecurityConfigurerAdapterToSpringSecurity6() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.security6.UpgradeSpringSecurity_6_0")
-            .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
-              "spring-core-5.3.+",
-              "spring-context-5.3.+",
-              "spring-beans-5.3.+",
-              "spring-web-5.3.+",
-              "spring-security-web-5.8.+",
-              "spring-security-config-5.8.+",
-              "spring-security-core-5.8.+",
-              "spring-security-crypto-5.8.+")),
-          //language=kotlin
-          kotlin(
-            """
-              import org.springframework.beans.factory.annotation.Autowired
-              import org.springframework.context.annotation.Bean
-              import org.springframework.context.annotation.Configuration
-              import org.springframework.security.config.Customizer.withDefaults
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity
-              import org.springframework.security.config.annotation.web.builders.WebSecurity
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
-              import org.springframework.security.core.userdetails.UserDetailsService
-              import org.springframework.security.crypto.password.MessageDigestPasswordEncoder
-              import org.springframework.security.crypto.password.PasswordEncoder
+                spec -> spec.recipeFromResources("org.openrewrite.java.spring.security6.UpgradeSpringSecurity_6_0")
+                        .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-core-5.3.+",
+                                "spring-context-5.3.+",
+                                "spring-beans-5.3.+",
+                                "spring-web-5.3.+",
+                                "spring-security-web-5.8.+",
+                                "spring-security-config-5.8.+",
+                                "spring-security-core-5.8.+",
+                                "spring-security-crypto-5.8.+")),
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired
+                                import org.springframework.context.annotation.Bean
+                                import org.springframework.context.annotation.Configuration
+                                import org.springframework.security.config.Customizer.withDefaults
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                                import org.springframework.security.config.annotation.web.builders.WebSecurity
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+                                import org.springframework.security.core.userdetails.UserDetailsService
+                                import org.springframework.security.crypto.password.MessageDigestPasswordEncoder
+                                import org.springframework.security.crypto.password.PasswordEncoder
 
-              @Configuration
-              @EnableWebSecurity
-              class WebSecurityConfig : WebSecurityConfigurerAdapter() {
+                                @Configuration
+                                @EnableWebSecurity
+                                class WebSecurityConfig : WebSecurityConfigurerAdapter() {
 
-                  @Autowired
-                  lateinit var userDetailsService: UserDetailsService
+                                    @Autowired
+                                    lateinit var userDetailsService: UserDetailsService
 
-                  @Throws(Exception::class)
-                  override fun configure(http: HttpSecurity) {
-                      http
-                          .authorizeRequests { requests ->
-                              requests.antMatchers("/actuator/**").permitAll()
-                                  .anyRequest().authenticated()
-                          }
-                          .httpBasic(withDefaults())
-                  }
+                                    @Throws(Exception::class)
+                                    override fun configure(http: HttpSecurity) {
+                                        http
+                                            .authorizeRequests { requests ->
+                                                requests.antMatchers("/actuator/**").permitAll()
+                                                    .anyRequest().authenticated()
+                                            }
+                                            .httpBasic(withDefaults())
+                                    }
 
-                  override fun configure(web: WebSecurity) {
-                      web.ignoring().antMatchers("/static/**")
-                  }
+                                    override fun configure(web: WebSecurity) {
+                                        web.ignoring().antMatchers("/static/**")
+                                    }
 
-                  override fun userDetailsService() = userDetailsService
+                                    override fun userDetailsService() = userDetailsService
 
-                  @Bean
-                  fun passwordEncoder(): PasswordEncoder {
-                      return MessageDigestPasswordEncoder("MD5")
-                  }
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Autowired
-              import org.springframework.context.annotation.Bean
-              import org.springframework.context.annotation.Configuration
-              import org.springframework.security.config.Customizer.withDefaults
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
-              import org.springframework.security.core.userdetails.UserDetailsService
-              import org.springframework.security.crypto.password.MessageDigestPasswordEncoder
-              import org.springframework.security.crypto.password.PasswordEncoder
-              import org.springframework.security.web.SecurityFilterChain
+                                    @Bean
+                                    fun passwordEncoder(): PasswordEncoder {
+                                        return MessageDigestPasswordEncoder("MD5")
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired
+                                import org.springframework.context.annotation.Bean
+                                import org.springframework.context.annotation.Configuration
+                                import org.springframework.security.config.Customizer.withDefaults
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer
+                                import org.springframework.security.core.userdetails.UserDetailsService
+                                import org.springframework.security.crypto.password.MessageDigestPasswordEncoder
+                                import org.springframework.security.crypto.password.PasswordEncoder
+                                import org.springframework.security.web.SecurityFilterChain
 
-              @Configuration
-              @EnableWebSecurity
-              class WebSecurityConfig {
+                                @Configuration
+                                @EnableWebSecurity
+                                class WebSecurityConfig {
 
-                  @Autowired
-                  lateinit var userDetailsService: UserDetailsService
+                                    @Autowired
+                                    lateinit var userDetailsService: UserDetailsService
 
-                  @Bean
-                  @Throws(Exception::class)
-                  fun filterChain(http: HttpSecurity): SecurityFilterChain {
-                      http
-                          .authorizeHttpRequests { requests ->
-                              requests.requestMatchers("/actuator/**").permitAll()
-                                  .anyRequest().authenticated()
-                          }
-                          .httpBasic(withDefaults())
-                      return http.build()
-                  }
+                                    @Bean
+                                    @Throws(Exception::class)
+                                    fun filterChain(http: HttpSecurity): SecurityFilterChain {
+                                        http
+                                            .authorizeHttpRequests { requests ->
+                                                requests.requestMatchers("/actuator/**").permitAll()
+                                                    .anyRequest().authenticated()
+                                            }
+                                            .httpBasic(withDefaults())
+                                        return http.build()
+                                    }
 
-                  @Bean
-                  fun webSecurityCustomizer(): WebSecurityCustomizer {
-                      return WebSecurityCustomizer { web ->
-                          web.ignoring().requestMatchers("/static/**")
-                      }
-                  }
+                                    @Bean
+                                    fun webSecurityCustomizer(): WebSecurityCustomizer {
+                                        return WebSecurityCustomizer { web ->
+                                            web.ignoring().requestMatchers("/static/**")
+                                        }
+                                    }
 
-                  fun userDetailsService() = userDetailsService
+                                    fun userDetailsService() = userDetailsService
 
-                  @Bean
-                  fun passwordEncoder(): PasswordEncoder {
-                      return MessageDigestPasswordEncoder("MD5")
-                  }
-              }
-              """
-          )
+                                    @Bean
+                                    fun passwordEncoder(): PasswordEncoder {
+                                        return MessageDigestPasswordEncoder("MD5")
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

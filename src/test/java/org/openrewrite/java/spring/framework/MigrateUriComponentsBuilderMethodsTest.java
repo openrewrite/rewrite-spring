@@ -29,83 +29,83 @@ class MigrateUriComponentsBuilderMethodsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new MigrateUriComponentsBuilderMethods())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-web-6.1"));
+                .recipe(new MigrateUriComponentsBuilderMethods())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-web-6.1"));
     }
 
     @DocumentExample
     @Test
     void migrateUriComponentsBuilderMethods() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import java.net.InetSocketAddress;
-              import org.springframework.http.HttpRequest;
-              import org.springframework.web.util.UriComponentsBuilder;
+                // language=java
+                java(
+                        """
+                                import java.net.InetSocketAddress;
+                                import org.springframework.http.HttpRequest;
+                                import org.springframework.web.util.UriComponentsBuilder;
 
-              class A {
-                  void test() {
-                      HttpRequest request;
-                      InetSocketAddress inetSocketAddress;
-                      UriComponentsBuilder.fromHttpRequest(request).queryParam("foo", "bar");
-                      UriComponentsBuilder.parseForwardedFor(request, inetSocketAddress);
-                  }
-              }
-              """,
-            """
-              import java.net.InetSocketAddress;
-              import org.springframework.http.HttpRequest;
-              import org.springframework.web.util.ForwardedHeaderUtils;
+                                class A {
+                                    void test() {
+                                        HttpRequest request;
+                                        InetSocketAddress inetSocketAddress;
+                                        UriComponentsBuilder.fromHttpRequest(request).queryParam("foo", "bar");
+                                        UriComponentsBuilder.parseForwardedFor(request, inetSocketAddress);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.InetSocketAddress;
+                                import org.springframework.http.HttpRequest;
+                                import org.springframework.web.util.ForwardedHeaderUtils;
 
-              class A {
-                  void test() {
-                      HttpRequest request;
-                      InetSocketAddress inetSocketAddress;
-                      ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()).queryParam("foo", "bar");
-                      ForwardedHeaderUtils.parseForwardedFor(request.getURI(), request.getHeaders(), inetSocketAddress);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        HttpRequest request;
+                                        InetSocketAddress inetSocketAddress;
+                                        ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()).queryParam("foo", "bar");
+                                        ForwardedHeaderUtils.parseForwardedFor(request.getURI(), request.getHeaders(), inetSocketAddress);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateUriComponentsBuilderMethodsWhenInetSocketAddressIsNull() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import java.net.InetSocketAddress;
-              import org.springframework.http.HttpRequest;
-              import org.springframework.web.util.UriComponentsBuilder;
+                // language=java
+                java(
+                        """
+                                import java.net.InetSocketAddress;
+                                import org.springframework.http.HttpRequest;
+                                import org.springframework.web.util.UriComponentsBuilder;
 
-              class A {
-                  void test() {
-                      HttpRequest request;
-                      InetSocketAddress inetSocketAddress;
-                      UriComponentsBuilder.fromHttpRequest(request).queryParam("foo", "bar");
-                      UriComponentsBuilder.parseForwardedFor(request, null);
-                  }
-              }
-              """,
-            """
-              import java.net.InetSocketAddress;
-              import org.springframework.http.HttpRequest;
-              import org.springframework.web.util.ForwardedHeaderUtils;
+                                class A {
+                                    void test() {
+                                        HttpRequest request;
+                                        InetSocketAddress inetSocketAddress;
+                                        UriComponentsBuilder.fromHttpRequest(request).queryParam("foo", "bar");
+                                        UriComponentsBuilder.parseForwardedFor(request, null);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.net.InetSocketAddress;
+                                import org.springframework.http.HttpRequest;
+                                import org.springframework.web.util.ForwardedHeaderUtils;
 
-              class A {
-                  void test() {
-                      HttpRequest request;
-                      InetSocketAddress inetSocketAddress;
-                      ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()).queryParam("foo", "bar");
-                      ForwardedHeaderUtils.parseForwardedFor(request.getURI(), request.getHeaders(), null);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        HttpRequest request;
+                                        InetSocketAddress inetSocketAddress;
+                                        ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders()).queryParam("foo", "bar");
+                                        ForwardedHeaderUtils.parseForwardedFor(request.getURI(), request.getHeaders(), null);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

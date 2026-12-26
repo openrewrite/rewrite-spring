@@ -30,87 +30,87 @@ class ReplaceStringLiteralsWithHttpHeadersConstantsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.http.ReplaceStringLiteralsWithHttpHeadersConstants")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2", "spring-core-6"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2", "spring-core-6"));
     }
 
     @DocumentExample
     @Test
     void replaceInModuleWithSpringWeb() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import org.springframework.http.HttpHeaders;
+                mavenProject("project",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import org.springframework.http.HttpHeaders;
 
-                  class Client {
-                      String authorization(HttpHeaders headers) {
-                          return headers.getFirst("Authorization");
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.http.HttpHeaders;
+                                                class Client {
+                                                    String authorization(HttpHeaders headers) {
+                                                        return headers.getFirst("Authorization");
+                                                    }
+                                                }
+                                                """,
+                                        """
+                                                import org.springframework.http.HttpHeaders;
 
-                  class Client {
-                      String authorization(HttpHeaders headers) {
-                          return headers.getFirst(HttpHeaders.AUTHORIZATION);
-                      }
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <groupId>com.example</groupId>
-                    <artifactId>client</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework</groupId>
-                            <artifactId>spring-web</artifactId>
-                            <version>6.2.19</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                                                class Client {
+                                                    String authorization(HttpHeaders headers) {
+                                                        return headers.getFirst(HttpHeaders.AUTHORIZATION);
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>client</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework</groupId>
+                                                    <artifactId>spring-web</artifactId>
+                                                    <version>6.2.19</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void noChangeInModuleWithoutSpringWeb() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import java.util.Map;
+                mavenProject("project",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import java.util.Map;
 
-                  class Client {
-                      Map<String, String> headers() {
-                          return Map.of("Host", "example.com");
-                      }
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <groupId>com.example</groupId>
-                    <artifactId>client</artifactId>
-                    <version>1.0.0</version>
-                </project>
-                """
-            )
-          )
+                                                class Client {
+                                                    Map<String, String> headers() {
+                                                        return Map.of("Host", "example.com");
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>client</artifactId>
+                                            <version>1.0.0</version>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 }

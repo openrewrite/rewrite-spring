@@ -31,81 +31,81 @@ class AddsStarterValidationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_3")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final"));
+                .recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_3")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "validation-api-2.0.1.Final"));
     }
 
     @DocumentExample
     @Test
     void shouldNotAddValidationStarterIfHibernateValidatorDeclared() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              //language=Java
-              java("""
-                import javax.validation.constraints.NotNull;
+                mavenProject("project",
+                        srcMainJava(
+                                //language=Java
+                                java("""
+                                        import javax.validation.constraints.NotNull;
 
-                class Foo {
-                    @NotNull
-                    String bar = "";
-                }
-                """),
-              //language=XML
-              pomXml("""
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-parent</artifactId>
-                          <version>2.2.13.RELEASE</version>
-                          <relativePath/>
-                      </parent>
-                      <groupId>com.example</groupId>
-                      <artifactId>acme</artifactId>
-                      <version>0.0.1-SNAPSHOT</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter-web</artifactId>
-                          </dependency>
-                          <dependency>
-                              <groupId>org.hibernate.validator</groupId>
-                              <artifactId>hibernate-validator</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-parent</artifactId>
-                          <version>2.3.12.RELEASE</version>
-                          <relativePath/>
-                      </parent>
-                      <groupId>com.example</groupId>
-                      <artifactId>acme</artifactId>
-                      <version>0.0.1-SNAPSHOT</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>javax.validation</groupId>
-                              <artifactId>validation-api</artifactId>
-                          </dependency>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter-web</artifactId>
-                          </dependency>
-                          <dependency>
-                              <groupId>org.hibernate.validator</groupId>
-                              <artifactId>hibernate-validator</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
-            )
-          )
+                                        class Foo {
+                                            @NotNull
+                                            String bar = "";
+                                        }
+                                        """),
+                                //language=XML
+                                pomXml("""
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.2.13.RELEASE</version>
+                                                <relativePath/>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>acme</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.hibernate.validator</groupId>
+                                                    <artifactId>hibernate-validator</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.springframework.boot</groupId>
+                                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                                        <version>2.3.12.RELEASE</version>
+                                                        <relativePath/>
+                                                    </parent>
+                                                    <groupId>com.example</groupId>
+                                                    <artifactId>acme</artifactId>
+                                                    <version>0.0.1-SNAPSHOT</version>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>javax.validation</groupId>
+                                                            <artifactId>validation-api</artifactId>
+                                                        </dependency>
+                                                        <dependency>
+                                                            <groupId>org.springframework.boot</groupId>
+                                                            <artifactId>spring-boot-starter-web</artifactId>
+                                                        </dependency>
+                                                        <dependency>
+                                                            <groupId>org.hibernate.validator</groupId>
+                                                            <artifactId>hibernate-validator</artifactId>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """
+                                )
+                        )
+                )
         );
     }
 
@@ -113,73 +113,73 @@ class AddsStarterValidationTest implements RewriteTest {
     @Test
     void shouldAddValidationStarterIfBVIsUsed() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              //language=Java
-              java("""
-                import javax.validation.constraints.NotNull;
+                mavenProject("project",
+                        srcMainJava(
+                                //language=Java
+                                java("""
+                                        import javax.validation.constraints.NotNull;
 
-                class Foo {
-                    @NotNull
-                    String bar = "";
-                }
-                """),
-              //language=XML
-              pomXml("""
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-parent</artifactId>
-                          <version>2.2.13.RELEASE</version>
-                          <relativePath/>
-                      </parent>
-                      <groupId>com.example</groupId>
-                      <artifactId>acme</artifactId>
-                      <version>0.0.1-SNAPSHOT</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter-web</artifactId>
-                          </dependency>
-                          <dependency>
-                              <groupId>javax.validation</groupId>
-                              <artifactId>validation-api</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-parent</artifactId>
-                          <version>2.3.12.RELEASE</version>
-                          <relativePath/>
-                      </parent>
-                      <groupId>com.example</groupId>
-                      <artifactId>acme</artifactId>
-                      <version>0.0.1-SNAPSHOT</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter-web</artifactId>
-                          </dependency>
-                          <dependency>
-                              <groupId>javax.validation</groupId>
-                              <artifactId>validation-api</artifactId>
-                          </dependency>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter-validation</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
-            )
-          )
+                                        class Foo {
+                                            @NotNull
+                                            String bar = "";
+                                        }
+                                        """),
+                                //language=XML
+                                pomXml("""
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.2.13.RELEASE</version>
+                                                <relativePath/>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>acme</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>javax.validation</groupId>
+                                                    <artifactId>validation-api</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.springframework.boot</groupId>
+                                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                                        <version>2.3.12.RELEASE</version>
+                                                        <relativePath/>
+                                                    </parent>
+                                                    <groupId>com.example</groupId>
+                                                    <artifactId>acme</artifactId>
+                                                    <version>0.0.1-SNAPSHOT</version>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>org.springframework.boot</groupId>
+                                                            <artifactId>spring-boot-starter-web</artifactId>
+                                                        </dependency>
+                                                        <dependency>
+                                                            <groupId>javax.validation</groupId>
+                                                            <artifactId>validation-api</artifactId>
+                                                        </dependency>
+                                                        <dependency>
+                                                            <groupId>org.springframework.boot</groupId>
+                                                            <artifactId>spring-boot-starter-validation</artifactId>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """
+                                )
+                        )
+                )
         );
     }
 
@@ -187,73 +187,73 @@ class AddsStarterValidationTest implements RewriteTest {
     @Test
     void shouldNotAddValidationStarterIfJakartaValidationApiPresent() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              //language=Java
-              java("""
-                import javax.validation.constraints.NotNull;
+                mavenProject("project",
+                        srcMainJava(
+                                //language=Java
+                                java("""
+                                        import javax.validation.constraints.NotNull;
 
-                class Foo {
-                    @NotNull
-                    String bar = "";
-                }
-                """),
-              //language=XML
-              pomXml("""
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-parent</artifactId>
-                          <version>2.2.13.RELEASE</version>
-                          <relativePath/>
-                      </parent>
-                      <groupId>com.example</groupId>
-                      <artifactId>acme</artifactId>
-                      <version>0.0.1-SNAPSHOT</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter-web</artifactId>
-                          </dependency>
-                          <dependency>
-                              <groupId>jakarta.validation</groupId>
-                              <artifactId>jakarta.validation-api</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-parent</artifactId>
-                          <version>2.3.12.RELEASE</version>
-                          <relativePath/>
-                      </parent>
-                      <groupId>com.example</groupId>
-                      <artifactId>acme</artifactId>
-                      <version>0.0.1-SNAPSHOT</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter-web</artifactId>
-                          </dependency>
-                          <dependency>
-                              <groupId>jakarta.validation</groupId>
-                              <artifactId>jakarta.validation-api</artifactId>
-                          </dependency>
-                          <dependency>
-                              <groupId>javax.validation</groupId>
-                              <artifactId>validation-api</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
-            )
-          )
+                                        class Foo {
+                                            @NotNull
+                                            String bar = "";
+                                        }
+                                        """),
+                                //language=XML
+                                pomXml("""
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.2.13.RELEASE</version>
+                                                <relativePath/>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>acme</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>jakarta.validation</groupId>
+                                                    <artifactId>jakarta.validation-api</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.springframework.boot</groupId>
+                                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                                        <version>2.3.12.RELEASE</version>
+                                                        <relativePath/>
+                                                    </parent>
+                                                    <groupId>com.example</groupId>
+                                                    <artifactId>acme</artifactId>
+                                                    <version>0.0.1-SNAPSHOT</version>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>org.springframework.boot</groupId>
+                                                            <artifactId>spring-boot-starter-web</artifactId>
+                                                        </dependency>
+                                                        <dependency>
+                                                            <groupId>jakarta.validation</groupId>
+                                                            <artifactId>jakarta.validation-api</artifactId>
+                                                        </dependency>
+                                                        <dependency>
+                                                            <groupId>javax.validation</groupId>
+                                                            <artifactId>validation-api</artifactId>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """
+                                )
+                        )
+                )
         );
     }
 
@@ -261,58 +261,58 @@ class AddsStarterValidationTest implements RewriteTest {
     @Test
     void shouldNotAddValidationStarterIfBVIsNotUsed() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              //language=Java
-              java("""
-                class Foo {
-                    String bar = "";
-                }
-                """),
-              //language=XML
-              pomXml("""
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-parent</artifactId>
-                          <version>2.2.13.RELEASE</version>
-                          <relativePath/>
-                      </parent>
-                      <groupId>com.example</groupId>
-                      <artifactId>acme</artifactId>
-                      <version>0.0.1-SNAPSHOT</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter-web</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-parent</artifactId>
-                          <version>2.3.12.RELEASE</version>
-                          <relativePath/>
-                      </parent>
-                      <groupId>com.example</groupId>
-                      <artifactId>acme</artifactId>
-                      <version>0.0.1-SNAPSHOT</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter-web</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
-            )
-          )
+                mavenProject("project",
+                        srcMainJava(
+                                //language=Java
+                                java("""
+                                        class Foo {
+                                            String bar = "";
+                                        }
+                                        """),
+                                //language=XML
+                                pomXml("""
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.2.13.RELEASE</version>
+                                                <relativePath/>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>acme</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.springframework.boot</groupId>
+                                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                                        <version>2.3.12.RELEASE</version>
+                                                        <relativePath/>
+                                                    </parent>
+                                                    <groupId>com.example</groupId>
+                                                    <artifactId>acme</artifactId>
+                                                    <version>0.0.1-SNAPSHOT</version>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>org.springframework.boot</groupId>
+                                                            <artifactId>spring-boot-starter-web</artifactId>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """
+                                )
+                        )
+                )
         );
     }
 

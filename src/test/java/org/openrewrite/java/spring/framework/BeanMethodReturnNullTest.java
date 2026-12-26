@@ -28,7 +28,7 @@ class BeanMethodReturnNullTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new BeanMethodReturnNull())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+"));
     }
 
     @DocumentExample
@@ -36,27 +36,27 @@ class BeanMethodReturnNullTest implements RewriteTest {
     void transformReturnType() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
 
-              class Test {
-                  @Bean
-                  public void myBean() {
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
+                                class Test {
+                                    @Bean
+                                    public void myBean() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
 
-              class Test {
-                  @Bean
-                  public Object myBean() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    @Bean
+                                    public Object myBean() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -64,39 +64,39 @@ class BeanMethodReturnNullTest implements RewriteTest {
     void transformEachReturnInMethod() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
 
-              class Test {
-                  @Bean
-                  public void bar() {
-                      if (true) {
-                          return;
-                      } else {
-                          return;
-                      }
-                      int i = 1;
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
+                                class Test {
+                                    @Bean
+                                    public void bar() {
+                                        if (true) {
+                                            return;
+                                        } else {
+                                            return;
+                                        }
+                                        int i = 1;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
 
-              class Test {
-                  @Bean
-                  public Object bar() {
-                      if (true) {
-                          return null;
-                      } else {
-                          return null;
-                      }
-                      int i = 1;
-                      return null;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    @Bean
+                                    public Object bar() {
+                                        if (true) {
+                                            return null;
+                                        } else {
+                                            return null;
+                                        }
+                                        int i = 1;
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -104,45 +104,45 @@ class BeanMethodReturnNullTest implements RewriteTest {
     void doNotTransformNestedReturn() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
 
-              class Test {
-                  @Bean
-                  public void myBean() {
-                      Runnable r1 = () -> {
-                          return;
-                      };
-                      Runnable r2 = new Runnable() {
-                          @Override
-                          public void run() {
-                              return;
-                          }
-                      };
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
+                                class Test {
+                                    @Bean
+                                    public void myBean() {
+                                        Runnable r1 = () -> {
+                                            return;
+                                        };
+                                        Runnable r2 = new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                return;
+                                            }
+                                        };
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
 
-              class Test {
-                  @Bean
-                  public Object myBean() {
-                      Runnable r1 = () -> {
-                          return;
-                      };
-                      Runnable r2 = new Runnable() {
-                          @Override
-                          public void run() {
-                              return;
-                          }
-                      };
-                      return null;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    @Bean
+                                    public Object myBean() {
+                                        Runnable r1 = () -> {
+                                            return;
+                                        };
+                                        Runnable r2 = new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                return;
+                                            }
+                                        };
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -87,7 +87,7 @@ public class RemoveAutoConfigurationExclude extends Recipe {
                     }
 
                     private Expression trimExclusion(Expression original, J.Assignment as, ExecutionContext ctx,
-                                                    Predicate<Expression> matches) {
+                                                     Predicate<Expression> matches) {
                         if (matches.test(as.getAssignment())) {
                             return null;
                         }

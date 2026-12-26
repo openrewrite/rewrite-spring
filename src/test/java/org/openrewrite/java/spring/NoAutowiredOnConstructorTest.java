@@ -36,12 +36,12 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new NoAutowiredOnConstructor())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-beans-5.+",
-            "spring-boot-1.5.+",
-            "spring-context-5.+",
-            "spring-core-5.+"))
-          .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(), "spring-beans-5", "spring-boot-1.5", "spring-context-5", "spring-core-5"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-beans-5.+",
+                        "spring-boot-1.5.+",
+                        "spring-context-5.+",
+                        "spring-core-5.+"))
+                .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(), "spring-beans-5", "spring-boot-1.5", "spring-context-5", "spring-core-5"));
     }
 
     @Issue("https://github.com/openrewrite/rewrite-spring/issues/78")
@@ -49,54 +49,54 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void removeLeadingAutowiredAnnotation() {
         //language=java
         rewriteRun(
-          java("@org.springframework.stereotype.Component public class TestSourceA {}"),
-          java("@org.springframework.stereotype.Component public class TestSourceB {}"),
-          java("@org.springframework.stereotype.Component public class TestSourceC {}"),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
+                java("@org.springframework.stereotype.Component public class TestSourceA {}"),
+                java("@org.springframework.stereotype.Component public class TestSourceB {}"),
+                java("@org.springframework.stereotype.Component public class TestSourceC {}"),
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              @Autowired
-              public class TestConfiguration {
-                  private final TestSourceA testSourceA;
-                  private TestSourceB testSourceB;
+                                @Autowired
+                                public class TestConfiguration {
+                                    private final TestSourceA testSourceA;
+                                    private TestSourceB testSourceB;
 
-                  @Autowired
-                  private TestSourceC testSourceC;
+                                    @Autowired
+                                    private TestSourceC testSourceC;
 
-                  @Autowired
-                  public TestConfiguration(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
+                                    @Autowired
+                                    public TestConfiguration(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
 
-                  @Autowired
-                  public void setTestSourceB(TestSourceB testSourceB) {
-                      this.testSourceB = testSourceB;
-                  }
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
+                                    @Autowired
+                                    public void setTestSourceB(TestSourceB testSourceB) {
+                                        this.testSourceB = testSourceB;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              @Autowired
-              public class TestConfiguration {
-                  private final TestSourceA testSourceA;
-                  private TestSourceB testSourceB;
+                                @Autowired
+                                public class TestConfiguration {
+                                    private final TestSourceA testSourceA;
+                                    private TestSourceB testSourceB;
 
-                  @Autowired
-                  private TestSourceC testSourceC;
+                                    @Autowired
+                                    private TestSourceC testSourceC;
 
-                  public TestConfiguration(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
+                                    public TestConfiguration(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
 
-                  @Autowired
-                  public void setTestSourceB(TestSourceB testSourceB) {
-                      this.testSourceB = testSourceB;
-                  }
-              }
-              """
-          )
+                                    @Autowired
+                                    public void setTestSourceB(TestSourceB testSourceB) {
+                                        this.testSourceB = testSourceB;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -105,52 +105,52 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void removeLeadingAutowiredAnnotationNoModifiers() {
         //language=java
         rewriteRun(
-          java("@org.springframework.stereotype.Component public class TestSourceA {}"),
-          java("@org.springframework.stereotype.Component public class TestSourceB {}"),
-          java("@org.springframework.stereotype.Component public class TestSourceC {}"),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
+                java("@org.springframework.stereotype.Component public class TestSourceA {}"),
+                java("@org.springframework.stereotype.Component public class TestSourceB {}"),
+                java("@org.springframework.stereotype.Component public class TestSourceC {}"),
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class TestConfiguration {
-                  private final TestSourceA testSourceA;
-                  private TestSourceB testSourceB;
+                                public class TestConfiguration {
+                                    private final TestSourceA testSourceA;
+                                    private TestSourceB testSourceB;
 
-                  @Autowired
-                  private TestSourceC testSourceC;
+                                    @Autowired
+                                    private TestSourceC testSourceC;
 
-                  @Autowired
-                  TestConfiguration(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
+                                    @Autowired
+                                    TestConfiguration(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
 
-                  @Autowired
-                  public void setTestSourceB(TestSourceB testSourceB) {
-                      this.testSourceB = testSourceB;
-                  }
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
+                                    @Autowired
+                                    public void setTestSourceB(TestSourceB testSourceB) {
+                                        this.testSourceB = testSourceB;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class TestConfiguration {
-                  private final TestSourceA testSourceA;
-                  private TestSourceB testSourceB;
+                                public class TestConfiguration {
+                                    private final TestSourceA testSourceA;
+                                    private TestSourceB testSourceB;
 
-                  @Autowired
-                  private TestSourceC testSourceC;
+                                    @Autowired
+                                    private TestSourceC testSourceC;
 
-                  TestConfiguration(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
+                                    TestConfiguration(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
 
-                  @Autowired
-                  public void setTestSourceB(TestSourceB testSourceB) {
-                      this.testSourceB = testSourceB;
-                  }
-              }
-              """
-          )
+                                    @Autowired
+                                    public void setTestSourceB(TestSourceB testSourceB) {
+                                        this.testSourceB = testSourceB;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -159,103 +159,103 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void removeAutowiredWithMultipleAnnotation() {
         //language=java
         rewriteRun(
-          java("@org.springframework.stereotype.Component public class TestSourceA {}"),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                java("@org.springframework.stereotype.Component public class TestSourceA {}"),
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos1 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos1 {
+                                    private final TestSourceA testSourceA;
 
-                  @Autowired
-                  @Required
-                  @Qualifier
-                  public AnnotationPos1(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                                    @Autowired
+                                    @Required
+                                    @Qualifier
+                                    public AnnotationPos1(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos1 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos1 {
+                                    private final TestSourceA testSourceA;
 
-                  @Required
-                  @Qualifier
-                  public AnnotationPos1(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                                    @Required
+                                    @Qualifier
+                                    public AnnotationPos1(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos2 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos2 {
+                                    private final TestSourceA testSourceA;
 
-                  @Required
-                  @Autowired
-                  @Qualifier
-                  public AnnotationPos2(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                                    @Required
+                                    @Autowired
+                                    @Qualifier
+                                    public AnnotationPos2(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos2 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos2 {
+                                    private final TestSourceA testSourceA;
 
-                  @Required
-                  @Qualifier
-                  public AnnotationPos2(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                                    @Required
+                                    @Qualifier
+                                    public AnnotationPos2(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos3 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos3 {
+                                    private final TestSourceA testSourceA;
 
-                  @Required
-                  @Qualifier
-                  @Autowired
-                  public AnnotationPos3(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                                    @Required
+                                    @Qualifier
+                                    @Autowired
+                                    public AnnotationPos3(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos3 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos3 {
+                                    private final TestSourceA testSourceA;
 
-                  @Required
-                  @Qualifier
-                  public AnnotationPos3(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """
-          )
+                                    @Required
+                                    @Qualifier
+                                    public AnnotationPos3(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -264,94 +264,94 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void removeAutowiredWithMultipleInLineAnnotation() {
         //language=java
         rewriteRun(
-          java("@org.springframework.stereotype.Component public class TestSourceA {}"),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                java("@org.springframework.stereotype.Component public class TestSourceA {}"),
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos1 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos1 {
+                                    private final TestSourceA testSourceA;
 
-                  @Autowired @Required @Qualifier
-                  public AnnotationPos1(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                                    @Autowired @Required @Qualifier
+                                    public AnnotationPos1(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos1 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos1 {
+                                    private final TestSourceA testSourceA;
 
-                  @Required @Qualifier
-                  public AnnotationPos1(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                                    @Required @Qualifier
+                                    public AnnotationPos1(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos2 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos2 {
+                                    private final TestSourceA testSourceA;
 
-                  @Required @Autowired @Qualifier
-                  public AnnotationPos2(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                                    @Required @Autowired @Qualifier
+                                    public AnnotationPos2(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos2 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos2 {
+                                    private final TestSourceA testSourceA;
 
-                  @Required @Qualifier
-                  public AnnotationPos2(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                                    @Required @Qualifier
+                                    public AnnotationPos2(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos3 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos3 {
+                                    private final TestSourceA testSourceA;
 
-                  @Required @Qualifier @Autowired
-                  public AnnotationPos3(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Qualifier;
-              import org.springframework.beans.factory.annotation.Required;
+                                    @Required @Qualifier @Autowired
+                                    public AnnotationPos3(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Qualifier;
+                                import org.springframework.beans.factory.annotation.Required;
 
-              public class AnnotationPos3 {
-                  private final TestSourceA testSourceA;
+                                public class AnnotationPos3 {
+                                    private final TestSourceA testSourceA;
 
-                  @Required @Qualifier
-                  public AnnotationPos3(TestSourceA testSourceA) {
-                      this.testSourceA = testSourceA;
-                  }
-              }
-              """
-          )
+                                    @Required @Qualifier
+                                    public AnnotationPos3(TestSourceA testSourceA) {
+                                        this.testSourceA = testSourceA;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -360,29 +360,29 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void oneNamePrefixAnnotation() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.sql.DataSource;
-              import org.springframework.beans.factory.annotation.Autowired;
+                java(
+                        """
+                                import javax.sql.DataSource;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  public @Autowired DatabaseConfiguration(DataSource dataSource) {
-                  }
-              }
-              """,
-            """
-              import javax.sql.DataSource;
+                                    public @Autowired DatabaseConfiguration(DataSource dataSource) {
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.sql.DataSource;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  public DatabaseConfiguration(DataSource dataSource) {
-                  }
-              }
-              """
-          )
+                                    public DatabaseConfiguration(DataSource dataSource) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -391,29 +391,29 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void multipleNamePrefixAnnotationsPos1() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.sql.DataSource;
-              import org.springframework.beans.factory.annotation.Autowired;
+                java(
+                        """
+                                import javax.sql.DataSource;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  public @Autowired @Deprecated DatabaseConfiguration(DataSource dataSource) {
-                  }
-              }
-              """,
-            """
-              import javax.sql.DataSource;
+                                    public @Autowired @Deprecated DatabaseConfiguration(DataSource dataSource) {
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.sql.DataSource;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  public @Deprecated DatabaseConfiguration(DataSource dataSource) {
-                  }
-              }
-              """
-          )
+                                    public @Deprecated DatabaseConfiguration(DataSource dataSource) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -422,29 +422,29 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void multipleNamePrefixAnnotationsPos2() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.sql.DataSource;
-              import org.springframework.beans.factory.annotation.Autowired;
+                java(
+                        """
+                                import javax.sql.DataSource;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  public @SuppressWarnings("") @Autowired @Deprecated DatabaseConfiguration(DataSource dataSource) {
-                  }
-              }
-              """,
-            """
-              import javax.sql.DataSource;
+                                    public @SuppressWarnings("") @Autowired @Deprecated DatabaseConfiguration(DataSource dataSource) {
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.sql.DataSource;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  public @SuppressWarnings("") @Deprecated DatabaseConfiguration(DataSource dataSource) {
-                  }
-              }
-              """
-          )
+                                    public @SuppressWarnings("") @Deprecated DatabaseConfiguration(DataSource dataSource) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -453,29 +453,29 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void multipleNamePrefixAnnotationsPos3() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.sql.DataSource;
-              import org.springframework.beans.factory.annotation.Autowired;
+                java(
+                        """
+                                import javax.sql.DataSource;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  public @SuppressWarnings("") @Deprecated @Autowired DatabaseConfiguration(DataSource dataSource) {
-                  }
-              }
-              """,
-            """
-              import javax.sql.DataSource;
+                                    public @SuppressWarnings("") @Deprecated @Autowired DatabaseConfiguration(DataSource dataSource) {
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.sql.DataSource;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  public @SuppressWarnings("") @Deprecated DatabaseConfiguration(DataSource dataSource) {
-                  }
-              }
-              """
-          )
+                                    public @SuppressWarnings("") @Deprecated DatabaseConfiguration(DataSource dataSource) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -484,29 +484,29 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void keepAutowiredAnnotationsWhenMultipleConstructorsExist() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.core.io.Resource;
-              import java.io.PrintStream;
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.core.io.Resource;
+                                import java.io.PrintStream;
 
-              public class MyAppResourceService {
-                  private final Resource someResource;
-                  private final PrintStream printStream;
+                                public class MyAppResourceService {
+                                    private final Resource someResource;
+                                    private final PrintStream printStream;
 
-                  public MyAppResourceService(Resource someResource) {
-                      this.someResource = someResource;
-                      this.printStream = System.out;
-                  }
+                                    public MyAppResourceService(Resource someResource) {
+                                        this.someResource = someResource;
+                                        this.printStream = System.out;
+                                    }
 
-                  @Autowired
-                  public MyAppResourceService(Resource someResource, PrintStream printStream) {
-                      this.someResource = someResource;
-                      this.printStream = printStream;
-                  }
-              }
-              """
-          )
+                                    @Autowired
+                                    public MyAppResourceService(Resource someResource, PrintStream printStream) {
+                                        this.someResource = someResource;
+                                        this.printStream = printStream;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -514,32 +514,32 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     @ValueSource(strings = {"@Autowired()", "@Autowired(required = true)"})
     void removeAutowiredWithDefaultArguments(String annotation) {
         rewriteRun(
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import javax.sql.DataSource;
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import javax.sql.DataSource;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  %s
-                  public DatabaseConfiguration(DataSource dataSource) {
-                      this.dataSource = dataSource;
-                  }
-              }
-              """.formatted(annotation),
-            """
-              import javax.sql.DataSource;
+                                    %s
+                                    public DatabaseConfiguration(DataSource dataSource) {
+                                        this.dataSource = dataSource;
+                                    }
+                                }
+                                """.formatted(annotation),
+                        """
+                                import javax.sql.DataSource;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  public DatabaseConfiguration(DataSource dataSource) {
-                      this.dataSource = dataSource;
-                  }
-              }
-              """
-          )
+                                    public DatabaseConfiguration(DataSource dataSource) {
+                                        this.dataSource = dataSource;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -547,21 +547,21 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void keepOptionalAutowiredOnConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import javax.sql.DataSource;
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import javax.sql.DataSource;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  @Autowired(required = false)
-                  public DatabaseConfiguration(DataSource dataSource) {
-                      this.dataSource = dataSource;
-                  }
-              }
-              """
-          )
+                                    @Autowired(required = false)
+                                    public DatabaseConfiguration(DataSource dataSource) {
+                                        this.dataSource = dataSource;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -569,19 +569,19 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void optionalAutowiredAnnotations() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import javax.sql.DataSource;
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import javax.sql.DataSource;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  public DatabaseConfiguration(@Autowired(required = false) DataSource dataSource) {
-                  }
-              }
-              """
-          )
+                                    public DatabaseConfiguration(@Autowired(required = false) DataSource dataSource) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -589,20 +589,20 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void noAutowiredAnnotations() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Primary;
-              import javax.sql.DataSource;
+                java(
+                        """
+                                import org.springframework.context.annotation.Primary;
+                                import javax.sql.DataSource;
 
-              public class DatabaseConfiguration {
-                  private final DataSource dataSource;
+                                public class DatabaseConfiguration {
+                                    private final DataSource dataSource;
 
-                  @Primary
-                  public DatabaseConfiguration(DataSource dataSource) {
-                  }
-              }
-              """
-          )
+                                    @Primary
+                                    public DatabaseConfiguration(DataSource dataSource) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -610,21 +610,21 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void ignoreConfigurationProperties() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.core.env.Environment;
-              @ConfigurationProperties
-              public class ArchivingWorkflowListenerProperties {
-                  private final Environment environment;
-                  @Autowired
-                  public ArchivingWorkflowListenerProperties(Environment environment) {
-                      this.environment = environment;
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.core.env.Environment;
+                                @ConfigurationProperties
+                                public class ArchivingWorkflowListenerProperties {
+                                    private final Environment environment;
+                                    @Autowired
+                                    public ArchivingWorkflowListenerProperties(Environment environment) {
+                                        this.environment = environment;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -633,96 +633,96 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
     void ignoreLombokConstructors() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package lombok;
+                java(
+                        """
+                                package lombok;
 
-              import java.lang.annotation.ElementType;
-              import java.lang.annotation.Retention;
-              import java.lang.annotation.RetentionPolicy;
-              import java.lang.annotation.Target;
+                                import java.lang.annotation.ElementType;
+                                import java.lang.annotation.Retention;
+                                import java.lang.annotation.RetentionPolicy;
+                                import java.lang.annotation.Target;
 
-              @Target({ElementType.TYPE})
-              @Retention(RetentionPolicy.SOURCE)
-              public @interface NoArgsConstructor {
-              }
-              """
-          ),
-          java(
-            """
-              import lombok.NoArgsConstructor;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.core.env.Environment;
-              @NoArgsConstructor
-              public class ArchivingWorkflowListenerProperties {
-                  private final Environment environment;
-                  @Autowired
-                  public ArchivingWorkflowListenerProperties(Environment environment) {
-                      this.environment = environment;
-                  }
-              }
-              """
-          )
+                                @Target({ElementType.TYPE})
+                                @Retention(RetentionPolicy.SOURCE)
+                                public @interface NoArgsConstructor {
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import lombok.NoArgsConstructor;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.core.env.Environment;
+                                @NoArgsConstructor
+                                public class ArchivingWorkflowListenerProperties {
+                                    private final Environment environment;
+                                    @Autowired
+                                    public ArchivingWorkflowListenerProperties(Environment environment) {
+                                        this.environment = environment;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepAutowiredOnTestClassConstructor() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "junit-jupiter-api-5",
-            "spring-beans-5",
-            "spring-context-5",
-            "spring-core-5")),
-          java("@org.springframework.stereotype.Component public class OrderService {}"),
-          srcTestJava(
-            //language=java
-            java(
-              """
-                import org.junit.jupiter.api.Test;
-                import org.springframework.beans.factory.annotation.Autowired;
+                spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "junit-jupiter-api-5",
+                        "spring-beans-5",
+                        "spring-context-5",
+                        "spring-core-5")),
+                java("@org.springframework.stereotype.Component public class OrderService {}"),
+                srcTestJava(
+                        //language=java
+                        java(
+                                """
+                                        import org.junit.jupiter.api.Test;
+                                        import org.springframework.beans.factory.annotation.Autowired;
 
-                class OrderServiceTest {
-                    private final OrderService orderService;
+                                        class OrderServiceTest {
+                                            private final OrderService orderService;
 
-                    @Autowired
-                    OrderServiceTest(OrderService orderService) {
-                        this.orderService = orderService;
-                    }
+                                            @Autowired
+                                            OrderServiceTest(OrderService orderService) {
+                                                this.orderService = orderService;
+                                            }
 
-                    @Test
-                    void placesOrder() {
-                    }
-                }
-                """
-            )
-          )
+                                            @Test
+                                            void placesOrder() {
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void keepAutowiredOnConstructorInTestSourceSet() {
         rewriteRun(
-          java("@org.springframework.stereotype.Component public class OrderService {}"),
-          srcTestJava(
-            //language=java
-            java(
-              """
-                import org.springframework.beans.factory.annotation.Autowired;
-                import org.springframework.stereotype.Component;
+                java("@org.springframework.stereotype.Component public class OrderService {}"),
+                srcTestJava(
+                        //language=java
+                        java(
+                                """
+                                        import org.springframework.beans.factory.annotation.Autowired;
+                                        import org.springframework.stereotype.Component;
 
-                @Component
-                class OrderServiceFixture {
-                    private final OrderService orderService;
+                                        @Component
+                                        class OrderServiceFixture {
+                                            private final OrderService orderService;
 
-                    @Autowired
-                    OrderServiceFixture(OrderService orderService) {
-                        this.orderService = orderService;
-                    }
-                }
-                """
-            )
-          )
+                                            @Autowired
+                                            OrderServiceFixture(OrderService orderService) {
+                                                this.orderService = orderService;
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
@@ -732,25 +732,25 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
         void shouldRemoveAutowiredFromPrimaryConstructor() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.springframework.beans.factory.annotation.Autowired
-                  import org.springframework.stereotype.Service
+                    kotlin(
+                            """
+                                    import org.springframework.beans.factory.annotation.Autowired
+                                    import org.springframework.stereotype.Service
 
-                  @Service
-                  class MyService @Autowired constructor(
-                      private val dependency: String
-                  )
-                  """,
-                """
-                  import org.springframework.stereotype.Service
+                                    @Service
+                                    class MyService @Autowired constructor(
+                                        private val dependency: String
+                                    )
+                                    """,
+                            """
+                                    import org.springframework.stereotype.Service
 
-                  @Service
-                  class MyService constructor(
-                      private val dependency: String
-                  )
-                  """
-              )
+                                    @Service
+                                    class MyService constructor(
+                                        private val dependency: String
+                                    )
+                                    """
+                    )
             );
         }
 
@@ -758,26 +758,26 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
         void shouldNotRemoveAutowiredFromSecondaryConstructor() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.springframework.beans.factory.annotation.Autowired
-                  import org.springframework.stereotype.Service
+                    kotlin(
+                            """
+                                    import org.springframework.beans.factory.annotation.Autowired
+                                    import org.springframework.stereotype.Service
 
-                  @Service
-                  class MyService {
-                      private val dependency: String
+                                    @Service
+                                    class MyService {
+                                        private val dependency: String
 
-                      constructor() {
-                          this.dependency = "default"
-                      }
+                                        constructor() {
+                                            this.dependency = "default"
+                                        }
 
-                      @Autowired
-                      constructor(dependency: String) {
-                          this.dependency = dependency
-                      }
-                  }
-                  """
-              )
+                                        @Autowired
+                                        constructor(dependency: String) {
+                                            this.dependency = dependency
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -785,16 +785,16 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
         void alreadyMigratedNoChange() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.springframework.stereotype.Service
+                    kotlin(
+                            """
+                                    import org.springframework.stereotype.Service
 
-                  @Service
-                  class MyService(
-                      private val dependency: String
-                  )
-                  """
-              )
+                                    @Service
+                                    class MyService(
+                                        private val dependency: String
+                                    )
+                                    """
+                    )
             );
         }
     }

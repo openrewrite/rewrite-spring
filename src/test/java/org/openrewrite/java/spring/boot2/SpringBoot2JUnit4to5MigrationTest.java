@@ -29,13 +29,13 @@ class SpringBoot2JUnit4to5MigrationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.spring.boot2.SpringBoot2JUnit4to5Migration")
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-boot-test-2.7",
-              "junit-4",
-              "spring-test-5",
-              "spring-context-5"));
+                .recipeFromResources("org.openrewrite.java.spring.boot2.SpringBoot2JUnit4to5Migration")
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-boot-test-2.7",
+                                "junit-4",
+                                "spring-test-5",
+                                "spring-context-5"));
     }
 
     @Issue("https://github.com/openrewrite/rewrite-spring/issues/43")
@@ -43,39 +43,39 @@ class SpringBoot2JUnit4to5MigrationTest implements RewriteTest {
     void springBootRunWithRemovedNoExtension() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.springframework.samples.petclinic.system;
+                java(
+                        """
+                                package org.springframework.samples.petclinic.system;
 
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.test.context.junit4.SpringRunner;
+                                import org.junit.Test;
+                                import org.junit.runner.RunWith;
+                                import org.springframework.boot.test.context.SpringBootTest;
+                                import org.springframework.test.context.junit4.SpringRunner;
 
-              @SpringBootTest
-              @RunWith(SpringRunner.class)
-              public class ProductionConfigurationTests {
+                                @SpringBootTest
+                                @RunWith(SpringRunner.class)
+                                public class ProductionConfigurationTests {
 
-                  @Test
-                  public void testFindAll() {
-                  }
-              }
-              """,
-            """
-              package org.springframework.samples.petclinic.system;
+                                    @Test
+                                    public void testFindAll() {
+                                    }
+                                }
+                                """,
+                        """
+                                package org.springframework.samples.petclinic.system;
 
-              import org.junit.jupiter.api.Test;
-              import org.springframework.boot.test.context.SpringBootTest;
+                                import org.junit.jupiter.api.Test;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @SpringBootTest
-              public class ProductionConfigurationTests {
+                                @SpringBootTest
+                                public class ProductionConfigurationTests {
 
-                  @Test
-                  public void testFindAll() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testFindAll() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -84,49 +84,49 @@ class SpringBoot2JUnit4to5MigrationTest implements RewriteTest {
     void springBootRunWithContextConfigurationReplacedWithSpringJUnitConfig() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.springframework.samples.petclinic.system;
+                java(
+                        """
+                                package org.springframework.samples.petclinic.system;
 
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.test.context.ContextConfiguration;
-              import org.springframework.test.context.junit4.SpringRunner;
+                                import org.junit.Test;
+                                import org.junit.runner.RunWith;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.test.context.ContextConfiguration;
+                                import org.springframework.test.context.junit4.SpringRunner;
 
-              @RunWith(SpringRunner.class)
-              @ContextConfiguration(classes = ProductionConfigurationTests.CustomConfiguration.class)
-              public class ProductionConfigurationTests {
+                                @RunWith(SpringRunner.class)
+                                @ContextConfiguration(classes = ProductionConfigurationTests.CustomConfiguration.class)
+                                public class ProductionConfigurationTests {
 
-                  @Test
-                  public void testFindAll() {
-                  }
+                                    @Test
+                                    public void testFindAll() {
+                                    }
 
-                  @Configuration
-                  static class CustomConfiguration {
-                  }
-              }
-              """,
-            """
-              package org.springframework.samples.petclinic.system;
+                                    @Configuration
+                                    static class CustomConfiguration {
+                                    }
+                                }
+                                """,
+                        """
+                                package org.springframework.samples.petclinic.system;
 
-              import org.junit.jupiter.api.Test;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+                                import org.junit.jupiter.api.Test;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
-              @SpringJUnitConfig(classes = ProductionConfigurationTests.CustomConfiguration.class)
-              public class ProductionConfigurationTests {
+                                @SpringJUnitConfig(classes = ProductionConfigurationTests.CustomConfiguration.class)
+                                public class ProductionConfigurationTests {
 
-                  @Test
-                  public void testFindAll() {
-                  }
+                                    @Test
+                                    public void testFindAll() {
+                                    }
 
-                  @Configuration
-                  static class CustomConfiguration {
-                  }
-              }
-              """
-          )
+                                    @Configuration
+                                    static class CustomConfiguration {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

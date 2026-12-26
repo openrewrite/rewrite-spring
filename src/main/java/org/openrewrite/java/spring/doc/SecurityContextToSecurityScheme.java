@@ -111,6 +111,7 @@ public class SecurityContextToSecurityScheme extends Recipe {
                         findArrayParametersOfType(AUTHORIZATION_SCOPE));
                 JavaVisitor<ExecutionContext> visitor = new JavaVisitor<ExecutionContext>() {
                     private final List<JavaType.Method> convertedMethods = new ArrayList<>();
+
                     @Override
                     public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                         J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);

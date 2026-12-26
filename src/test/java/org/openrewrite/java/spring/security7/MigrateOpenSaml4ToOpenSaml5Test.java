@@ -28,59 +28,59 @@ class MigrateOpenSaml4ToOpenSaml5Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.security7.MigrateOpenSaml4ToOpenSaml5")
-          .parser(JavaParser.fromJavaVersion().dependsOn(
-            //language=java
-            """
-              package org.springframework.security.saml2.provider.service.authentication;
-              import java.util.function.Function;
-              public final class OpenSaml4AuthenticationProvider {
-                  public static Function<ResponseToken, Object> createDefaultResponseAuthenticationConverter() { return null; }
-                  public void setResponseAuthenticationConverter(Function<ResponseToken, ?> converter) {}
-                  public static class ResponseToken {
-                  }
-              }
-              """
-          ));
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                        //language=java
+                        """
+                                package org.springframework.security.saml2.provider.service.authentication;
+                                import java.util.function.Function;
+                                public final class OpenSaml4AuthenticationProvider {
+                                    public static Function<ResponseToken, Object> createDefaultResponseAuthenticationConverter() { return null; }
+                                    public void setResponseAuthenticationConverter(Function<ResponseToken, ?> converter) {}
+                                    public static class ResponseToken {
+                                    }
+                                }
+                                """
+                ));
     }
 
     @DocumentExample
     @Test
     void migrateAuthenticationProviderAndNestedResponseToken() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.function.Function;
-              import org.springframework.security.saml2.provider.service.authentication.OpenSaml4AuthenticationProvider;
-              import org.springframework.security.saml2.provider.service.authentication.OpenSaml4AuthenticationProvider.ResponseToken;
+                //language=java
+                java(
+                        """
+                                import java.util.function.Function;
+                                import org.springframework.security.saml2.provider.service.authentication.OpenSaml4AuthenticationProvider;
+                                import org.springframework.security.saml2.provider.service.authentication.OpenSaml4AuthenticationProvider.ResponseToken;
 
-              class SecurityConfig {
-                  OpenSaml4AuthenticationProvider authenticationProvider() {
-                      OpenSaml4AuthenticationProvider authenticationProvider = new OpenSaml4AuthenticationProvider();
-                      Function<ResponseToken, Object> delegate =
-                              OpenSaml4AuthenticationProvider.createDefaultResponseAuthenticationConverter();
-                      authenticationProvider.setResponseAuthenticationConverter(delegate);
-                      return authenticationProvider;
-                  }
-              }
-              """,
-            """
-              import java.util.function.Function;
+                                class SecurityConfig {
+                                    OpenSaml4AuthenticationProvider authenticationProvider() {
+                                        OpenSaml4AuthenticationProvider authenticationProvider = new OpenSaml4AuthenticationProvider();
+                                        Function<ResponseToken, Object> delegate =
+                                                OpenSaml4AuthenticationProvider.createDefaultResponseAuthenticationConverter();
+                                        authenticationProvider.setResponseAuthenticationConverter(delegate);
+                                        return authenticationProvider;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.function.Function;
 
-              import org.springframework.security.saml2.provider.service.authentication.OpenSaml5AuthenticationProvider;
-              import org.springframework.security.saml2.provider.service.authentication.OpenSaml5AuthenticationProvider.ResponseToken;
+                                import org.springframework.security.saml2.provider.service.authentication.OpenSaml5AuthenticationProvider;
+                                import org.springframework.security.saml2.provider.service.authentication.OpenSaml5AuthenticationProvider.ResponseToken;
 
-              class SecurityConfig {
-                  OpenSaml5AuthenticationProvider authenticationProvider() {
-                      OpenSaml5AuthenticationProvider authenticationProvider = new OpenSaml5AuthenticationProvider();
-                      Function<ResponseToken, Object> delegate =
-                              OpenSaml5AuthenticationProvider.createDefaultResponseAuthenticationConverter();
-                      authenticationProvider.setResponseAuthenticationConverter(delegate);
-                      return authenticationProvider;
-                  }
-              }
-              """
-          )
+                                class SecurityConfig {
+                                    OpenSaml5AuthenticationProvider authenticationProvider() {
+                                        OpenSaml5AuthenticationProvider authenticationProvider = new OpenSaml5AuthenticationProvider();
+                                        Function<ResponseToken, Object> delegate =
+                                                OpenSaml5AuthenticationProvider.createDefaultResponseAuthenticationConverter();
+                                        authenticationProvider.setResponseAuthenticationConverter(delegate);
+                                        return authenticationProvider;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

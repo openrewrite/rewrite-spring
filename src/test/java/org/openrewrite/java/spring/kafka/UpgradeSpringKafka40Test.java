@@ -29,59 +29,59 @@ class UpgradeSpringKafka40Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResource("/META-INF/rewrite/spring-kafka-40.yml", "org.openrewrite.java.spring.kafka.UpgradeSpringKafka_4_0")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-kafka-2.9",
-            "spring-context-6.2",
-            "spring-core-6",
-            "jackson-core-2.20"
-          ));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-kafka-2.9",
+                        "spring-context-6.2",
+                        "spring-core-6",
+                        "jackson-core-2.20"
+                ));
     }
 
     @DocumentExample
     @Test
     void migrateJackson2ToJackson3() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.kafka.support.*;
-              import org.springframework.kafka.support.converter.*;
-              import org.springframework.kafka.support.mapping.*;
-              import org.springframework.kafka.support.serializer.*;
+                //language=java
+                java(
+                        """
+                                import org.springframework.kafka.support.*;
+                                import org.springframework.kafka.support.converter.*;
+                                import org.springframework.kafka.support.mapping.*;
+                                import org.springframework.kafka.support.serializer.*;
 
-              class Test {
-                  DefaultKafkaHeaderMapper mapper = new DefaultKafkaHeaderMapper();
-                  JsonMessageConverter converter = new JsonMessageConverter();
-                  ProjectingMessageConverter projectingConverter = new ProjectingMessageConverter();
-                  ByteArrayJsonMessageConverter byteArrayJsonMessageConverter = new ByteArrayJsonMessageConverter();
-                  BytesJsonMessageConverter bytesJsonMessageConverter = new BytesJsonMessageConverter();
-                  StringJsonMessageConverter stringJsonMessageConverter = new StringJsonMessageConverter();
-                  DefaultJackson2JavaTypeMapper typeMapper = new DefaultJackson2JavaTypeMapper();
-                  JsonDeserializer<String> deserializer = new JsonDeserializer<>();
-                  JsonSerde<String> serde = new JsonSerde<>();
-                  JsonSerializer<String> serializer = new JsonSerializer<>();
-              }
-              """,
-            """
-              import org.springframework.kafka.support.*;
-              import org.springframework.kafka.support.converter.*;
-              import org.springframework.kafka.support.mapping.*;
-              import org.springframework.kafka.support.serializer.*;
+                                class Test {
+                                    DefaultKafkaHeaderMapper mapper = new DefaultKafkaHeaderMapper();
+                                    JsonMessageConverter converter = new JsonMessageConverter();
+                                    ProjectingMessageConverter projectingConverter = new ProjectingMessageConverter();
+                                    ByteArrayJsonMessageConverter byteArrayJsonMessageConverter = new ByteArrayJsonMessageConverter();
+                                    BytesJsonMessageConverter bytesJsonMessageConverter = new BytesJsonMessageConverter();
+                                    StringJsonMessageConverter stringJsonMessageConverter = new StringJsonMessageConverter();
+                                    DefaultJackson2JavaTypeMapper typeMapper = new DefaultJackson2JavaTypeMapper();
+                                    JsonDeserializer<String> deserializer = new JsonDeserializer<>();
+                                    JsonSerde<String> serde = new JsonSerde<>();
+                                    JsonSerializer<String> serializer = new JsonSerializer<>();
+                                }
+                                """,
+                        """
+                                import org.springframework.kafka.support.*;
+                                import org.springframework.kafka.support.converter.*;
+                                import org.springframework.kafka.support.mapping.*;
+                                import org.springframework.kafka.support.serializer.*;
 
-              class Test {
-                  JsonKafkaHeaderMapper mapper = new JsonKafkaHeaderMapper();
-                  JacksonJsonMessageConverter converter = new JacksonJsonMessageConverter();
-                  JacksonProjectingMessageConverter projectingConverter = new JacksonProjectingMessageConverter();
-                  ByteArrayJacksonJsonMessageConverter byteArrayJsonMessageConverter = new ByteArrayJacksonJsonMessageConverter();
-                  BytesJacksonJsonMessageConverter bytesJsonMessageConverter = new BytesJacksonJsonMessageConverter();
-                  StringJacksonJsonMessageConverter stringJsonMessageConverter = new StringJacksonJsonMessageConverter();
-                  DefaultJacksonJavaTypeMapper typeMapper = new DefaultJacksonJavaTypeMapper();
-                  JacksonJsonDeserializer<String> deserializer = new JacksonJsonDeserializer<>();
-                  JacksonJsonSerde<String> serde = new JacksonJsonSerde<>();
-                  JacksonJsonSerializer<String> serializer = new JacksonJsonSerializer<>();
-              }
-              """
-          )
+                                class Test {
+                                    JsonKafkaHeaderMapper mapper = new JsonKafkaHeaderMapper();
+                                    JacksonJsonMessageConverter converter = new JacksonJsonMessageConverter();
+                                    JacksonProjectingMessageConverter projectingConverter = new JacksonProjectingMessageConverter();
+                                    ByteArrayJacksonJsonMessageConverter byteArrayJsonMessageConverter = new ByteArrayJacksonJsonMessageConverter();
+                                    BytesJacksonJsonMessageConverter bytesJsonMessageConverter = new BytesJacksonJsonMessageConverter();
+                                    StringJacksonJsonMessageConverter stringJsonMessageConverter = new StringJacksonJsonMessageConverter();
+                                    DefaultJacksonJavaTypeMapper typeMapper = new DefaultJacksonJavaTypeMapper();
+                                    JacksonJsonDeserializer<String> deserializer = new JacksonJsonDeserializer<>();
+                                    JacksonJsonSerde<String> serde = new JacksonJsonSerde<>();
+                                    JacksonJsonSerializer<String> serializer = new JacksonJsonSerializer<>();
+                                }
+                                """
+                )
         );
     }
 }

@@ -34,16 +34,16 @@ class SpringBoot35PropertiesTest implements RewriteTest {
     @Test
     void migratePushgatewayBaseUrlToAddress() {
         rewriteRun(
-          srcMainResources(
-            properties(
-              """
-                management.prometheus.metrics.export.pushgateway.base-url=localhost:9091
-                """,
-              """
-                management.prometheus.metrics.export.pushgateway.address=localhost:9091
-                """
-            )
-          )
+                srcMainResources(
+                        properties(
+                                """
+                                        management.prometheus.metrics.export.pushgateway.base-url=localhost:9091
+                                        """,
+                                """
+                                        management.prometheus.metrics.export.pushgateway.address=localhost:9091
+                                        """
+                        )
+                )
         );
     }
 }

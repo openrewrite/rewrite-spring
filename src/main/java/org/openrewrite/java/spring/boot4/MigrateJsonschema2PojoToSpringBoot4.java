@@ -74,7 +74,7 @@ public class MigrateJsonschema2PojoToSpringBoot4 extends Recipe {
                 boolean migrateJackson = JACKSON_STYLES.contains(style) && !"jackson3".equals(style);
                 boolean migrateValidation =
                         "true".equals(configuration.getChildValue("includeJsr303Annotations").orElse(null)) &&
-                        !"true".equals(configuration.getChildValue("useJakartaValidation").orElse(null));
+                                !"true".equals(configuration.getChildValue("useJakartaValidation").orElse(null));
                 return migrateJackson || migrateValidation;
             }
         };

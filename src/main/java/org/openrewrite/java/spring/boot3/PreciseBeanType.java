@@ -107,7 +107,7 @@ public class PreciseBeanType extends Recipe {
             private boolean isNameable(JavaType type) {
                 JavaType t = type instanceof JavaType.Array ? ((JavaType.Array) type).getElemType() : type;
                 return !(t instanceof JavaType.FullyQualified) ||
-                       !ANONYMOUS_OR_LOCAL_CLASS.matcher(((JavaType.FullyQualified) t).getFullyQualifiedName()).find();
+                        !ANONYMOUS_OR_LOCAL_CLASS.matcher(((JavaType.FullyQualified) t).getFullyQualifiedName()).find();
             }
 
             private boolean isBeanMethod(J.MethodDeclaration m) {

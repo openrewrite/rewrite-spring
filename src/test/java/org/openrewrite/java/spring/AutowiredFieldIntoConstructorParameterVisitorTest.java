@@ -32,7 +32,7 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(toRecipe(() -> new AutowiredFieldIntoConstructorParameterVisitor("demo.A", "a")))
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-beans-5.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-beans-5.+"));
     }
 
     @DocumentExample
@@ -40,36 +40,36 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldIntoExistingSingleConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private String a;
+                                    @Autowired
+                                    private String a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              public class A {
+                                public class A {
 
-                  private final String a;
+                                    private final String a;
 
-                  A(String a) {
-                      this.a = a;
-                  }
+                                    A(String a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -77,36 +77,36 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldIntoExistingSingleConstructor2() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  String a;
+                                    @Autowired
+                                    String a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              public class A {
+                                public class A {
 
-                  final String a;
+                                    final String a;
 
-                  A(String a) {
-                      this.a = a;
-                  }
+                                    A(String a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -114,33 +114,33 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldIntoNewConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private String a;
+                                    @Autowired
+                                    private String a;
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              public class A {
+                                public class A {
 
-                  private final String a;
+                                    private final String a;
 
-                  A(String a) {
-                      this.a = a;
-                  }
+                                    A(String a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -148,44 +148,44 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldIntoAutowiredConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private String a;
+                                    @Autowired
+                                    private String a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-                  @Autowired
-                  A(long l) {
-                  }
-              }
-              """,
-            """
-              package demo;
+                                    @Autowired
+                                    A(long l) {
+                                    }
+                                }
+                                """,
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  private final String a;
+                                    private final String a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-                  @Autowired
-                  A(long l, String a) {
-                      this.a = a;
-                  }
-              }
-              """
-          )
+                                    @Autowired
+                                    A(long l, String a) {
+                                        this.a = a;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -193,58 +193,58 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldIntoAutowiredConstructorInnerClassPresent() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private String a;
+                                    @Autowired
+                                    private String a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-                  public static class B {
+                                    public static class B {
 
-                      @Autowired
-                      private String a;
+                                        @Autowired
+                                        private String a;
 
-                      B() {
+                                        B() {
 
-                      }
-                  }
+                                        }
+                                    }
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  private final String a;
+                                    private final String a;
 
-                  A(String a) {
-                      this.a = a;
-                  }
+                                    A(String a) {
+                                        this.a = a;
+                                    }
 
-                  public static class B {
+                                    public static class B {
 
-                      @Autowired
-                      private String a;
+                                        @Autowired
+                                        private String a;
 
-                      B() {
+                                        B() {
 
-                      }
-                  }
+                                        }
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -252,36 +252,36 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void finalFieldIntoExistingSingleConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  final private String a;
+                                    @Autowired
+                                    final private String a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              public class A {
+                                public class A {
 
-                  final private String a;
+                                    final private String a;
 
-                  A(String a) {
-                      this.a = a;
-                  }
+                                    A(String a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -289,36 +289,36 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldWithGenericTypeIntoNewConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import java.util.List;
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import java.util.List;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private List<String> a;
+                                    @Autowired
+                                    private List<String> a;
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              import java.util.List;
+                                import java.util.List;
 
-              public class A {
+                                public class A {
 
-                  private final List<String> a;
+                                    private final List<String> a;
 
-                  A(List<String> a) {
-                      this.a = a;
-                  }
+                                    A(List<String> a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -326,39 +326,39 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldWithGenericTypeIntoExistingConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import java.util.List;
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import java.util.List;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private List<String> a;
+                                    @Autowired
+                                    private List<String> a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              import java.util.List;
+                                import java.util.List;
 
-              public class A {
+                                public class A {
 
-                  private final List<String> a;
+                                    private final List<String> a;
 
-                  A(List<String> a) {
-                      this.a = a;
-                  }
+                                    A(List<String> a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -366,46 +366,46 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldWithGenericTypeIntoExistingConstructorWithParams() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import java.util.List;
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import java.util.List;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private List<String> a;
+                                    @Autowired
+                                    private List<String> a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-                  @Autowired
-                  A(long l) {
-                  }
-              }
-              """,
-            """
-              package demo;
+                                    @Autowired
+                                    A(long l) {
+                                    }
+                                }
+                                """,
+                        """
+                                package demo;
 
-              import java.util.List;
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import java.util.List;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  private final List<String> a;
+                                    private final List<String> a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-                  @Autowired
-                  A(long l, List<String> a) {
-                      this.a = a;
-                  }
-              }
-              """
-          )
+                                    @Autowired
+                                    A(long l, List<String> a) {
+                                        this.a = a;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -413,38 +413,38 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldWithNestedGenericType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import java.util.List;
-              import java.util.Map;
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import java.util.List;
+                                import java.util.Map;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private Map<String, List<Integer>> a;
+                                    @Autowired
+                                    private Map<String, List<Integer>> a;
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              import java.util.List;
-              import java.util.Map;
+                                import java.util.List;
+                                import java.util.Map;
 
-              public class A {
+                                public class A {
 
-                  private final Map<String, List<Integer>> a;
+                                    private final Map<String, List<Integer>> a;
 
-                  A(Map<String, List<Integer>> a) {
-                      this.a = a;
-                  }
+                                    A(Map<String, List<Integer>> a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -452,36 +452,36 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldWithUpperBoundedWildcard() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import java.util.List;
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import java.util.List;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private List<? extends Number> a;
+                                    @Autowired
+                                    private List<? extends Number> a;
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              import java.util.List;
+                                import java.util.List;
 
-              public class A {
+                                public class A {
 
-                  private final List<? extends Number> a;
+                                    private final List<? extends Number> a;
 
-                  A(List<? extends Number> a) {
-                      this.a = a;
-                  }
+                                    A(List<? extends Number> a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -489,54 +489,54 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldWithUserDefinedGenericType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo.model;
+                java(
+                        """
+                                package demo.model;
 
-              public class MyConfig {
-              }
-              """
-          ),
-          java(
-            """
-              package demo.service;
+                                public class MyConfig {
+                                }
+                                """
+                ),
+                java(
+                        """
+                                package demo.service;
 
-              public class MyService<T> {
-              }
-              """
-          ),
-          java(
-            """
-              package demo;
+                                public class MyService<T> {
+                                }
+                                """
+                ),
+                java(
+                        """
+                                package demo;
 
-              import demo.model.MyConfig;
-              import demo.service.MyService;
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import demo.model.MyConfig;
+                                import demo.service.MyService;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private MyService<MyConfig> a;
+                                    @Autowired
+                                    private MyService<MyConfig> a;
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              import demo.model.MyConfig;
-              import demo.service.MyService;
+                                import demo.model.MyConfig;
+                                import demo.service.MyService;
 
-              public class A {
+                                public class A {
 
-                  private final MyService<MyConfig> a;
+                                    private final MyService<MyConfig> a;
 
-                  A(MyService<MyConfig> a) {
-                      this.a = a;
-                  }
+                                    A(MyService<MyConfig> a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -544,33 +544,33 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldWithArrayType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private String[] a;
+                                    @Autowired
+                                    private String[] a;
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              public class A {
+                                public class A {
 
-                  private final String[] a;
+                                    private final String[] a;
 
-                  A(String[] a) {
-                      this.a = a;
-                  }
+                                    A(String[] a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -578,41 +578,41 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldWithNestedGenericTypeIntoExistingConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import java.util.List;
-              import java.util.Map;
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import java.util.List;
+                                import java.util.Map;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private Map<String, List<Integer>> a;
+                                    @Autowired
+                                    private Map<String, List<Integer>> a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              import java.util.List;
-              import java.util.Map;
+                                import java.util.List;
+                                import java.util.Map;
 
-              public class A {
+                                public class A {
 
-                  private final Map<String, List<Integer>> a;
+                                    private final Map<String, List<Integer>> a;
 
-                  A(Map<String, List<Integer>> a) {
-                      this.a = a;
-                  }
+                                    A(Map<String, List<Integer>> a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -620,36 +620,36 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void fieldWithArrayTypeIntoExistingConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private String[] a;
+                                    @Autowired
+                                    private String[] a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              public class A {
+                                public class A {
 
-                  private final String[] a;
+                                    private final String[] a;
 
-                  A(String[] a) {
-                      this.a = a;
-                  }
+                                    A(String[] a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -658,35 +658,35 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void annotationBetweenModifierAndType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo;
+                java(
+                        """
+                                package demo;
 
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  private @Autowired String a;
+                                    private @Autowired String a;
 
-                  A() {
-                  }
+                                    A() {
+                                    }
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              public class A {
+                                public class A {
 
-                  private final String a;
+                                    private final String a;
 
-                  A(String a) {
-                      this.a = a;
-                  }
+                                    A(String a) {
+                                        this.a = a;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -694,32 +694,32 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     @Test
     void keepFQNsInUse() {
         rewriteRun(
-          recipeSpec -> recipeSpec.recipe(toRecipe(() -> new AutowiredFieldIntoConstructorParameterVisitor("MyConfig", "converter")))
-            .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-beans-5.+", "spring-core-5.+")),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
+                recipeSpec -> recipeSpec.recipe(toRecipe(() -> new AutowiredFieldIntoConstructorParameterVisitor("MyConfig", "converter")))
+                        .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-beans-5.+", "spring-core-5.+")),
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class MyConfig {
+                                public class MyConfig {
 
-                  @Autowired
-                  private org.springframework.core.convert.converter.Converter converter;
+                                    @Autowired
+                                    private org.springframework.core.convert.converter.Converter converter;
 
-                  public MyConfig() {
-                  }
-              }
-              """,
-            """
-              public class MyConfig {
+                                    public MyConfig() {
+                                    }
+                                }
+                                """,
+                        """
+                                public class MyConfig {
 
-                  private final org.springframework.core.convert.converter.Converter converter;
+                                    private final org.springframework.core.convert.converter.Converter converter;
 
-                  public MyConfig(org.springframework.core.convert.converter.Converter converter) {
-                      this.converter = converter;
-                  }
-              }
-              """
-          )
+                                    public MyConfig(org.springframework.core.convert.converter.Converter converter) {
+                                        this.converter = converter;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -728,54 +728,54 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void promotesAutowiredFieldIntoExistingConstructor() {
         //language=java
         rewriteRun(
-          recipeSpec -> recipeSpec.recipe(toRecipe(() -> new AutowiredFieldIntoConstructorParameterVisitor("SecurityConfiguration", "authConverter")))
-            .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-6.+",
-              "spring-context-6.2",
-              "spring-core-6.+",
-              "spring-security-core-6.0.+",
-              "spring-security-oauth2-jose-6.0.+")),
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.core.convert.converter.Converter;
-              import org.springframework.security.authentication.AbstractAuthenticationToken;
-              import org.springframework.security.oauth2.jwt.Jwt;
+                recipeSpec -> recipeSpec.recipe(toRecipe(() -> new AutowiredFieldIntoConstructorParameterVisitor("SecurityConfiguration", "authConverter")))
+                        .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-beans-6.+",
+                                "spring-context-6.2",
+                                "spring-core-6.+",
+                                "spring-security-core-6.0.+",
+                                "spring-security-oauth2-jose-6.0.+")),
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.core.convert.converter.Converter;
+                                import org.springframework.security.authentication.AbstractAuthenticationToken;
+                                import org.springframework.security.oauth2.jwt.Jwt;
 
-              @Configuration
-              public class SecurityConfiguration {
+                                @Configuration
+                                public class SecurityConfiguration {
 
-                  private final String tenant;
+                                    private final String tenant;
 
-                  @Autowired
-                  Converter<Jwt, AbstractAuthenticationToken> authConverter;
+                                    @Autowired
+                                    Converter<Jwt, AbstractAuthenticationToken> authConverter;
 
-                  public SecurityConfiguration(String tenant) {
-                      this.tenant = tenant;
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.core.convert.converter.Converter;
-              import org.springframework.security.authentication.AbstractAuthenticationToken;
-              import org.springframework.security.oauth2.jwt.Jwt;
+                                    public SecurityConfiguration(String tenant) {
+                                        this.tenant = tenant;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.core.convert.converter.Converter;
+                                import org.springframework.security.authentication.AbstractAuthenticationToken;
+                                import org.springframework.security.oauth2.jwt.Jwt;
 
-              @Configuration
-              public class SecurityConfiguration {
+                                @Configuration
+                                public class SecurityConfiguration {
 
-                  private final String tenant;
+                                    private final String tenant;
 
-                  final Converter<Jwt, AbstractAuthenticationToken> authConverter;
+                                    final Converter<Jwt, AbstractAuthenticationToken> authConverter;
 
-                  public SecurityConfiguration(String tenant, Converter<Jwt, AbstractAuthenticationToken> authConverter) {
-                      this.tenant = tenant;
-                      this.authConverter = authConverter;
-                  }
-              }
-              """
-          )
+                                    public SecurityConfiguration(String tenant, Converter<Jwt, AbstractAuthenticationToken> authConverter) {
+                                        this.tenant = tenant;
+                                        this.authConverter = authConverter;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -783,53 +783,53 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     void parameterAvoidsANameTheConstructorDeclares() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package demo.model;
+                java(
+                        """
+                                package demo.model;
 
-              public class MyConfig {
-              }
-              """
-          ),
-          java(
-            """
-              package demo;
+                                public class MyConfig {
+                                }
+                                """
+                ),
+                java(
+                        """
+                                package demo;
 
-              import demo.model.MyConfig;
-              import org.springframework.beans.factory.annotation.Autowired;
+                                import demo.model.MyConfig;
+                                import org.springframework.beans.factory.annotation.Autowired;
 
-              public class A {
+                                public class A {
 
-                  @Autowired
-                  private MyConfig a;
+                                    @Autowired
+                                    private MyConfig a;
 
-                  private String name;
+                                    private String name;
 
-                  A(String a) {
-                      this.name = a;
-                  }
+                                    A(String a) {
+                                        this.name = a;
+                                    }
 
-              }
-              """,
-            """
-              package demo;
+                                }
+                                """,
+                        """
+                                package demo;
 
-              import demo.model.MyConfig;
+                                import demo.model.MyConfig;
 
-              public class A {
+                                public class A {
 
-                  private final MyConfig a;
+                                    private final MyConfig a;
 
-                  private String name;
+                                    private String name;
 
-                  A(String a, MyConfig a1) {
-                      this.name = a;
-                      this.a = a1;
-                  }
+                                    A(String a, MyConfig a1) {
+                                        this.name = a;
+                                        this.a = a1;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -840,25 +840,25 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
         void noAutowiredConstructor() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package demo;
+                    java(
+                            """
+                                    package demo;
 
-                  import org.springframework.beans.factory.annotation.Autowired;
+                                    import org.springframework.beans.factory.annotation.Autowired;
 
-                  public class A {
+                                    public class A {
 
-                      @Autowired
-                      private String a;
+                                        @Autowired
+                                        private String a;
 
-                      A() {
-                      }
+                                        A() {
+                                        }
 
-                      A(long l) {
-                      }
-                  }
-                  """
-              )
+                                        A(long l) {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -866,22 +866,22 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
         void noAutowiredField() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package demo;
+                    java(
+                            """
+                                    package demo;
 
-                  import org.springframework.beans.factory.annotation.Autowired;
+                                    import org.springframework.beans.factory.annotation.Autowired;
 
-                  public class A {
+                                    public class A {
 
-                      private String a;
+                                        private String a;
 
-                      A() {
-                      }
+                                        A() {
+                                        }
 
-                  }
-                  """
-              )
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -889,27 +889,27 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
         void multipleAutowiredConstructors() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package demo;
+                    java(
+                            """
+                                    package demo;
 
-                  import org.springframework.beans.factory.annotation.Autowired;
+                                    import org.springframework.beans.factory.annotation.Autowired;
 
-                  public class A {
+                                    public class A {
 
-                      @Autowired
-                      private String a;
+                                        @Autowired
+                                        private String a;
 
-                      @Autowired
-                      A() {
-                      }
+                                        @Autowired
+                                        A() {
+                                        }
 
-                      @Autowired
-                      A(long l) {
-                      }
-                  }
-                  """
-              )
+                                        @Autowired
+                                        A(long l) {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -917,24 +917,24 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
         void fieldInitializedInConstructor() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package demo;
+                    java(
+                            """
+                                    package demo;
 
-                  import org.springframework.beans.factory.annotation.Autowired;
+                                    import org.springframework.beans.factory.annotation.Autowired;
 
-                  public class A {
+                                    public class A {
 
-                      @Autowired
-                      private String a;
+                                        @Autowired
+                                        private String a;
 
-                      A() {
-                          this.a = "something";
-                      }
+                                        A() {
+                                            this.a = "something";
+                                        }
 
-                  }
-                  """
-              )
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -942,24 +942,24 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
         void fieldInitializedInConstructorWithoutThis() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package demo;
+                    java(
+                            """
+                                    package demo;
 
-                  import org.springframework.beans.factory.annotation.Autowired;
+                                    import org.springframework.beans.factory.annotation.Autowired;
 
-                  public class A {
+                                    public class A {
 
-                      @Autowired
-                      private String a;
+                                        @Autowired
+                                        private String a;
 
-                      A() {
-                          a = "something";
-                      }
+                                        A() {
+                                            a = "something";
+                                        }
 
-                  }
-                  """
-              )
+                                    }
+                                    """
+                    )
             );
         }
     }

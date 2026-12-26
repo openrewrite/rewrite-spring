@@ -34,211 +34,211 @@ class FindSpringComponentsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new FindSpringComponents())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+"));
     }
 
     @DocumentExample
     @Test
     void findSpringComponents() {
         rewriteRun(
-          spec -> spec.dataTable(SpringComponentRelationships.Row.class, rows ->
-            assertThat(rows)
-              .satisfiesExactlyInAnyOrder(one ->
-                  assertThat(one)
-                    .extracting(
-                      SpringComponentRelationships.Row::getSourceFile,
-                      SpringComponentRelationships.Row::getDependantType,
-                      SpringComponentRelationships.Row::getDependencyType)
-                    .contains(separatorsToSystem("test/Config.java"), "test.A", "test.B"),
-                two ->
-                  assertThat(two)
-                    .extracting(
-                      SpringComponentRelationships.Row::getSourceFile,
-                      SpringComponentRelationships.Row::getDependantType,
-                      SpringComponentRelationships.Row::getDependencyType)
-                    .contains(separatorsToSystem("test/C.java"), "test.C", "test.B"))),
-          //language=java
-          java("package test; public class B {}"),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
+                spec -> spec.dataTable(SpringComponentRelationships.Row.class, rows ->
+                        assertThat(rows)
+                                .satisfiesExactlyInAnyOrder(one ->
+                                                assertThat(one)
+                                                        .extracting(
+                                                                SpringComponentRelationships.Row::getSourceFile,
+                                                                SpringComponentRelationships.Row::getDependantType,
+                                                                SpringComponentRelationships.Row::getDependencyType)
+                                                        .contains(separatorsToSystem("test/Config.java"), "test.A", "test.B"),
+                                        two ->
+                                                assertThat(two)
+                                                        .extracting(
+                                                                SpringComponentRelationships.Row::getSourceFile,
+                                                                SpringComponentRelationships.Row::getDependantType,
+                                                                SpringComponentRelationships.Row::getDependencyType)
+                                                        .contains(separatorsToSystem("test/C.java"), "test.C", "test.B"))),
+                //language=java
+                java("package test; public class B {}"),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class Config {
-                  @Bean
-                  A a(B b) {
-                      return new A(b);
-                  }
-              }
-              """,
-            """
-              package test;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
+                                @Configuration
+                                class Config {
+                                    @Bean
+                                    A a(B b) {
+                                        return new A(b);
+                                    }
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class Config {
-                  /*~~(bean)~~>*/@Bean
-                  A a(B b) {
-                      return new A(b);
-                  }
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              package test;
+                                @Configuration
+                                class Config {
+                                    /*~~(bean)~~>*/@Bean
+                                    A a(B b) {
+                                        return new A(b);
+                                    }
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                package test;
 
-              class A {
-                  public A(B b) {}
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.stereotype.Component;
+                                class A {
+                                    public A(B b) {}
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.stereotype.Component;
 
-              @Component
-              class C {
-                  public C(B b) {}
-              }
-              """,
-            """
-              package test;
-              import org.springframework.stereotype.Component;
+                                @Component
+                                class C {
+                                    public C(B b) {}
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.stereotype.Component;
 
-              /*~~(component)~~>*/@Component
-              class C {
-                  public C(B b) {}
-              }
-              """
-          )
+                                /*~~(component)~~>*/@Component
+                                class C {
+                                    public C(B b) {}
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void beanReturnTypesAddedToComponentsTable() {
         rewriteRun(
-          spec -> spec.dataTable(SpringComponents.Row.class, rows ->
-            assertThat(rows)
-              .extracting(SpringComponents.Row::getSourcePath, SpringComponents.Row::getComponentType)
-              .containsExactlyInAnyOrder(
-                tuple(separatorsToSystem("test/Config.java"), "test.A"),
-                tuple(separatorsToSystem("test/C.java"), "test.C"))),
-          //language=java
-          java("package test; class A {}"),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
+                spec -> spec.dataTable(SpringComponents.Row.class, rows ->
+                        assertThat(rows)
+                                .extracting(SpringComponents.Row::getSourcePath, SpringComponents.Row::getComponentType)
+                                .containsExactlyInAnyOrder(
+                                        tuple(separatorsToSystem("test/Config.java"), "test.A"),
+                                        tuple(separatorsToSystem("test/C.java"), "test.C"))),
+                //language=java
+                java("package test; class A {}"),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class Config {
-                  @Bean
-                  A a() {
-                      return new A();
-                  }
-              }
-              """,
-            """
-              package test;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
+                                @Configuration
+                                class Config {
+                                    @Bean
+                                    A a() {
+                                        return new A();
+                                    }
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class Config {
-                  /*~~(bean)~~>*/@Bean
-                  A a() {
-                      return new A();
-                  }
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.stereotype.Component;
+                                @Configuration
+                                class Config {
+                                    /*~~(bean)~~>*/@Bean
+                                    A a() {
+                                        return new A();
+                                    }
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.stereotype.Component;
 
-              @Component
-              class C {
-              }
-              """,
-            """
-              package test;
-              import org.springframework.stereotype.Component;
+                                @Component
+                                class C {
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.stereotype.Component;
 
-              /*~~(component)~~>*/@Component
-              class C {
-              }
-              """
-          )
+                                /*~~(component)~~>*/@Component
+                                class C {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void beanMethodWithoutFullyQualifiedReturnTypeNotAddedToComponentsTable() {
         rewriteRun(
-          spec -> spec.dataTable(SpringComponents.Row.class, rows ->
-            assertThat(rows)
-              .extracting(SpringComponents.Row::getSourcePath, SpringComponents.Row::getComponentType)
-              .containsExactly(tuple(separatorsToSystem("test/C.java"), "test.C"))),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.stereotype.Component;
+                spec -> spec.dataTable(SpringComponents.Row.class, rows ->
+                        assertThat(rows)
+                                .extracting(SpringComponents.Row::getSourcePath, SpringComponents.Row::getComponentType)
+                                .containsExactly(tuple(separatorsToSystem("test/C.java"), "test.C"))),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.stereotype.Component;
 
-              @Component
-              class C {
-              }
-              """,
-            """
-              package test;
-              import org.springframework.stereotype.Component;
+                                @Component
+                                class C {
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.stereotype.Component;
 
-              /*~~(component)~~>*/@Component
-              class C {
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
+                                /*~~(component)~~>*/@Component
+                                class C {
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class Config {
-                  @Bean
-                  int count() {
-                      return 1;
-                  }
-              }
-              """,
-            """
-              package test;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
+                                @Configuration
+                                class Config {
+                                    @Bean
+                                    int count() {
+                                        return 1;
+                                    }
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class Config {
-                  /*~~(bean)~~>*/@Bean
-                  int count() {
-                      return 1;
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                class Config {
+                                    /*~~(bean)~~>*/@Bean
+                                    int count() {
+                                        return 1;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

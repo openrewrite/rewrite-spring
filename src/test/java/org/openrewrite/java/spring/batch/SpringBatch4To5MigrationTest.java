@@ -28,10 +28,10 @@ class SpringBatch4To5MigrationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.batch.SpringBatch4To5Migration")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-5.2",
-            "spring-batch-infrastructure-5.2"
-          ));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-batch-core-5.2",
+                        "spring-batch-infrastructure-5.2"
+                ));
     }
 
     @Test
@@ -39,16 +39,16 @@ class SpringBatch4To5MigrationTest implements RewriteTest {
         // JobRegistrySmartInitializingSingleton was only added in Spring Batch 5.1.1, and this recipe
         // targets 5.0.x, so renaming here leaves code that does not compile against the version it pins.
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor;
+                //language=java
+                java(
+                        """
+                                import org.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor;
 
-              class MyJobConfig {
-                  JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor;
-              }
-              """
-          )
+                                class MyJobConfig {
+                                    JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor;
+                                }
+                                """
+                )
         );
     }
 }

@@ -34,24 +34,24 @@ class ExpandPropertiesTest implements RewriteTest {
     @Test
     void expandProperties() {
         rewriteRun(
-          yaml(
-            //language=yml
-            """
-              management: test
-              spring.application:
-                name: main
-                description: a description
-              """,
-            //language=yml
-            """
-              management: test
-              spring:
-                application:
-                  name: main
-                  description: a description
-              """,
-            spec -> spec.path("application.yml")
-          )
+                yaml(
+                        //language=yml
+                        """
+                                management: test
+                                spring.application:
+                                  name: main
+                                  description: a description
+                                """,
+                        //language=yml
+                        """
+                                management: test
+                                spring:
+                                  application:
+                                    name: main
+                                    description: a description
+                                """,
+                        spec -> spec.path("application.yml")
+                )
         );
     }
 
@@ -59,32 +59,32 @@ class ExpandPropertiesTest implements RewriteTest {
     @Test
     void duplicatePropertiesShouldBeCoalesced() {
         rewriteRun(
-          yaml(
-            //language=yml
-            """
-              management: test
-              spring:
-                mail:
-                  protocol: smtp
-                  properties.mail.smtp.connection-timeout: 1000
-                  properties.mail.smtp.timeout: 2000
-                  properties.mail.smtp.write-timeout: 3000
-              """,
-            //language=yml
-            """
-              management: test
-              spring:
-                mail:
-                  protocol: smtp
-                  properties:
-                    mail:
-                      smtp:
-                        connection-timeout: 1000
-                        timeout: 2000
-                        write-timeout: 3000
-              """,
-            spec -> spec.path("application.yml")
-          )
+                yaml(
+                        //language=yml
+                        """
+                                management: test
+                                spring:
+                                  mail:
+                                    protocol: smtp
+                                    properties.mail.smtp.connection-timeout: 1000
+                                    properties.mail.smtp.timeout: 2000
+                                    properties.mail.smtp.write-timeout: 3000
+                                """,
+                        //language=yml
+                        """
+                                management: test
+                                spring:
+                                  mail:
+                                    protocol: smtp
+                                    properties:
+                                      mail:
+                                        smtp:
+                                          connection-timeout: 1000
+                                          timeout: 2000
+                                          write-timeout: 3000
+                                """,
+                        spec -> spec.path("application.yml")
+                )
         );
     }
 
@@ -92,25 +92,25 @@ class ExpandPropertiesTest implements RewriteTest {
     @Test
     void duplicatePropertyHasDotSyntax() {
         rewriteRun(
-          yaml(
-            //language=yml
-            """
-              server.context-path: /context
-              server:
-                port: 8888
-              customize:
-                group1: value1
-              """,
-            //language=yml
-            """
-              server:
-                context-path: /context
-                port: 8888
-              customize:
-                group1: value1
-              """,
-            spec -> spec.path("application.yml")
-          )
+                yaml(
+                        //language=yml
+                        """
+                                server.context-path: /context
+                                server:
+                                  port: 8888
+                                customize:
+                                  group1: value1
+                                """,
+                        //language=yml
+                        """
+                                server:
+                                  context-path: /context
+                                  port: 8888
+                                customize:
+                                  group1: value1
+                                """,
+                        spec -> spec.path("application.yml")
+                )
         );
     }
 }

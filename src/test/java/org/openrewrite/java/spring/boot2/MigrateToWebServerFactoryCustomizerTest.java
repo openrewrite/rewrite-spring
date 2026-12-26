@@ -29,10 +29,10 @@ class MigrateToWebServerFactoryCustomizerTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot2.MigrateToWebServerFactoryCustomizer")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-boot-1.+",
-            "spring-context-4.+",
-            "spring-beans-4.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-boot-1.+",
+                        "spring-context-4.+",
+                        "spring-beans-4.+"));
     }
 
     @DocumentExample
@@ -40,32 +40,32 @@ class MigrateToWebServerFactoryCustomizerTest implements RewriteTest {
     void migrateToWebServerFactoryCustomizer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.embedded.ConfigurableEmbeddedServletContainer;
-              import org.springframework.boot.context.embedded.EmbeddedServletContainerCustomizer;
+                java(
+                        """
+                                import org.springframework.boot.context.embedded.ConfigurableEmbeddedServletContainer;
+                                import org.springframework.boot.context.embedded.EmbeddedServletContainerCustomizer;
 
-              public class CustomContainer implements EmbeddedServletContainerCustomizer {
-                  @Override
-                  public void customize(ConfigurableEmbeddedServletContainer container) {
-                      container.setPort(8080);
-                      container.setContextPath("");
-                   }
-              }
-              """,
-            """
-              import org.springframework.boot.web.server.WebServerFactoryCustomizer;
-              import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
+                                public class CustomContainer implements EmbeddedServletContainerCustomizer {
+                                    @Override
+                                    public void customize(ConfigurableEmbeddedServletContainer container) {
+                                        container.setPort(8080);
+                                        container.setContextPath("");
+                                     }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.server.WebServerFactoryCustomizer;
+                                import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
 
-              public class CustomContainer implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {
-                  @Override
-                  public void customize(ConfigurableServletWebServerFactory container) {
-                      container.setPort(8080);
-                      container.setContextPath("");
-                   }
-              }
-              """
-          )
+                                public class CustomContainer implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {
+                                    @Override
+                                    public void customize(ConfigurableServletWebServerFactory container) {
+                                        container.setPort(8080);
+                                        container.setContextPath("");
+                                     }
+                                }
+                                """
+                )
         );
     }
 
@@ -73,38 +73,38 @@ class MigrateToWebServerFactoryCustomizerTest implements RewriteTest {
     void migrateToWebServerFactoryAndChangeTomcat() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.embedded.ConfigurableEmbeddedServletContainer;
-              import org.springframework.boot.context.embedded.EmbeddedServletContainerCustomizer;
-              import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletContainerFactory;
+                java(
+                        """
+                                import org.springframework.boot.context.embedded.ConfigurableEmbeddedServletContainer;
+                                import org.springframework.boot.context.embedded.EmbeddedServletContainerCustomizer;
+                                import org.springframework.boot.context.embedded.tomcat.TomcatEmbeddedServletContainerFactory;
 
-              public class CustomContainer implements EmbeddedServletContainerCustomizer {
-                  @Override
-                  public void customize(ConfigurableEmbeddedServletContainer container) {
-                      if (container instanceof TomcatEmbeddedServletContainerFactory) {
-                          TomcatEmbeddedServletContainerFactory tomcatContainer = (TomcatEmbeddedServletContainerFactory) container;
-                          tomcatContainer.setPort(8080);
-                      }
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
-              import org.springframework.boot.web.server.WebServerFactoryCustomizer;
-              import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
+                                public class CustomContainer implements EmbeddedServletContainerCustomizer {
+                                    @Override
+                                    public void customize(ConfigurableEmbeddedServletContainer container) {
+                                        if (container instanceof TomcatEmbeddedServletContainerFactory) {
+                                            TomcatEmbeddedServletContainerFactory tomcatContainer = (TomcatEmbeddedServletContainerFactory) container;
+                                            tomcatContainer.setPort(8080);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+                                import org.springframework.boot.web.server.WebServerFactoryCustomizer;
+                                import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
 
-              public class CustomContainer implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {
-                  @Override
-                  public void customize(ConfigurableServletWebServerFactory container) {
-                      if (container instanceof TomcatServletWebServerFactory) {
-                          TomcatServletWebServerFactory tomcatContainer = (TomcatServletWebServerFactory) container;
-                          tomcatContainer.setPort(8080);
-                      }
-                  }
-              }
-              """
-          )
+                                public class CustomContainer implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {
+                                    @Override
+                                    public void customize(ConfigurableServletWebServerFactory container) {
+                                        if (container instanceof TomcatServletWebServerFactory) {
+                                            TomcatServletWebServerFactory tomcatContainer = (TomcatServletWebServerFactory) container;
+                                            tomcatContainer.setPort(8080);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -112,38 +112,38 @@ class MigrateToWebServerFactoryCustomizerTest implements RewriteTest {
     void migrateToWebServerFactoryAndChangeJetty() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.embedded.ConfigurableEmbeddedServletContainer;
-              import org.springframework.boot.context.embedded.EmbeddedServletContainerCustomizer;
-              import org.springframework.boot.context.embedded.jetty.JettyEmbeddedServletContainerFactory;
+                java(
+                        """
+                                import org.springframework.boot.context.embedded.ConfigurableEmbeddedServletContainer;
+                                import org.springframework.boot.context.embedded.EmbeddedServletContainerCustomizer;
+                                import org.springframework.boot.context.embedded.jetty.JettyEmbeddedServletContainerFactory;
 
-              public class CustomContainer implements EmbeddedServletContainerCustomizer {
-                  @Override
-                  public void customize(ConfigurableEmbeddedServletContainer container) {
-                      if (container instanceof JettyEmbeddedServletContainerFactory) {
-                          JettyEmbeddedServletContainerFactory jettyContainer = (JettyEmbeddedServletContainerFactory) container;
-                          jettyContainer.setPort(8080);
-                      }
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.embedded.jetty.JettyServletWebServerFactory;
-              import org.springframework.boot.web.server.WebServerFactoryCustomizer;
-              import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
+                                public class CustomContainer implements EmbeddedServletContainerCustomizer {
+                                    @Override
+                                    public void customize(ConfigurableEmbeddedServletContainer container) {
+                                        if (container instanceof JettyEmbeddedServletContainerFactory) {
+                                            JettyEmbeddedServletContainerFactory jettyContainer = (JettyEmbeddedServletContainerFactory) container;
+                                            jettyContainer.setPort(8080);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.embedded.jetty.JettyServletWebServerFactory;
+                                import org.springframework.boot.web.server.WebServerFactoryCustomizer;
+                                import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
 
-              public class CustomContainer implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {
-                  @Override
-                  public void customize(ConfigurableServletWebServerFactory container) {
-                      if (container instanceof JettyServletWebServerFactory) {
-                          JettyServletWebServerFactory jettyContainer = (JettyServletWebServerFactory) container;
-                          jettyContainer.setPort(8080);
-                      }
-                  }
-              }
-              """
-          )
+                                public class CustomContainer implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {
+                                    @Override
+                                    public void customize(ConfigurableServletWebServerFactory container) {
+                                        if (container instanceof JettyServletWebServerFactory) {
+                                            JettyServletWebServerFactory jettyContainer = (JettyServletWebServerFactory) container;
+                                            jettyContainer.setPort(8080);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -151,38 +151,38 @@ class MigrateToWebServerFactoryCustomizerTest implements RewriteTest {
     void migrateToWebServerFactoryAndChangeUndertow() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.embedded.ConfigurableEmbeddedServletContainer;
-              import org.springframework.boot.context.embedded.EmbeddedServletContainerCustomizer;
-              import org.springframework.boot.context.embedded.undertow.UndertowEmbeddedServletContainerFactory;
+                java(
+                        """
+                                import org.springframework.boot.context.embedded.ConfigurableEmbeddedServletContainer;
+                                import org.springframework.boot.context.embedded.EmbeddedServletContainerCustomizer;
+                                import org.springframework.boot.context.embedded.undertow.UndertowEmbeddedServletContainerFactory;
 
-              public class CustomContainer implements EmbeddedServletContainerCustomizer {
-                  @Override
-                  public void customize(ConfigurableEmbeddedServletContainer container) {
-                      if (container instanceof UndertowEmbeddedServletContainerFactory) {
-                          UndertowEmbeddedServletContainerFactory undertowContainer = (UndertowEmbeddedServletContainerFactory) container;
-                          undertowContainer.setPort(8080);
-                      }
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.embedded.undertow.UndertowServletWebServerFactory;
-              import org.springframework.boot.web.server.WebServerFactoryCustomizer;
-              import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
+                                public class CustomContainer implements EmbeddedServletContainerCustomizer {
+                                    @Override
+                                    public void customize(ConfigurableEmbeddedServletContainer container) {
+                                        if (container instanceof UndertowEmbeddedServletContainerFactory) {
+                                            UndertowEmbeddedServletContainerFactory undertowContainer = (UndertowEmbeddedServletContainerFactory) container;
+                                            undertowContainer.setPort(8080);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.embedded.undertow.UndertowServletWebServerFactory;
+                                import org.springframework.boot.web.server.WebServerFactoryCustomizer;
+                                import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
 
-              public class CustomContainer implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {
-                  @Override
-                  public void customize(ConfigurableServletWebServerFactory container) {
-                      if (container instanceof UndertowServletWebServerFactory) {
-                          UndertowServletWebServerFactory undertowContainer = (UndertowServletWebServerFactory) container;
-                          undertowContainer.setPort(8080);
-                      }
-                  }
-              }
-              """
-          )
+                                public class CustomContainer implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {
+                                    @Override
+                                    public void customize(ConfigurableServletWebServerFactory container) {
+                                        if (container instanceof UndertowServletWebServerFactory) {
+                                            UndertowServletWebServerFactory undertowContainer = (UndertowServletWebServerFactory) container;
+                                            undertowContainer.setPort(8080);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

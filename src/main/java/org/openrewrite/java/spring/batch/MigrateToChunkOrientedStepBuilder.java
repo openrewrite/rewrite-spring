@@ -63,24 +63,24 @@ public class MigrateToChunkOrientedStepBuilder extends Recipe {
 
     // Methods absent here have no counterpart on `ChunkOrientedStepBuilder`, so chains using them are left alone
     private static final List<MethodMatcher> SUPPORTED_BUILDER_METHODS = Stream.of(
-                    "allowStartIfComplete",
-                    "build",
-                    "faultTolerant",
-                    "listener",
-                    "observationRegistry",
-                    "processor",
-                    "reader",
-                    "retry",
-                    "retryLimit",
-                    "skip",
-                    "skipLimit",
-                    "skipPolicy",
-                    "startLimit",
-                    "stream",
-                    "taskExecutor",
-                    "transactionAttribute",
-                    "transactionManager",
-                    "writer")
+            "allowStartIfComplete",
+            "build",
+            "faultTolerant",
+            "listener",
+            "observationRegistry",
+            "processor",
+            "reader",
+            "retry",
+            "retryLimit",
+            "skip",
+            "skipLimit",
+            "skipPolicy",
+            "startLimit",
+            "stream",
+            "taskExecutor",
+            "transactionAttribute",
+            "transactionManager",
+            "writer")
             .map(name -> new MethodMatcher(STEP_BUILDERS + " " + name + "(..)"))
             .collect(toList());
 
@@ -183,11 +183,11 @@ public class MigrateToChunkOrientedStepBuilder extends Recipe {
                 maybeAddImport(RETRY_POLICY);
                 maybeAddImport(DURATION);
                 J.MethodInvocation retryPolicy = JavaTemplate.builder("#{any(" + CHUNK_ORIENTED_STEP_BUILDER + ")}\n" +
-                                ".retryPolicy(RetryPolicy.builder()\n" +
-                                ".includes(" + includes + ")\n" +
-                                ".maxRetries(" + maxRetries + ")\n" +
-                                ".delay(Duration.ZERO)\n" +
-                                ".build())")
+                        ".retryPolicy(RetryPolicy.builder()\n" +
+                        ".includes(" + includes + ")\n" +
+                        ".maxRetries(" + maxRetries + ")\n" +
+                        ".delay(Duration.ZERO)\n" +
+                        ".build())")
                         .imports(RETRY_POLICY, DURATION)
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-core-7", "spring-batch-core-6"))
                         .build()

@@ -66,8 +66,8 @@ public class SpringConfigFiles {
     // The same as arguments, system properties and environment variable assignments in commands
     private static final Pattern ASSIGNMENT = Pattern.compile(
             "(?:(?:--|-D)spring\\.config\\.(?:import|location|additional-location)|" +
-            "\\bSPRING_CONFIG_(?:IMPORT|LOCATION|ADDITIONAL_?LOCATION))=" +
-            "(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'<>;&|`()]+))");
+                    "\\bSPRING_CONFIG_(?:IMPORT|LOCATION|ADDITIONAL_?LOCATION))=" +
+                    "(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'<>;&|`()]+))");
     private static final Pattern QUOTED = Pattern.compile("\"([^\"]*)\"");
     private static final Pattern OTHER_SCHEME = Pattern.compile("[a-zA-Z][\\w+.*-]+:.*");
     private static final Pattern DRIVE = Pattern.compile("[a-zA-Z]:/");
@@ -90,9 +90,9 @@ public class SpringConfigFiles {
             @Override
             public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
                 return sourceFile instanceof Yaml.Documents || sourceFile instanceof Properties.File ||
-                       sourceFile instanceof JavaSourceFile || sourceFile instanceof PlainText ||
-                       isBuildFile(sourceFile.getSourcePath()) ||
-                       DOCKERFILE.matcher(fileName(sourceFile.getSourcePath())).find();
+                        sourceFile instanceof JavaSourceFile || sourceFile instanceof PlainText ||
+                        isBuildFile(sourceFile.getSourcePath()) ||
+                        DOCKERFILE.matcher(fileName(sourceFile.getSourcePath())).find();
             }
 
             @Override
@@ -111,8 +111,8 @@ public class SpringConfigFiles {
      */
     public boolean isSpringConfigFile(SourceFile sourceFile) {
         return (sourceFile instanceof Yaml.Documents || sourceFile instanceof Properties.File) &&
-               (sourceFile.getMarkers().findFirst(SourceSet.class).isPresent() ||
-                isSpringConfigFile(sourceFile.getSourcePath()));
+                (sourceFile.getMarkers().findFirst(SourceSet.class).isPresent() ||
+                        isSpringConfigFile(sourceFile.getSourcePath()));
     }
 
     /**
@@ -172,7 +172,7 @@ public class SpringConfigFiles {
             public Yaml.Mapping.Entry visitMappingEntry(Yaml.Mapping.Entry entry, ExecutionContext ctx) {
                 String key = uniform(entry.getKey().getValue());
                 if ((key.endsWith("import") || key.endsWith("location")) &&
-                    (LOCATION_KEYS.contains(key) || LOCATION_KEYS.contains(uniform(propertyPath())))) {
+                        (LOCATION_KEYS.contains(key) || LOCATION_KEYS.contains(uniform(propertyPath())))) {
                     for (String value : scalars(entry.getValue())) {
                         add(source, value, null);
                     }
@@ -403,8 +403,8 @@ public class SpringConfigFiles {
         Path dir = parent(sourcePath);
         Path up = dir == null ? null : parent(dir);
         return springBootBuilds.contains(dir) ||
-               isConfigDir(dir) && springBootBuilds.contains(up) ||
-               up != null && isConfigDir(up) && springBootBuilds.contains(parent(up));
+                isConfigDir(dir) && springBootBuilds.contains(up) ||
+                up != null && isConfigDir(up) && springBootBuilds.contains(parent(up));
     }
 
     private Path moduleOf(Path sourcePath) {
@@ -441,7 +441,7 @@ public class SpringConfigFiles {
             if (directory) {
                 Path dir = parent(sourcePath);
                 return dir != null && CONFIG_NAME.matcher(fileName(sourcePath)).matches() &&
-                       PathUtils.matchesGlob(dir, pattern);
+                        PathUtils.matchesGlob(dir, pattern);
             }
             return PathUtils.matchesGlob(sourcePath, pattern);
         }
@@ -458,17 +458,17 @@ public class SpringConfigFiles {
         if (maven != null) {
             Pom pom = maven.getPom().getRequested();
             return !maven.findDependencies(SPRING_BOOT, "*", null).isEmpty() ||
-                   pom.getParent() != null && SPRING_BOOT.equals(pom.getParent().getGroupId()) ||
-                   pom.getDependencyManagement().stream().anyMatch(dependency ->
-                           SPRING_BOOT.equals(dependency.getGroupId()) &&
-                           "spring-boot-dependencies".equals(dependency.getArtifactId()));
+                    pom.getParent() != null && SPRING_BOOT.equals(pom.getParent().getGroupId()) ||
+                    pom.getDependencyManagement().stream().anyMatch(dependency ->
+                            SPRING_BOOT.equals(dependency.getGroupId()) &&
+                                    "spring-boot-dependencies".equals(dependency.getArtifactId()));
         }
         GradleProject gradle = build.getMarkers().findFirst(GradleProject.class).orElse(null);
         return gradle != null &&
-               (gradle.getPlugins().stream().anyMatch(plugin -> SPRING_BOOT.equals(plugin.getId()) ||
+                (gradle.getPlugins().stream().anyMatch(plugin -> SPRING_BOOT.equals(plugin.getId()) ||
                         plugin.getFullyQualifiedClassName().startsWith(SPRING_BOOT + ".")) ||
-                gradle.getConfigurations().stream().anyMatch(configuration -> configuration.getRequested().stream()
-                        .anyMatch(dependency -> SPRING_BOOT.equals(dependency.getGroupId()))));
+                        gradle.getConfigurations().stream().anyMatch(configuration -> configuration.getRequested().stream()
+                                .anyMatch(dependency -> SPRING_BOOT.equals(dependency.getGroupId()))));
     }
 
     private static List<String> scalars(Yaml.Block block) {
@@ -609,7 +609,7 @@ public class SpringConfigFiles {
 
     private static String unquote(String value) {
         return value.length() > 1 && (value.startsWith("\"") && value.endsWith("\"") ||
-                                      value.startsWith("'") && value.endsWith("'")) ?
+                value.startsWith("'") && value.endsWith("'")) ?
                 value.substring(1, value.length() - 1) : value;
     }
 

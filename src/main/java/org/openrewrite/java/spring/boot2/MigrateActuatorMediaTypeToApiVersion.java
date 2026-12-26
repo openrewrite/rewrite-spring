@@ -71,9 +71,9 @@ public class MigrateActuatorMediaTypeToApiVersion extends Recipe {
                                         .imports("org.springframework.http.MediaType",
                                                 "org.springframework.boot.actuate.endpoint.ApiVersion")
                                         .build().apply(
-                                                getCursor(),
-                                                mi.getCoordinates().replace(),
-                                                apiVersion);
+                                        getCursor(),
+                                        mi.getCoordinates().replace(),
+                                        apiVersion);
                             }
                         }
                     }

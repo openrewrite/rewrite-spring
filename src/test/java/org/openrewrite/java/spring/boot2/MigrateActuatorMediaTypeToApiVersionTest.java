@@ -29,10 +29,10 @@ class MigrateActuatorMediaTypeToApiVersionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateActuatorMediaTypeToApiVersion())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-boot-actuator-2.5",
-            "spring-web-5.3",
-            "spring-core-5"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-boot-actuator-2.5",
+                        "spring-web-5.3",
+                        "spring-core-5"));
     }
 
     @DocumentExample
@@ -40,26 +40,26 @@ class MigrateActuatorMediaTypeToApiVersionTest implements RewriteTest {
     void fromConstantToEnumVal() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.actuate.endpoint.http.ActuatorMediaType;
-              import org.springframework.http.MediaType;
+                java(
+                        """
+                                import org.springframework.boot.actuate.endpoint.http.ActuatorMediaType;
+                                import org.springframework.http.MediaType;
 
-              class T {
-                  private static final MediaType actuatorMediaType2 = MediaType.parseMediaType(ActuatorMediaType.V2_JSON);
-                  private static final MediaType actuatorMediaType3 = MediaType.parseMediaType(ActuatorMediaType.V3_JSON);
-              }
-              """,
-            """
-              import org.springframework.boot.actuate.endpoint.ApiVersion;
-              import org.springframework.http.MediaType;
+                                class T {
+                                    private static final MediaType actuatorMediaType2 = MediaType.parseMediaType(ActuatorMediaType.V2_JSON);
+                                    private static final MediaType actuatorMediaType3 = MediaType.parseMediaType(ActuatorMediaType.V3_JSON);
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.actuate.endpoint.ApiVersion;
+                                import org.springframework.http.MediaType;
 
-              class T {
-                  private static final MediaType actuatorMediaType2 = MediaType.asMediaType(ApiVersion.V2.getProducedMimeType());
-                  private static final MediaType actuatorMediaType3 = MediaType.asMediaType(ApiVersion.V3.getProducedMimeType());
-              }
-              """
-          )
+                                class T {
+                                    private static final MediaType actuatorMediaType2 = MediaType.asMediaType(ApiVersion.V2.getProducedMimeType());
+                                    private static final MediaType actuatorMediaType3 = MediaType.asMediaType(ApiVersion.V3.getProducedMimeType());
+                                }
+                                """
+                )
         );
     }
 }

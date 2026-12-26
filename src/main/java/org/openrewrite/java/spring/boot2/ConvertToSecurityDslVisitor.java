@@ -85,11 +85,11 @@ public class ConvertToSecurityDslVisitor<P> extends JavaIsoVisitor<P> {
                                 .withMethodType(newMethodType)
                                 .withName(m.getName().withSimpleName(newMethodType.getName()).withType(newMethodType))
                                 .withArguments(ListUtils.concat(
-                                                keepArg ? m.getArguments().get(0) : null,
-                                                singletonList(chain.isEmpty() ?
-                                                        createDefaultsCall() :
-                                                        createLambdaParam(paramName, requireNonNull(m.getMethodType()).getReturnType(), chain))
-                                        )
+                                        keepArg ? m.getArguments().get(0) : null,
+                                        singletonList(chain.isEmpty() ?
+                                                createDefaultsCall() :
+                                                createLambdaParam(paramName, requireNonNull(m.getMethodType()).getReturnType(), chain))
+                                )
                                 );
                     })
                     .orElse(method);
@@ -125,7 +125,7 @@ public class ConvertToSecurityDslVisitor<P> extends JavaIsoVisitor<P> {
         J.VariableDeclarations param = new J.VariableDeclarations(Tree.randomId(), Space.EMPTY, Markers.EMPTY,
                 emptyList(), emptyList(), null, null,
                 singletonList(new JRightPadded<>(new J.VariableDeclarations.NamedVariable(Tree.randomId(), Space.EMPTY,
-                        Markers.EMPTY, createIdentifier(variableType), emptyList(), null, variableType),
+                                Markers.EMPTY, createIdentifier(variableType), emptyList(), null, variableType),
                         Space.EMPTY, Markers.EMPTY)));
         J.MethodInvocation body = unfoldMethodInvocationChain(createIdentifier(variableType), chain);
         return new J.Lambda(Tree.randomId(), Space.EMPTY, Markers.EMPTY,
@@ -333,7 +333,7 @@ public class ConvertToSecurityDslVisitor<P> extends JavaIsoVisitor<P> {
         }
         Object enclosing = topOfChain.getParentTreeCursor().getValue();
         return !(enclosing instanceof J.Block ||
-                 enclosing instanceof J.Lambda && isVoidLambda((J.Lambda) enclosing));
+                enclosing instanceof J.Lambda && isVoidLambda((J.Lambda) enclosing));
     }
 
     private static boolean isVoidLambda(J.Lambda lambda) {

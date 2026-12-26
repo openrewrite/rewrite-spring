@@ -29,10 +29,10 @@ class MigrateQuerydslJpaRepositoryTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateQuerydslJpaRepository())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "javax.persistence-api-2.+",
-            "spring-data-jpa-2.7",
-            "spring-data-commons-2.7.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "javax.persistence-api-2.+",
+                        "spring-data-jpa-2.7",
+                        "spring-data-commons-2.7.+"));
     }
 
     @DocumentExample
@@ -40,36 +40,36 @@ class MigrateQuerydslJpaRepositoryTest implements RewriteTest {
     void newClasses() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.EntityManager;
-              import org.springframework.data.jpa.repository.support.JpaEntityInformation;
-              import org.springframework.data.jpa.repository.support.QuerydslJpaRepository;
-              import org.springframework.data.querydsl.SimpleEntityPathResolver;
+                java(
+                        """
+                                import javax.persistence.EntityManager;
+                                import org.springframework.data.jpa.repository.support.JpaEntityInformation;
+                                import org.springframework.data.jpa.repository.support.QuerydslJpaRepository;
+                                import org.springframework.data.querydsl.SimpleEntityPathResolver;
 
-              class Test {
-                  JpaEntityInformation<String, Long> entityInformation;
-                  EntityManager entityManager;
-                  SimpleEntityPathResolver resolver;
-                  QuerydslJpaRepository<String, Long> declWith2Args = new QuerydslJpaRepository(entityInformation, entityManager);
-                  QuerydslJpaRepository<String, Long> declWith3Args = new QuerydslJpaRepository(entityInformation, entityManager, resolver);
-              }
-              """,
-            """
-              import javax.persistence.EntityManager;
-              import org.springframework.data.jpa.repository.support.JpaEntityInformation;
-              import org.springframework.data.jpa.repository.support.QuerydslJpaPredicateExecutor;
-              import org.springframework.data.querydsl.SimpleEntityPathResolver;
+                                class Test {
+                                    JpaEntityInformation<String, Long> entityInformation;
+                                    EntityManager entityManager;
+                                    SimpleEntityPathResolver resolver;
+                                    QuerydslJpaRepository<String, Long> declWith2Args = new QuerydslJpaRepository(entityInformation, entityManager);
+                                    QuerydslJpaRepository<String, Long> declWith3Args = new QuerydslJpaRepository(entityInformation, entityManager, resolver);
+                                }
+                                """,
+                        """
+                                import javax.persistence.EntityManager;
+                                import org.springframework.data.jpa.repository.support.JpaEntityInformation;
+                                import org.springframework.data.jpa.repository.support.QuerydslJpaPredicateExecutor;
+                                import org.springframework.data.querydsl.SimpleEntityPathResolver;
 
-              class Test {
-                  JpaEntityInformation<String, Long> entityInformation;
-                  EntityManager entityManager;
-                  SimpleEntityPathResolver resolver;
-                  QuerydslJpaPredicateExecutor<String> declWith2Args = new QuerydslJpaPredicateExecutor(entityInformation, entityManager, SimpleEntityPathResolver.INSTANCE, null);
-                  QuerydslJpaPredicateExecutor<String> declWith3Args = new QuerydslJpaPredicateExecutor(entityInformation, entityManager, resolver, null);
-              }
-              """
-          )
+                                class Test {
+                                    JpaEntityInformation<String, Long> entityInformation;
+                                    EntityManager entityManager;
+                                    SimpleEntityPathResolver resolver;
+                                    QuerydslJpaPredicateExecutor<String> declWith2Args = new QuerydslJpaPredicateExecutor(entityInformation, entityManager, SimpleEntityPathResolver.INSTANCE, null);
+                                    QuerydslJpaPredicateExecutor<String> declWith3Args = new QuerydslJpaPredicateExecutor(entityInformation, entityManager, resolver, null);
+                                }
+                                """
+                )
         );
     }
 
@@ -77,32 +77,32 @@ class MigrateQuerydslJpaRepositoryTest implements RewriteTest {
     void methodReturnType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.persistence.EntityManager;
-              import org.springframework.data.jpa.repository.support.JpaEntityInformation;
-              import org.springframework.data.jpa.repository.support.QuerydslJpaRepository;
-              import org.springframework.data.querydsl.SimpleEntityPathResolver;
+                java(
+                        """
+                                import javax.persistence.EntityManager;
+                                import org.springframework.data.jpa.repository.support.JpaEntityInformation;
+                                import org.springframework.data.jpa.repository.support.QuerydslJpaRepository;
+                                import org.springframework.data.querydsl.SimpleEntityPathResolver;
 
-              class Test {
-                  public QuerydslJpaRepository<String, Long> method() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import javax.persistence.EntityManager;
-              import org.springframework.data.jpa.repository.support.JpaEntityInformation;
-              import org.springframework.data.jpa.repository.support.QuerydslJpaPredicateExecutor;
-              import org.springframework.data.querydsl.SimpleEntityPathResolver;
+                                class Test {
+                                    public QuerydslJpaRepository<String, Long> method() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.persistence.EntityManager;
+                                import org.springframework.data.jpa.repository.support.JpaEntityInformation;
+                                import org.springframework.data.jpa.repository.support.QuerydslJpaPredicateExecutor;
+                                import org.springframework.data.querydsl.SimpleEntityPathResolver;
 
-              class Test {
-                  public QuerydslJpaPredicateExecutor<String> method() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    public QuerydslJpaPredicateExecutor<String> method() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

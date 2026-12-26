@@ -29,37 +29,37 @@ class MigrateRepositoryRestConfigurerAdapterTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-data-rest-webmvc",
-            "spring-context-5",
-            "spring-web-5.3"))
-          .recipe(new MigrateRepositoryRestConfigurerAdapter());
+                "spring-data-rest-webmvc",
+                "spring-context-5",
+                "spring-web-5.3"))
+                .recipe(new MigrateRepositoryRestConfigurerAdapter());
     }
 
     @DocumentExample
     @Test
     void transformSimple() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.data.rest.webmvc.config.RepositoryRestConfigurerAdapter;
+                //language=java
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.data.rest.webmvc.config.RepositoryRestConfigurerAdapter;
 
-              @Configuration
-              public class CatalogDbRepositoryConfiguration extends RepositoryRestConfigurerAdapter {
+                                @Configuration
+                                public class CatalogDbRepositoryConfiguration extends RepositoryRestConfigurerAdapter {
 
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.data.rest.webmvc.config.RepositoryRestConfigurer;
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.data.rest.webmvc.config.RepositoryRestConfigurer;
 
-              @Configuration
-              public class CatalogDbRepositoryConfiguration implements RepositoryRestConfigurer {
+                                @Configuration
+                                public class CatalogDbRepositoryConfiguration implements RepositoryRestConfigurer {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 }

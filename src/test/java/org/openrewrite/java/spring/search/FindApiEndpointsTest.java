@@ -31,219 +31,219 @@ class FindApiEndpointsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new FindApiEndpoints())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-5.3", "spring-context-5.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-5.3", "spring-context-5.+"));
     }
 
     @DocumentExample
     @Test
     void withinController() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.stereotype.Controller;
-              import org.springframework.web.bind.annotation.*;
+                //language=java
+                java(
+                        """
+                                import org.springframework.stereotype.Controller;
+                                import org.springframework.web.bind.annotation.*;
 
-              @Controller
-              class PersonController {
-                  @GetMapping("/count")
-                  int count() {
-                    return 42;
-                  }
-              }
-              """,
-            """
-              import org.springframework.stereotype.Controller;
-              import org.springframework.web.bind.annotation.*;
+                                @Controller
+                                class PersonController {
+                                    @GetMapping("/count")
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.stereotype.Controller;
+                                import org.springframework.web.bind.annotation.*;
 
-              @Controller
-              class PersonController {
-                  /*~~(GET /count)~~>*/@GetMapping("/count")
-                  int count() {
-                    return 42;
-                  }
-              }
-              """
-          )
+                                @Controller
+                                class PersonController {
+                                    /*~~(GET /count)~~>*/@GetMapping("/count")
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void webClient() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RequestMapping("/person")
-              class PersonController {
-                  @GetMapping("/count")
-                  int count() {
-                    return 42;
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.bind.annotation.*;
+                                @RequestMapping("/person")
+                                class PersonController {
+                                    @GetMapping("/count")
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RequestMapping("/person")
-              class PersonController {
-                  /*~~(GET /person/count)~~>*/@GetMapping("/count")
-                  int count() {
-                    return 42;
-                  }
-              }
-              """
-          )
+                                @RequestMapping("/person")
+                                class PersonController {
+                                    /*~~(GET /person/count)~~>*/@GetMapping("/count")
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void withResponseBody() {
         rewriteRun(
-          spec -> spec.dataTable(ApiEndpoints.Row.class, rows ->
-            assertThat(rows).singleElement()
-              .matches(row -> row.getMethodSignature().contains("Person person()"))
-              .matches(row -> row.getLeadingAnnotations().contains("@ResponseBody"))),
-          //language=java
-          java(
-            """
-              import org.springframework.stereotype.Controller;
-              import org.springframework.web.bind.annotation.*;
+                spec -> spec.dataTable(ApiEndpoints.Row.class, rows ->
+                        assertThat(rows).singleElement()
+                                .matches(row -> row.getMethodSignature().contains("Person person()"))
+                                .matches(row -> row.getLeadingAnnotations().contains("@ResponseBody"))),
+                //language=java
+                java(
+                        """
+                                import org.springframework.stereotype.Controller;
+                                import org.springframework.web.bind.annotation.*;
 
-              @Controller
-              class PersonController {
-                  @GetMapping("/person")
-                  @ResponseBody Person person() {
-                      return new Person();
-                  }
-              }
+                                @Controller
+                                class PersonController {
+                                    @GetMapping("/person")
+                                    @ResponseBody Person person() {
+                                        return new Person();
+                                    }
+                                }
 
-              class Person {
-                  int age = 42;
-              }
-              """,
-            """
-              import org.springframework.stereotype.Controller;
-              import org.springframework.web.bind.annotation.*;
+                                class Person {
+                                    int age = 42;
+                                }
+                                """,
+                        """
+                                import org.springframework.stereotype.Controller;
+                                import org.springframework.web.bind.annotation.*;
 
-              @Controller
-              class PersonController {
-                  /*~~(GET /person)~~>*/@GetMapping("/person")
-                  @ResponseBody Person person() {
-                      return new Person();
-                  }
-              }
+                                @Controller
+                                class PersonController {
+                                    /*~~(GET /person)~~>*/@GetMapping("/person")
+                                    @ResponseBody Person person() {
+                                        return new Person();
+                                    }
+                                }
 
-              class Person {
-                  int age = 42;
-              }
-              """
-          )
+                                class Person {
+                                    int age = 42;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void multiplePathsOneMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RequestMapping({"/person", "/people"})
-              class PersonController {
-                  @GetMapping({"/count", "/length"})
-                  int count() {
-                    return 42;
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.bind.annotation.*;
+                                @RequestMapping({"/person", "/people"})
+                                class PersonController {
+                                    @GetMapping({"/count", "/length"})
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RequestMapping({"/person", "/people"})
-              class PersonController {
-                  /*~~(GET /person/count, /person/length, /people/count, /people/length)~~>*/@GetMapping({"/count", "/length"})
-                  int count() {
-                    return 42;
-                  }
-              }
-              """
-          )
+                                @RequestMapping({"/person", "/people"})
+                                class PersonController {
+                                    /*~~(GET /person/count, /person/length, /people/count, /people/length)~~>*/@GetMapping({"/count", "/length"})
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void pathDefinedOnlyOnController() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.stereotype.Controller;
-              import org.springframework.web.bind.annotation.*;
+                //language=java
+                java(
+                        """
+                                import org.springframework.stereotype.Controller;
+                                import org.springframework.web.bind.annotation.*;
 
-              @Controller
-              @RequestMapping("/count")
-              class PersonController {
-                  @GetMapping
-                  int count() {
-                    return 42;
-                  }
-              }
-              """,
-            """
-              import org.springframework.stereotype.Controller;
-              import org.springframework.web.bind.annotation.*;
+                                @Controller
+                                @RequestMapping("/count")
+                                class PersonController {
+                                    @GetMapping
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.stereotype.Controller;
+                                import org.springframework.web.bind.annotation.*;
 
-              @Controller
-              @RequestMapping("/count")
-              class PersonController {
-                  /*~~(GET /count)~~>*/@GetMapping
-                  int count() {
-                    return 42;
-                  }
-              }
-              """
-          )
+                                @Controller
+                                @RequestMapping("/count")
+                                class PersonController {
+                                    /*~~(GET /count)~~>*/@GetMapping
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void javaxGetMapping() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "jakarta.ws.rs-api-2")),
-          //language=java
-          java(
-            """
-              import javax.ws.rs.GET;
-              import javax.ws.rs.Path;
+                spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "jakarta.ws.rs-api-2")),
+                //language=java
+                java(
+                        """
+                                import javax.ws.rs.GET;
+                                import javax.ws.rs.Path;
 
-              @Path("/person")
-              class PersonController {
-                  @GET
-                  @Path("/count")
-                  int count() {
-                    return 42;
-                  }
-              }
-              """,
-            """
-              import javax.ws.rs.GET;
-              import javax.ws.rs.Path;
+                                @Path("/person")
+                                class PersonController {
+                                    @GET
+                                    @Path("/count")
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.ws.rs.GET;
+                                import javax.ws.rs.Path;
 
-              @Path("/person")
-              class PersonController {
-                  /*~~(GET /person/count)~~>*/@GET
-                  @Path("/count")
-                  int count() {
-                    return 42;
-                  }
-              }
-              """
-          )
+                                @Path("/person")
+                                class PersonController {
+                                    /*~~(GET /person/count)~~>*/@GET
+                                    @Path("/count")
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

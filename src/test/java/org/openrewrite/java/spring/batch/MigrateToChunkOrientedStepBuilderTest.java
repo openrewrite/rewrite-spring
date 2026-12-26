@@ -32,14 +32,14 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateToChunkOrientedStepBuilder())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-5.2",
-            "spring-batch-infrastructure-5.2",
-            "spring-beans-5.+",
-            "spring-core-5.+",
-            "spring-retry-2.+",
-            "spring-tx-5.+"
-          ));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-batch-core-5.2",
+                        "spring-batch-infrastructure-5.2",
+                        "spring-beans-5.+",
+                        "spring-core-5.+",
+                        "spring-retry-2.+",
+                        "spring-tx-5.+"
+                ));
     }
 
     @DocumentExample
@@ -47,47 +47,47 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
     void moveTransactionManagerOutOfChunk() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10, transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10, transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10)
-                              .transactionManager(transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .build();
-                  }
-              }
-              """
-          )
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10)
+                                                .transactionManager(transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -95,67 +95,67 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
     void faultTolerantRetryAndSkipAreSupported() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemProcessor;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemProcessor;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemProcessor<String, String> processor, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10, transactionManager)
-                              .reader(reader)
-                              .processor(processor)
-                              .writer(writer)
-                              .faultTolerant()
-                              .retry(IllegalStateException.class)
-                              .retryLimit(3)
-                              .skip(IllegalArgumentException.class)
-                              .skipLimit(5)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemProcessor;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.core.retry.RetryPolicy;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemProcessor<String, String> processor, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10, transactionManager)
+                                                .reader(reader)
+                                                .processor(processor)
+                                                .writer(writer)
+                                                .faultTolerant()
+                                                .retry(IllegalStateException.class)
+                                                .retryLimit(3)
+                                                .skip(IllegalArgumentException.class)
+                                                .skipLimit(5)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemProcessor;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.core.retry.RetryPolicy;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              import java.time.Duration;
+                                import java.time.Duration;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemProcessor<String, String> processor, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10)
-                              .transactionManager(transactionManager)
-                              .reader(reader)
-                              .processor(processor)
-                              .writer(writer)
-                              .faultTolerant()
-                              .retryPolicy(RetryPolicy.builder()
-                                      .includes(IllegalStateException.class)
-                                      .maxRetries(2)
-                                      .delay(Duration.ZERO)
-                                      .build())
-                              .skip(IllegalArgumentException.class)
-                              .skipLimit(5)
-                              .build();
-                  }
-              }
-              """
-          )
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemProcessor<String, String> processor, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10)
+                                                .transactionManager(transactionManager)
+                                                .reader(reader)
+                                                .processor(processor)
+                                                .writer(writer)
+                                                .faultTolerant()
+                                                .retryPolicy(RetryPolicy.builder()
+                                                        .includes(IllegalStateException.class)
+                                                        .maxRetries(2)
+                                                        .delay(Duration.ZERO)
+                                                        .build())
+                                                .skip(IllegalArgumentException.class)
+                                                .skipLimit(5)
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -163,38 +163,38 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
     void singleLineChain() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager tx,
-                              ItemReader<String> reader, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository).<String, String>chunk(10, tx).reader(reader).writer(writer).build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager tx,
+                                                ItemReader<String> reader, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository).<String, String>chunk(10, tx).reader(reader).writer(writer).build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager tx,
-                              ItemReader<String> reader, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository).<String, String>chunk(10).transactionManager(tx).reader(reader).writer(writer).build();
-                  }
-              }
-              """
-          )
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager tx,
+                                                ItemReader<String> reader, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository).<String, String>chunk(10).transactionManager(tx).reader(reader).writer(writer).build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -202,51 +202,51 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
     void typedListenerIsSupported() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.StepExecutionListener;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.StepExecutionListener;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemWriter<String> writer, StepExecutionListener listener) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10, transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .listener(listener)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.StepExecutionListener;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemWriter<String> writer, StepExecutionListener listener) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10, transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .listener(listener)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.StepExecutionListener;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemWriter<String> writer, StepExecutionListener listener) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10)
-                              .transactionManager(transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .listener(listener)
-                              .build();
-                  }
-              }
-              """
-          )
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemWriter<String> writer, StepExecutionListener listener) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10)
+                                                .transactionManager(transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .listener(listener)
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -254,57 +254,57 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
     void classImplementingStepExecutionListenerIsSupported() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.StepExecutionListener;
+                java(
+                        """
+                                import org.springframework.batch.core.StepExecutionListener;
 
-              class MyListener implements StepExecutionListener {
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                class MyListener implements StepExecutionListener {
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10, transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .listener(new MyListener())
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10, transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .listener(new MyListener())
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10)
-                              .transactionManager(transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .listener(new MyListener())
-                              .build();
-                  }
-              }
-              """
-          )
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10)
+                                                .transactionManager(transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .listener(new MyListener())
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -312,100 +312,100 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
     void asyncTaskExecutorIsSupported() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.core.task.SimpleAsyncTaskExecutor;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.core.task.SimpleAsyncTaskExecutor;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10, transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .taskExecutor(new SimpleAsyncTaskExecutor())
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.core.task.SimpleAsyncTaskExecutor;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10, transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .taskExecutor(new SimpleAsyncTaskExecutor())
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.core.task.SimpleAsyncTaskExecutor;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10)
-                              .transactionManager(transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .taskExecutor(new SimpleAsyncTaskExecutor())
-                              .build();
-                  }
-              }
-              """
-          )
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10)
+                                                .transactionManager(transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .taskExecutor(new SimpleAsyncTaskExecutor())
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void wiredIntoSpringBatch5To6Migration() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.batch.SpringBatch5To6Migration"),
-          // language=java
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                spec -> spec.recipeFromResources("org.openrewrite.java.spring.batch.SpringBatch5To6Migration"),
+                // language=java
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10, transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.Step;
-              import org.springframework.batch.core.step.builder.StepBuilder;
-              import org.springframework.batch.infrastructure.item.ItemReader;
-              import org.springframework.batch.infrastructure.item.ItemWriter;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10, transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.Step;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
+                                import org.springframework.batch.infrastructure.item.ItemReader;
+                                import org.springframework.batch.infrastructure.item.ItemWriter;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                              ItemReader<String> reader, ItemWriter<String> writer) {
-                      return new StepBuilder("myStep", jobRepository)
-                              .<String, String>chunk(10)
-                              .transactionManager(transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .build();
-                  }
-              }
-              """
-          )
+                                class MyJobConfig {
+                                    Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                ItemReader<String> reader, ItemWriter<String> writer) {
+                                        return new StepBuilder("myStep", jobRepository)
+                                                .<String, String>chunk(10)
+                                                .transactionManager(transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -418,59 +418,59 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void literalRetryLimitOfOneAllowsNoRetries() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retry(IllegalStateException.class)
-                                  .retryLimit(1)
-                                  .build();
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.core.retry.RetryPolicy;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retry(IllegalStateException.class)
+                                                    .retryLimit(1)
+                                                    .build();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.core.retry.RetryPolicy;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  import java.time.Duration;
+                                    import java.time.Duration;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10)
-                                  .transactionManager(transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retryPolicy(RetryPolicy.builder()
-                                          .includes(IllegalStateException.class)
-                                          .maxRetries(0)
-                                          .delay(Duration.ZERO)
-                                          .build())
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10)
+                                                    .transactionManager(transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retryPolicy(RetryPolicy.builder()
+                                                            .includes(IllegalStateException.class)
+                                                            .maxRetries(0)
+                                                            .delay(Duration.ZERO)
+                                                            .build())
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -478,59 +478,59 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void literalRetryLimitOfZeroAllowsNoRetries() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retry(IllegalStateException.class)
-                                  .retryLimit(0)
-                                  .build();
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.core.retry.RetryPolicy;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retry(IllegalStateException.class)
+                                                    .retryLimit(0)
+                                                    .build();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.core.retry.RetryPolicy;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  import java.time.Duration;
+                                    import java.time.Duration;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10)
-                                  .transactionManager(transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retryPolicy(RetryPolicy.builder()
-                                          .includes(IllegalStateException.class)
-                                          .maxRetries(0)
-                                          .delay(Duration.ZERO)
-                                          .build())
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10)
+                                                    .transactionManager(transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retryPolicy(RetryPolicy.builder()
+                                                            .includes(IllegalStateException.class)
+                                                            .maxRetries(0)
+                                                            .delay(Duration.ZERO)
+                                                            .build())
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -538,59 +538,59 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void retryLimitFromTernaryIsParenthesizedBeforeDecrement() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer, boolean retryEnabled) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retry(IllegalStateException.class)
-                                  .retryLimit(retryEnabled ? 3 : 1)
-                                  .build();
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.core.retry.RetryPolicy;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer, boolean retryEnabled) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retry(IllegalStateException.class)
+                                                    .retryLimit(retryEnabled ? 3 : 1)
+                                                    .build();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.core.retry.RetryPolicy;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  import java.time.Duration;
+                                    import java.time.Duration;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer, boolean retryEnabled) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10)
-                                  .transactionManager(transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retryPolicy(RetryPolicy.builder()
-                                          .includes(IllegalStateException.class)
-                                          .maxRetries(Math.max(0, (retryEnabled ? 3 : 1) - 1))
-                                          .delay(Duration.ZERO)
-                                          .build())
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer, boolean retryEnabled) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10)
+                                                    .transactionManager(transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retryPolicy(RetryPolicy.builder()
+                                                            .includes(IllegalStateException.class)
+                                                            .maxRetries(Math.max(0, (retryEnabled ? 3 : 1) - 1))
+                                                            .delay(Duration.ZERO)
+                                                            .build())
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -598,61 +598,61 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void multipleRetryCallsFoldIntoOneRetryPolicy() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retry(IllegalStateException.class)
-                                  .retry(IllegalArgumentException.class)
-                                  .retryLimit(0)
-                                  .retryLimit(3)
-                                  .build();
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.core.retry.RetryPolicy;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retry(IllegalStateException.class)
+                                                    .retry(IllegalArgumentException.class)
+                                                    .retryLimit(0)
+                                                    .retryLimit(3)
+                                                    .build();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.core.retry.RetryPolicy;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  import java.time.Duration;
+                                    import java.time.Duration;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10)
-                                  .transactionManager(transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retryPolicy(RetryPolicy.builder()
-                                          .includes(IllegalStateException.class, IllegalArgumentException.class)
-                                          .maxRetries(2)
-                                          .delay(Duration.ZERO)
-                                          .build())
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10)
+                                                    .transactionManager(transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retryPolicy(RetryPolicy.builder()
+                                                            .includes(IllegalStateException.class, IllegalArgumentException.class)
+                                                            .maxRetries(2)
+                                                            .delay(Duration.ZERO)
+                                                            .build())
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -660,186 +660,186 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void retryLimitWithoutRetryIsRemoved() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retryLimit(0)
-                                  .build();
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retryLimit(0)
+                                                    .build();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10)
-                                  .transactionManager(transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10)
+                                                    .transactionManager(transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void kotlinRetryLimitBecomesRetryPolicy() {
             rewriteRun(
-              spec -> spec.parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
-                "spring-batch-core-5.2",
-                "spring-batch-infrastructure-5.2",
-                "spring-beans-5.+",
-                "spring-core-5.+",
-                "spring-retry-2.+",
-                "spring-tx-5.+"
-              )),
-              // language=kotlin
-              kotlin(
-                """
-                  import org.springframework.batch.core.Step
-                  import org.springframework.batch.core.repository.JobRepository
-                  import org.springframework.batch.core.step.builder.StepBuilder
-                  import org.springframework.batch.item.ItemReader
-                  import org.springframework.batch.item.ItemWriter
-                  import org.springframework.transaction.PlatformTransactionManager
+                    spec -> spec.parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
+                            "spring-batch-core-5.2",
+                            "spring-batch-infrastructure-5.2",
+                            "spring-beans-5.+",
+                            "spring-core-5.+",
+                            "spring-retry-2.+",
+                            "spring-tx-5.+"
+                    )),
+                    // language=kotlin
+                    kotlin(
+                            """
+                                    import org.springframework.batch.core.Step
+                                    import org.springframework.batch.core.repository.JobRepository
+                                    import org.springframework.batch.core.step.builder.StepBuilder
+                                    import org.springframework.batch.item.ItemReader
+                                    import org.springframework.batch.item.ItemWriter
+                                    import org.springframework.transaction.PlatformTransactionManager
 
-                  class MyJobConfig {
-                      fun myStep(jobRepository: JobRepository, transactionManager: PlatformTransactionManager,
-                                 reader: ItemReader<String>, writer: ItemWriter<String>): Step {
-                          return StepBuilder("myStep", jobRepository)
-                              .chunk<String, String>(10, transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .faultTolerant()
-                              .retry(IllegalStateException::class.java)
-                              .retryLimit(3)
-                              .build()
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.batch.core.Step
-                  import org.springframework.batch.core.repository.JobRepository
-                  import org.springframework.batch.core.step.builder.StepBuilder
-                  import org.springframework.batch.item.ItemReader
-                  import org.springframework.batch.item.ItemWriter
-                  import org.springframework.core.retry.RetryPolicy
-                  import org.springframework.transaction.PlatformTransactionManager
+                                    class MyJobConfig {
+                                        fun myStep(jobRepository: JobRepository, transactionManager: PlatformTransactionManager,
+                                                   reader: ItemReader<String>, writer: ItemWriter<String>): Step {
+                                            return StepBuilder("myStep", jobRepository)
+                                                .chunk<String, String>(10, transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .faultTolerant()
+                                                .retry(IllegalStateException::class.java)
+                                                .retryLimit(3)
+                                                .build()
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.batch.core.Step
+                                    import org.springframework.batch.core.repository.JobRepository
+                                    import org.springframework.batch.core.step.builder.StepBuilder
+                                    import org.springframework.batch.item.ItemReader
+                                    import org.springframework.batch.item.ItemWriter
+                                    import org.springframework.core.retry.RetryPolicy
+                                    import org.springframework.transaction.PlatformTransactionManager
 
-                  import java.time.Duration
+                                    import java.time.Duration
 
-                  class MyJobConfig {
-                      fun myStep(jobRepository: JobRepository, transactionManager: PlatformTransactionManager,
-                                 reader: ItemReader<String>, writer: ItemWriter<String>): Step {
-                          return StepBuilder("myStep", jobRepository)
-                              .chunk<String, String>(10)
-                              .transactionManager(transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .faultTolerant()
-                              .retryPolicy(RetryPolicy.builder()
-                                  .includes(IllegalStateException::class.java)
-                                  .maxRetries(2)
-                                  .delay(Duration.ZERO)
-                                  .build())
-                              .build()
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        fun myStep(jobRepository: JobRepository, transactionManager: PlatformTransactionManager,
+                                                   reader: ItemReader<String>, writer: ItemWriter<String>): Step {
+                                            return StepBuilder("myStep", jobRepository)
+                                                .chunk<String, String>(10)
+                                                .transactionManager(transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .faultTolerant()
+                                                .retryPolicy(RetryPolicy.builder()
+                                                    .includes(IllegalStateException::class.java)
+                                                    .maxRetries(2)
+                                                    .delay(Duration.ZERO)
+                                                    .build())
+                                                .build()
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void kotlinRetryLimitFromIfExpressionIsParenthesizedBeforeDecrement() {
             rewriteRun(
-              spec -> spec.parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
-                "spring-batch-core-5.2",
-                "spring-batch-infrastructure-5.2",
-                "spring-beans-5.+",
-                "spring-core-5.+",
-                "spring-retry-2.+",
-                "spring-tx-5.+"
-              )),
-              // language=kotlin
-              kotlin(
-                """
-                  import org.springframework.batch.core.Step
-                  import org.springframework.batch.core.repository.JobRepository
-                  import org.springframework.batch.core.step.builder.StepBuilder
-                  import org.springframework.batch.item.ItemReader
-                  import org.springframework.batch.item.ItemWriter
-                  import org.springframework.transaction.PlatformTransactionManager
+                    spec -> spec.parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
+                            "spring-batch-core-5.2",
+                            "spring-batch-infrastructure-5.2",
+                            "spring-beans-5.+",
+                            "spring-core-5.+",
+                            "spring-retry-2.+",
+                            "spring-tx-5.+"
+                    )),
+                    // language=kotlin
+                    kotlin(
+                            """
+                                    import org.springframework.batch.core.Step
+                                    import org.springframework.batch.core.repository.JobRepository
+                                    import org.springframework.batch.core.step.builder.StepBuilder
+                                    import org.springframework.batch.item.ItemReader
+                                    import org.springframework.batch.item.ItemWriter
+                                    import org.springframework.transaction.PlatformTransactionManager
 
-                  class MyJobConfig {
-                      fun myStep(jobRepository: JobRepository, transactionManager: PlatformTransactionManager,
-                                 reader: ItemReader<String>, writer: ItemWriter<String>, retryEnabled: Boolean): Step {
-                          return StepBuilder("myStep", jobRepository)
-                              .chunk<String, String>(10, transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .faultTolerant()
-                              .retry(IllegalStateException::class.java)
-                              .retryLimit(if (retryEnabled) 3 else 1)
-                              .build()
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.batch.core.Step
-                  import org.springframework.batch.core.repository.JobRepository
-                  import org.springframework.batch.core.step.builder.StepBuilder
-                  import org.springframework.batch.item.ItemReader
-                  import org.springframework.batch.item.ItemWriter
-                  import org.springframework.core.retry.RetryPolicy
-                  import org.springframework.transaction.PlatformTransactionManager
+                                    class MyJobConfig {
+                                        fun myStep(jobRepository: JobRepository, transactionManager: PlatformTransactionManager,
+                                                   reader: ItemReader<String>, writer: ItemWriter<String>, retryEnabled: Boolean): Step {
+                                            return StepBuilder("myStep", jobRepository)
+                                                .chunk<String, String>(10, transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .faultTolerant()
+                                                .retry(IllegalStateException::class.java)
+                                                .retryLimit(if (retryEnabled) 3 else 1)
+                                                .build()
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.batch.core.Step
+                                    import org.springframework.batch.core.repository.JobRepository
+                                    import org.springframework.batch.core.step.builder.StepBuilder
+                                    import org.springframework.batch.item.ItemReader
+                                    import org.springframework.batch.item.ItemWriter
+                                    import org.springframework.core.retry.RetryPolicy
+                                    import org.springframework.transaction.PlatformTransactionManager
 
-                  import java.time.Duration
+                                    import java.time.Duration
 
-                  class MyJobConfig {
-                      fun myStep(jobRepository: JobRepository, transactionManager: PlatformTransactionManager,
-                                 reader: ItemReader<String>, writer: ItemWriter<String>, retryEnabled: Boolean): Step {
-                          return StepBuilder("myStep", jobRepository)
-                              .chunk<String, String>(10)
-                              .transactionManager(transactionManager)
-                              .reader(reader)
-                              .writer(writer)
-                              .faultTolerant()
-                              .retryPolicy(RetryPolicy.builder()
-                                  .includes(IllegalStateException::class.java)
-                                  .maxRetries(Math.max(0, (if (retryEnabled) 3 else 1) - 1))
-                                  .delay(Duration.ZERO)
-                                  .build())
-                              .build()
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        fun myStep(jobRepository: JobRepository, transactionManager: PlatformTransactionManager,
+                                                   reader: ItemReader<String>, writer: ItemWriter<String>, retryEnabled: Boolean): Step {
+                                            return StepBuilder("myStep", jobRepository)
+                                                .chunk<String, String>(10)
+                                                .transactionManager(transactionManager)
+                                                .reader(reader)
+                                                .writer(writer)
+                                                .faultTolerant()
+                                                .retryPolicy(RetryPolicy.builder()
+                                                    .includes(IllegalStateException::class.java)
+                                                    .maxRetries(Math.max(0, (if (retryEnabled) 3 else 1) - 1))
+                                                    .delay(Duration.ZERO)
+                                                    .build())
+                                                .build()
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -847,51 +847,51 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void retryWithoutRetryLimitIsKept() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retry(IllegalStateException.class)
-                                  .build();
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retry(IllegalStateException.class)
+                                                    .build();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10)
-                                  .transactionManager(transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retry(IllegalStateException.class)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10)
+                                                    .transactionManager(transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retry(IllegalStateException.class)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -903,30 +903,30 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void backOffPolicyHasNoEquivalent() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.retry.backoff.FixedBackOffPolicy;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.retry.backoff.FixedBackOffPolicy;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .backOffPolicy(new FixedBackOffPolicy())
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .backOffPolicy(new FixedBackOffPolicy())
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -934,30 +934,30 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void retryPolicyHasNoEquivalent() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.retry.policy.SimpleRetryPolicy;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.retry.policy.SimpleRetryPolicy;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .retryPolicy(new SimpleRetryPolicy(3))
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .retryPolicy(new SimpleRetryPolicy(3))
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -965,30 +965,30 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void retryListenerIsSilentlyDroppedByTheNewModel() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.retry.RetryListener;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.retry.RetryListener;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer, RetryListener listener) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .listener(listener)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer, RetryListener listener) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .listener(listener)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -996,28 +996,28 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void annotatedPojoListenerIsSilentlyDroppedByTheNewModel() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer, Object listener) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .listener(listener)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer, Object listener) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .listener(listener)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1025,40 +1025,40 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void annotatedPojoListenerByDeclaredTypeIsLeftAlone() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.StepExecution;
-                  import org.springframework.batch.core.annotation.BeforeStep;
+                    java(
+                            """
+                                    import org.springframework.batch.core.StepExecution;
+                                    import org.springframework.batch.core.annotation.BeforeStep;
 
-                  class MyPojoListener {
-                      @BeforeStep
-                      public void before(StepExecution stepExecution) {
-                      }
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                                    class MyPojoListener {
+                                        @BeforeStep
+                                        public void before(StepExecution stepExecution) {
+                                        }
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer, MyPojoListener listener) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .listener(listener)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer, MyPojoListener listener) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .listener(listener)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1066,29 +1066,29 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void plainTaskExecutorIsNotAssignableToAsyncTaskExecutor() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.core.task.TaskExecutor;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.core.task.TaskExecutor;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer, TaskExecutor taskExecutor) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .taskExecutor(taskExecutor)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer, TaskExecutor taskExecutor) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .taskExecutor(taskExecutor)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1096,28 +1096,28 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void readerIsTransactionalQueueHasNoEquivalent() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .readerIsTransactionalQueue()
-                                  .writer(writer)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .readerIsTransactionalQueue()
+                                                    .writer(writer)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1125,29 +1125,29 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void noRollbackHasNoEquivalent() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .faultTolerant()
-                                  .noRollback(IllegalStateException.class)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .faultTolerant()
+                                                    .noRollback(IllegalStateException.class)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1155,26 +1155,26 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void chainNotEndingInBuildIsLeftAlone() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.SimpleStepBuilder;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.SimpleStepBuilder;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          SimpleStepBuilder<String, String> builder = new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager);
-                          return builder.reader(reader).writer(writer).build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            SimpleStepBuilder<String, String> builder = new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager);
+                                            return builder.reader(reader).writer(writer).build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1182,27 +1182,27 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void taskletStepReturnTypeIsLeftAlone() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.core.step.tasklet.TaskletStep;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.core.step.tasklet.TaskletStep;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      TaskletStep myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                         ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        TaskletStep myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                           ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1210,29 +1210,29 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void taskletStepVariableIsLeftAlone() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.core.step.tasklet.TaskletStep;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.core.step.tasklet.TaskletStep;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          TaskletStep step = new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .build();
-                          return step;
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            TaskletStep step = new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .build();
+                                            return step;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1240,28 +1240,28 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void taskletStepFieldAssignmentIsLeftAlone() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.core.step.tasklet.TaskletStep;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.core.step.tasklet.TaskletStep;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      TaskletStep step;
-                      void configure(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                     ItemReader<String> reader, ItemWriter<String> writer) {
-                          this.step = new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        TaskletStep step;
+                                        void configure(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                       ItemReader<String> reader, ItemWriter<String> writer) {
+                                            this.step = new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1269,28 +1269,28 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void taskletStepMethodArgumentIsLeftAlone() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.core.step.tasklet.TaskletStep;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.core.step.tasklet.TaskletStep;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      void register(TaskletStep step) {}
-                      void configure(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                     ItemReader<String> reader, ItemWriter<String> writer) {
-                          register(new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .build());
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        void register(TaskletStep step) {}
+                                        void configure(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                       ItemReader<String> reader, ItemWriter<String> writer) {
+                                            register(new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .build());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1298,27 +1298,27 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void taskletStepCastIsLeftAlone() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.core.step.tasklet.TaskletStep;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.core.step.tasklet.TaskletStep;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Object myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                    ItemReader<String> reader, ItemWriter<String> writer) {
-                          return (TaskletStep) new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(10, transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Object myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                      ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return (TaskletStep) new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(10, transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1326,28 +1326,28 @@ class MigrateToChunkOrientedStepBuilderTest implements RewriteTest {
         void completionPolicyChunkHasNoEquivalent() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.repository.JobRepository;
-                  import org.springframework.batch.core.step.builder.StepBuilder;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.batch.repeat.policy.SimpleCompletionPolicy;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.repository.JobRepository;
+                                    import org.springframework.batch.core.step.builder.StepBuilder;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.batch.repeat.policy.SimpleCompletionPolicy;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
-                                  ItemReader<String> reader, ItemWriter<String> writer) {
-                          return new StepBuilder("myStep", jobRepository)
-                                  .<String, String>chunk(new SimpleCompletionPolicy(10), transactionManager)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        Step myStep(JobRepository jobRepository, PlatformTransactionManager transactionManager,
+                                                    ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return new StepBuilder("myStep", jobRepository)
+                                                    .<String, String>chunk(new SimpleCompletionPolicy(10), transactionManager)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

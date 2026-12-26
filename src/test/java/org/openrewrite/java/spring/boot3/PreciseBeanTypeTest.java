@@ -33,8 +33,8 @@ class PreciseBeanTypeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new PreciseBeanType())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+", "spring-boot-3.5"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+", "spring-boot-3.5"));
     }
 
     @DocumentExample
@@ -42,31 +42,31 @@ class PreciseBeanTypeTest implements RewriteTest {
     void simplestCase() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import java.util.List;
-              import java.util.ArrayList;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import java.util.List;
+                                import java.util.ArrayList;
 
-              class A {
-                  @Bean
-                  List bean1() {
-                      return new ArrayList();
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import java.util.ArrayList;
+                                class A {
+                                    @Bean
+                                    List bean1() {
+                                        return new ArrayList();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import java.util.ArrayList;
 
-              class A {
-                  @Bean
-                  ArrayList bean1() {
-                      return new ArrayList();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    @Bean
+                                    ArrayList bean1() {
+                                        return new ArrayList();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -75,42 +75,42 @@ class PreciseBeanTypeTest implements RewriteTest {
     void nestedCase() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import java.util.List;
-              import java.util.ArrayList;
-              import java.util.Stack;
-              import java.util.concurrent.Callable;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import java.util.List;
+                                import java.util.ArrayList;
+                                import java.util.Stack;
+                                import java.util.concurrent.Callable;
 
-              class A {
-                  @Bean
-                  List bean1() {
-                      Callable<List> callable = () -> {
-                          return new ArrayList();
-                      };
-                      return new Stack();
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import java.util.List;
-              import java.util.ArrayList;
-              import java.util.Stack;
-              import java.util.concurrent.Callable;
+                                class A {
+                                    @Bean
+                                    List bean1() {
+                                        Callable<List> callable = () -> {
+                                            return new ArrayList();
+                                        };
+                                        return new Stack();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import java.util.List;
+                                import java.util.ArrayList;
+                                import java.util.Stack;
+                                import java.util.concurrent.Callable;
 
-              class A {
-                  @Bean
-                  Stack bean1() {
-                      Callable<List> callable = () -> {
-                          return new ArrayList();
-                      };
-                      return new Stack();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    @Bean
+                                    Stack bean1() {
+                                        Callable<List> callable = () -> {
+                                            return new ArrayList();
+                                        };
+                                        return new Stack();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -118,37 +118,37 @@ class PreciseBeanTypeTest implements RewriteTest {
     void sameTypeFromEveryReturn() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              class A {
-                  @Bean
-                  List bean1(boolean empty) {
-                      if (empty) {
-                          return new ArrayList();
-                      }
-                      return new ArrayList(10);
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import java.util.ArrayList;
+                                class A {
+                                    @Bean
+                                    List bean1(boolean empty) {
+                                        if (empty) {
+                                            return new ArrayList();
+                                        }
+                                        return new ArrayList(10);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import java.util.ArrayList;
 
-              class A {
-                  @Bean
-                  ArrayList bean1(boolean empty) {
-                      if (empty) {
-                          return new ArrayList();
-                      }
-                      return new ArrayList(10);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    @Bean
+                                    ArrayList bean1(boolean empty) {
+                                        if (empty) {
+                                            return new ArrayList();
+                                        }
+                                        return new ArrayList(10);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -156,38 +156,38 @@ class PreciseBeanTypeTest implements RewriteTest {
     void arrayType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import java.util.List;
-              import java.util.ArrayList;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import java.util.List;
+                                import java.util.ArrayList;
 
-              class A {
-                  @Bean
-                  List[] bean1() {
-                      return new ArrayList[0];
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import java.util.ArrayList;
+                                class A {
+                                    @Bean
+                                    List[] bean1() {
+                                        return new ArrayList[0];
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import java.util.ArrayList;
 
-              class A {
-                  @Bean
-                  ArrayList[] bean1() {
-                      return new ArrayList[0];
-                  }
-              }
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                var md = (J.MethodDeclaration) cu.getClasses().getFirst().getBody().getStatements().getFirst();
-                var returnType = (J.ArrayType) md.getReturnTypeExpression();
-                assertThat(returnType.getType()).hasToString("java.util.ArrayList[]");
-                assertThat(returnType.getElementType().getType()).hasToString("java.util.ArrayList");
-                assertThat(md.getMethodType().getReturnType()).isSameAs(returnType.getType());
-            })
-          )
+                                class A {
+                                    @Bean
+                                    ArrayList[] bean1() {
+                                        return new ArrayList[0];
+                                    }
+                                }
+                                """,
+                        spec -> spec.afterRecipe(cu -> {
+                            var md = (J.MethodDeclaration) cu.getClasses().getFirst().getBody().getStatements().getFirst();
+                            var returnType = (J.ArrayType) md.getReturnTypeExpression();
+                            assertThat(returnType.getType()).hasToString("java.util.ArrayList[]");
+                            assertThat(returnType.getElementType().getType()).hasToString("java.util.ArrayList");
+                            assertThat(md.getMethodType().getReturnType()).isSameAs(returnType.getType());
+                        })
+                )
         );
     }
 
@@ -198,24 +198,24 @@ class PreciseBeanTypeTest implements RewriteTest {
         void differentTypesFromReturns() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
-                  import java.util.ArrayList;
-                  import java.util.LinkedList;
-                  import java.util.List;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
+                                    import java.util.ArrayList;
+                                    import java.util.LinkedList;
+                                    import java.util.List;
 
-                  class A {
-                      @Bean
-                      List bean1(boolean linked) {
-                          if (linked) {
-                              return new LinkedList();
-                          }
-                          return new ArrayList();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        @Bean
+                                        List bean1(boolean linked) {
+                                            if (linked) {
+                                                return new LinkedList();
+                                            }
+                                            return new ArrayList();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -223,19 +223,19 @@ class PreciseBeanTypeTest implements RewriteTest {
         void notApplicableCase() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
-                  import java.util.ArrayList;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
+                                    import java.util.ArrayList;
 
-                  class A {
-                      @Bean
-                      ArrayList bean1() {
-                          return new ArrayList();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        @Bean
+                                        ArrayList bean1() {
+                                            return new ArrayList();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -243,18 +243,18 @@ class PreciseBeanTypeTest implements RewriteTest {
         void notApplicablePrimitiveTypeCase() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  class A {
-                      @Bean
-                      String bean1() {
-                          return "hello";
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        @Bean
+                                        String bean1() {
+                                            return "hello";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -262,22 +262,22 @@ class PreciseBeanTypeTest implements RewriteTest {
         void anonymousClassKeepsDeclaredType() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  class A {
-                      @Bean
-                      Runnable bean1() {
-                          return new Runnable() {
-                              @Override
-                              public void run() {
-                              }
-                          };
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        @Bean
+                                        Runnable bean1() {
+                                            return new Runnable() {
+                                                @Override
+                                                public void run() {
+                                                }
+                                            };
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -285,23 +285,23 @@ class PreciseBeanTypeTest implements RewriteTest {
         void localClassKeepsDeclaredType() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  class A {
-                      @Bean
-                      Runnable bean1() {
-                          class Task implements Runnable {
-                              @Override
-                              public void run() {
-                              }
-                          }
-                          return new Task();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        @Bean
+                                        Runnable bean1() {
+                                            class Task implements Runnable {
+                                                @Override
+                                                public void run() {
+                                                }
+                                            }
+                                            return new Task();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

@@ -29,14 +29,14 @@ class ListenerSupportClassToInterfaceTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResource("/META-INF/rewrite/spring-batch-5.0.yml", "org.openrewrite.java.spring.batch.ListenerSupportClassToInterface")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-4",
-            "spring-batch-infrastructure-4",
-            "spring-boot-2.7",
-            "spring-beans-5.+",
-            "spring-core-5.+",
-            "spring-context-5.+"));
+                .recipeFromResource("/META-INF/rewrite/spring-batch-5.0.yml", "org.openrewrite.java.spring.batch.ListenerSupportClassToInterface")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-batch-core-4",
+                        "spring-batch-infrastructure-4",
+                        "spring-boot-2.7",
+                        "spring-beans-5.+",
+                        "spring-core-5.+",
+                        "spring-context-5.+"));
     }
 
     @DocumentExample
@@ -44,22 +44,22 @@ class ListenerSupportClassToInterfaceTest implements RewriteTest {
     void replaceChunkListenerSupport() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.listener.ChunkListenerSupport;
+                java(
+                        """
+                                import org.springframework.batch.core.listener.ChunkListenerSupport;
 
-              public class MyClass extends ChunkListenerSupport {
+                                public class MyClass extends ChunkListenerSupport {
 
-              }
-              """,
-            """
-              import org.springframework.batch.core.ChunkListener;
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.ChunkListener;
 
-              public class MyClass implements ChunkListener {
+                                public class MyClass implements ChunkListener {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -67,22 +67,22 @@ class ListenerSupportClassToInterfaceTest implements RewriteTest {
     void replaceJobExecutionListenerSupport() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.listener.JobExecutionListenerSupport;
+                java(
+                        """
+                                import org.springframework.batch.core.listener.JobExecutionListenerSupport;
 
-              public class MyClass extends JobExecutionListenerSupport {
+                                public class MyClass extends JobExecutionListenerSupport {
 
-              }
-              """,
-            """
-              import org.springframework.batch.core.JobExecutionListener;
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.JobExecutionListener;
 
-              public class MyClass implements JobExecutionListener {
+                                public class MyClass implements JobExecutionListener {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -90,22 +90,22 @@ class ListenerSupportClassToInterfaceTest implements RewriteTest {
     void replaceStepExecutionListenerSupport() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.listener.StepExecutionListenerSupport;
+                java(
+                        """
+                                import org.springframework.batch.core.listener.StepExecutionListenerSupport;
 
-              public class MyClass extends StepExecutionListenerSupport {
+                                public class MyClass extends StepExecutionListenerSupport {
 
-              }
-              """,
-            """
-              import org.springframework.batch.core.StepExecutionListener;
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.StepExecutionListener;
 
-              public class MyClass implements StepExecutionListener {
+                                public class MyClass implements StepExecutionListener {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -113,22 +113,22 @@ class ListenerSupportClassToInterfaceTest implements RewriteTest {
     void replaceRepeatListenerSupport() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.repeat.listener.RepeatListenerSupport;
+                java(
+                        """
+                                import org.springframework.batch.repeat.listener.RepeatListenerSupport;
 
-              public class MyClass extends RepeatListenerSupport {
+                                public class MyClass extends RepeatListenerSupport {
 
-              }
-              """,
-            """
-              import org.springframework.batch.repeat.RepeatListener;
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.repeat.RepeatListener;
 
-              public class MyClass implements RepeatListener {
+                                public class MyClass implements RepeatListener {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -136,22 +136,22 @@ class ListenerSupportClassToInterfaceTest implements RewriteTest {
     void replaceSkipListenerSupport() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.listener.SkipListenerSupport;
+                java(
+                        """
+                                import org.springframework.batch.core.listener.SkipListenerSupport;
 
-              public class MyClass extends SkipListenerSupport {
+                                public class MyClass extends SkipListenerSupport {
 
-              }
-              """,
-            """
-              import org.springframework.batch.core.SkipListener;
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.SkipListener;
 
-              public class MyClass implements SkipListener {
+                                public class MyClass implements SkipListener {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -159,32 +159,32 @@ class ListenerSupportClassToInterfaceTest implements RewriteTest {
     void superCallInExpressionCallsInterfaceDefaultMethod() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.ExitStatus;
-              import org.springframework.batch.core.StepExecution;
-              import org.springframework.batch.core.listener.StepExecutionListenerSupport;
+                java(
+                        """
+                                import org.springframework.batch.core.ExitStatus;
+                                import org.springframework.batch.core.StepExecution;
+                                import org.springframework.batch.core.listener.StepExecutionListenerSupport;
 
-              class MyListener extends StepExecutionListenerSupport {
-                  @Override
-                  public ExitStatus afterStep(StepExecution stepExecution) {
-                      return super.afterStep(stepExecution);
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.ExitStatus;
-              import org.springframework.batch.core.StepExecution;
-              import org.springframework.batch.core.StepExecutionListener;
+                                class MyListener extends StepExecutionListenerSupport {
+                                    @Override
+                                    public ExitStatus afterStep(StepExecution stepExecution) {
+                                        return super.afterStep(stepExecution);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.ExitStatus;
+                                import org.springframework.batch.core.StepExecution;
+                                import org.springframework.batch.core.StepExecutionListener;
 
-              class MyListener implements StepExecutionListener {
-                  @Override
-                  public ExitStatus afterStep(StepExecution stepExecution) {
-                      return StepExecutionListener.super.afterStep(stepExecution);
-                  }
-              }
-              """
-          )
+                                class MyListener implements StepExecutionListener {
+                                    @Override
+                                    public ExitStatus afterStep(StepExecution stepExecution) {
+                                        return StepExecutionListener.super.afterStep(stepExecution);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -192,36 +192,36 @@ class ListenerSupportClassToInterfaceTest implements RewriteTest {
     void removeOnlySuperCallStatements() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.JobExecution;
-              import org.springframework.batch.core.listener.JobExecutionListenerSupport;
+                java(
+                        """
+                                import org.springframework.batch.core.JobExecution;
+                                import org.springframework.batch.core.listener.JobExecutionListenerSupport;
 
-              class MyListener extends JobExecutionListenerSupport {
-                  private final JobExecutionListenerSupport delegate = new JobExecutionListenerSupport();
+                                class MyListener extends JobExecutionListenerSupport {
+                                    private final JobExecutionListenerSupport delegate = new JobExecutionListenerSupport();
 
-                  @Override
-                  public void afterJob(JobExecution jobExecution) {
-                      super.afterJob(jobExecution);
-                      delegate.afterJob(jobExecution);
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.JobExecution;
-              import org.springframework.batch.core.JobExecutionListener;
-              import org.springframework.batch.core.listener.JobExecutionListenerSupport;
+                                    @Override
+                                    public void afterJob(JobExecution jobExecution) {
+                                        super.afterJob(jobExecution);
+                                        delegate.afterJob(jobExecution);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.JobExecution;
+                                import org.springframework.batch.core.JobExecutionListener;
+                                import org.springframework.batch.core.listener.JobExecutionListenerSupport;
 
-              class MyListener implements JobExecutionListener {
-                  private final JobExecutionListenerSupport delegate = new JobExecutionListenerSupport();
+                                class MyListener implements JobExecutionListener {
+                                    private final JobExecutionListenerSupport delegate = new JobExecutionListenerSupport();
 
-                  @Override
-                  public void afterJob(JobExecution jobExecution) {
-                      delegate.afterJob(jobExecution);
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public void afterJob(JobExecution jobExecution) {
+                                        delegate.afterJob(jobExecution);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -229,30 +229,30 @@ class ListenerSupportClassToInterfaceTest implements RewriteTest {
     void classAlreadyImplementingInterface() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.JobExecution;
-              import org.springframework.batch.core.JobExecutionListener;
-              import org.springframework.batch.core.listener.JobExecutionListenerSupport;
+                java(
+                        """
+                                import org.springframework.batch.core.JobExecution;
+                                import org.springframework.batch.core.JobExecutionListener;
+                                import org.springframework.batch.core.listener.JobExecutionListenerSupport;
 
-              class MyListener extends JobExecutionListenerSupport implements JobExecutionListener {
-                  @Override
-                  public void afterJob(JobExecution jobExecution) {
-                      super.afterJob(jobExecution);
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.JobExecution;
-              import org.springframework.batch.core.JobExecutionListener;
+                                class MyListener extends JobExecutionListenerSupport implements JobExecutionListener {
+                                    @Override
+                                    public void afterJob(JobExecution jobExecution) {
+                                        super.afterJob(jobExecution);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.JobExecution;
+                                import org.springframework.batch.core.JobExecutionListener;
 
-              class MyListener implements JobExecutionListener {
-                  @Override
-                  public void afterJob(JobExecution jobExecution) {
-                  }
-              }
-              """
-          )
+                                class MyListener implements JobExecutionListener {
+                                    @Override
+                                    public void afterJob(JobExecution jobExecution) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

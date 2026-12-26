@@ -34,75 +34,75 @@ class UpdatePrometheusPushgatewayTest implements RewriteTest {
     @Test
     void explicitVersionMovesToResolvableVersion() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>io.prometheus</groupId>
-                    <artifactId>simpleclient_pushgateway</artifactId>
-                    <version>0.16.0</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .contains("<artifactId>prometheus-metrics-exporter-pushgateway</artifactId>")
-              .containsPattern("<version>1\\.3\\.\\d+</version>")
-              .actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>io.prometheus</groupId>
+                                      <artifactId>simpleclient_pushgateway</artifactId>
+                                      <version>0.16.0</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .contains("<artifactId>prometheus-metrics-exporter-pushgateway</artifactId>")
+                                .containsPattern("<version>1\\.3\\.\\d+</version>")
+                                .actual())
+                )
         );
     }
 
     @Test
     void managedVersionStaysVersionless() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <parent>
-                  <groupId>org.springframework.boot</groupId>
-                  <artifactId>spring-boot-starter-parent</artifactId>
-                  <version>3.5.0</version>
-                </parent>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>io.prometheus</groupId>
-                    <artifactId>simpleclient_pushgateway</artifactId>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <parent>
-                  <groupId>org.springframework.boot</groupId>
-                  <artifactId>spring-boot-starter-parent</artifactId>
-                  <version>3.5.0</version>
-                </parent>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>io.prometheus</groupId>
-                    <artifactId>prometheus-metrics-exporter-pushgateway</artifactId>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <parent>
+                                    <groupId>org.springframework.boot</groupId>
+                                    <artifactId>spring-boot-starter-parent</artifactId>
+                                    <version>3.5.0</version>
+                                  </parent>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>io.prometheus</groupId>
+                                      <artifactId>simpleclient_pushgateway</artifactId>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <parent>
+                                    <groupId>org.springframework.boot</groupId>
+                                    <artifactId>spring-boot-starter-parent</artifactId>
+                                    <version>3.5.0</version>
+                                  </parent>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>io.prometheus</groupId>
+                                      <artifactId>prometheus-metrics-exporter-pushgateway</artifactId>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 }

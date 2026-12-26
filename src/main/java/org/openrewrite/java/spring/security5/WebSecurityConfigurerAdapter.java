@@ -401,12 +401,12 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                 }
                 Space returnPrefix = m.getReturnTypeExpression() == null ? Space.EMPTY : m.getReturnTypeExpression().getPrefix();
                 m = m.withLeadingAnnotations(ListUtils.map(m.getLeadingAnnotations(), anno -> {
-                            if (TypeUtils.isOfClassType(anno.getType(), FQN_OVERRIDE)) {
-                                maybeRemoveImport(FQN_OVERRIDE);
-                                return null;
-                            }
-                            return anno;
-                        }))
+                    if (TypeUtils.isOfClassType(anno.getType(), FQN_OVERRIDE)) {
+                        maybeRemoveImport(FQN_OVERRIDE);
+                        return null;
+                    }
+                    return anno;
+                }))
                         .withReturnTypeExpression(new J.Identifier(Tree.randomId(), returnPrefix, Markers.EMPTY, emptyList(), inmemoryAuthConfigType.getClassName(), inmemoryAuthConfigType, null))
                         .withName(m.getName().withSimpleName(newMethodName).withType(type))
                         .withMethodType(type)
@@ -481,8 +481,8 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
 
             private boolean isConvertedMethod(J.MethodDeclaration m, J.ClassDeclaration c) {
                 return CONFIGURE_HTTP_SECURITY_METHOD_MATCHER.matches(m, c) ||
-                       CONFIGURE_WEB_SECURITY_METHOD_MATCHER.matches(m, c) ||
-                       CONFIGURE_AUTH_MANAGER_SECURITY_METHOD_MATCHER.matches(m, c) && getAuthType(m) == AuthType.INMEMORY;
+                        CONFIGURE_WEB_SECURITY_METHOD_MATCHER.matches(m, c) ||
+                        CONFIGURE_AUTH_MANAGER_SECURITY_METHOD_MATCHER.matches(m, c) && getAuthType(m) == AuthType.INMEMORY;
             }
 
             /// Turns a Kotlin expression body, `fun configure(http: HttpSecurity) = http.x()`, into a block body.
@@ -501,7 +501,7 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                 // A Kotlin source file's style isn't detected unless its LST was built with it, so the indentation is
                 // taken from the surrounding code rather than `autoFormat` or `ShiftFormat`
                 return b.withMarkers(b.getMarkers().removeByType(SingleExpressionBlock.class).removeByType(OmitBraces.class)
-                                .removeByType(org.openrewrite.java.marker.OmitBraces.class))
+                        .removeByType(org.openrewrite.java.marker.OmitBraces.class))
                         .withStatements(Collections.singletonList(shiftRight((Statement) expression, step).withPrefix(Space.format("\n" + indent + step))))
                         .withEnd(Space.format("\n" + indent));
             }
@@ -604,8 +604,8 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                     if (stmt instanceof J.MethodInvocation && CONFIGURE_HTTP_SECURITY_METHOD_MATCHER.matches(((J.MethodInvocation) stmt).getMethodType())) {
                         // Inline the defaults that `WebSecurityConfigurerAdapter#configure(HttpSecurity)` applied
                         b = JavaTemplate.builder("#{http:any(org.springframework.security.config.annotation.web.builders.HttpSecurity)}.authorizeRequests((requests) -> requests.anyRequest().authenticated());\n" +
-                                                 "#{http}.formLogin();\n" +
-                                                 "#{http}.httpBasic();")
+                                "#{http}.formLogin();\n" +
+                                "#{http}.httpBasic();")
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-security-config-5.8", "spring-security-web-5.8"))
                                 .build()
                                 .apply(updateCursor(b), stmt.getCoordinates().replace(), ((J.MethodInvocation) stmt).getArguments().get(0));
@@ -658,10 +658,10 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                                 .imports(FQN_INMEMORY_AUTH_MANAGER, FQN_USER)
                                 .build() :
                         JavaTemplate.builder("return new InMemoryUserDetailsManager(" + users.getTemplate() + ");")
-                        .contextSensitive()
-                        .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-security-core-6"))
-                        .imports(FQN_INMEMORY_AUTH_MANAGER, FQN_USER)
-                        .build();
+                                .contextSensitive()
+                                .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-security-core-6"))
+                                .imports(FQN_INMEMORY_AUTH_MANAGER, FQN_USER)
+                                .build();
                 b = b.withStatements(ListUtils.mapLast(b.getStatements(), last -> null));
                 b = template.apply(updateCursor(b), b.getCoordinates().lastStatement(), users.getParameters());
                 Cursor blockCursor = updateCursor(b);
@@ -708,7 +708,7 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
     private static boolean isAdapterConfigurationClass(J.ClassDeclaration classDecl) {
         return TypeUtils.isAssignableTo(FQN_WEB_SECURITY_CONFIGURER_ADAPTER, classDecl.getType()) &&
                 (isAnnotatedWith(classDecl.getLeadingAnnotations(), FQN_CONFIGURATION) ||
-                 classDecl.getType() != null && isMetaAnnotated(classDecl.getType(), FQN_CONFIGURATION, new HashSet<>()));
+                        classDecl.getType() != null && isMetaAnnotated(classDecl.getType(), FQN_CONFIGURATION, new HashSet<>()));
     }
 
     private static boolean isMetaAnnotated(JavaType.FullyQualified t, String fqn, Set<JavaType.FullyQualified> visited) {

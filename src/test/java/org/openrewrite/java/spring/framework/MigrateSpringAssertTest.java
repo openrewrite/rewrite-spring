@@ -29,32 +29,32 @@ class MigrateSpringAssertTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.framework.MigrateSpringAssert")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-core-5"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-core-5"));
     }
 
     @DocumentExample
     @Test
     void migrateSpringAssert() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class A {
-                  void test() {
-                      org.springframework.util.Assert.state(true);
-                      org.springframework.util.Assert.isTrue(true);
-                  }
-              }
-              """,
-            """
-              class A {
-                  void test() {
-                      org.springframework.util.Assert.state(true, "must be true");
-                      org.springframework.util.Assert.isTrue(true, "must be true");
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class A {
+                                    void test() {
+                                        org.springframework.util.Assert.state(true);
+                                        org.springframework.util.Assert.isTrue(true);
+                                    }
+                                }
+                                """,
+                        """
+                                class A {
+                                    void test() {
+                                        org.springframework.util.Assert.state(true, "must be true");
+                                        org.springframework.util.Assert.isTrue(true, "must be true");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

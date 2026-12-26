@@ -29,7 +29,7 @@ class MigrateInstantiationAwareBeanPostProcessorAdapterTest implements RewriteTe
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateInstantiationAwareBeanPostProcessorAdapter())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-beans-5.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-beans-5.+"));
     }
 
     @DocumentExample
@@ -37,20 +37,20 @@ class MigrateInstantiationAwareBeanPostProcessorAdapterTest implements RewriteTe
     void migrateInterface() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.beans.factory.config.InstantiationAwareBeanPostProcessorAdapter;
+                java(
+                        """
+                                import org.springframework.beans.factory.config.InstantiationAwareBeanPostProcessorAdapter;
 
-              class A extends InstantiationAwareBeanPostProcessorAdapter {
-              }
-              """,
-            """
-              import org.springframework.beans.factory.config.SmartInstantiationAwareBeanPostProcessor;
+                                class A extends InstantiationAwareBeanPostProcessorAdapter {
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.config.SmartInstantiationAwareBeanPostProcessor;
 
-              class A implements SmartInstantiationAwareBeanPostProcessor {
-              }
-              """
-          )
+                                class A implements SmartInstantiationAwareBeanPostProcessor {
+                                }
+                                """
+                )
         );
     }
 
@@ -58,22 +58,22 @@ class MigrateInstantiationAwareBeanPostProcessorAdapterTest implements RewriteTe
     void changesTypes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.beans.factory.config.InstantiationAwareBeanPostProcessorAdapter;
+                java(
+                        """
+                                import org.springframework.beans.factory.config.InstantiationAwareBeanPostProcessorAdapter;
 
-              public class A {
-                  private final InstantiationAwareBeanPostProcessorAdapter processorAdapter;
-              }
-              """,
-            """
-              import org.springframework.beans.factory.config.SmartInstantiationAwareBeanPostProcessor;
+                                public class A {
+                                    private final InstantiationAwareBeanPostProcessorAdapter processorAdapter;
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.config.SmartInstantiationAwareBeanPostProcessor;
 
-              public class A {
-                  private final SmartInstantiationAwareBeanPostProcessor processorAdapter;
-              }
-              """
-          )
+                                public class A {
+                                    private final SmartInstantiationAwareBeanPostProcessor processorAdapter;
+                                }
+                                """
+                )
         );
     }
 }

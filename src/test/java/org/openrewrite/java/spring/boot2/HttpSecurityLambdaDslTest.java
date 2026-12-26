@@ -29,17 +29,17 @@ class HttpSecurityLambdaDslTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new HttpSecurityLambdaDsl())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-5",
-              "spring-context-5",
-              "spring-core-5",
-              "spring-boot-2.7",
-              "spring-web-5.3",
-              "spring-security-core-5.8",
-              "spring-security-config-5.8",
-              "spring-security-web-5.8",
-              "tomcat-embed-core-9"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-beans-5",
+                                "spring-context-5",
+                                "spring-core-5",
+                                "spring-boot-2.7",
+                                "spring-web-5.3",
+                                "spring-security-core-5.8",
+                                "spring-security-config-5.8",
+                                "spring-security-web-5.8",
+                                "tomcat-embed-core-9"));
     }
 
     @DocumentExample
@@ -47,40 +47,40 @@ class HttpSecurityLambdaDslTest implements RewriteTest {
     void simple() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .authorizeRequests()
-                                      .antMatchers("/blog/**").permitAll()
-                                      .anyRequest().authenticated();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .authorizeRequests()
+                                                        .antMatchers("/blog/**").permitAll()
+                                                        .anyRequest().authenticated();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .authorizeRequests(requests -> requests
-                                      .antMatchers("/blog/**").permitAll()
-                                      .anyRequest().authenticated());
-                  }
-              }
-              """
-          )
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .authorizeRequests(requests -> requests
+                                                        .antMatchers("/blog/**").permitAll()
+                                                        .anyRequest().authenticated());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -88,263 +88,263 @@ class HttpSecurityLambdaDslTest implements RewriteTest {
     void advanced() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .authorizeRequests()
-                                      .antMatchers("/blog/**").permitAll()
-                                      .anyRequest().authenticated()
-                                      .and()
-                              .formLogin()
-                                      .loginPage("/login")
-                                      .permitAll()
-                                      .and()
-                              .rememberMe();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .authorizeRequests()
+                                                        .antMatchers("/blog/**").permitAll()
+                                                        .anyRequest().authenticated()
+                                                        .and()
+                                                .formLogin()
+                                                        .loginPage("/login")
+                                                        .permitAll()
+                                                        .and()
+                                                .rememberMe();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              import static org.springframework.security.config.Customizer.withDefaults;
+                                import static org.springframework.security.config.Customizer.withDefaults;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .authorizeRequests(requests -> requests
-                                      .antMatchers("/blog/**").permitAll()
-                                      .anyRequest().authenticated())
-                              .formLogin(login -> login
-                                      .loginPage("/login")
-                                      .permitAll())
-                              .rememberMe(withDefaults());
-                  }
-              }
-              """
-          )
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .authorizeRequests(requests -> requests
+                                                        .antMatchers("/blog/**").permitAll()
+                                                        .anyRequest().authenticated())
+                                                .formLogin(login -> login
+                                                        .loginPage("/login")
+                                                        .permitAll())
+                                                .rememberMe(withDefaults());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void handleDisableChain() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                //language=java
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http.csrf().disable();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http.csrf().disable();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http.csrf(csrf -> csrf.disable());
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http.csrf(csrf -> csrf.disable());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void retainComments() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                //language=java
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      // matcher order matters
-                      http.authorizeRequests()
-                              .antMatchers("/blog/**").permitAll()
-                              .anyRequest().authenticated();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        // matcher order matters
+                                        http.authorizeRequests()
+                                                .antMatchers("/blog/**").permitAll()
+                                                .anyRequest().authenticated();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      // matcher order matters
-                      http.authorizeRequests(requests -> requests
-                              .antMatchers("/blog/**").permitAll()
-                              .anyRequest().authenticated());
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        // matcher order matters
+                                        http.authorizeRequests(requests -> requests
+                                                .antMatchers("/blog/**").permitAll()
+                                                .anyRequest().authenticated());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void retainFormatting() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                //language=java
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http.authorizeRequests()
-                              .antMatchers("/blog/**").permitAll()
-                              .anyRequest().authenticated();
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeRequests()
+                                                .antMatchers("/blog/**").permitAll()
+                                                .anyRequest().authenticated();
 
-                      http.csrf().disable();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                        http.csrf().disable();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http.authorizeRequests(requests -> requests
-                              .antMatchers("/blog/**").permitAll()
-                              .anyRequest().authenticated());
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeRequests(requests -> requests
+                                                .antMatchers("/blog/**").permitAll()
+                                                .anyRequest().authenticated());
 
-                      http.csrf(csrf -> csrf.disable());
-                  }
-              }
-              """
-          )
+                                        http.csrf(csrf -> csrf.disable());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void disableIsTerminal() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                //language=java
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http.csrf().disable()
-                              .authorizeRequests()
-                                      .antMatchers("/blog/**").permitAll()
-                                      .anyRequest().authenticated();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http.csrf().disable()
+                                                .authorizeRequests()
+                                                        .antMatchers("/blog/**").permitAll()
+                                                        .anyRequest().authenticated();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http.csrf(csrf -> csrf.disable())
-                              .authorizeRequests(requests -> requests
-                                      .antMatchers("/blog/**").permitAll()
-                                      .anyRequest().authenticated());
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http.csrf(csrf -> csrf.disable())
+                                                .authorizeRequests(requests -> requests
+                                                        .antMatchers("/blog/**").permitAll()
+                                                        .anyRequest().authenticated());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void disableAfterOptions() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                //language=java
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http.csrf().ignoringAntMatchers("").disable()
-                              .authorizeRequests()
-                                      .antMatchers("/blog/**").permitAll()
-                                      .anyRequest().authenticated();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http.csrf().ignoringAntMatchers("").disable()
+                                                .authorizeRequests()
+                                                        .antMatchers("/blog/**").permitAll()
+                                                        .anyRequest().authenticated();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http.csrf(csrf -> csrf.ignoringAntMatchers("").disable())
-                              .authorizeRequests(requests -> requests
-                                      .antMatchers("/blog/**").permitAll()
-                                      .anyRequest().authenticated());
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http.csrf(csrf -> csrf.ignoringAntMatchers("").disable())
+                                                .authorizeRequests(requests -> requests
+                                                        .antMatchers("/blog/**").permitAll()
+                                                        .anyRequest().authenticated());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -352,18 +352,18 @@ class HttpSecurityLambdaDslTest implements RewriteTest {
     void doNotConvertWhenReturned() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.FormLoginConfigurer;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.FormLoginConfigurer;
 
-              class SecurityConfig {
-                  FormLoginConfigurer<HttpSecurity> formLogin(HttpSecurity http) throws Exception {
-                      return http.formLogin().loginPage("/login");
-                  }
-              }
-              """
-          )
+                                class SecurityConfig {
+                                    FormLoginConfigurer<HttpSecurity> formLogin(HttpSecurity http) throws Exception {
+                                        return http.formLogin().loginPage("/login");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -371,19 +371,19 @@ class HttpSecurityLambdaDslTest implements RewriteTest {
     void doNotConvertWhenAssigned() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 
-              class SecurityConfig {
-                  void configure(HttpSecurity http) throws Exception {
-                      HeadersConfigurer<HttpSecurity> headers = http.headers();
-                      headers.frameOptions().sameOrigin();
-                  }
-              }
-              """
-          )
+                                class SecurityConfig {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        HeadersConfigurer<HttpSecurity> headers = http.headers();
+                                        headers.frameOptions().sameOrigin();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -391,26 +391,26 @@ class HttpSecurityLambdaDslTest implements RewriteTest {
     void convertWhenReturnedChainEndsWithAnd() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              class SecurityConfig {
-                  HttpSecurity configure(HttpSecurity http) throws Exception {
-                      return http.formLogin().loginPage("/login").and();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                class SecurityConfig {
+                                    HttpSecurity configure(HttpSecurity http) throws Exception {
+                                        return http.formLogin().loginPage("/login").and();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              class SecurityConfig {
-                  HttpSecurity configure(HttpSecurity http) throws Exception {
-                      return http.formLogin(login -> login.loginPage("/login"));
-                  }
-              }
-              """
-          )
+                                class SecurityConfig {
+                                    HttpSecurity configure(HttpSecurity http) throws Exception {
+                                        return http.formLogin(login -> login.loginPage("/login"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

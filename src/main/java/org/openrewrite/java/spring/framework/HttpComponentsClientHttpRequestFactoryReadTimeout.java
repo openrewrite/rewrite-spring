@@ -91,8 +91,8 @@ public class HttpComponentsClientHttpRequestFactoryReadTimeout extends Recipe {
                                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "httpcore5", "httpclient5"))
                                         .imports("java.util.concurrent.TimeUnit", "org.apache.hc.core5.http.io.SocketConfig")
                                         .build().apply(getCursor(), varDecl.getCoordinates().after(),
-                                                varDecl.getVariables().get(0).getName().withPrefix(Space.EMPTY),
-                                                readTimeout.get());
+                                        varDecl.getVariables().get(0).getName().withPrefix(Space.EMPTY),
+                                        readTimeout.get());
                             }
                         }
                         return super.visitBlock(block, ctx);

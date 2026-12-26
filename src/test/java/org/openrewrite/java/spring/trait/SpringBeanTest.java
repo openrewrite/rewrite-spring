@@ -32,27 +32,27 @@ class SpringBeanTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(toRecipe(() -> new SpringBean.Matcher()
-            .asVisitor(bean -> SearchResult.found(bean.getTree(), bean.getName()))))
-          .parser(JavaParser.fromJavaVersion().dependsOn(
-            //language=java
-            """
-              package org.springframework.context.annotation;
+                .asVisitor(bean -> SearchResult.found(bean.getTree(), bean.getName()))))
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                        //language=java
+                        """
+                                package org.springframework.context.annotation;
 
-              public @interface Bean {}
-              """,
-            //language=java
-            """
-              package org.springframework.context.annotation;
+                                public @interface Bean {}
+                                """,
+                        //language=java
+                        """
+                                package org.springframework.context.annotation;
 
-              public @interface Configuration {}
-              """,
-            //language=java
-            """
-              package com.example;
+                                public @interface Configuration {}
+                                """,
+                        //language=java
+                        """
+                                package com.example;
 
-              public class UserService { }
-              """
-          ));
+                                public class UserService { }
+                                """
+                ));
     }
 
     @DocumentExample
@@ -60,38 +60,38 @@ class SpringBeanTest implements RewriteTest {
     @Test
     void xmlConfiguration() {
         rewriteRun(
-          xml(
-            //language=xml
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <beans xmlns="http://www.springframework.org/schema/beans"
-                  xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
-                <bean id="testBean" class="org.springframework.beans.TestBean" scope="prototype">
-                  <property name="age" value="10"/>
-                  <property name="sibling">
-                      <bean class="org.springframework.beans.TestBean">
-                          <property name="age" value="11"/>
-                      </bean>
-                  </property>
-                </bean>
-              </beans>
-              """,
-            //language=xml
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <beans xmlns="http://www.springframework.org/schema/beans"
-                  xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
-                <!--~~(testBean)~~>--><bean id="testBean" class="org.springframework.beans.TestBean" scope="prototype">
-                  <property name="age" value="10"/>
-                  <property name="sibling">
-                      <bean class="org.springframework.beans.TestBean">
-                          <property name="age" value="11"/>
-                      </bean>
-                  </property>
-                </bean>
-              </beans>
-              """
-          )
+                xml(
+                        //language=xml
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <beans xmlns="http://www.springframework.org/schema/beans"
+                                    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+                                  <bean id="testBean" class="org.springframework.beans.TestBean" scope="prototype">
+                                    <property name="age" value="10"/>
+                                    <property name="sibling">
+                                        <bean class="org.springframework.beans.TestBean">
+                                            <property name="age" value="11"/>
+                                        </bean>
+                                    </property>
+                                  </bean>
+                                </beans>
+                                """,
+                        //language=xml
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <beans xmlns="http://www.springframework.org/schema/beans"
+                                    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+                                  <!--~~(testBean)~~>--><bean id="testBean" class="org.springframework.beans.TestBean" scope="prototype">
+                                    <property name="age" value="10"/>
+                                    <property name="sibling">
+                                        <bean class="org.springframework.beans.TestBean">
+                                            <property name="age" value="11"/>
+                                        </bean>
+                                    </property>
+                                  </bean>
+                                </beans>
+                                """
+                )
         );
     }
 
@@ -100,76 +100,76 @@ class SpringBeanTest implements RewriteTest {
         @Test
         void defaultName() {
             rewriteRun(
-              java(
-                //language=java
-                """
-                  package com.example;
+                    java(
+                            //language=java
+                            """
+                                    package com.example;
 
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
 
-                  @Configuration
-                  class BeansConfiguration {
-                      @Bean
-                      UserService userService() {
-                          return new UserService();
-                      }
-                  }
-                  """,
-                //language=java
-                """
-                  package com.example;
+                                    @Configuration
+                                    class BeansConfiguration {
+                                        @Bean
+                                        UserService userService() {
+                                            return new UserService();
+                                        }
+                                    }
+                                    """,
+                            //language=java
+                            """
+                                    package com.example;
 
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
 
-                  @Configuration
-                  class BeansConfiguration {
-                      /*~~(userService)~~>*/@Bean
-                      UserService userService() {
-                          return new UserService();
-                      }
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class BeansConfiguration {
+                                        /*~~(userService)~~>*/@Bean
+                                        UserService userService() {
+                                            return new UserService();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void explicitName() {
             rewriteRun(
-              java(
-                //language=java
-                """
-                  package com.example;
+                    java(
+                            //language=java
+                            """
+                                    package com.example;
 
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
 
-                  @Configuration
-                  class BeansConfiguration {
-                      @Bean(name="testName")
-                      UserService userService() {
-                          return new UserService();
-                      }
-                  }
-                  """,
-                //language=java
-                """
-                  package com.example;
+                                    @Configuration
+                                    class BeansConfiguration {
+                                        @Bean(name="testName")
+                                        UserService userService() {
+                                            return new UserService();
+                                        }
+                                    }
+                                    """,
+                            //language=java
+                            """
+                                    package com.example;
 
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
 
-                  @Configuration
-                  class BeansConfiguration {
-                      /*~~(testName)~~>*/@Bean(name="testName")
-                      UserService userService() {
-                          return new UserService();
-                      }
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class BeansConfiguration {
+                                        /*~~(testName)~~>*/@Bean(name="testName")
+                                        UserService userService() {
+                                            return new UserService();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

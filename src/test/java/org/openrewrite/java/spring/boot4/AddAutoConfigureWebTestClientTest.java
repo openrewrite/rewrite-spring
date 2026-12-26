@@ -30,61 +30,61 @@ class AddAutoConfigureWebTestClientTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new AddAutoConfigureWebTestClient())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-boot-test-3.2",
-              "spring-beans-6")
-            .dependsOn(
-              """
-                package org.springframework.test.web.reactive.server;
-                public interface WebTestClient {
-                    interface MockServerSpec<B extends MockServerSpec<B>> {
-                        WebTestClient build();
-                    }
-                    static MockServerSpec<?> bindToServer() {
-                        return null;
-                    }
-                }
-                """,
-              """
-                package org.springframework.boot.webtestclient.autoconfigure;
-                public @interface AutoConfigureWebTestClient {}
-                """,
-              """
-                package org.springframework.boot.test.autoconfigure.web.reactive;
-                public @interface AutoConfigureWebTestClient {
-                    String timeout() default "";
-                }
-                """));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-boot-test-3.2",
+                                "spring-beans-6")
+                        .dependsOn(
+                                """
+                                        package org.springframework.test.web.reactive.server;
+                                        public interface WebTestClient {
+                                            interface MockServerSpec<B extends MockServerSpec<B>> {
+                                                WebTestClient build();
+                                            }
+                                            static MockServerSpec<?> bindToServer() {
+                                                return null;
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package org.springframework.boot.webtestclient.autoconfigure;
+                                        public @interface AutoConfigureWebTestClient {}
+                                        """,
+                                """
+                                        package org.springframework.boot.test.autoconfigure.web.reactive;
+                                        public @interface AutoConfigureWebTestClient {
+                                            String timeout() default "";
+                                        }
+                                        """));
     }
 
     @DocumentExample
     @Test
     void shouldAddAnnotationIfTypeIsUsed() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.test.web.reactive.server.WebTestClient;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.test.context.SpringBootTest;
+                                import org.springframework.test.web.reactive.server.WebTestClient;
 
-              @SpringBootTest
-              class ExampleTest {
-                  WebTestClient webTestClient;
-              }
-              """,
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-              import org.springframework.test.web.reactive.server.WebTestClient;
+                                @SpringBootTest
+                                class ExampleTest {
+                                    WebTestClient webTestClient;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.test.context.SpringBootTest;
+                                import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+                                import org.springframework.test.web.reactive.server.WebTestClient;
 
-              @AutoConfigureWebTestClient
-              @SpringBootTest
-              class ExampleTest {
-                  WebTestClient webTestClient;
-              }
-              """
-          )
+                                @AutoConfigureWebTestClient
+                                @SpringBootTest
+                                class ExampleTest {
+                                    WebTestClient webTestClient;
+                                }
+                                """
+                )
         );
     }
 
@@ -94,74 +94,74 @@ class AddAutoConfigureWebTestClientTest implements RewriteTest {
         @Test
         void shouldNotAddAnnotationIfNoWebTestClient() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.test.context.SpringBootTest;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.test.context.SpringBootTest;
 
-                  @SpringBootTest
-                  class ExampleTest {
-                  }
-                  """
-              )
+                                    @SpringBootTest
+                                    class ExampleTest {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotAddAnnotationIfNoSpringBootTest() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.test.web.reactive.server.WebTestClient;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.test.web.reactive.server.WebTestClient;
 
-                  class ExampleTest {
-                      WebTestClient webTestClient;
-                  }
-                  """
-              )
+                                    class ExampleTest {
+                                        WebTestClient webTestClient;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotAddAnnotationIfConfiguredManual() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.test.web.reactive.server.WebTestClient;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.test.web.reactive.server.WebTestClient;
 
-                  class ExampleTest {
-                      WebTestClient webTestClient;
+                                    class ExampleTest {
+                                        WebTestClient webTestClient;
 
-                      void setUp() {
-                          webTestClient = WebTestClient.bindToServer().build();
-                      }
-                  }
-                  """
-              )
+                                        void setUp() {
+                                            webTestClient = WebTestClient.bindToServer().build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotAddAnnotationIfSpringBoot3AnnotationPresent() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.beans.factory.annotation.Autowired;
-                  import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
-                  import org.springframework.boot.test.context.SpringBootTest;
-                  import org.springframework.test.web.reactive.server.WebTestClient;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.beans.factory.annotation.Autowired;
+                                    import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
+                                    import org.springframework.boot.test.context.SpringBootTest;
+                                    import org.springframework.test.web.reactive.server.WebTestClient;
 
-                  @AutoConfigureWebTestClient(timeout = "3600000")
-                  @SpringBootTest
-                  class CalendarApplicationTests {
-                      @Autowired
-                      WebTestClient webTestClient;
-                  }
-                  """
-              )
+                                    @AutoConfigureWebTestClient(timeout = "3600000")
+                                    @SpringBootTest
+                                    class CalendarApplicationTests {
+                                        @Autowired
+                                        WebTestClient webTestClient;
+                                    }
+                                    """
+                    )
             );
         }
     }

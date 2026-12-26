@@ -28,159 +28,159 @@ class MigrateSleuthApiToMicrometerTracingTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.opentelemetry.MigrateSleuthToOpenTelemetry")
-          .parser(JavaParser.fromJavaVersion()
-            //language=java
-            .dependsOn(
-              """
-                package org.springframework.cloud.sleuth;
-                public interface Tracer {}
-                """,
-              """
-                package org.springframework.cloud.sleuth;
-                public interface Span {}
-                """,
-              """
-                package org.springframework.cloud.sleuth;
-                public interface Baggage {}
-                """,
-              """
-                package org.springframework.cloud.sleuth;
-                public interface BaggageInScope {}
-                """,
-              """
-                package org.springframework.cloud.sleuth;
-                public interface CurrentTraceContext {}
-                """,
-              """
-                package org.springframework.cloud.sleuth;
-                public interface TraceContext {}
-                """,
-              """
-                package io.micrometer.tracing;
-                public interface Tracer {}
-                """,
-              """
-                package io.micrometer.tracing;
-                public interface Span {}
-                """,
-              """
-                package io.micrometer.tracing;
-                public interface Baggage {}
-                """,
-              """
-                package io.micrometer.tracing;
-                public interface BaggageInScope {}
-                """,
-              """
-                package io.micrometer.tracing;
-                public interface CurrentTraceContext {}
-                """,
-              """
-                package io.micrometer.tracing;
-                public interface TraceContext {}
-                """
-            )
-          );
+                .parser(JavaParser.fromJavaVersion()
+                        //language=java
+                        .dependsOn(
+                                """
+                                        package org.springframework.cloud.sleuth;
+                                        public interface Tracer {}
+                                        """,
+                                """
+                                        package org.springframework.cloud.sleuth;
+                                        public interface Span {}
+                                        """,
+                                """
+                                        package org.springframework.cloud.sleuth;
+                                        public interface Baggage {}
+                                        """,
+                                """
+                                        package org.springframework.cloud.sleuth;
+                                        public interface BaggageInScope {}
+                                        """,
+                                """
+                                        package org.springframework.cloud.sleuth;
+                                        public interface CurrentTraceContext {}
+                                        """,
+                                """
+                                        package org.springframework.cloud.sleuth;
+                                        public interface TraceContext {}
+                                        """,
+                                """
+                                        package io.micrometer.tracing;
+                                        public interface Tracer {}
+                                        """,
+                                """
+                                        package io.micrometer.tracing;
+                                        public interface Span {}
+                                        """,
+                                """
+                                        package io.micrometer.tracing;
+                                        public interface Baggage {}
+                                        """,
+                                """
+                                        package io.micrometer.tracing;
+                                        public interface BaggageInScope {}
+                                        """,
+                                """
+                                        package io.micrometer.tracing;
+                                        public interface CurrentTraceContext {}
+                                        """,
+                                """
+                                        package io.micrometer.tracing;
+                                        public interface TraceContext {}
+                                        """
+                        )
+                );
     }
 
     @DocumentExample
     @Test
     void migrateTracerImport() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.sleuth.Tracer;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.sleuth.Tracer;
 
-              class TracingService {
-                  Tracer tracer;
-              }
-              """,
-            """
-              import io.micrometer.tracing.Tracer;
+                                class TracingService {
+                                    Tracer tracer;
+                                }
+                                """,
+                        """
+                                import io.micrometer.tracing.Tracer;
 
-              class TracingService {
-                  Tracer tracer;
-              }
-              """
-          )
+                                class TracingService {
+                                    Tracer tracer;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateSpanImport() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.sleuth.Span;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.sleuth.Span;
 
-              class SpanService {
-                  Span span;
-              }
-              """,
-            """
-              import io.micrometer.tracing.Span;
+                                class SpanService {
+                                    Span span;
+                                }
+                                """,
+                        """
+                                import io.micrometer.tracing.Span;
 
-              class SpanService {
-                  Span span;
-              }
-              """
-          )
+                                class SpanService {
+                                    Span span;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateBaggage() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.sleuth.Baggage;
-              import org.springframework.cloud.sleuth.BaggageInScope;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.sleuth.Baggage;
+                                import org.springframework.cloud.sleuth.BaggageInScope;
 
-              class BaggageService {
-                  Baggage baggage;
-                  BaggageInScope scope;
-              }
-              """,
-            """
-              import io.micrometer.tracing.Baggage;
-              import io.micrometer.tracing.BaggageInScope;
+                                class BaggageService {
+                                    Baggage baggage;
+                                    BaggageInScope scope;
+                                }
+                                """,
+                        """
+                                import io.micrometer.tracing.Baggage;
+                                import io.micrometer.tracing.BaggageInScope;
 
-              class BaggageService {
-                  Baggage baggage;
-                  BaggageInScope scope;
-              }
-              """
-          )
+                                class BaggageService {
+                                    Baggage baggage;
+                                    BaggageInScope scope;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateCurrentTraceContext() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.sleuth.CurrentTraceContext;
-              import org.springframework.cloud.sleuth.TraceContext;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.sleuth.CurrentTraceContext;
+                                import org.springframework.cloud.sleuth.TraceContext;
 
-              class ContextService {
-                  CurrentTraceContext currentContext;
-                  TraceContext traceContext;
-              }
-              """,
-            """
-              import io.micrometer.tracing.CurrentTraceContext;
-              import io.micrometer.tracing.TraceContext;
+                                class ContextService {
+                                    CurrentTraceContext currentContext;
+                                    TraceContext traceContext;
+                                }
+                                """,
+                        """
+                                import io.micrometer.tracing.CurrentTraceContext;
+                                import io.micrometer.tracing.TraceContext;
 
-              class ContextService {
-                  CurrentTraceContext currentContext;
-                  TraceContext traceContext;
-              }
-              """
-          )
+                                class ContextService {
+                                    CurrentTraceContext currentContext;
+                                    TraceContext traceContext;
+                                }
+                                """
+                )
         );
     }
 }

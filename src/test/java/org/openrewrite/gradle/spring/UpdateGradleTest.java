@@ -40,217 +40,217 @@ class UpdateGradleTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7")
-          .beforeRecipe(withToolingApi())
-          .allSources(source -> source.markers(new BuildTool(Tree.randomId(), BuildTool.Type.Gradle, "6.7")));
+                .beforeRecipe(withToolingApi())
+                .allSources(source -> source.markers(new BuildTool(Tree.randomId(), BuildTool.Type.Gradle, "6.7")));
     }
 
     @DocumentExample
     @Test
     void upgradeGradleWrapperAndPlugins() {
         rewriteRun(
-          buildGradle(
-            //language=gradle
-            """
-              plugins {
-                  id "java"
-                  id "org.springframework.boot" version "2.6.15"
-                  id "io.spring.dependency-management" version "1.0.11.RELEASE"
-              }
+                buildGradle(
+                        //language=gradle
+                        """
+                                plugins {
+                                    id "java"
+                                    id "org.springframework.boot" version "2.6.15"
+                                    id "io.spring.dependency-management" version "1.0.11.RELEASE"
+                                }
 
-              repositories {
-                  mavenCentral()
-              }
+                                repositories {
+                                    mavenCentral()
+                                }
 
-              dependencies {
-                  implementation "org.springframework.boot:spring-boot-starter-web"
-              }
-              """,
-            spec -> spec.after(gradle -> {
-                Matcher version = Pattern.compile("2\\.7\\.\\d+").matcher(gradle);
-                assertThat(version.find()).describedAs("Expected 2.7.x in %s", gradle).isTrue();
+                                dependencies {
+                                    implementation "org.springframework.boot:spring-boot-starter-web"
+                                }
+                                """,
+                        spec -> spec.after(gradle -> {
+                            Matcher version = Pattern.compile("2\\.7\\.\\d+").matcher(gradle);
+                            assertThat(version.find()).describedAs("Expected 2.7.x in %s", gradle).isTrue();
+                            //language=gradle
+                            return """
+                                    plugins {
+                                        id "java"
+                                        id "org.springframework.boot" version "%s"
+                                        id "io.spring.dependency-management" version "1.0.15.RELEASE"
+                                    }
+
+                                    repositories {
+                                        mavenCentral()
+                                    }
+
+                                    dependencies {
+                                        implementation "org.springframework.boot:spring-boot-starter-web"
+                                    }
+                                    tasks.withType(Test).configureEach {
+                                        useJUnitPlatform()
+                                    }
+                                    """.formatted(version.group());
+                        })
                 //language=gradle
-                return """
-                  plugins {
-                      id "java"
-                      id "org.springframework.boot" version "%s"
-                      id "io.spring.dependency-management" version "1.0.15.RELEASE"
-                  }
-
-                  repositories {
-                      mavenCentral()
-                  }
-
-                  dependencies {
-                      implementation "org.springframework.boot:spring-boot-starter-web"
-                  }
-                  tasks.withType(Test).configureEach {
-                      useJUnitPlatform()
-                  }
-                  """.formatted(version.group());
-            })
-            //language=gradle
-          ),
-          properties(
-            //language=properties
-            """
-              distributionBase=GRADLE_USER_HOME
-              distributionPath=wrapper/dists
-              distributionUrl=https\\://downloads.gradle.org/distributions/gradle-6.7-bin.zip
-              zipStoreBase=GRADLE_USER_HOME
-              zipStorePath=wrapper/dists
-              """,
-            //language=properties
-            """
-              distributionBase=GRADLE_USER_HOME
-              distributionPath=wrapper/dists
-              distributionUrl=https\\://downloads.gradle.org/distributions/gradle-6.9.4-bin.zip
-              zipStoreBase=GRADLE_USER_HOME
-              zipStorePath=wrapper/dists
-              distributionSha256Sum=3e240228538de9f18772a574e99a0ba959e83d6ef351014381acd9631781389a
-              """,
-            spec -> spec.path("gradle/wrapper/gradle-wrapper.properties")
-          ),
-          text(
-            "",
-            spec -> spec.path("gradlew")
-              .after(after -> {
-                  assertThat(after).isNotBlank();
-                  return after + "\n";
-              }).afterRecipe(gradlew -> {
-                  assertThat(gradlew.getFileAttributes())
-                    .matches(FileAttributes::isReadable);
-                  assertThat(gradlew.getFileAttributes().isExecutable()).isTrue();
-              })
-          ),
-          text(
-            "",
-            spec -> spec.path("gradlew.bat")
-              .after(after -> {
-                  assertThat(after).isNotBlank();
-                  return after + "\n";
-              })
-          ),
-          other(
-            "",
-            spec -> spec.path("gradle/wrapper/gradle-wrapper.jar")
-          )
+                ),
+                properties(
+                        //language=properties
+                        """
+                                distributionBase=GRADLE_USER_HOME
+                                distributionPath=wrapper/dists
+                                distributionUrl=https\\://downloads.gradle.org/distributions/gradle-6.7-bin.zip
+                                zipStoreBase=GRADLE_USER_HOME
+                                zipStorePath=wrapper/dists
+                                """,
+                        //language=properties
+                        """
+                                distributionBase=GRADLE_USER_HOME
+                                distributionPath=wrapper/dists
+                                distributionUrl=https\\://downloads.gradle.org/distributions/gradle-6.9.4-bin.zip
+                                zipStoreBase=GRADLE_USER_HOME
+                                zipStorePath=wrapper/dists
+                                distributionSha256Sum=3e240228538de9f18772a574e99a0ba959e83d6ef351014381acd9631781389a
+                                """,
+                        spec -> spec.path("gradle/wrapper/gradle-wrapper.properties")
+                ),
+                text(
+                        "",
+                        spec -> spec.path("gradlew")
+                                .after(after -> {
+                                    assertThat(after).isNotBlank();
+                                    return after + "\n";
+                                }).afterRecipe(gradlew -> {
+                            assertThat(gradlew.getFileAttributes())
+                                    .matches(FileAttributes::isReadable);
+                            assertThat(gradlew.getFileAttributes().isExecutable()).isTrue();
+                        })
+                ),
+                text(
+                        "",
+                        spec -> spec.path("gradlew.bat")
+                                .after(after -> {
+                                    assertThat(after).isNotBlank();
+                                    return after + "\n";
+                                })
+                ),
+                other(
+                        "",
+                        spec -> spec.path("gradle/wrapper/gradle-wrapper.jar")
+                )
         );
     }
 
     @Test
     void handlesUpdatingGradleUrlFromServicesToDownloads() {
         rewriteRun(
-          properties(
-            //language=properties
-            """
-              distributionBase=GRADLE_USER_HOME
-              distributionPath=wrapper/dists
-              distributionUrl=https\\://services.gradle.org/distributions/gradle-6.7-bin.zip
-              zipStoreBase=GRADLE_USER_HOME
-              zipStorePath=wrapper/dists
-              """,
-            //language=properties
-            """
-              distributionBase=GRADLE_USER_HOME
-              distributionPath=wrapper/dists
-              distributionUrl=https\\://downloads.gradle.org/distributions/gradle-6.9.4-bin.zip
-              zipStoreBase=GRADLE_USER_HOME
-              zipStorePath=wrapper/dists
-              distributionSha256Sum=3e240228538de9f18772a574e99a0ba959e83d6ef351014381acd9631781389a
-              """,
-            spec -> spec.path("gradle/wrapper/gradle-wrapper.properties")
-          )
+                properties(
+                        //language=properties
+                        """
+                                distributionBase=GRADLE_USER_HOME
+                                distributionPath=wrapper/dists
+                                distributionUrl=https\\://services.gradle.org/distributions/gradle-6.7-bin.zip
+                                zipStoreBase=GRADLE_USER_HOME
+                                zipStorePath=wrapper/dists
+                                """,
+                        //language=properties
+                        """
+                                distributionBase=GRADLE_USER_HOME
+                                distributionPath=wrapper/dists
+                                distributionUrl=https\\://downloads.gradle.org/distributions/gradle-6.9.4-bin.zip
+                                zipStoreBase=GRADLE_USER_HOME
+                                zipStorePath=wrapper/dists
+                                distributionSha256Sum=3e240228538de9f18772a574e99a0ba959e83d6ef351014381acd9631781389a
+                                """,
+                        spec -> spec.path("gradle/wrapper/gradle-wrapper.properties")
+                )
         );
     }
 
     @Test
     void dontAddSpringDependencyManagementWhenUsingGradlePlatform() {
         rewriteRun(
-          buildGradle(
-            //language=gradle
-            """
-              plugins {
-                  id "java"
-                  id "org.springframework.boot" version "2.6.15"
-              }
+                buildGradle(
+                        //language=gradle
+                        """
+                                plugins {
+                                    id "java"
+                                    id "org.springframework.boot" version "2.6.15"
+                                }
 
-              repositories {
-                  mavenCentral()
-              }
+                                repositories {
+                                    mavenCentral()
+                                }
 
-              dependencies {
-                  implementation platform("org.springframework.boot:spring-boot-dependencies:2.6.15")
-                  implementation "org.springframework.boot:spring-boot-starter-web"
-              }
-              """,
-            spec -> spec.after(gradle -> {
-                Matcher version = Pattern.compile("2\\.7\\.\\d+").matcher(gradle);
-                assertThat(version.find()).describedAs("Expected 2.7.x in %s", gradle).isTrue();
-                //language=gradle
-                return """
-                  plugins {
-                      id "java"
-                      id "org.springframework.boot" version "%s"
-                  }
+                                dependencies {
+                                    implementation platform("org.springframework.boot:spring-boot-dependencies:2.6.15")
+                                    implementation "org.springframework.boot:spring-boot-starter-web"
+                                }
+                                """,
+                        spec -> spec.after(gradle -> {
+                            Matcher version = Pattern.compile("2\\.7\\.\\d+").matcher(gradle);
+                            assertThat(version.find()).describedAs("Expected 2.7.x in %s", gradle).isTrue();
+                            //language=gradle
+                            return """
+                                    plugins {
+                                        id "java"
+                                        id "org.springframework.boot" version "%s"
+                                    }
 
-                  repositories {
-                      mavenCentral()
-                  }
+                                    repositories {
+                                        mavenCentral()
+                                    }
 
-                  dependencies {
-                      implementation platform("org.springframework.boot:spring-boot-dependencies:%s")
-                      implementation "org.springframework.boot:spring-boot-starter-web"
-                  }
-                  tasks.withType(Test).configureEach {
-                      useJUnitPlatform()
-                  }
-                  """.formatted(version.group(), version.group());
-            })
-          ),
-          properties(
-            //language=properties
-            """
-              distributionBase=GRADLE_USER_HOME
-              distributionPath=wrapper/dists
-              distributionUrl=https\\://downloads.gradle.org/distributions/gradle-6.7-bin.zip
-              zipStoreBase=GRADLE_USER_HOME
-              zipStorePath=wrapper/dists
-              """,
-            //language=properties
-            """
-              distributionBase=GRADLE_USER_HOME
-              distributionPath=wrapper/dists
-              distributionUrl=https\\://downloads.gradle.org/distributions/gradle-6.9.4-bin.zip
-              zipStoreBase=GRADLE_USER_HOME
-              zipStorePath=wrapper/dists
-              distributionSha256Sum=3e240228538de9f18772a574e99a0ba959e83d6ef351014381acd9631781389a
-              """,
-            spec -> spec.path("gradle/wrapper/gradle-wrapper.properties")
-          ),
-          text(
-            "",
-            spec -> spec.path("gradlew")
-              .after(after -> {
-                  assertThat(after).isNotBlank();
-                  return after + "\n";
-              }).afterRecipe(gradlew -> {
-                  assertThat(gradlew.getFileAttributes())
-                    .matches(FileAttributes::isReadable);
-                  assertThat(gradlew.getFileAttributes().isExecutable()).isTrue();
-              })
-          ),
-          text(
-            "",
-            spec -> spec.path("gradlew.bat")
-              .after(after -> {
-                  assertThat(after).isNotBlank();
-                  return after + "\n";
-              })
-          ),
-          other(
-            "",
-            spec -> spec.path("gradle/wrapper/gradle-wrapper.jar")
-          )
+                                    dependencies {
+                                        implementation platform("org.springframework.boot:spring-boot-dependencies:%s")
+                                        implementation "org.springframework.boot:spring-boot-starter-web"
+                                    }
+                                    tasks.withType(Test).configureEach {
+                                        useJUnitPlatform()
+                                    }
+                                    """.formatted(version.group(), version.group());
+                        })
+                ),
+                properties(
+                        //language=properties
+                        """
+                                distributionBase=GRADLE_USER_HOME
+                                distributionPath=wrapper/dists
+                                distributionUrl=https\\://downloads.gradle.org/distributions/gradle-6.7-bin.zip
+                                zipStoreBase=GRADLE_USER_HOME
+                                zipStorePath=wrapper/dists
+                                """,
+                        //language=properties
+                        """
+                                distributionBase=GRADLE_USER_HOME
+                                distributionPath=wrapper/dists
+                                distributionUrl=https\\://downloads.gradle.org/distributions/gradle-6.9.4-bin.zip
+                                zipStoreBase=GRADLE_USER_HOME
+                                zipStorePath=wrapper/dists
+                                distributionSha256Sum=3e240228538de9f18772a574e99a0ba959e83d6ef351014381acd9631781389a
+                                """,
+                        spec -> spec.path("gradle/wrapper/gradle-wrapper.properties")
+                ),
+                text(
+                        "",
+                        spec -> spec.path("gradlew")
+                                .after(after -> {
+                                    assertThat(after).isNotBlank();
+                                    return after + "\n";
+                                }).afterRecipe(gradlew -> {
+                            assertThat(gradlew.getFileAttributes())
+                                    .matches(FileAttributes::isReadable);
+                            assertThat(gradlew.getFileAttributes().isExecutable()).isTrue();
+                        })
+                ),
+                text(
+                        "",
+                        spec -> spec.path("gradlew.bat")
+                                .after(after -> {
+                                    assertThat(after).isNotBlank();
+                                    return after + "\n";
+                                })
+                ),
+                other(
+                        "",
+                        spec -> spec.path("gradle/wrapper/gradle-wrapper.jar")
+                )
         );
     }
 }

@@ -34,69 +34,69 @@ class SamlRelyingPartyPropertyApplicationPropertiesMoveTest implements RewriteTe
     @Test
     void movePropertyTestSingle() {
         rewriteRun(
-          srcMainResources(
-            //language=properties
-            properties(
-              """
-                spring.security.saml2.relyingparty.registration.idpone.identityprovider.entity-id=https://idpone.com
-                spring.security.saml2.relyingparty.registration.idpone.identityprovider.sso-url=https://idpone.com
-                spring.security.saml2.relyingparty.registration.idpone.identityprovider.verification.credentials.certificate-location=classpath:saml/idpone.crt
-                """,
-              """
-                spring.security.saml2.relyingparty.registration.idpone.assertingparty.entity-id=https://idpone.com
-                spring.security.saml2.relyingparty.registration.idpone.assertingparty.sso-url=https://idpone.com
-                spring.security.saml2.relyingparty.registration.idpone.assertingparty.verification.credentials.certificate-location=classpath:saml/idpone.crt
-                """,
-              spec -> spec.path("application.properties")
-            )
-          )
+                srcMainResources(
+                        //language=properties
+                        properties(
+                                """
+                                        spring.security.saml2.relyingparty.registration.idpone.identityprovider.entity-id=https://idpone.com
+                                        spring.security.saml2.relyingparty.registration.idpone.identityprovider.sso-url=https://idpone.com
+                                        spring.security.saml2.relyingparty.registration.idpone.identityprovider.verification.credentials.certificate-location=classpath:saml/idpone.crt
+                                        """,
+                                """
+                                        spring.security.saml2.relyingparty.registration.idpone.assertingparty.entity-id=https://idpone.com
+                                        spring.security.saml2.relyingparty.registration.idpone.assertingparty.sso-url=https://idpone.com
+                                        spring.security.saml2.relyingparty.registration.idpone.assertingparty.verification.credentials.certificate-location=classpath:saml/idpone.crt
+                                        """,
+                                spec -> spec.path("application.properties")
+                        )
+                )
         );
     }
 
     @Test
     void movePropertyTestMultiple() {
         rewriteRun(
-          srcMainResources(
-            //language=properties
-            properties(
-              """
-                    spring.security.saml2.relyingparty.registration.idpone.identityprovider.entity-id=https://idpone.com
-                    spring.security.saml2.relyingparty.registration.idpone.identityprovider.sso-url=https://idpone.com
-                    spring.security.saml2.relyingparty.registration.idpone.identityprovider.verification.credentials.certificate-location=classpath:saml/idpone.crt
+                srcMainResources(
+                        //language=properties
+                        properties(
+                                """
+                                            spring.security.saml2.relyingparty.registration.idpone.identityprovider.entity-id=https://idpone.com
+                                            spring.security.saml2.relyingparty.registration.idpone.identityprovider.sso-url=https://idpone.com
+                                            spring.security.saml2.relyingparty.registration.idpone.identityprovider.verification.credentials.certificate-location=classpath:saml/idpone.crt
 
-                    spring.security.saml2.relyingparty.registration.okta.identityprovider.entity-id=https://idpone.com
-                    spring.security.saml2.relyingparty.registration.okta.identityprovider.sso-url=https://idpone.com
-                    spring.security.saml2.relyingparty.registration.okta.identityprovider.verification.credentials.certificate-location=classpath:saml/idpone.crt
-                """,
-              """
-                spring.security.saml2.relyingparty.registration.idpone.assertingparty.entity-id=https://idpone.com
-                spring.security.saml2.relyingparty.registration.idpone.assertingparty.sso-url=https://idpone.com
-                spring.security.saml2.relyingparty.registration.idpone.assertingparty.verification.credentials.certificate-location=classpath:saml/idpone.crt
+                                            spring.security.saml2.relyingparty.registration.okta.identityprovider.entity-id=https://idpone.com
+                                            spring.security.saml2.relyingparty.registration.okta.identityprovider.sso-url=https://idpone.com
+                                            spring.security.saml2.relyingparty.registration.okta.identityprovider.verification.credentials.certificate-location=classpath:saml/idpone.crt
+                                        """,
+                                """
+                                        spring.security.saml2.relyingparty.registration.idpone.assertingparty.entity-id=https://idpone.com
+                                        spring.security.saml2.relyingparty.registration.idpone.assertingparty.sso-url=https://idpone.com
+                                        spring.security.saml2.relyingparty.registration.idpone.assertingparty.verification.credentials.certificate-location=classpath:saml/idpone.crt
 
-                spring.security.saml2.relyingparty.registration.okta.assertingparty.entity-id=https://idpone.com
-                spring.security.saml2.relyingparty.registration.okta.assertingparty.sso-url=https://idpone.com
-                spring.security.saml2.relyingparty.registration.okta.assertingparty.verification.credentials.certificate-location=classpath:saml/idpone.crt
-                """,
-              spec -> spec.path("application.properties")
-            )
-          )
+                                        spring.security.saml2.relyingparty.registration.okta.assertingparty.entity-id=https://idpone.com
+                                        spring.security.saml2.relyingparty.registration.okta.assertingparty.sso-url=https://idpone.com
+                                        spring.security.saml2.relyingparty.registration.okta.assertingparty.verification.credentials.certificate-location=classpath:saml/idpone.crt
+                                        """,
+                                spec -> spec.path("application.properties")
+                        )
+                )
         );
     }
 
     @Test
     void shouldNotMovePropertyInWrongHierarchy() {
         rewriteRun(
-          srcMainResources(
-            //language=properties
-            properties(
-              """
-                spring.security.saml2.relyingparty.identityprovider.registration.idpone.entity-id=https://idpone.com
-                spring.identityprovider.security.saml2.relyingparty.registration.idpone.sso-url=https://idpone.com
-                spring.security.identityprovider.saml2.relyingparty.registration.idpone.verification.credentials.certificate-location=classpath:saml/idpone.crt
-                """,
-              spec -> spec.path("application.properties")
-            )
-          )
+                srcMainResources(
+                        //language=properties
+                        properties(
+                                """
+                                        spring.security.saml2.relyingparty.identityprovider.registration.idpone.entity-id=https://idpone.com
+                                        spring.identityprovider.security.saml2.relyingparty.registration.idpone.sso-url=https://idpone.com
+                                        spring.security.identityprovider.saml2.relyingparty.registration.idpone.verification.credentials.certificate-location=classpath:saml/idpone.crt
+                                        """,
+                                spec -> spec.path("application.properties")
+                        )
+                )
         );
     }
 }

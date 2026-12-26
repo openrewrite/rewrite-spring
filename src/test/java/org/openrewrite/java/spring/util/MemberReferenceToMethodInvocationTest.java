@@ -32,7 +32,7 @@ class MemberReferenceToMethodInvocationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(toRecipe(MemberReferenceToMethodInvocation::new))
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-core-6", "spring-boot-autoconfigure-3.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-core-6", "spring-boot-autoconfigure-3.+"));
     }
 
     @DocumentExample
@@ -40,28 +40,28 @@ class MemberReferenceToMethodInvocationTest implements RewriteTest {
     void singleArgWithoutParameterNameRetained() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.util.concurrent.ListenableFuture;
-              class A {
-                  void test(ListenableFuture<String> future) {
-                      future.addCallback(
-                          System.out::println,
-                          System.err::println);
-                  }
-              }
-              """,
-            """
-              import org.springframework.util.concurrent.ListenableFuture;
-              class A {
-                  void test(ListenableFuture<String> future) {
-                      future.addCallback(
-                          (String x) -> System.out.println(x),
-                          (Object x) -> System.err.println(x));
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                import org.springframework.util.concurrent.ListenableFuture;
+                                class A {
+                                    void test(ListenableFuture<String> future) {
+                                        future.addCallback(
+                                            System.out::println,
+                                            System.err::println);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.util.concurrent.ListenableFuture;
+                                class A {
+                                    void test(ListenableFuture<String> future) {
+                                        future.addCallback(
+                                            (String x) -> System.out.println(x),
+                                            (Object x) -> System.err.println(x));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -69,26 +69,26 @@ class MemberReferenceToMethodInvocationTest implements RewriteTest {
     void methodReferenceWithoutArguments() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Optional;
+                java(
+                        """
+                                import java.util.Optional;
 
-              class A {
-                  void test() {
-                      byte[] result = Optional.of("Test").map(String::getBytes).orElse(null);
-                  }
-              }
-              """,
-            """
-              import java.util.Optional;
+                                class A {
+                                    void test() {
+                                        byte[] result = Optional.of("Test").map(String::getBytes).orElse(null);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Optional;
 
-              class A {
-                  void test() {
-                      byte[] result = Optional.of("Test").map(string -> string.getBytes()).orElse(null);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        byte[] result = Optional.of("Test").map(string -> string.getBytes()).orElse(null);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -97,28 +97,28 @@ class MemberReferenceToMethodInvocationTest implements RewriteTest {
     void superMethodReferenceWithoutArguments(String qualifier) {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Optional;
-              import java.util.function.Supplier;
+                java(
+                        """
+                                import java.util.Optional;
+                                import java.util.function.Supplier;
 
-              class A {
-                  public Supplier<String> getString() {
-                      return %s::toString;
-                  }
-              }
-              """.formatted(qualifier),
-            """
-              import java.util.Optional;
-              import java.util.function.Supplier;
+                                class A {
+                                    public Supplier<String> getString() {
+                                        return %s::toString;
+                                    }
+                                }
+                                """.formatted(qualifier),
+                        """
+                                import java.util.Optional;
+                                import java.util.function.Supplier;
 
-              class A {
-                  public Supplier<String> getString() {
-                      return () -> %s.toString();
-                  }
-              }
-              """.formatted(qualifier)
-          )
+                                class A {
+                                    public Supplier<String> getString() {
+                                        return () -> %s.toString();
+                                    }
+                                }
+                                """.formatted(qualifier)
+                )
         );
     }
 
@@ -126,67 +126,67 @@ class MemberReferenceToMethodInvocationTest implements RewriteTest {
     void typesArePresent() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.autoconfigure.kafka.KafkaConnectionDetails;
-              import java.util.List;
-              import java.util.Optional;
+                java(
+                        """
+                                import org.springframework.boot.autoconfigure.kafka.KafkaConnectionDetails;
+                                import java.util.List;
+                                import java.util.Optional;
 
-              public class KafkaConfig {
-                  public List<String> getProducerServers(KafkaConnectionDetails connectionDetails) {
-                      return Optional.ofNullable(connectionDetails)
-                          .map(KafkaConnectionDetails::getProducerBootstrapServers)
-                          .orElse(null);
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.kafka.KafkaConnectionDetails;
-              import java.util.List;
-              import java.util.Optional;
+                                public class KafkaConfig {
+                                    public List<String> getProducerServers(KafkaConnectionDetails connectionDetails) {
+                                        return Optional.ofNullable(connectionDetails)
+                                            .map(KafkaConnectionDetails::getProducerBootstrapServers)
+                                            .orElse(null);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.kafka.KafkaConnectionDetails;
+                                import java.util.List;
+                                import java.util.Optional;
 
-              public class KafkaConfig {
-                  public List<String> getProducerServers(KafkaConnectionDetails connectionDetails) {
-                      return Optional.ofNullable(connectionDetails)
-                          .map(details -> details.getProducerBootstrapServers())
-                          .orElse(null);
-                  }
-              }
-              """
-          )
+                                public class KafkaConfig {
+                                    public List<String> getProducerServers(KafkaConnectionDetails connectionDetails) {
+                                        return Optional.ofNullable(connectionDetails)
+                                            .map(details -> details.getProducerBootstrapServers())
+                                            .orElse(null);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void parametersOfOneLambdaGetDistinctNames() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.function.BiFunction;
+                //language=java
+                java(
+                        """
+                                import java.util.function.BiFunction;
 
-              class A {
-                  String concat(String arg0, String arg1) {
-                      return arg0 + arg1;
-                  }
-                  BiFunction<String, String, String> f() {
-                      return this::concat;
-                  }
-              }
-              """,
-            """
-              import java.util.function.BiFunction;
+                                class A {
+                                    String concat(String arg0, String arg1) {
+                                        return arg0 + arg1;
+                                    }
+                                    BiFunction<String, String, String> f() {
+                                        return this::concat;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.function.BiFunction;
 
-              class A {
-                  String concat(String arg0, String arg1) {
-                      return arg0 + arg1;
-                  }
-                  BiFunction<String, String, String> f() {
-                      return (String string, String string1) -> this.concat(string, string1);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    String concat(String arg0, String arg1) {
+                                        return arg0 + arg1;
+                                    }
+                                    BiFunction<String, String, String> f() {
+                                        return (String string, String string1) -> this.concat(string, string1);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

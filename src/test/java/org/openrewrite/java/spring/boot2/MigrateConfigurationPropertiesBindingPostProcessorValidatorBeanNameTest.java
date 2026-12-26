@@ -29,12 +29,12 @@ class MigrateConfigurationPropertiesBindingPostProcessorValidatorBeanNameTest im
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_2")
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-boot-2.2",
-              "spring-beans-5",
-              "spring-core-5",
-              "spring-context-5"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-boot-2.2",
+                                "spring-beans-5",
+                                "spring-core-5",
+                                "spring-context-5"));
     }
 
     @DocumentExample
@@ -42,26 +42,26 @@ class MigrateConfigurationPropertiesBindingPostProcessorValidatorBeanNameTest im
     void updateFieldAccess() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor;
+                java(
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor;
 
-              class Test {
-                  static void method() {
-                      String value = ConfigurationPropertiesBindingPostProcessor.VALIDATOR_BEAN_NAME;
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.EnableConfigurationProperties;
+                                class Test {
+                                    static void method() {
+                                        String value = ConfigurationPropertiesBindingPostProcessor.VALIDATOR_BEAN_NAME;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
-              class Test {
-                  static void method() {
-                      String value = EnableConfigurationProperties.VALIDATOR_BEAN_NAME;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    static void method() {
+                                        String value = EnableConfigurationProperties.VALIDATOR_BEAN_NAME;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -69,26 +69,26 @@ class MigrateConfigurationPropertiesBindingPostProcessorValidatorBeanNameTest im
     void updateStaticConstant() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor.VALIDATOR_BEAN_NAME;
+                java(
+                        """
+                                import static org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor.VALIDATOR_BEAN_NAME;
 
-              class Test {
-                  static void method() {
-                      String value = VALIDATOR_BEAN_NAME;
-                  }
-              }
-              """,
-            """
-              import static org.springframework.boot.context.properties.EnableConfigurationProperties.VALIDATOR_BEAN_NAME;
+                                class Test {
+                                    static void method() {
+                                        String value = VALIDATOR_BEAN_NAME;
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.springframework.boot.context.properties.EnableConfigurationProperties.VALIDATOR_BEAN_NAME;
 
-              class Test {
-                  static void method() {
-                      String value = VALIDATOR_BEAN_NAME;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    static void method() {
+                                        String value = VALIDATOR_BEAN_NAME;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -96,24 +96,24 @@ class MigrateConfigurationPropertiesBindingPostProcessorValidatorBeanNameTest im
     void updateFullyQualifiedTarget() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Test {
-                  static void method() {
-                      String value = org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor.VALIDATOR_BEAN_NAME;
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.EnableConfigurationProperties;
+                java(
+                        """
+                                class Test {
+                                    static void method() {
+                                        String value = org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor.VALIDATOR_BEAN_NAME;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
-              class Test {
-                  static void method() {
-                      String value = EnableConfigurationProperties.VALIDATOR_BEAN_NAME;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    static void method() {
+                                        String value = EnableConfigurationProperties.VALIDATOR_BEAN_NAME;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -30,198 +30,198 @@ class ConvertAutoConfigurationExcludeToExcludeNameTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new ConvertAutoConfigurationExcludeToExcludeName(
-                        "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration"))
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-beans-5",
-            "spring-boot-2.2",
-            "spring-security-core-5.1",
-            "spring-security-web-5.1",
-            "jakarta.servlet-api-6",
-            "spring-boot-autoconfigure-2.3"));
+                "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration"))
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-beans-5",
+                        "spring-boot-2.2",
+                        "spring-security-core-5.1",
+                        "spring-security-web-5.1",
+                        "jakarta.servlet-api-6",
+                        "spring-boot-autoconfigure-2.3"));
     }
 
     @DocumentExample
     @Test
     void convertSingleExcludeToExcludeName() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
-              import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
 
-              @SpringBootApplication(exclude = SolrAutoConfiguration.class)
-              class Application {
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                @SpringBootApplication(exclude = SolrAutoConfiguration.class)
+                                class Application {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-              @SpringBootApplication(excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
-              class Application {
-              }
-              """
-          )
+                                @SpringBootApplication(excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
+                                class Application {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void convertFromExcludeArrayLeavingOthers() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
-              import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
-              import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+                                import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
 
-              @SpringBootApplication(exclude = { SecurityAutoConfiguration.class, SolrAutoConfiguration.class })
-              class Application {
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
-              import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+                                @SpringBootApplication(exclude = { SecurityAutoConfiguration.class, SolrAutoConfiguration.class })
+                                class Application {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 
-              @SpringBootApplication(exclude = { SecurityAutoConfiguration.class }, excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
-              class Application {
-              }
-              """
-          )
+                                @SpringBootApplication(exclude = { SecurityAutoConfiguration.class }, excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
+                                class Application {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void convertFullyQualifiedExclude() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-              @SpringBootApplication(exclude = org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration.class)
-              class Application {
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                @SpringBootApplication(exclude = org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration.class)
+                                class Application {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-              @SpringBootApplication(excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
-              class Application {
-              }
-              """
-          )
+                                @SpringBootApplication(excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
+                                class Application {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void convertFromEnableAutoConfiguration() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-              import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+                                import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
 
-              @EnableAutoConfiguration(exclude = SolrAutoConfiguration.class)
-              class Application {
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+                                @EnableAutoConfiguration(exclude = SolrAutoConfiguration.class)
+                                class Application {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 
-              @EnableAutoConfiguration(excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
-              class Application {
-              }
-              """
-          )
+                                @EnableAutoConfiguration(excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
+                                class Application {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mergeIntoExistingExcludeNameScalar() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
-              import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
 
-              @SpringBootApplication(
-                  exclude = SolrAutoConfiguration.class,
-                  excludeName = "org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration"
-              )
-              class Application {
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                @SpringBootApplication(
+                                    exclude = SolrAutoConfiguration.class,
+                                    excludeName = "org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration"
+                                )
+                                class Application {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-              @SpringBootApplication(
-                  excludeName = { "org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration", "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration" }
-              )
-              class Application {
-              }
-              """
-          )
+                                @SpringBootApplication(
+                                    excludeName = { "org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration", "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration" }
+                                )
+                                class Application {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mergeIntoExistingExcludeNameArray() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
-              import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
 
-              @SpringBootApplication(
-                  exclude = SolrAutoConfiguration.class,
-                  excludeName = { "org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration" }
-              )
-              class Application {
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                @SpringBootApplication(
+                                    exclude = SolrAutoConfiguration.class,
+                                    excludeName = { "org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration" }
+                                )
+                                class Application {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-              @SpringBootApplication(
-                  excludeName = { "org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration", "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration" }
-              )
-              class Application {
-              }
-              """
-          )
+                                @SpringBootApplication(
+                                    excludeName = { "org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration", "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration" }
+                                )
+                                class Application {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotDuplicateIfAlreadyInExcludeName() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
-              import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                import org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration;
 
-              @SpringBootApplication(
-                  exclude = SolrAutoConfiguration.class,
-                  excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration"
-              )
-              class Application {
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                @SpringBootApplication(
+                                    exclude = SolrAutoConfiguration.class,
+                                    excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration"
+                                )
+                                class Application {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-              @SpringBootApplication(
-                  excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration"
-              )
-              class Application {
-              }
-              """
-          )
+                                @SpringBootApplication(
+                                    excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration"
+                                )
+                                class Application {
+                                }
+                                """
+                )
         );
     }
 
@@ -230,49 +230,49 @@ class ConvertAutoConfigurationExcludeToExcludeNameTest implements RewriteTest {
         @Test
         void noExcludeAttribute() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.autoconfigure.SpringBootApplication;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-                  @SpringBootApplication
-                  class Application {
-                  }
-                  """
-              )
+                                    @SpringBootApplication
+                                    class Application {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void otherClassInExclude() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.autoconfigure.SpringBootApplication;
-                  import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                    import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 
-                  @SpringBootApplication(exclude = SecurityAutoConfiguration.class)
-                  class Application {
-                  }
-                  """
-              )
+                                    @SpringBootApplication(exclude = SecurityAutoConfiguration.class)
+                                    class Application {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void alreadyInExcludeNameOnly() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.autoconfigure.SpringBootApplication;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-                  @SpringBootApplication(excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
-                  class Application {
-                  }
-                  """
-              )
+                                    @SpringBootApplication(excludeName = "org.springframework.boot.autoconfigure.solr.SolrAutoConfiguration")
+                                    class Application {
+                                    }
+                                    """
+                    )
             );
         }
     }

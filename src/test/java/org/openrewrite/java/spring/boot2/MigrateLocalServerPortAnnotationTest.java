@@ -29,7 +29,7 @@ class MigrateLocalServerPortAnnotationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateLocalServerPortAnnotation())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-1"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-1"));
     }
 
     @Issue("https://github.com/openrewrite/rewrite-spring/issues/116")
@@ -37,24 +37,24 @@ class MigrateLocalServerPortAnnotationTest implements RewriteTest {
     void shouldReplaceType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.embedded.LocalServerPort;
+                java(
+                        """
+                                import org.springframework.boot.context.embedded.LocalServerPort;
 
-              public class RandomTestClass {
-                  @LocalServerPort
-                  private int port;
-              }
-              """,
-            """
-              import org.springframework.boot.web.server.LocalServerPort;
+                                public class RandomTestClass {
+                                    @LocalServerPort
+                                    private int port;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.server.LocalServerPort;
 
-              public class RandomTestClass {
-                  @LocalServerPort
-                  private int port;
-              }
-              """
-          )
+                                public class RandomTestClass {
+                                    @LocalServerPort
+                                    private int port;
+                                }
+                                """
+                )
         );
     }
 
@@ -62,52 +62,52 @@ class MigrateLocalServerPortAnnotationTest implements RewriteTest {
     @Test
     void leavesDependenciesUnchanged() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              //language=Java
-              java(
-                """
-                  import org.springframework.boot.context.embedded.LocalServerPort;
+                mavenProject("project",
+                        srcMainJava(
+                                //language=Java
+                                java(
+                                        """
+                                                import org.springframework.boot.context.embedded.LocalServerPort;
 
-                  class RandomTestClass {
-                      @LocalServerPort
-                      private int port;
-                  }
-                  """,
-                """
-                  import org.springframework.boot.web.server.LocalServerPort;
+                                                class RandomTestClass {
+                                                    @LocalServerPort
+                                                    private int port;
+                                                }
+                                                """,
+                                        """
+                                                import org.springframework.boot.web.server.LocalServerPort;
 
-                  class RandomTestClass {
-                      @LocalServerPort
-                      private int port;
-                  }
-                  """
-              )
-            ),
-            //language=XML
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>2.0.9.RELEASE</version>
-                        <relativePath/>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>acme</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                                                class RandomTestClass {
+                                                    @LocalServerPort
+                                                    private int port;
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=XML
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.0.9.RELEASE</version>
+                                                <relativePath/>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>acme</artifactId>
+                                            <version>0.0.1-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 }

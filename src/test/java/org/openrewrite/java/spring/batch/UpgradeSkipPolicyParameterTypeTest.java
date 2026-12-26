@@ -28,14 +28,14 @@ class UpgradeSkipPolicyParameterTypeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResource("/META-INF/rewrite/spring-batch-5.0.yml", "org.openrewrite.java.spring.batch.UpgradeSkipPolicyParameterType")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-4.3.+",
-            "spring-batch-infrastructure-4.3.10",
-            "spring-beans-5",
-            "spring-core-5",
-            "spring-context-5"
-          ));
+                .recipeFromResource("/META-INF/rewrite/spring-batch-5.0.yml", "org.openrewrite.java.spring.batch.UpgradeSkipPolicyParameterType")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-batch-core-4.3.+",
+                        "spring-batch-infrastructure-4.3.10",
+                        "spring-beans-5",
+                        "spring-core-5",
+                        "spring-context-5"
+                ));
     }
 
     @DocumentExample
@@ -43,30 +43,30 @@ class UpgradeSkipPolicyParameterTypeTest implements RewriteTest {
     void replaceParameter() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.step.skip.SkipLimitExceededException;
-              import org.springframework.batch.core.step.skip.SkipPolicy;
+                java(
+                        """
+                                import org.springframework.batch.core.step.skip.SkipLimitExceededException;
+                                import org.springframework.batch.core.step.skip.SkipPolicy;
 
-              public class MySkipPolicy implements SkipPolicy {
-                  @Override
-                  public boolean shouldSkip(Throwable throwable, int skipCount) {
-                      return true;
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.step.skip.SkipLimitExceededException;
-              import org.springframework.batch.core.step.skip.SkipPolicy;
+                                public class MySkipPolicy implements SkipPolicy {
+                                    @Override
+                                    public boolean shouldSkip(Throwable throwable, int skipCount) {
+                                        return true;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.step.skip.SkipLimitExceededException;
+                                import org.springframework.batch.core.step.skip.SkipPolicy;
 
-              public class MySkipPolicy implements SkipPolicy {
-                  @Override
-                  public boolean shouldSkip(Throwable throwable, long skipCount) {
-                      return true;
-                  }
-              }
-              """
-          )
+                                public class MySkipPolicy implements SkipPolicy {
+                                    @Override
+                                    public boolean shouldSkip(Throwable throwable, long skipCount) {
+                                        return true;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

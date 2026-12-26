@@ -71,13 +71,13 @@ public class MigrateResponseStatusExceptionGetStatusCodeMethod extends Recipe {
                     vd = vd
                             .withTypeExpression(TypeTree.build(HTTP_STATUS_CODE_CLASS).withType(httpStatusCodeJavaType))
                             .withVariables(ListUtils.map(vd.getVariables(), variable -> {
-                                        if (variable.getVariableType() != null && TypeUtils.isAssignableTo(FULL_HTTP_STATUS_CLASS, variable.getType())) {
-                                            return variable
-                                                    .withVariableType(variable.getVariableType().withType(httpStatusCodeJavaType))
-                                                    .withName(variable.getName().withType(httpStatusCodeJavaType).withFieldType(variable.getName().getFieldType().withType(httpStatusCodeJavaType)));
-                                        }
-                                        return variable;
-                                    })
+                                if (variable.getVariableType() != null && TypeUtils.isAssignableTo(FULL_HTTP_STATUS_CLASS, variable.getType())) {
+                                    return variable
+                                            .withVariableType(variable.getVariableType().withType(httpStatusCodeJavaType))
+                                            .withName(variable.getName().withType(httpStatusCodeJavaType).withFieldType(variable.getName().getFieldType().withType(httpStatusCodeJavaType)));
+                                }
+                                return variable;
+                            })
                             );
                     maybeRemoveImport(FULL_HTTP_STATUS_CLASS);
                     maybeAddImport(FULL_HTTP_STATUS_CODE_CLASS);

@@ -146,7 +146,7 @@ public class AuthorizeHttpRequests extends Recipe {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
                 if (EXPRESSION_ONLY_API.stream().anyMatch(matcher -> matcher.matches(method)) ||
-                    (MATCH_ACCESS.matches(method) || MATCH_HAS_IP_ADDRESS.matches(method)) && webExpression(method) == null) {
+                        (MATCH_ACCESS.matches(method) || MATCH_HAS_IP_ADDRESS.matches(method)) && webExpression(method) == null) {
                     found.set(true);
                     return method;
                 }

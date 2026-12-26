@@ -30,8 +30,8 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RemoveConstructorBindingAnnotation())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-boot-2.7"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-boot-2.7"));
     }
 
     @DocumentExample
@@ -39,28 +39,28 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     void topLevelTypeAnnotation() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                java(
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              @ConfigurationProperties
-              @ConstructorBinding
-              class A {
-                  void method() {
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                @ConfigurationProperties
+                                @ConstructorBinding
+                                class A {
+                                    void method() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              @ConfigurationProperties
-              class A {
-                  void method() {
-                  }
-              }
-              """
-          )
+                                @ConfigurationProperties
+                                class A {
+                                    void method() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -68,28 +68,28 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     void topLevelClassAnnotationWithConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                java(
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              @ConfigurationProperties
-              @ConstructorBinding
-              class A {
-                  A() {
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                @ConfigurationProperties
+                                @ConstructorBinding
+                                class A {
+                                    A() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              @ConfigurationProperties
-              class A {
-                  A() {
-                  }
-              }
-              """
-          )
+                                @ConfigurationProperties
+                                class A {
+                                    A() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -97,35 +97,35 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     void topLevelTypeAnnotationWithMultipleConstructors() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                java(
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              @ConfigurationProperties
-              @ConstructorBinding
-              class A {
-                  A() {
-                  }
-                  A(int n) {
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                                @ConfigurationProperties
+                                @ConstructorBinding
+                                class A {
+                                    A() {
+                                    }
+                                    A(int n) {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              @ConfigurationProperties
-              // TODO: Remove ConstructorBinding on class level and move it to the appropriate constructor.
-              @ConstructorBinding
-              class A {
-                  A() {
-                  }
-                  A(int n) {
-                  }
-              }
-              """
-          )
+                                @ConfigurationProperties
+                                // TODO: Remove ConstructorBinding on class level and move it to the appropriate constructor.
+                                @ConstructorBinding
+                                class A {
+                                    A() {
+                                    }
+                                    A(int n) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -133,35 +133,35 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     void topLevelTypeAnnotationBeforeConfigurationProperties() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                java(
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              @ConstructorBinding
-              @ConfigurationProperties
-              class A {
-                  A() {
-                  }
-                  A(int n) {
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                                @ConstructorBinding
+                                @ConfigurationProperties
+                                class A {
+                                    A() {
+                                    }
+                                    A(int n) {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              // TODO: Remove ConstructorBinding on class level and move it to the appropriate constructor.
-              @ConstructorBinding
-              @ConfigurationProperties
-              class A {
-                  A() {
-                  }
-                  A(int n) {
-                  }
-              }
-              """
-          )
+                                // TODO: Remove ConstructorBinding on class level and move it to the appropriate constructor.
+                                @ConstructorBinding
+                                @ConfigurationProperties
+                                class A {
+                                    A() {
+                                    }
+                                    A(int n) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -169,29 +169,29 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     void constructorAnnotation() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                java(
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              @ConfigurationProperties
-              class A {
-                  @ConstructorBinding
-                  A() {
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                @ConfigurationProperties
+                                class A {
+                                    @ConstructorBinding
+                                    A() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              @ConfigurationProperties
-              class A {
-                 \s
-                  A() {
-                  }
-              }
-              """
-          )
+                                @ConfigurationProperties
+                                class A {
+                                   \s
+                                    A() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -199,34 +199,34 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     void topLevelTypeAnnotationInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                java(
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              class A {
-                  void method() {
-                  }
+                                class A {
+                                    void method() {
+                                    }
 
-                  @ConfigurationProperties
-                  @ConstructorBinding
-                  static class B {
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                    @ConfigurationProperties
+                                    @ConstructorBinding
+                                    static class B {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              class A {
-                  void method() {
-                  }
+                                class A {
+                                    void method() {
+                                    }
 
-                  @ConfigurationProperties
-                  static class B {
-                  }
-              }
-              """
-          )
+                                    @ConfigurationProperties
+                                    static class B {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -234,42 +234,42 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     void constructorAnnotationInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                java(
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              @ConfigurationProperties
-              @ConstructorBinding
-              class A {
-                  void method() {
-                  }
+                                @ConfigurationProperties
+                                @ConstructorBinding
+                                class A {
+                                    void method() {
+                                    }
 
-                  @ConfigurationProperties
-                  static class B {
-                      @ConstructorBinding
-                      B() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                    @ConfigurationProperties
+                                    static class B {
+                                        @ConstructorBinding
+                                        B() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              @ConfigurationProperties
-              class A {
-                  void method() {
-                  }
+                                @ConfigurationProperties
+                                class A {
+                                    void method() {
+                                    }
 
-                  @ConfigurationProperties
-                  static class B {
-                     \s
-                      B() {
-                      }
-                  }
-              }
-              """
-          )
+                                    @ConfigurationProperties
+                                    static class B {
+                                       \s
+                                        B() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -277,33 +277,33 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     void removeConstructorBindingFromInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                java(
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              class A {
-                  @ConfigurationProperties
-                  static class B {
-                      @ConstructorBinding
-                      B(int n) {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                class A {
+                                    @ConfigurationProperties
+                                    static class B {
+                                        @ConstructorBinding
+                                        B(int n) {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              class A {
-                  @ConfigurationProperties
-                  static class B {
-                     \s
-                      B(int n) {
-                      }
-                  }
-              }
-              """
-          )
+                                class A {
+                                    @ConfigurationProperties
+                                    static class B {
+                                       \s
+                                        B(int n) {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -311,39 +311,39 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     void addCommentToInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                java(
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              class A {
-                  @ConfigurationProperties
-                  @ConstructorBinding
-                  static class B {
-                      B() {
-                      }
-                      B(int n) {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
+                                class A {
+                                    @ConfigurationProperties
+                                    @ConstructorBinding
+                                    static class B {
+                                        B() {
+                                        }
+                                        B(int n) {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
+                                import org.springframework.boot.context.properties.ConstructorBinding;
 
-              class A {
-                  @ConfigurationProperties
-                  // TODO: Remove ConstructorBinding on class level and move it to the appropriate constructor.
-                  @ConstructorBinding
-                  static class B {
-                      B() {
-                      }
-                      B(int n) {
-                      }
-                  }
-              }
-              """
-          )
+                                class A {
+                                    @ConfigurationProperties
+                                    // TODO: Remove ConstructorBinding on class level and move it to the appropriate constructor.
+                                    @ConstructorBinding
+                                    static class B {
+                                        B() {
+                                        }
+                                        B(int n) {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -354,15 +354,15 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
         void topLevelTypeAnnotationWithoutConfigProperties() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.boot.context.properties.ConstructorBinding;
+                    java(
+                            """
+                                    import org.springframework.boot.context.properties.ConstructorBinding;
 
-                  @ConstructorBinding
-                  class A {
-                  }
-                  """
-              )
+                                    @ConstructorBinding
+                                    class A {
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -370,21 +370,21 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
         void constructorAnnotationWithMultipleConstructors() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.boot.context.properties.ConfigurationProperties;
-                  import org.springframework.boot.context.properties.ConstructorBinding;
+                    java(
+                            """
+                                    import org.springframework.boot.context.properties.ConfigurationProperties;
+                                    import org.springframework.boot.context.properties.ConstructorBinding;
 
-                  @ConfigurationProperties
-                  class A {
-                      A() {
-                      }
-                      @ConstructorBinding
-                      A(int n) {
-                      }
-                  }
-                  """
-              )
+                                    @ConfigurationProperties
+                                    class A {
+                                        A() {
+                                        }
+                                        @ConstructorBinding
+                                        A(int n) {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -392,19 +392,19 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
         void noConstrBindingAnnotation() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.boot.context.properties.ConfigurationProperties;
+                    java(
+                            """
+                                    import org.springframework.boot.context.properties.ConfigurationProperties;
 
-                  @ConfigurationProperties
-                  class A {
-                      A() {
-                      }
-                      A(int n) {
-                      }
-                  }
-                  """
-              )
+                                    @ConfigurationProperties
+                                    class A {
+                                        A() {
+                                        }
+                                        A(int n) {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -412,23 +412,23 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
         void constructorAndTypeAnnotationWithMultipleConstructorsInnerClass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.boot.context.properties.ConfigurationProperties;
-                  import org.springframework.boot.context.properties.ConstructorBinding;
+                    java(
+                            """
+                                    import org.springframework.boot.context.properties.ConfigurationProperties;
+                                    import org.springframework.boot.context.properties.ConstructorBinding;
 
-                  class A {
-                      @ConfigurationProperties
-                      static class B {
-                          B() {
-                          }
-                          @ConstructorBinding
-                          B(int n) {
-                          }
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        @ConfigurationProperties
+                                        static class B {
+                                            B() {
+                                            }
+                                            @ConstructorBinding
+                                            B(int n) {
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

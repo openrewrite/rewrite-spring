@@ -29,34 +29,34 @@ class UpgradeSpringData_4_0Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.data.UpgradeSpringData_4_0")
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "spring-data-jpa-3.4.7"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "spring-data-jpa-3.4.7"));
     }
 
     @DocumentExample
     @Test
     void chainsSpringData34Migration() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.data.jpa.repository.Query;
+                java(
+                        """
+                                import org.springframework.data.jpa.repository.Query;
 
-              interface Repository {
+                                interface Repository {
 
-                  @Query(value = "select * from foo", nativeQuery = true)
-                  void customQuery();
-              }
-              """,
-            """
-              import org.springframework.data.jpa.repository.NativeQuery;
+                                    @Query(value = "select * from foo", nativeQuery = true)
+                                    void customQuery();
+                                }
+                                """,
+                        """
+                                import org.springframework.data.jpa.repository.NativeQuery;
 
-              interface Repository {
+                                interface Repository {
 
-                  @NativeQuery("select * from foo")
-                  void customQuery();
-              }
-              """
-          )
+                                    @NativeQuery("select * from foo")
+                                    void customQuery();
+                                }
+                                """
+                )
         );
     }
 }

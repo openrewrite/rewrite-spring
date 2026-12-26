@@ -36,8 +36,8 @@ public class UsesSpringBoot extends ScanningRecipe<UsesSpringBoot.Accumulator> {
 
     @Getter
     final String description = "Find every source file of a repository in which some build uses Spring Boot: a Spring Boot " +
-                               "dependency, direct or transitive, the Spring Boot Gradle plugin, a Spring Boot parent POM, " +
-                               "or an imported `spring-boot-dependencies` BOM. A repository without build files matches.";
+            "dependency, direct or transitive, the Spring Boot Gradle plugin, a Spring Boot parent POM, " +
+            "or an imported `spring-boot-dependencies` BOM. A repository without build files matches.";
 
     public static class Accumulator {
         boolean build;
@@ -68,8 +68,8 @@ public class UsesSpringBoot extends ScanningRecipe<UsesSpringBoot.Accumulator> {
                 acc.build = true;
                 if (!acc.boot) {
                     acc.boot = dependencies.visit(tree, ctx) != tree ||
-                               !"pom.xml".equals(file) && plugins.visit(tree, ctx) != tree ||
-                               bootParentOrBom(source, ctx);
+                            !"pom.xml".equals(file) && plugins.visit(tree, ctx) != tree ||
+                            bootParentOrBom(source, ctx);
                 }
                 return tree;
             }
@@ -81,9 +81,9 @@ public class UsesSpringBoot extends ScanningRecipe<UsesSpringBoot.Accumulator> {
                 }
                 Pom pom = resolution.getPom().getRequested();
                 return pom.getParent() != null && "org.springframework.boot".equals(pom.getParent().getGroupId()) ||
-                       pom.getDependencyManagement().stream().anyMatch(dependency ->
-                               "org.springframework.boot".equals(dependency.getGroupId()) &&
-                               "spring-boot-dependencies".equals(dependency.getArtifactId()));
+                        pom.getDependencyManagement().stream().anyMatch(dependency ->
+                                "org.springframework.boot".equals(dependency.getGroupId()) &&
+                                        "spring-boot-dependencies".equals(dependency.getArtifactId()));
             }
         };
     }

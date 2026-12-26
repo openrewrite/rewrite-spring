@@ -55,9 +55,9 @@ public class MigrateLiquibasePropertiesApi extends Recipe {
                             JavaType.Method getterType = getter.getMethodType();
                             if (getterType != null && getterType.getParameterTypes().isEmpty() && TypeUtils.isString(getter.getType()) &&
                                     (TypeUtils.isAssignableTo("org.springframework.boot.autoconfigure.liquibase.LiquibaseProperties", getterType.getDeclaringType()) ||
-                                     TypeUtils.isAssignableTo("org.springframework.boot.liquibase.autoconfigure.LiquibaseProperties", getterType.getDeclaringType())) &&
+                                            TypeUtils.isAssignableTo("org.springframework.boot.liquibase.autoconfigure.LiquibaseProperties", getterType.getDeclaringType())) &&
                                     (contexts ? "getContexts".equals(getter.getSimpleName()) :
-                                     "getLabels".equals(getter.getSimpleName()) || "getLabelFilter".equals(getter.getSimpleName()))) {
+                                            "getLabels".equals(getter.getSimpleName()) || "getLabelFilter".equals(getter.getSimpleName()))) {
                                 String getterName = contexts ? "getContexts" : "getLabelFilter";
                                 getterType = getterType.withName(getterName).withReturnType(JavaType.buildType("java.util.List"));
                                 getter = getter.withName(getter.getName().withSimpleName(getterName).withType(getterType))

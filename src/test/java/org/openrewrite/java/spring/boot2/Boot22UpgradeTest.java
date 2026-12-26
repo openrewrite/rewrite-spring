@@ -30,101 +30,101 @@ class Boot22UpgradeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_3")
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "hibernate-validator-6.0.23.Final"));
+                .recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_3")
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "hibernate-validator-6.0.23.Final"));
     }
 
     @DocumentExample
     @Test
     void addJavaxValidationApi() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.springframework.samples</groupId>
-                  <artifactId>spring-petclinic</artifactId>
-                  <version>2.2.13.RELEASE</version>
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>org.springframework.samples</groupId>
+                                          <artifactId>spring-petclinic</artifactId>
+                                          <version>2.2.13.RELEASE</version>
 
-                  <parent>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-parent</artifactId>
-                    <version>2.2.13.RELEASE</version>
-                  </parent>
-                  <name>petclinic</name>
+                                          <parent>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-parent</artifactId>
+                                            <version>2.2.13.RELEASE</version>
+                                          </parent>
+                                          <name>petclinic</name>
 
-                  <properties>
-                    <java.version>1.8</java.version>
-                  </properties>
+                                          <properties>
+                                            <java.version>1.8</java.version>
+                                          </properties>
 
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-validation</artifactId>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.springframework.samples</groupId>
-                  <artifactId>spring-petclinic</artifactId>
-                  <version>2.2.13.RELEASE</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>org.springframework.boot</groupId>
+                                              <artifactId>spring-boot-starter-validation</artifactId>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>org.springframework.samples</groupId>
+                                          <artifactId>spring-petclinic</artifactId>
+                                          <version>2.2.13.RELEASE</version>
 
-                  <parent>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-parent</artifactId>
-                    <version>2.3.12.RELEASE</version>
-                  </parent>
-                  <name>petclinic</name>
+                                          <parent>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-parent</artifactId>
+                                            <version>2.3.12.RELEASE</version>
+                                          </parent>
+                                          <name>petclinic</name>
 
-                  <properties>
-                    <java.version>1.8</java.version>
-                  </properties>
+                                          <properties>
+                                            <java.version>1.8</java.version>
+                                          </properties>
 
-                  <dependencies>
-                    <dependency>
-                      <groupId>javax.validation</groupId>
-                      <artifactId>validation-api</artifactId>
-                    </dependency>
-                    <dependency>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-validation</artifactId>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """
-            ),
-            //language=java
-            srcMainJava(
-              java(
-                """
-                  package org.springframework.samples.petclinic.vet;
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>javax.validation</groupId>
+                                              <artifactId>validation-api</artifactId>
+                                            </dependency>
+                                            <dependency>
+                                              <groupId>org.springframework.boot</groupId>
+                                              <artifactId>spring-boot-starter-validation</artifactId>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        //language=java
+                        srcMainJava(
+                                java(
+                                        """
+                                                package org.springframework.samples.petclinic.vet;
 
-                  import org.hibernate.validator.constraints.NotEmpty;
+                                                import org.hibernate.validator.constraints.NotEmpty;
 
-                  public class Vet {
-                      @NotEmpty
-                      private String lastName;
-                  }
-                  """,
-                """
-                  package org.springframework.samples.petclinic.vet;
+                                                public class Vet {
+                                                    @NotEmpty
+                                                    private String lastName;
+                                                }
+                                                """,
+                                        """
+                                                package org.springframework.samples.petclinic.vet;
 
-                  import javax.validation.constraints.NotEmpty;
+                                                import javax.validation.constraints.NotEmpty;
 
-                  public class Vet {
-                      @NotEmpty
-                      private String lastName;
-                  }
-                  """
-              )
-            )
-          )
+                                                public class Vet {
+                                                    @NotEmpty
+                                                    private String lastName;
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 }

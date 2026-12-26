@@ -28,132 +28,132 @@ class UpgradeSpringKafkaErrorHandlersTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.spring.kafka.UpgradeSpringKafka_2_8_ErrorHandlers")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "kafka-clients-3.2",
-            "spring-beans-5",
-            "spring-context-5",
-            "spring-core-5",
-            "spring-kafka-2.8"
-          ));
+                .recipeFromResources("org.openrewrite.java.spring.kafka.UpgradeSpringKafka_2_8_ErrorHandlers")
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "kafka-clients-3.2",
+                        "spring-beans-5",
+                        "spring-context-5",
+                        "spring-core-5",
+                        "spring-kafka-2.8"
+                ));
     }
 
     @DocumentExample
     @Test
     void migratesSeekToCurrentErrorHandler() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.lang.Exception;
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.lang.Exception;
+                                import java.util.List;
 
-              import org.apache.kafka.clients.consumer.Consumer;
-              import org.apache.kafka.clients.consumer.ConsumerRecord;
-              import org.springframework.kafka.config.AbstractKafkaListenerContainerFactory;
-              import org.springframework.kafka.listener.MessageListenerContainer;
-              import org.springframework.kafka.listener.SeekToCurrentErrorHandler;
+                                import org.apache.kafka.clients.consumer.Consumer;
+                                import org.apache.kafka.clients.consumer.ConsumerRecord;
+                                import org.springframework.kafka.config.AbstractKafkaListenerContainerFactory;
+                                import org.springframework.kafka.listener.MessageListenerContainer;
+                                import org.springframework.kafka.listener.SeekToCurrentErrorHandler;
 
-              class A {
-                  private final SeekToCurrentErrorHandler handler = new SeekToCurrentErrorHandler();
+                                class A {
+                                    private final SeekToCurrentErrorHandler handler = new SeekToCurrentErrorHandler();
 
-                  void method(AbstractKafkaListenerContainerFactory factory) {
-                      factory.setErrorHandler(handler);
-                  }
+                                    void method(AbstractKafkaListenerContainerFactory factory) {
+                                        factory.setErrorHandler(handler);
+                                    }
 
-                  void anotherMethod(
-                    Exception exception,
-                    List<ConsumerRecord<?,?>> records,
-                    Consumer<?,?> consumer,
-                    MessageListenerContainer container
-                  ) {
-                      handler.handle(exception, records, consumer, container);
-                  }
-              }
-              """,
-            """
-              import java.lang.Exception;
-              import java.util.List;
+                                    void anotherMethod(
+                                      Exception exception,
+                                      List<ConsumerRecord<?,?>> records,
+                                      Consumer<?,?> consumer,
+                                      MessageListenerContainer container
+                                    ) {
+                                        handler.handle(exception, records, consumer, container);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.Exception;
+                                import java.util.List;
 
-              import org.apache.kafka.clients.consumer.Consumer;
-              import org.apache.kafka.clients.consumer.ConsumerRecord;
-              import org.springframework.kafka.config.AbstractKafkaListenerContainerFactory;
-              import org.springframework.kafka.listener.DefaultErrorHandler;
-              import org.springframework.kafka.listener.MessageListenerContainer;
+                                import org.apache.kafka.clients.consumer.Consumer;
+                                import org.apache.kafka.clients.consumer.ConsumerRecord;
+                                import org.springframework.kafka.config.AbstractKafkaListenerContainerFactory;
+                                import org.springframework.kafka.listener.DefaultErrorHandler;
+                                import org.springframework.kafka.listener.MessageListenerContainer;
 
-              class A {
-                  private final DefaultErrorHandler handler = new DefaultErrorHandler();
+                                class A {
+                                    private final DefaultErrorHandler handler = new DefaultErrorHandler();
 
-                  void method(AbstractKafkaListenerContainerFactory factory) {
-                      factory.setCommonErrorHandler(handler);
-                  }
+                                    void method(AbstractKafkaListenerContainerFactory factory) {
+                                        factory.setCommonErrorHandler(handler);
+                                    }
 
-                  void anotherMethod(
-                    Exception exception,
-                    List<ConsumerRecord<?,?>> records,
-                    Consumer<?,?> consumer,
-                    MessageListenerContainer container
-                  ) {
-                      handler.handleRemaining(exception, records, consumer, container);
-                  }
-              }
-              """
-          )
+                                    void anotherMethod(
+                                      Exception exception,
+                                      List<ConsumerRecord<?,?>> records,
+                                      Consumer<?,?> consumer,
+                                      MessageListenerContainer container
+                                    ) {
+                                        handler.handleRemaining(exception, records, consumer, container);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migratesSeekToCurrentBatchErrorHandler() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.kafka.listener.SeekToCurrentBatchErrorHandler;
+                //language=java
+                java(
+                        """
+                                import org.springframework.kafka.listener.SeekToCurrentBatchErrorHandler;
 
-              class A {
-                  private final SeekToCurrentBatchErrorHandler handler = new SeekToCurrentBatchErrorHandler();
-              }
-              """,
-            """
-              import org.springframework.kafka.listener.DefaultErrorHandler;
+                                class A {
+                                    private final SeekToCurrentBatchErrorHandler handler = new SeekToCurrentBatchErrorHandler();
+                                }
+                                """,
+                        """
+                                import org.springframework.kafka.listener.DefaultErrorHandler;
 
-              class A {
-                  private final DefaultErrorHandler handler = new DefaultErrorHandler();
-              }
-              """
-          )
+                                class A {
+                                    private final DefaultErrorHandler handler = new DefaultErrorHandler();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migratesSeekToCurrentBatchErrorHandlerSetBackOffToConstructor() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.kafka.listener.SeekToCurrentBatchErrorHandler;
-              import org.springframework.util.backoff.FixedBackOff;
+                //language=java
+                java(
+                        """
+                                import org.springframework.kafka.listener.SeekToCurrentBatchErrorHandler;
+                                import org.springframework.util.backoff.FixedBackOff;
 
-              class A {
-                  SeekToCurrentBatchErrorHandler errorHandler() {
-                      SeekToCurrentBatchErrorHandler handler = new SeekToCurrentBatchErrorHandler();
-                      handler.setBackOff(new FixedBackOff(1000L, 3));
-                      return handler;
-                  }
-              }
-              """,
-            """
-              import org.springframework.kafka.listener.DefaultErrorHandler;
-              import org.springframework.util.backoff.FixedBackOff;
+                                class A {
+                                    SeekToCurrentBatchErrorHandler errorHandler() {
+                                        SeekToCurrentBatchErrorHandler handler = new SeekToCurrentBatchErrorHandler();
+                                        handler.setBackOff(new FixedBackOff(1000L, 3));
+                                        return handler;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.kafka.listener.DefaultErrorHandler;
+                                import org.springframework.util.backoff.FixedBackOff;
 
-              class A {
-                  DefaultErrorHandler errorHandler() {
-                      DefaultErrorHandler handler = new DefaultErrorHandler(new FixedBackOff(1000L, 3));
-                      return handler;
-                  }
-              }
-              """
-          )
+                                class A {
+                                    DefaultErrorHandler errorHandler() {
+                                        DefaultErrorHandler handler = new DefaultErrorHandler(new FixedBackOff(1000L, 3));
+                                        return handler;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

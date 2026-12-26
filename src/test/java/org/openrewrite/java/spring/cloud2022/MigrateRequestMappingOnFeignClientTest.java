@@ -30,230 +30,230 @@ class MigrateRequestMappingOnFeignClientTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new MigrateRequestMappingOnFeignClient())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-web-6.2",
-            "spring-cloud-openfeign-core"));
+                .recipe(new MigrateRequestMappingOnFeignClient())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-web-6.2",
+                        "spring-cloud-openfeign-core"));
     }
 
     @DocumentExample
     @Test
     void migrateRequestMappingAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
-              import org.springframework.web.bind.annotation.GetMapping;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMapping;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
+                                import org.springframework.web.bind.annotation.GetMapping;
 
-              @FeignClient(name = "myService", url = "http://localhost:8080")
-              @RequestMapping(path = "/posts")
-              public interface MyServiceClient {
+                                @FeignClient(name = "myService", url = "http://localhost:8080")
+                                @RequestMapping(path = "/posts")
+                                public interface MyServiceClient {
 
-                  @GetMapping(value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """,
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
-              import org.springframework.web.bind.annotation.GetMapping;
+                                    @GetMapping(value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """,
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
+                                import org.springframework.web.bind.annotation.GetMapping;
 
-              @FeignClient(path = "/posts", name = "myService", url = "http://localhost:8080")
-              public interface MyServiceClient {
+                                @FeignClient(path = "/posts", name = "myService", url = "http://localhost:8080")
+                                public interface MyServiceClient {
 
-                  @GetMapping(value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """
-          )
+                                    @GetMapping(value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void requestMappingWithDefaultAttributeName() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
-              import org.springframework.web.bind.annotation.GetMapping;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMapping;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
+                                import org.springframework.web.bind.annotation.GetMapping;
 
-              @FeignClient(name = "myService", url = "http://localhost:8080")
-              @RequestMapping("/posts")
-              public interface MyServiceClient {
+                                @FeignClient(name = "myService", url = "http://localhost:8080")
+                                @RequestMapping("/posts")
+                                public interface MyServiceClient {
 
-                  @GetMapping(value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """,
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
-              import org.springframework.web.bind.annotation.GetMapping;
+                                    @GetMapping(value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """,
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
+                                import org.springframework.web.bind.annotation.GetMapping;
 
-              @FeignClient(path = "/posts", name = "myService", url = "http://localhost:8080")
-              public interface MyServiceClient {
+                                @FeignClient(path = "/posts", name = "myService", url = "http://localhost:8080")
+                                public interface MyServiceClient {
 
-                  @GetMapping(value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """
-          )
+                                    @GetMapping(value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void requestMappingWithDefaultAttributeNameAndArray() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
-              import org.springframework.web.bind.annotation.GetMapping;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMapping;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
+                                import org.springframework.web.bind.annotation.GetMapping;
 
-              @FeignClient(name = "myService", url = "http://localhost:8080")
-              @RequestMapping({"/posts"})
-              public interface MyServiceClient {
+                                @FeignClient(name = "myService", url = "http://localhost:8080")
+                                @RequestMapping({"/posts"})
+                                public interface MyServiceClient {
 
-                  @GetMapping(value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """,
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
-              import org.springframework.web.bind.annotation.GetMapping;
+                                    @GetMapping(value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """,
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
+                                import org.springframework.web.bind.annotation.GetMapping;
 
-              @FeignClient(path = "/posts", name = "myService", url = "http://localhost:8080")
-              public interface MyServiceClient {
+                                @FeignClient(path = "/posts", name = "myService", url = "http://localhost:8080")
+                                public interface MyServiceClient {
 
-                  @GetMapping(value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """
-          )
+                                    @GetMapping(value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void requestMappingWithValueAttributeName() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
-              import org.springframework.web.bind.annotation.GetMapping;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMapping;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
+                                import org.springframework.web.bind.annotation.GetMapping;
 
-              @FeignClient(name = "myService", url = "http://localhost:8080")
-              @RequestMapping(value = "/posts")
-              public interface MyServiceClient {
+                                @FeignClient(name = "myService", url = "http://localhost:8080")
+                                @RequestMapping(value = "/posts")
+                                public interface MyServiceClient {
 
-                  @GetMapping(value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """,
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
-              import org.springframework.web.bind.annotation.GetMapping;
+                                    @GetMapping(value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """,
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
+                                import org.springframework.web.bind.annotation.GetMapping;
 
-              @FeignClient(path = "/posts", name = "myService", url = "http://localhost:8080")
-              public interface MyServiceClient {
+                                @FeignClient(path = "/posts", name = "myService", url = "http://localhost:8080")
+                                public interface MyServiceClient {
 
-                  @GetMapping(value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """
-          )
+                                    @GetMapping(value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void withRequestMappingAnnotationOnMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMapping;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
 
-              @FeignClient(name = "myService", url = "http://localhost:8080")
-              @RequestMapping(path = "/posts")
-              public interface MyServiceClient {
+                                @FeignClient(name = "myService", url = "http://localhost:8080")
+                                @RequestMapping(path = "/posts")
+                                public interface MyServiceClient {
 
-                  @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """,
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
+                                    @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """,
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMapping;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
 
-              @FeignClient(path = "/posts", name = "myService", url = "http://localhost:8080")
-              public interface MyServiceClient {
+                                @FeignClient(path = "/posts", name = "myService", url = "http://localhost:8080")
+                                public interface MyServiceClient {
 
-                  @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """
-          )
+                                    @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void requestMappingAnnotationWithNonAttributes() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMapping;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
 
-              @FeignClient(name = "myService", url = "http://localhost:8080")
-              @RequestMapping
-              public interface MyServiceClient {
+                                @FeignClient(name = "myService", url = "http://localhost:8080")
+                                @RequestMapping
+                                public interface MyServiceClient {
 
-                  @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """,
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
+                                    @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """,
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
+                                import org.springframework.web.bind.annotation.RequestMapping;
+                                import org.springframework.web.bind.annotation.RequestMethod;
+                                import org.springframework.web.bind.annotation.PathVariable;
 
-              @FeignClient(name = "myService", url = "http://localhost:8080")
-              public interface MyServiceClient {
+                                @FeignClient(name = "myService", url = "http://localhost:8080")
+                                public interface MyServiceClient {
 
-                  @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """
-          )
+                                    @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                                    String getPostById(@PathVariable("postId") Long postId);
+                                }
+                                """
+                )
         );
     }
 
@@ -263,91 +263,91 @@ class MigrateRequestMappingOnFeignClientTest implements RewriteTest {
         @Test
         void withNonRequestMappingOnFeignClientButWithOneOnMethod() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.cloud.openfeign.FeignClient;
-                  import org.springframework.web.bind.annotation.RequestMapping;
-                  import org.springframework.web.bind.annotation.RequestMethod;
-                  import org.springframework.web.bind.annotation.PathVariable;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.cloud.openfeign.FeignClient;
+                                    import org.springframework.web.bind.annotation.RequestMapping;
+                                    import org.springframework.web.bind.annotation.RequestMethod;
+                                    import org.springframework.web.bind.annotation.PathVariable;
 
-                  @FeignClient(name = "myService", url = "http://localhost:8080")
-                  public interface MyServiceClient {
+                                    @FeignClient(name = "myService", url = "http://localhost:8080")
+                                    public interface MyServiceClient {
 
-                      @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                      String getPostById(@PathVariable("postId") Long postId);
-                  }
-                  """
-              )
+                                        @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                                        String getPostById(@PathVariable("postId") Long postId);
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void requestMappingAnnotationWithMultipleAttributes() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.cloud.openfeign.FeignClient;
-                  import org.springframework.web.bind.annotation.RequestMapping;
-                  import org.springframework.web.bind.annotation.RequestMethod;
-                  import org.springframework.web.bind.annotation.PathVariable;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.cloud.openfeign.FeignClient;
+                                    import org.springframework.web.bind.annotation.RequestMapping;
+                                    import org.springframework.web.bind.annotation.RequestMethod;
+                                    import org.springframework.web.bind.annotation.PathVariable;
 
-                  @FeignClient(name = "myService", url = "http://localhost:8080")
-                  @RequestMapping(headers = "X-My-Header=MyValue", path = "/posts")
-                  public interface MyServiceClient {
+                                    @FeignClient(name = "myService", url = "http://localhost:8080")
+                                    @RequestMapping(headers = "X-My-Header=MyValue", path = "/posts")
+                                    public interface MyServiceClient {
 
-                      @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                      String getPostById(@PathVariable("postId") Long postId);
-                  }
-                  """
-              )
+                                        @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                                        String getPostById(@PathVariable("postId") Long postId);
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void requestMappingAnnotationWithOnlyHeadersAttribute() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.cloud.openfeign.FeignClient;
-                  import org.springframework.web.bind.annotation.RequestMapping;
-                  import org.springframework.web.bind.annotation.RequestMethod;
-                  import org.springframework.web.bind.annotation.PathVariable;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.cloud.openfeign.FeignClient;
+                                    import org.springframework.web.bind.annotation.RequestMapping;
+                                    import org.springframework.web.bind.annotation.RequestMethod;
+                                    import org.springframework.web.bind.annotation.PathVariable;
 
-                  @FeignClient(name = "myService", url = "http://localhost:8080")
-                  @RequestMapping(headers = "X-My-Header=MyValue")
-                  public interface MyServiceClient {
+                                    @FeignClient(name = "myService", url = "http://localhost:8080")
+                                    @RequestMapping(headers = "X-My-Header=MyValue")
+                                    public interface MyServiceClient {
 
-                      @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                      String getPostById(@PathVariable("postId") Long postId);
-                  }
-                  """
-              )
+                                        @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                                        String getPostById(@PathVariable("postId") Long postId);
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void feignClientAnnotationAlreadyHasPathAttribute() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.cloud.openfeign.FeignClient;
-                  import org.springframework.web.bind.annotation.RequestMapping;
-                  import org.springframework.web.bind.annotation.RequestMethod;
-                  import org.springframework.web.bind.annotation.PathVariable;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.cloud.openfeign.FeignClient;
+                                    import org.springframework.web.bind.annotation.RequestMapping;
+                                    import org.springframework.web.bind.annotation.RequestMethod;
+                                    import org.springframework.web.bind.annotation.PathVariable;
 
-                  @FeignClient(name = "myService", url = "http://localhost:8080", path = "/api/v1")
-                  @RequestMapping(path = "/posts")
-                  public interface MyServiceClient {
+                                    @FeignClient(name = "myService", url = "http://localhost:8080", path = "/api/v1")
+                                    @RequestMapping(path = "/posts")
+                                    public interface MyServiceClient {
 
-                      @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                      String getPostById(@PathVariable("postId") Long postId);
-                  }
-                  """
-              )
+                                        @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                                        String getPostById(@PathVariable("postId") Long postId);
+                                    }
+                                    """
+                    )
             );
         }
     }

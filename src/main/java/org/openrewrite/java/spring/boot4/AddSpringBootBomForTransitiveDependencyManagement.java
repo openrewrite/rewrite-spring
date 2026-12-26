@@ -77,7 +77,7 @@ public class AddSpringBootBomForTransitiveDependencyManagement extends Recipe {
                 // Only override a BOM imported here; inherited management belongs in the parent project.
                 if (dependencies == null || dependencies.getChildren().stream().noneMatch(dependency ->
                         "import".equals(dependency.getChildValue("scope").orElse(null)) &&
-                        "pom".equals(dependency.getChildValue("type").orElse(null))) ||
+                                "pom".equals(dependency.getChildValue("type").orElse(null))) ||
                         dependencies.getChildren().stream().anyMatch(this::isBootBom)) {
                     return document;
                 }

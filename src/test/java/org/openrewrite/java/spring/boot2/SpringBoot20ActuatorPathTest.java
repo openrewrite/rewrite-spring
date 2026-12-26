@@ -35,46 +35,46 @@ class SpringBoot20ActuatorPathTest implements RewriteTest {
     @Test
     void preservesEndpointPrefixOnApplicationPort() {
         rewriteRun(
-          mavenProject("app",
-            srcMainResources(
-              properties(
-                "management.context-path=/management",
-                "management.endpoints.web.base-path=/management"
-              ),
-              yaml(
-                """
-                  management:
-                    context-path: /management
-                  """,
-                """
-                  management:
-                    endpoints:
-                      web:
-                        base-path: /management
-                  """
-              )
-            )
-          )
+                mavenProject("app",
+                        srcMainResources(
+                                properties(
+                                        "management.context-path=/management",
+                                        "management.endpoints.web.base-path=/management"
+                                ),
+                                yaml(
+                                        """
+                                                management:
+                                                  context-path: /management
+                                                """,
+                                        """
+                                                management:
+                                                  endpoints:
+                                                    web:
+                                                      base-path: /management
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void preservesEndpointPrefixOnSeparatePort() {
         rewriteRun(
-          mavenProject("app",
-            srcMainResources(
-              properties(
-                """
-                  management.port=9090
-                  management.context-path=/management
-                  """,
-                """
-                  management.server.port=9090
-                  management.endpoints.web.base-path=/management
-                  """
-              )
-            )
-          )
+                mavenProject("app",
+                        srcMainResources(
+                                properties(
+                                        """
+                                                management.port=9090
+                                                management.context-path=/management
+                                                """,
+                                        """
+                                                management.server.port=9090
+                                                management.endpoints.web.base-path=/management
+                                                """
+                                )
+                        )
+                )
         );
     }
 }

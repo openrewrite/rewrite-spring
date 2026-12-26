@@ -28,8 +28,8 @@ class FindEncryptorsQueryableTextUsesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.security5.search.FindEncryptorsQueryableTextUses")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-security-crypto-5.8.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-security-crypto-5.8.+"));
     }
 
     @DocumentExample
@@ -37,24 +37,24 @@ class FindEncryptorsQueryableTextUsesTest implements RewriteTest {
     void findQueryableText() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.encrypt.Encryptors;
-              import org.springframework.security.crypto.encrypt.TextEncryptor;
+                java(
+                        """
+                                import org.springframework.security.crypto.encrypt.Encryptors;
+                                import org.springframework.security.crypto.encrypt.TextEncryptor;
 
-              class T {
-                  TextEncryptor encryptor = Encryptors.queryableText("password", "5c0744940b5c369b");
-              }
-              """,
-            """
-              import org.springframework.security.crypto.encrypt.Encryptors;
-              import org.springframework.security.crypto.encrypt.TextEncryptor;
+                                class T {
+                                    TextEncryptor encryptor = Encryptors.queryableText("password", "5c0744940b5c369b");
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.encrypt.Encryptors;
+                                import org.springframework.security.crypto.encrypt.TextEncryptor;
 
-              class T {
-                  TextEncryptor encryptor = /*~~>*/Encryptors.queryableText("password", "5c0744940b5c369b");
-              }
-              """
-          )
+                                class T {
+                                    TextEncryptor encryptor = /*~~>*/Encryptors.queryableText("password", "5c0744940b5c369b");
+                                }
+                                """
+                )
         );
     }
 
@@ -62,16 +62,16 @@ class FindEncryptorsQueryableTextUsesTest implements RewriteTest {
     void leaveOtherEncryptors() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.encrypt.Encryptors;
-              import org.springframework.security.crypto.encrypt.TextEncryptor;
+                java(
+                        """
+                                import org.springframework.security.crypto.encrypt.Encryptors;
+                                import org.springframework.security.crypto.encrypt.TextEncryptor;
 
-              class T {
-                  TextEncryptor encryptor = Encryptors.text("password", "5c0744940b5c369b");
-              }
-              """
-          )
+                                class T {
+                                    TextEncryptor encryptor = Encryptors.text("password", "5c0744940b5c369b");
+                                }
+                                """
+                )
         );
     }
 }

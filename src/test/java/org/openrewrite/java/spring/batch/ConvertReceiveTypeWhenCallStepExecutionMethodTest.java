@@ -32,11 +32,11 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-4",
-            "spring-batch-infrastructure-4",
-            "spring-beans-5",
-            "mockito-core-5.+"))
-          .recipe(new ConvertReceiveTypeWhenCallStepExecutionMethod());
+                "spring-batch-core-4",
+                "spring-batch-infrastructure-4",
+                "spring-beans-5",
+                "mockito-core-5.+"))
+                .recipe(new ConvertReceiveTypeWhenCallStepExecutionMethod());
     }
 
     @DocumentExample
@@ -44,35 +44,35 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     void methodReferenceToLambda() {
         //language=java
         rewriteRun(
-          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
-          java(
-            """
-              package test;
+                spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
+                java(
+                        """
+                                package test;
 
-              import org.springframework.batch.core.JobExecution;
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.JobExecution;
+                                import org.springframework.batch.core.StepExecution;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(JobExecution jobExecution) {
-                    jobExecution.getStepExecutions().stream().map(StepExecution::getRollbackCount).mapToLong(Integer::longValue).sum();
-                  }
+                                    private void populateJobMetrics(JobExecution jobExecution) {
+                                      jobExecution.getStepExecutions().stream().map(StepExecution::getRollbackCount).mapToLong(Integer::longValue).sum();
+                                    }
 
-              }
-              """,
-            """
-              package test;
+                                }
+                                """,
+                        """
+                                package test;
 
-              import org.springframework.batch.core.JobExecution;
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.JobExecution;
+                                import org.springframework.batch.core.StepExecution;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(JobExecution jobExecution) {
-                    jobExecution.getStepExecutions().stream().map(_stepExecution -> (int) _stepExecution.getRollbackCount()).mapToLong(Integer::longValue).sum();
-                  }
+                                    private void populateJobMetrics(JobExecution jobExecution) {
+                                      jobExecution.getStepExecutions().stream().map(_stepExecution -> (int) _stepExecution.getRollbackCount()).mapToLong(Integer::longValue).sum();
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -80,40 +80,40 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     void castInAssignment() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package test;
+                java(
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                    int v = stepExecution.getRollbackCount();
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution) {
+                                      int v = stepExecution.getRollbackCount();
+                                    }
 
-                  private int populateJobMetrics2(StepExecution stepExecution) {
-                   return stepExecution.getRollbackCount();
-                  }
+                                    private int populateJobMetrics2(StepExecution stepExecution) {
+                                     return stepExecution.getRollbackCount();
+                                    }
 
-              }
-              """,
-            """
-              package test;
+                                }
+                                """,
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                    int v = (int) stepExecution.getRollbackCount();
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution) {
+                                      int v = (int) stepExecution.getRollbackCount();
+                                    }
 
-                  private int populateJobMetrics2(StepExecution stepExecution) {
-                   return (int) stepExecution.getRollbackCount();
-                  }
+                                    private int populateJobMetrics2(StepExecution stepExecution) {
+                                     return (int) stepExecution.getRollbackCount();
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -121,38 +121,38 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     void castInMethodInvocationArguments() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package test;
+                java(
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                    set(stepExecution.getRollbackCount());
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution) {
+                                      set(stepExecution.getRollbackCount());
+                                    }
 
-                  private void set(int i) {
-                  }
+                                    private void set(int i) {
+                                    }
 
-              }
-              """,
-            """
-              package test;
+                                }
+                                """,
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                    set((int) stepExecution.getRollbackCount());
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution) {
+                                      set((int) stepExecution.getRollbackCount());
+                                    }
 
-                  private void set(int i) {
-                  }
+                                    private void set(int i) {
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -160,35 +160,35 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     void changeMockitoWhen() {
         //language=java
         rewriteRun(
-          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
-          java(
-            """
-              package test;
+                spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
+                java(
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              import org.mockito.Mockito;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                import org.mockito.Mockito;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                    Mockito.when(stepExecution.getRollbackCount()).thenReturn(1);
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution) {
+                                      Mockito.when(stepExecution.getRollbackCount()).thenReturn(1);
+                                    }
 
-              }
-              """,
-            """
-              package test;
+                                }
+                                """,
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              import org.mockito.Mockito;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                import org.mockito.Mockito;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                    Mockito.when(stepExecution.getRollbackCount()).thenReturn((long) 1);
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution) {
+                                      Mockito.when(stepExecution.getRollbackCount()).thenReturn((long) 1);
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -196,35 +196,35 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     void changeMockitoWhenReturningVariable() {
         //language=java
         rewriteRun(
-          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
-          java(
-            """
-              package test;
+                spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
+                java(
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              import org.mockito.Mockito;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                import org.mockito.Mockito;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution, int count) {
-                    Mockito.when(stepExecution.getRollbackCount()).thenReturn(count);
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution, int count) {
+                                      Mockito.when(stepExecution.getRollbackCount()).thenReturn(count);
+                                    }
 
-              }
-              """,
-            """
-              package test;
+                                }
+                                """,
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              import org.mockito.Mockito;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                import org.mockito.Mockito;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution, int count) {
-                    Mockito.when(stepExecution.getRollbackCount()).thenReturn((long) count);
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution, int count) {
+                                      Mockito.when(stepExecution.getRollbackCount()).thenReturn((long) count);
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -232,35 +232,35 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     void changeMockitoWhenReturningSum() {
         //language=java
         rewriteRun(
-          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
-          java(
-            """
-              package test;
+                spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.all().methodInvocations(false)).build()),
+                java(
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              import org.mockito.Mockito;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                import org.mockito.Mockito;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution, int a, int b) {
-                    Mockito.when(stepExecution.getRollbackCount()).thenReturn(a + b);
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution, int a, int b) {
+                                      Mockito.when(stepExecution.getRollbackCount()).thenReturn(a + b);
+                                    }
 
-              }
-              """,
-            """
-              package test;
+                                }
+                                """,
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              import org.mockito.Mockito;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                import org.mockito.Mockito;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution, int a, int b) {
-                    Mockito.when(stepExecution.getRollbackCount()).thenReturn((long) (a + b));
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution, int a, int b) {
+                                      Mockito.when(stepExecution.getRollbackCount()).thenReturn((long) (a + b));
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -268,64 +268,64 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     void mixedIntAndLongAssignment() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package test;
+                java(
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                    int intVal = stepExecution.getRollbackCount();
-                    long longVal = stepExecution.getReadCount();
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution) {
+                                      int intVal = stepExecution.getRollbackCount();
+                                      long longVal = stepExecution.getReadCount();
+                                    }
 
-              }
-              """,
-            """
-              package test;
+                                }
+                                """,
+                        """
+                                package test;
 
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
+                                import org.springframework.batch.core.StepExecution;
+                                public class ProfileUpdateWriter {
 
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                    int intVal = (int) stepExecution.getRollbackCount();
-                    long longVal = stepExecution.getReadCount();
-                  }
+                                    private void populateJobMetrics(StepExecution stepExecution) {
+                                      int intVal = (int) stepExecution.getRollbackCount();
+                                      long longVal = stepExecution.getReadCount();
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void unrelatedJavadoc() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.StepExecution;
-              /**
-                * @see String#concat(String)
-                */
-              class A {
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                      int idontcare = stepExecution.getRollbackCount();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.StepExecution;
-              /**
-                * @see String#concat(String)
-                */
-              class A {
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                      int idontcare = (int) stepExecution.getRollbackCount();
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                import org.springframework.batch.core.StepExecution;
+                                /**
+                                  * @see String#concat(String)
+                                  */
+                                class A {
+                                    private void populateJobMetrics(StepExecution stepExecution) {
+                                        int idontcare = stepExecution.getRollbackCount();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.StepExecution;
+                                /**
+                                  * @see String#concat(String)
+                                  */
+                                class A {
+                                    private void populateJobMetrics(StepExecution stepExecution) {
+                                        int idontcare = (int) stepExecution.getRollbackCount();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -336,20 +336,20 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
         void noCastForLongAssignment() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package test;
+                    java(
+                            """
+                                    package test;
 
-                  import org.springframework.batch.core.StepExecution;
-                  public class ProfileUpdateWriter {
+                                    import org.springframework.batch.core.StepExecution;
+                                    public class ProfileUpdateWriter {
 
-                      private void populateJobMetrics(StepExecution stepExecution) {
-                        long v = stepExecution.getRollbackCount();
-                      }
+                                        private void populateJobMetrics(StepExecution stepExecution) {
+                                          long v = stepExecution.getRollbackCount();
+                                        }
 
-                  }
-                  """
-              )
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -357,23 +357,23 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
         void noCastForLongMethodArgument() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package test;
+                    java(
+                            """
+                                    package test;
 
-                  import org.springframework.batch.core.StepExecution;
-                  public class ProfileUpdateWriter {
+                                    import org.springframework.batch.core.StepExecution;
+                                    public class ProfileUpdateWriter {
 
-                      private void populateJobMetrics(StepExecution stepExecution) {
-                        setLong(stepExecution.getRollbackCount());
-                      }
+                                        private void populateJobMetrics(StepExecution stepExecution) {
+                                          setLong(stepExecution.getRollbackCount());
+                                        }
 
-                      private void setLong(long l) {
-                      }
+                                        private void setLong(long l) {
+                                        }
 
-                  }
-                  """
-              )
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -381,20 +381,20 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
         void noCastForLongReturn() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package test;
+                    java(
+                            """
+                                    package test;
 
-                  import org.springframework.batch.core.StepExecution;
-                  public class ProfileUpdateWriter {
+                                    import org.springframework.batch.core.StepExecution;
+                                    public class ProfileUpdateWriter {
 
-                      private long getCount(StepExecution stepExecution) {
-                        return stepExecution.getRollbackCount();
-                      }
+                                        private long getCount(StepExecution stepExecution) {
+                                          return stepExecution.getRollbackCount();
+                                        }
 
-                  }
-                  """
-              )
+                                    }
+                                    """
+                    )
             );
         }
     }

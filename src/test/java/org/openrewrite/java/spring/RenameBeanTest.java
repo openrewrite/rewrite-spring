@@ -35,23 +35,23 @@ class RenameBeanTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new RenameBean("sample.MyType", "foo", "bar"))
-          .parser(JavaParser.fromJavaVersion()
-            //language=java
-            .dependsOn(
-              """
-                package sample;
-                class MyType {}
-                """,
-              """
-                package sample;
-                @interface MyAnnotation {
-                    String value() default "";
-                }
-                """
-            )
-            .classpathFromResources(new InMemoryExecutionContext(), "spring-context-6.2", "spring-beans-6.+")
-          );
+                .recipe(new RenameBean("sample.MyType", "foo", "bar"))
+                .parser(JavaParser.fromJavaVersion()
+                        //language=java
+                        .dependsOn(
+                                """
+                                        package sample;
+                                        class MyType {}
+                                        """,
+                                """
+                                        package sample;
+                                        @interface MyAnnotation {
+                                            String value() default "";
+                                        }
+                                        """
+                        )
+                        .classpathFromResources(new InMemoryExecutionContext(), "spring-context-6.2", "spring-beans-6.+")
+                );
     }
 
     @Nested
@@ -63,424 +63,424 @@ class RenameBeanTest implements RewriteTest {
             @Test
             void impliedName() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          public MyType foo() {
-                              return new MyType();
-                          }
-                      }
-                      """,
-                    """
-                      package sample;
+                                        class A {
+                                            @Bean
+                                            public MyType foo() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          public MyType bar() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean
+                                            public MyType bar() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void impliedNameNullType() {
                 rewriteRun(
-                  spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          public MyType foo() {
-                              return new MyType();
-                          }
-                      }
-                      """,
-                    """
-                      package sample;
+                                        class A {
+                                            @Bean
+                                            public MyType foo() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          public MyType bar() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean
+                                            public MyType bar() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void explicitNameValueParam() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean(value = "foo")
-                          public MyType beanMethod() {
-                              return new MyType();
-                          }
-                      }
-                      """,
-                    """
-                      package sample;
+                                        class A {
+                                            @Bean(value = "foo")
+                                            public MyType beanMethod() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean(value = "bar")
-                          public MyType beanMethod() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean(value = "bar")
+                                            public MyType beanMethod() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void explicitName() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean("foo")
-                          public MyType beanMethod() {
-                              return new MyType();
-                          }
-                      }
-                      """,
-                    """
-                      package sample;
+                                        class A {
+                                            @Bean("foo")
+                                            public MyType beanMethod() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean("bar")
-                          public MyType beanMethod() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean("bar")
+                                            public MyType beanMethod() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void explicitNameNameParam() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean(name = "foo")
-                          public MyType beanMethod() {
-                              return new MyType();
-                          }
-                      }
-                      """,
-                    """
-                      package sample;
+                                        class A {
+                                            @Bean(name = "foo")
+                                            public MyType beanMethod() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean(name = "bar")
-                          public MyType beanMethod() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean(name = "bar")
+                                            public MyType beanMethod() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void explicitNameMultiNameParam() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean(name = { "foo", "somethingElse" })
-                          public MyType beanMethod() {
-                              return new MyType();
-                          }
-                      }
-                      """,
-                    """
-                      package sample;
+                                        class A {
+                                            @Bean(name = { "foo", "somethingElse" })
+                                            public MyType beanMethod() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean(name = { "bar", "somethingElse" })
-                          public MyType beanMethod() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean(name = { "bar", "somethingElse" })
+                                            public MyType beanMethod() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void qualifierName() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.beans.factory.annotation.Qualifier;
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.beans.factory.annotation.Qualifier;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          @Qualifier("foo")
-                          public MyType myType() {
-                              return new MyType();
-                          }
-                      }
-                      """,
-                    """
-                      package sample;
+                                        class A {
+                                            @Bean
+                                            @Qualifier("foo")
+                                            public MyType myType() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.beans.factory.annotation.Qualifier;
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.beans.factory.annotation.Qualifier;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          @Qualifier("bar")
-                          public MyType myType() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean
+                                            @Qualifier("bar")
+                                            public MyType myType() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void qualifierNameNullType() {
                 rewriteRun(
-                  spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.beans.factory.annotation.Qualifier;
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.beans.factory.annotation.Qualifier;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          @Qualifier("foo")
-                          public MyType myType() {
-                              return new MyType();
-                          }
-                      }
-                      """,
-                    """
-                      package sample;
+                                        class A {
+                                            @Bean
+                                            @Qualifier("foo")
+                                            public MyType myType() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.beans.factory.annotation.Qualifier;
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.beans.factory.annotation.Qualifier;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          @Qualifier("bar")
-                          public MyType myType() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean
+                                            @Qualifier("bar")
+                                            public MyType myType() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void wrongQualifierName() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.beans.factory.annotation.Qualifier;
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.beans.factory.annotation.Qualifier;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          @Qualifier("fooz")
-                          public MyType myType() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean
+                                            @Qualifier("fooz")
+                                            public MyType myType() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void wrongBeanName() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean({ "fooz" })
-                          public MyType myType() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean({ "fooz" })
+                                            public MyType myType() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void wrongImpliedName() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          public MyType myType() {
-                              return new MyType();
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean
+                                            public MyType myType() {
+                                                return new MyType();
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void wrongType() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean
-                          public String foo() {
-                              return "";
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean
+                                            public String foo() {
+                                                return "";
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void wrongTypeWithExplicitName() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Bean;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Bean;
+                                        import sample.MyType;
 
-                      class A {
-                          @Bean("foo")
-                          public String myBean() {
-                              return "";
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @Bean("foo")
+                                            public String myBean() {
+                                                return "";
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void wrongAnnotation() {
                 rewriteRun(
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import sample.MyAnnotation;
-                      import sample.MyType;
+                                        import sample.MyAnnotation;
+                                        import sample.MyType;
 
-                      class A {
-                          @MyAnnotation
-                          public String foo() {
-                              return "";
-                          }
-                      }
-                      """
-                  )
+                                        class A {
+                                            @MyAnnotation
+                                            public String foo() {
+                                                return "";
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
         }
@@ -492,218 +492,218 @@ class RenameBeanTest implements RewriteTest {
             @Test
             void impliedName() {
                 rewriteRun(
-                  spec -> spec.recipe(new RenameBean("sample.Foo", "foo", "bar")),
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        spec -> spec.recipe(new RenameBean("sample.Foo", "foo", "bar")),
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration
-                      class Foo {
-                      }
-                      """,
-                    """
-                      package sample;
+                                        @Configuration
+                                        class Foo {
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration
-                      class Bar {
-                      }
-                      """
-                  )
+                                        @Configuration
+                                        class Bar {
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void impliedNameNullType() {
                 rewriteRun(
-                  spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration
-                      class Foo {
-                      }
-                      """,
-                    """
-                      package sample;
+                                        @Configuration
+                                        class Foo {
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration
-                      class Bar {
-                      }
-                      """
-                  )
+                                        @Configuration
+                                        class Bar {
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void explicitName() {
                 rewriteRun(
-                  spec -> spec.recipe(new RenameBean("sample.Foo", "foo", "bar")),
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        spec -> spec.recipe(new RenameBean("sample.Foo", "foo", "bar")),
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration("foo")
-                      class Foo {
-                      }
-                      """,
-                    """
-                      package sample;
+                                        @Configuration("foo")
+                                        class Foo {
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration("bar")
-                      class Foo {
-                      }
-                      """
-                  )
+                                        @Configuration("bar")
+                                        class Foo {
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void explicitNameNullType() {
                 rewriteRun(
-                  spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration("foo")
-                      class Foo {
-                      }
-                      """,
-                    """
-                      package sample;
+                                        @Configuration("foo")
+                                        class Foo {
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration("bar")
-                      class Foo {
-                      }
-                      """
-                  )
+                                        @Configuration("bar")
+                                        class Foo {
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void qualifierName() {
                 rewriteRun(
-                  spec -> spec.recipe(new RenameBean("sample.Foo", "fooz", "barz")),
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        spec -> spec.recipe(new RenameBean("sample.Foo", "fooz", "barz")),
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.beans.factory.annotation.Qualifier;
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.beans.factory.annotation.Qualifier;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration
-                      @Qualifier("fooz")
-                      class Foo {
-                      }
-                      """,
-                    """
-                      package sample;
+                                        @Configuration
+                                        @Qualifier("fooz")
+                                        class Foo {
+                                        }
+                                        """,
+                                """
+                                        package sample;
 
-                      import org.springframework.beans.factory.annotation.Qualifier;
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.beans.factory.annotation.Qualifier;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration
-                      @Qualifier("barz")
-                      class Foo {
-                      }
-                      """
-                  )
+                                        @Configuration
+                                        @Qualifier("barz")
+                                        class Foo {
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void wrongQualifierName() {
                 rewriteRun(
-                  spec -> spec.recipe(new RenameBean("sample.Foo", "foo", "bar")),
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        spec -> spec.recipe(new RenameBean("sample.Foo", "foo", "bar")),
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.beans.factory.annotation.Qualifier;
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.beans.factory.annotation.Qualifier;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration
-                      @Qualifier("fooz")
-                      class Foo {
-                      }
-                      """
-                  )
+                                        @Configuration
+                                        @Qualifier("fooz")
+                                        class Foo {
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void wrongType() {
                 rewriteRun(
-                  spec -> spec.recipe(new RenameBean("sample.Foo", "foo", "bar")),
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        spec -> spec.recipe(new RenameBean("sample.Foo", "foo", "bar")),
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.beans.factory.annotation.Qualifier;
-                      import org.springframework.context.annotation.Configuration;
-                      import sample.MyType;
+                                        import org.springframework.beans.factory.annotation.Qualifier;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import sample.MyType;
 
-                      @Configuration("foo")
-                      class A {
-                      }
-                      """
-                  )
+                                        @Configuration("foo")
+                                        class A {
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void wrongAnnotation() {
                 rewriteRun(
-                  spec -> spec.recipe(new RenameBean("sample.Foo", "foo", "bar")),
-                  //language=java
-                  java(
-                    """
-                      package sample;
+                        spec -> spec.recipe(new RenameBean("sample.Foo", "foo", "bar")),
+                        //language=java
+                        java(
+                                """
+                                        package sample;
 
-                      import org.springframework.beans.factory.annotation.Qualifier;
-                      import sample.MyAnnotation;
-                      import sample.MyType;
+                                        import org.springframework.beans.factory.annotation.Qualifier;
+                                        import sample.MyAnnotation;
+                                        import sample.MyType;
 
-                      @MyAnnotation("foo")
-                      class A {
-                      }
-                      """
-                  )
+                                        @MyAnnotation("foo")
+                                        class A {
+                                        }
+                                        """
+                        )
                 );
             }
         }
@@ -716,378 +716,378 @@ class RenameBeanTest implements RewriteTest {
         @Test
         void parameterUsage() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package sample;
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Qualifier;
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.beans.factory.annotation.Qualifier;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Bean
-                      public String myBean(@Qualifier("foo") MyType myType) {
-                          return "";
-                      }
-                  }
-                  """,
-                """
-                  package sample;
+                                    @Configuration
+                                    class A {
+                                        @Bean
+                                        public String myBean(@Qualifier("foo") MyType myType) {
+                                            return "";
+                                        }
+                                    }
+                                    """,
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Qualifier;
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.beans.factory.annotation.Qualifier;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Bean
-                      public String myBean(@Qualifier("bar") MyType myType) {
-                          return "";
-                      }
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class A {
+                                        @Bean
+                                        public String myBean(@Qualifier("bar") MyType myType) {
+                                            return "";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void parameterUsageNullType() {
             rewriteRun(
-              spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
-              //language=java
-              java(
-                """
-                  package sample;
+                    spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Qualifier;
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.beans.factory.annotation.Qualifier;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Bean
-                      public String myBean(@Qualifier("foo") MyType myType) {
-                          return "";
-                      }
-                  }
-                  """,
-                """
-                  package sample;
+                                    @Configuration
+                                    class A {
+                                        @Bean
+                                        public String myBean(@Qualifier("foo") MyType myType) {
+                                            return "";
+                                        }
+                                    }
+                                    """,
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Qualifier;
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.beans.factory.annotation.Qualifier;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Bean
-                      public String myBean(@Qualifier("bar") MyType myType) {
-                          return "";
-                      }
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class A {
+                                        @Bean
+                                        public String myBean(@Qualifier("bar") MyType myType) {
+                                            return "";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void parameterWrongType() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package sample;
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Qualifier;
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.beans.factory.annotation.Qualifier;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Bean
-                      public String myBean(@Qualifier("foo") String myString) {
-                          return "";
-                      }
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class A {
+                                        @Bean
+                                        public String myBean(@Qualifier("foo") String myString) {
+                                            return "";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void parameterWrongName() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package sample;
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Qualifier;
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.beans.factory.annotation.Qualifier;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Bean
-                      public String myBean(@Qualifier("fooz") MyType myType) {
-                          return "";
-                      }
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class A {
+                                        @Bean
+                                        public String myBean(@Qualifier("fooz") MyType myType) {
+                                            return "";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void parameterNoName() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package sample;
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Bean
-                      public String myBean(MyType myType) {
-                          return "";
-                      }
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class A {
+                                        @Bean
+                                        public String myBean(MyType myType) {
+                                            return "";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void fieldUsage() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package sample;
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Qualifier;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.beans.factory.annotation.Qualifier;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Qualifier("foo")
-                      private MyType myType;
-                  }
-                  """,
-                """
-                  package sample;
+                                    @Configuration
+                                    class A {
+                                        @Qualifier("foo")
+                                        private MyType myType;
+                                    }
+                                    """,
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Qualifier;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.beans.factory.annotation.Qualifier;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Qualifier("bar")
-                      private MyType myType;
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class A {
+                                        @Qualifier("bar")
+                                        private MyType myType;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void fieldWrongType() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package sample;
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Qualifier;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.beans.factory.annotation.Qualifier;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Qualifier("foo")
-                      private String myString;
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class A {
+                                        @Qualifier("foo")
+                                        private String myString;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void fieldWrongName() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package sample;
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Qualifier;
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.beans.factory.annotation.Qualifier;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      @Qualifier("fooz")
-                      private MyType myTye;
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class A {
+                                        @Qualifier("fooz")
+                                        private MyType myTye;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void fieldNoName() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  package sample;
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.context.annotation.Configuration;
-                  import sample.MyType;
+                                    import org.springframework.context.annotation.Configuration;
+                                    import sample.MyType;
 
-                  @Configuration
-                  class A {
-                      private MyType myTye;
-                  }
-                  """
-              )
+                                    @Configuration
+                                    class A {
+                                        private MyType myTye;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void renamesMethodDeclarationAndUsageInOtherFile() {
             rewriteRun(
-              spec -> spec.recipe(new RenameBean(null, "beanMethod", "newBeanMethod")),
-              //language=java
-              java(
-                """
-                  package sample;
+                    spec -> spec.recipe(new RenameBean(null, "beanMethod", "newBeanMethod")),
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
 
-                  @Configuration
-                  public class TestConfiguration {
+                                    @Configuration
+                                    public class TestConfiguration {
 
-                      @Bean
-                      public void beanMethod() {
-                      }
-                  }
-                  """,
-                """
-                  package sample;
+                                        @Bean
+                                        public void beanMethod() {
+                                        }
+                                    }
+                                    """,
+                            """
+                                    package sample;
 
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
 
-                  @Configuration
-                  public class TestConfiguration {
+                                    @Configuration
+                                    public class TestConfiguration {
 
-                      @Bean
-                      public void newBeanMethod() {
-                      }
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  package sample;
+                                        @Bean
+                                        public void newBeanMethod() {
+                                        }
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  public class TestClass {
+                                    public class TestClass {
 
-                      TestConfiguration testConfig;
+                                        TestConfiguration testConfig;
 
-                      void testMethod() {
-                          testConfig.beanMethod();
-                      }
-                  }
-                  """,
-                """
-                  package sample;
+                                        void testMethod() {
+                                            testConfig.beanMethod();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    package sample;
 
-                  public class TestClass {
+                                    public class TestClass {
 
-                      TestConfiguration testConfig;
+                                        TestConfiguration testConfig;
 
-                      void testMethod() {
-                          testConfig.newBeanMethod();
-                      }
-                  }
-                  """
-              )
+                                        void testMethod() {
+                                            testConfig.newBeanMethod();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void renamesClassBeanUsagesInOtherFiles() {
             rewriteRun(
-              spec -> spec.recipe(new RenameBean(null, "testConfiguration", "newTestConfiguration")),
-              //language=java
-              java(
-                """
-                  package sample;
+                    spec -> spec.recipe(new RenameBean(null, "testConfiguration", "newTestConfiguration")),
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
 
-                  @Configuration
-                  public class TestConfiguration {
-                  }
-                  """,
-                """
-                  package sample;
+                                    @Configuration
+                                    public class TestConfiguration {
+                                    }
+                                    """,
+                            """
+                                    package sample;
 
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.context.annotation.Configuration;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.context.annotation.Configuration;
 
-                  @Configuration
-                  public class NewTestConfiguration {
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  package sample;
+                                    @Configuration
+                                    public class NewTestConfiguration {
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Autowired;
-                  import org.springframework.stereotype.Service;
+                                    import org.springframework.beans.factory.annotation.Autowired;
+                                    import org.springframework.stereotype.Service;
 
-                  @Service
-                  public class MyClass {
-                    @Autowired
-                    TestConfiguration testConfig;
-                  }
-                  """,
-                """
-                  package sample;
+                                    @Service
+                                    public class MyClass {
+                                      @Autowired
+                                      TestConfiguration testConfig;
+                                    }
+                                    """,
+                            """
+                                    package sample;
 
-                  import org.springframework.beans.factory.annotation.Autowired;
-                  import org.springframework.stereotype.Service;
+                                    import org.springframework.beans.factory.annotation.Autowired;
+                                    import org.springframework.stereotype.Service;
 
-                  @Service
-                  public class MyClass {
-                    @Autowired
-                    NewTestConfiguration testConfig;
-                  }
-                  """
-              )
+                                    @Service
+                                    public class MyClass {
+                                      @Autowired
+                                      NewTestConfiguration testConfig;
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -1097,21 +1097,21 @@ class RenameBeanTest implements RewriteTest {
         @Test
         void beanMethodWithExplicitName() {
             J.CompilationUnit cu = parse(
-              //language=java
-              """
-                package sample;
+                    //language=java
+                    """
+                            package sample;
 
-                import org.springframework.context.annotation.Bean;
-                import org.springframework.context.annotation.Configuration;
+                            import org.springframework.context.annotation.Bean;
+                            import org.springframework.context.annotation.Configuration;
 
-                @Configuration
-                class Config {
-                    @Bean("foo")
-                    MyType myType() {
-                        return null;
-                    }
-                }
-                """
+                            @Configuration
+                            class Config {
+                                @Bean("foo")
+                                MyType myType() {
+                                    return null;
+                                }
+                            }
+                            """
             );
             var found = new JavaIsoVisitor<List<RenameBean>>() {
                 @Override
@@ -1126,16 +1126,16 @@ class RenameBeanTest implements RewriteTest {
         @Test
         void componentWithImpliedName() {
             J.CompilationUnit cu = parse(
-              //language=java
-              """
-                package sample;
+                    //language=java
+                    """
+                            package sample;
 
-                import org.springframework.stereotype.Component;
+                            import org.springframework.stereotype.Component;
 
-                @Component
-                class MyComponent {
-                }
-                """
+                            @Component
+                            class MyComponent {
+                            }
+                            """
             );
             var found = new JavaIsoVisitor<List<RenameBean>>() {
                 @Override
@@ -1149,18 +1149,18 @@ class RenameBeanTest implements RewriteTest {
 
         private J.CompilationUnit parse(String source) {
             return (J.CompilationUnit) JavaParser.fromJavaVersion()
-              .dependsOn(
-                //language=java
-                """
-                  package sample;
-                  class MyType {}
-                  """
-              )
-              .classpathFromResources(new InMemoryExecutionContext(), "spring-context-6.2")
-              .build()
-              .parse(new InMemoryExecutionContext(), source)
-              .findFirst()
-              .orElseThrow(IllegalStateException::new);
+                    .dependsOn(
+                            //language=java
+                            """
+                                    package sample;
+                                    class MyType {}
+                                    """
+                    )
+                    .classpathFromResources(new InMemoryExecutionContext(), "spring-context-6.2")
+                    .build()
+                    .parse(new InMemoryExecutionContext(), source)
+                    .findFirst()
+                    .orElseThrow(IllegalStateException::new);
         }
     }
 }

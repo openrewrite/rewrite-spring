@@ -36,28 +36,28 @@ class MigrateThymeleafDependenciesTest implements RewriteTest {
     @Test
     void migrateThymeleafSpring5ToSpring6WithResolvableVersion() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.thymeleaf</groupId>
-                    <artifactId>thymeleaf-spring5</artifactId>
-                    <version>3.0.15.RELEASE</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .contains("<artifactId>thymeleaf-spring6</artifactId>")
-              .containsPattern("<version>3\\.1\\.\\d+\\.RELEASE</version>")
-              .actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.thymeleaf</groupId>
+                                      <artifactId>thymeleaf-spring5</artifactId>
+                                      <version>3.0.15.RELEASE</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .contains("<artifactId>thymeleaf-spring6</artifactId>")
+                                .containsPattern("<version>3\\.1\\.\\d+\\.RELEASE</version>")
+                                .actual())
+                )
         );
     }
 
@@ -65,28 +65,28 @@ class MigrateThymeleafDependenciesTest implements RewriteTest {
     @Test
     void migrateThymeleafExtrasSpringSecurity5ToSpring6WithResolvableVersion() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.thymeleaf.extras</groupId>
-                    <artifactId>thymeleaf-extras-springsecurity5</artifactId>
-                    <version>3.0.5.RELEASE</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .contains("<artifactId>thymeleaf-extras-springsecurity6</artifactId>")
-              .containsPattern("<version>3\\.1\\.\\d+\\.RELEASE</version>")
-              .actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.thymeleaf.extras</groupId>
+                                      <artifactId>thymeleaf-extras-springsecurity5</artifactId>
+                                      <version>3.0.5.RELEASE</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .contains("<artifactId>thymeleaf-extras-springsecurity6</artifactId>")
+                                .containsPattern("<version>3\\.1\\.\\d+\\.RELEASE</version>")
+                                .actual())
+                )
         );
     }
 }

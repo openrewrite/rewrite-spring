@@ -35,71 +35,71 @@ class AddSpringBootBomForTransitiveDependencyManagementTest implements RewriteTe
     @Test
     void overrideTransitiveBootManagementBeforeVendorBom() {
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1.0</version>
-                  <dependencyManagement>
-                      <!-- Preserve management comments too. -->
-                      <dependencies>
-                          <!-- Keep the vendor BOM and its comment together. -->
-                          <dependency>
-                              <groupId>io.github.jhipster</groupId>
-                              <artifactId>jhipster-dependencies</artifactId>
-                              <version>3.7.1</version>
-                              <type>pom</type>
-                              <scope>import</scope>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter</artifactId>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1.0</version>
-                  <dependencyManagement>
-                      <!-- Preserve management comments too. -->
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-dependencies</artifactId>
-                              <version>4.0.0</version>
-                              <type>pom</type>
-                              <scope>import</scope>
-                          </dependency>
-                          <!-- Keep the vendor BOM and its comment together. -->
-                          <dependency>
-                              <groupId>io.github.jhipster</groupId>
-                              <artifactId>jhipster-dependencies</artifactId>
-                              <version>3.7.1</version>
-                              <type>pom</type>
-                              <scope>import</scope>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter</artifactId>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.afterRecipe(pom -> assertThat(pom.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow()
-              .getPom().getManagedVersion("org.springframework.boot", "spring-boot", null, null)).isEqualTo("4.0.0"))
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>app</artifactId>
+                                    <version>1.0</version>
+                                    <dependencyManagement>
+                                        <!-- Preserve management comments too. -->
+                                        <dependencies>
+                                            <!-- Keep the vendor BOM and its comment together. -->
+                                            <dependency>
+                                                <groupId>io.github.jhipster</groupId>
+                                                <artifactId>jhipster-dependencies</artifactId>
+                                                <version>3.7.1</version>
+                                                <type>pom</type>
+                                                <scope>import</scope>
+                                            </dependency>
+                                        </dependencies>
+                                    </dependencyManagement>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter</artifactId>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>app</artifactId>
+                                    <version>1.0</version>
+                                    <dependencyManagement>
+                                        <!-- Preserve management comments too. -->
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-dependencies</artifactId>
+                                                <version>4.0.0</version>
+                                                <type>pom</type>
+                                                <scope>import</scope>
+                                            </dependency>
+                                            <!-- Keep the vendor BOM and its comment together. -->
+                                            <dependency>
+                                                <groupId>io.github.jhipster</groupId>
+                                                <artifactId>jhipster-dependencies</artifactId>
+                                                <version>3.7.1</version>
+                                                <type>pom</type>
+                                                <scope>import</scope>
+                                            </dependency>
+                                        </dependencies>
+                                    </dependencyManagement>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter</artifactId>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.afterRecipe(pom -> assertThat(pom.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow()
+                                .getPom().getManagedVersion("org.springframework.boot", "spring-boot", null, null)).isEqualTo("4.0.0"))
+                )
         );
     }
 
@@ -117,87 +117,87 @@ class AddSpringBootBomForTransitiveDependencyManagementTest implements RewriteTe
         @Test
         void leaveVendorBomWithoutBootUsageAlone() {
             rewriteRun(
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.example</groupId>
-                      <artifactId>app</artifactId>
-                      <version>1.0</version>
-                      <dependencyManagement>
-                          <dependencies>
-                              <dependency>
-                                  <groupId>io.github.jhipster</groupId>
-                                  <artifactId>jhipster-dependencies</artifactId>
-                                  <version>3.7.1</version>
-                                  <type>pom</type>
-                                  <scope>import</scope>
-                              </dependency>
-                          </dependencies>
-                      </dependencyManagement>
-                  </project>
-                  """
-              )
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>app</artifactId>
+                                        <version>1.0</version>
+                                        <dependencyManagement>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>io.github.jhipster</groupId>
+                                                    <artifactId>jhipster-dependencies</artifactId>
+                                                    <version>3.7.1</version>
+                                                    <type>pom</type>
+                                                    <scope>import</scope>
+                                                </dependency>
+                                            </dependencies>
+                                        </dependencyManagement>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void preserveNewerBootParent() {
             rewriteRun(
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-parent</artifactId>
-                          <version>4.0.1</version>
-                      </parent>
-                      <groupId>com.example</groupId>
-                      <artifactId>app</artifactId>
-                      <version>1.0</version>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <parent>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-parent</artifactId>
+                                            <version>4.0.1</version>
+                                        </parent>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>app</artifactId>
+                                        <version>1.0</version>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter</artifactId>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void leaveDirectBootBomForTheVersionUpgradeRecipe() {
             rewriteRun(
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.example</groupId>
-                      <artifactId>app</artifactId>
-                      <version>1.0</version>
-                      <dependencyManagement>
-                          <dependencies>
-                              <dependency>
-                                  <groupId>org.springframework.boot</groupId>
-                                  <artifactId>spring-boot-dependencies</artifactId>
-                                  <version>3.5.0</version>
-                                  <type>pom</type>
-                                  <scope>import</scope>
-                              </dependency>
-                          </dependencies>
-                      </dependencyManagement>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-starter</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.example</groupId>
+                                        <artifactId>app</artifactId>
+                                        <version>1.0</version>
+                                        <dependencyManagement>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-dependencies</artifactId>
+                                                    <version>3.5.0</version>
+                                                    <type>pom</type>
+                                                    <scope>import</scope>
+                                                </dependency>
+                                            </dependencies>
+                                        </dependencyManagement>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter</artifactId>
+                                            </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
     }

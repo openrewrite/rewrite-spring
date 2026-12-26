@@ -51,7 +51,7 @@ public class AddFlywayModuleWithScope extends Recipe {
 
     String displayName = "Add Flyway database module with matching scope";
     String description = "Add the Flyway database module in the narrowest Maven scope or Gradle configuration " +
-                         "that has `flyway-core` on its classpath.";
+            "that has `flyway-core` on its classpath.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

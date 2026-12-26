@@ -31,98 +31,98 @@ class UpgradeSpringFramework_6_0Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.framework.UpgradeSpringFramework_6_0")
-          .beforeRecipe(withToolingApi());
+                .beforeRecipe(withToolingApi());
     }
 
     @DocumentExample
     @Test
     void switchesHibernateToJakartaArtifacts() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.hibernate</groupId>
-                          <artifactId>hibernate-core</artifactId>
-                          <version>5.4.33.Final</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.hibernate</groupId>
-                          <artifactId>hibernate-core-jakarta</artifactId>
-                          <version>5.6.15.Final</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>app</artifactId>
+                                    <version>1.0.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.hibernate</groupId>
+                                            <artifactId>hibernate-core</artifactId>
+                                            <version>5.4.33.Final</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>app</artifactId>
+                                    <version>1.0.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.hibernate</groupId>
+                                            <artifactId>hibernate-core-jakarta</artifactId>
+                                            <version>5.6.15.Final</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void upgradesSpringKafka() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.kafka</groupId>
-                          <artifactId>spring-kafka</artifactId>
-                          <version>2.9.11</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(actual ->
-              assertThat(actual).containsPattern("<version>3\\.0\\.\\d+</version>").actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>app</artifactId>
+                                    <version>1.0.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.kafka</groupId>
+                                            <artifactId>spring-kafka</artifactId>
+                                            <version>2.9.11</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(actual ->
+                                assertThat(actual).containsPattern("<version>3\\.0\\.\\d+</version>").actual())
+                )
         );
     }
 
     @Test
     void upgradesSpringIntegration() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.integration</groupId>
-                          <artifactId>spring-integration-core</artifactId>
-                          <version>5.5.20</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(actual ->
-              assertThat(actual).containsPattern("<version>6\\.0\\.\\d+</version>").actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>app</artifactId>
+                                    <version>1.0.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.integration</groupId>
+                                            <artifactId>spring-integration-core</artifactId>
+                                            <version>5.5.20</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(actual ->
+                                assertThat(actual).containsPattern("<version>6\\.0\\.\\d+</version>").actual())
+                )
         );
     }
 
@@ -131,17 +131,17 @@ class UpgradeSpringFramework_6_0Test implements RewriteTest {
     @Test
     void upgradesDependencyManagementPluginInGradle() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-                  id 'io.spring.dependency-management' version '1.0.6.RELEASE'
-              }
-              """,
-            spec -> spec.after(actual ->
-              assertThat(actual).containsPattern("'1\\.1\\.\\d+'").actual())
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.spring.dependency-management' version '1.0.6.RELEASE'
+                                }
+                                """,
+                        spec -> spec.after(actual ->
+                                assertThat(actual).containsPattern("'1\\.1\\.\\d+'").actual())
+                )
         );
     }
 }

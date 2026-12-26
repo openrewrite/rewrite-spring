@@ -72,8 +72,8 @@ public class ExcludeHeapdumpFromWildcardActuatorExposure extends ScanningRecipe<
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 springConfigFilesScanner.visit(tree, ctx);
                 if ((tree instanceof Properties.File && !FindProperties.find((Properties.File) tree, EXCLUDE_ANY_FORM, true).isEmpty()) ||
-                    (tree instanceof Yaml.Documents && !FindProperty.find((Yaml.Documents) tree, EXCLUDE_ANY_FORM, true).isEmpty()) ||
-                    includedEndpoints(tree).contains("heapdump")) {
+                        (tree instanceof Yaml.Documents && !FindProperty.find((Yaml.Documents) tree, EXCLUDE_ANY_FORM, true).isEmpty()) ||
+                        includedEndpoints(tree).contains("heapdump")) {
                     acc.projectsToSkip.add(((SourceFile) tree).getMarkers().findFirst(JavaProject.class).orElse(null));
                 }
                 return tree;
@@ -88,7 +88,7 @@ public class ExcludeHeapdumpFromWildcardActuatorExposure extends ScanningRecipe<
             public @Nullable Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
                 if (acc.projectsToSkip.contains(((SourceFile) tree).getMarkers().findFirst(JavaProject.class).orElse(null)) ||
-                    (tree instanceof Yaml.Documents && ((Yaml.Documents) tree).getDocuments().size() != 1)) {
+                        (tree instanceof Yaml.Documents && ((Yaml.Documents) tree).getDocuments().size() != 1)) {
                     return tree;
                 }
                 if (includedEndpoints(tree).contains("*")) {

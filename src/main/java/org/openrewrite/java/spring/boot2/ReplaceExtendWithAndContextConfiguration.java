@@ -114,10 +114,10 @@ public class ReplaceExtendWithAndContextConfiguration extends Recipe {
                         return (J.Assignment) ((J.Annotation)
                                 JavaTemplate.builder("locations = #{any(String)}")
                                         .contextSensitive().build().apply(
-                                                getCursor(),
-                                                annotation.getCoordinates().replaceArguments(),
-                                                value
-                                        )).getArguments().get(0);
+                                        getCursor(),
+                                        annotation.getCoordinates().replaceArguments(),
+                                        value
+                                )).getArguments().get(0);
                     }
                 });
     }

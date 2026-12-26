@@ -29,10 +29,10 @@ class MigrateRestTemplateBuilderTimeoutByIntTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateRestTemplateBuilderTimeoutByInt())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-boot-2.1",
-            "spring-web-5.3",
-            "spring-core-5"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-boot-2.1",
+                        "spring-web-5.3",
+                        "spring-core-5"));
     }
 
     @DocumentExample
@@ -40,32 +40,32 @@ class MigrateRestTemplateBuilderTimeoutByIntTest implements RewriteTest {
     void changeDeprecatedMethods() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
-              import org.springframework.web.client.RestTemplate;
+                java(
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
+                                import org.springframework.web.client.RestTemplate;
 
-              class Test {
-                  RestTemplate template = new RestTemplateBuilder()
-                          .setConnectTimeout(1)
-                          .setReadTimeout(1)
-                          .build();
-              }
-              """,
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
-              import org.springframework.web.client.RestTemplate;
+                                class Test {
+                                    RestTemplate template = new RestTemplateBuilder()
+                                            .setConnectTimeout(1)
+                                            .setReadTimeout(1)
+                                            .build();
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
+                                import org.springframework.web.client.RestTemplate;
 
-              import java.time.Duration;
+                                import java.time.Duration;
 
-              class Test {
-                  RestTemplate template = new RestTemplateBuilder()
-                          .setConnectTimeout(Duration.ofMillis(1))
-                          .setReadTimeout(Duration.ofMillis(1))
-                          .build();
-              }
-              """
-          )
+                                class Test {
+                                    RestTemplate template = new RestTemplateBuilder()
+                                            .setConnectTimeout(Duration.ofMillis(1))
+                                            .setReadTimeout(Duration.ofMillis(1))
+                                            .build();
+                                }
+                                """
+                )
         );
     }
 
@@ -73,17 +73,17 @@ class MigrateRestTemplateBuilderTimeoutByIntTest implements RewriteTest {
     void doNotChangeCurrentApi() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.client.RestTemplate;
-              import org.springframework.boot.web.client.RestTemplateBuilder;
-              import java.time.Duration;
-              class Test {
-                  RestTemplate template = new RestTemplateBuilder()
-                      .setConnectTimeout(Duration.ofMillis(1)).build();
-              }
-              """
-          )
+                java(
+                        """
+                                import org.springframework.web.client.RestTemplate;
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
+                                import java.time.Duration;
+                                class Test {
+                                    RestTemplate template = new RestTemplateBuilder()
+                                        .setConnectTimeout(Duration.ofMillis(1)).build();
+                                }
+                                """
+                )
         );
     }
 }

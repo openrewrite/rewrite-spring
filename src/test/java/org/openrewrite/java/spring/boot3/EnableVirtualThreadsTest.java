@@ -34,79 +34,79 @@ class EnableVirtualThreadsTest implements RewriteTest {
     @Test
     void enableVirtualThreadsProperties() {
         rewriteRun(
-          //language=properties
-          properties(
-            "",
-            """
-              spring.threads.virtual.enabled=true
-              """,
-            s -> s.path("src/main/resources/application.properties").markers(javaVersion(21))
-          )
+                //language=properties
+                properties(
+                        "",
+                        """
+                                spring.threads.virtual.enabled=true
+                                """,
+                        s -> s.path("src/main/resources/application.properties").markers(javaVersion(21))
+                )
         );
     }
 
     @Test
     void enableVirtualThreadsYaml() {
         rewriteRun(
-          //language=yaml
-          yaml(
-            "",
-            """
-              spring:
-                threads:
-                  virtual:
-                    enabled: true
-              """,
-            s -> s.path("src/main/resources/application.yml").markers(javaVersion(21))
-          )
+                //language=yaml
+                yaml(
+                        "",
+                        """
+                                spring:
+                                  threads:
+                                    virtual:
+                                      enabled: true
+                                """,
+                        s -> s.path("src/main/resources/application.yml").markers(javaVersion(21))
+                )
         );
     }
 
     @Test
     void enableVirtualThreadsAboveJava21() {
         rewriteRun(
-          //language=properties
-          properties(
-            "",
-            """
-              spring.threads.virtual.enabled=true
-              """,
-            s -> s.path("src/main/resources/application.properties").markers(javaVersion(25))
-          )
+                //language=properties
+                properties(
+                        "",
+                        """
+                                spring.threads.virtual.enabled=true
+                                """,
+                        s -> s.path("src/main/resources/application.properties").markers(javaVersion(25))
+                )
         );
     }
 
     @Test
     void dontEnableVirtualThreadsBelowJava21() {
         rewriteRun(
-          //language=properties
-          properties(
-            "",
-            s -> s.path("src/main/resources/application.properties").markers(javaVersion(17))
-          )
+                //language=properties
+                properties(
+                        "",
+                        s -> s.path("src/main/resources/application.properties").markers(javaVersion(17))
+                )
         );
     }
 
     @Test
     void dontEnableVirtualThreadsIfDisabled() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              spring.threads.virtual.enabled=false
-              """,
-            s -> s.path("src/main/resources/application.properties").markers(javaVersion(21))
-          ),
-          //language=yaml
-          yaml(
-            """
-              spring:
-                threads:
-                  virtual:
-                    enabled: false
-              """,
-            s -> s.path("src/main/resources/application.yml").markers(javaVersion(21))
-          )
+                //language=properties
+                properties(
+                        """
+                                spring.threads.virtual.enabled=false
+                                """,
+                        s -> s.path("src/main/resources/application.properties").markers(javaVersion(21))
+                ),
+                //language=yaml
+                yaml(
+                        """
+                                spring:
+                                  threads:
+                                    virtual:
+                                      enabled: false
+                                """,
+                        s -> s.path("src/main/resources/application.yml").markers(javaVersion(21))
+                )
         );
     }
 }

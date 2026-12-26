@@ -88,7 +88,7 @@ public class MigrateWebMvcTagsToObservationConvention extends Recipe {
                                         getTagsBodyStatements.addAll(getTagsMethod.getBody().getStatements().subList(0, getTagsMethod.getBody().getStatements().size() - 1));
                                         Statement ret = getTagsMethod.getBody().getStatements().get(getTagsMethod.getBody().getStatements().size() - 1);
                                         if (ret instanceof J.Return && ((J.Return) ret).getExpression() instanceof J.MethodInvocation &&
-                                            TAGS_OF_ANY.matches(((J.Return) ret).getExpression())) {
+                                                TAGS_OF_ANY.matches(((J.Return) ret).getExpression())) {
                                             getTagsBodyStatements.add((Statement) ((J.Return) ret).getExpression());
                                         } else {
                                             droppedLastStatement = ret;

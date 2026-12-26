@@ -33,112 +33,112 @@ class OAuth2ResourceServerLambdaDslTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new OAuth2ResourceServerLambdaDsl())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-5",
-              "spring-context-5",
-              "spring-boot-2.7",
-              "spring-web-5.3",
-              "spring-core-5",
-              "spring-security-core-5.8",
-              "spring-security-config-5.8",
-              "spring-security-web-5.8",
-              "tomcat-embed"))
-          .parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-5", "spring-context-5", "spring-boot-2.7", "spring-web-5.3", "spring-core-5",
-              "spring-security-core-5.8", "spring-security-config-5.8", "spring-security-web-5.8",
-              "tomcat-embed")
-          );
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-beans-5",
+                                "spring-context-5",
+                                "spring-boot-2.7",
+                                "spring-web-5.3",
+                                "spring-core-5",
+                                "spring-security-core-5.8",
+                                "spring-security-config-5.8",
+                                "spring-security-web-5.8",
+                                "tomcat-embed"))
+                .parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-beans-5", "spring-context-5", "spring-boot-2.7", "spring-web-5.3", "spring-core-5",
+                                "spring-security-core-5.8", "spring-security-config-5.8", "spring-security-web-5.8",
+                                "tomcat-embed")
+                );
     }
 
     @DocumentExample
     @Test
     void advanced() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                //language=java
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .oauth2ResourceServer(server -> server
-                                      .jwt()
-                                              .jwkSetUri("")
-                                              .and()
-                                      .opaqueToken()
-                                              .introspectionUri(""));
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .oauth2ResourceServer(server -> server
+                                                        .jwt()
+                                                                .jwkSetUri("")
+                                                                .and()
+                                                        .opaqueToken()
+                                                                .introspectionUri(""));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .oauth2ResourceServer(server -> server
-                                      .jwt(jwt -> jwt
-                                              .jwkSetUri(""))
-                                      .opaqueToken(token -> token
-                                              .introspectionUri("")));
-                  }
-              }
-              """
-          )
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .oauth2ResourceServer(server -> server
+                                                        .jwt(jwt -> jwt
+                                                                .jwkSetUri(""))
+                                                        .opaqueToken(token -> token
+                                                                .introspectionUri("")));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noArgConfigurerInLambdaCreatedByHttpSecurityLambdaDsl() {
         rewriteRun(
-          spec -> spec.recipes(new HttpSecurityLambdaDsl(), new OAuth2ResourceServerLambdaDsl()),
-          //language=java
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                spec -> spec.recipes(new HttpSecurityLambdaDsl(), new OAuth2ResourceServerLambdaDsl()),
+                //language=java
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              class SecurityConfiguration {
-                  @Bean
-                  SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-                      http.authorizeHttpRequests()
-                          .anyRequest().authenticated()
-                          .and()
-                          .oauth2ResourceServer().jwt();
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                                class SecurityConfiguration {
+                                    @Bean
+                                    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                                        http.authorizeHttpRequests()
+                                            .anyRequest().authenticated()
+                                            .and()
+                                            .oauth2ResourceServer().jwt();
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              import static org.springframework.security.config.Customizer.withDefaults;
+                                import static org.springframework.security.config.Customizer.withDefaults;
 
-              class SecurityConfiguration {
-                  @Bean
-                  SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-                      http.authorizeHttpRequests(requests -> requests
-                              .anyRequest().authenticated())
-                              .oauth2ResourceServer(server -> server.jwt(withDefaults()));
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                class SecurityConfiguration {
+                                    @Bean
+                                    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                                        http.authorizeHttpRequests(requests -> requests
+                                                .anyRequest().authenticated())
+                                                .oauth2ResourceServer(server -> server.jwt(withDefaults()));
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -148,80 +148,80 @@ class OAuth2ResourceServerLambdaDslTest implements RewriteTest {
         @Test
         void preservesCustomJwtConfiguration() {
             rewriteRun(
-              //language=kotlin
-              kotlin(
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
-                  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
-                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+                    //language=kotlin
+                    kotlin(
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                                    import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+                                    import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
 
-                  @EnableWebSecurity
-                  class SecurityConfig : WebSecurityConfigurerAdapter() {
-                      override fun configure(http: HttpSecurity) {
-                          http
-                              .oauth2ResourceServer { server ->
-                                  server
-                                      .jwt()
-                                      .jwkSetUri("https://example.com/.well-known/jwks.json")
-                                      .and()
-                                      .opaqueToken()
-                                      .introspectionUri("https://example.com/introspect")
-                              }
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
-                  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
-                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+                                    @EnableWebSecurity
+                                    class SecurityConfig : WebSecurityConfigurerAdapter() {
+                                        override fun configure(http: HttpSecurity) {
+                                            http
+                                                .oauth2ResourceServer { server ->
+                                                    server
+                                                        .jwt()
+                                                        .jwkSetUri("https://example.com/.well-known/jwks.json")
+                                                        .and()
+                                                        .opaqueToken()
+                                                        .introspectionUri("https://example.com/introspect")
+                                                }
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                                    import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+                                    import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
 
-                  @EnableWebSecurity
-                  class SecurityConfig : WebSecurityConfigurerAdapter() {
-                      override fun configure(http: HttpSecurity) {
-                          http
-                              .oauth2ResourceServer { server ->
-                                  server
-                                      .jwt({jwt ->jwt
-                                          .jwkSetUri("https://example.com/.well-known/jwks.json")})
-                                      .opaqueToken({token ->token
-                                          .introspectionUri("https://example.com/introspect")})
-                              }
-                      }
-                  }
-                  """
-              )
+                                    @EnableWebSecurity
+                                    class SecurityConfig : WebSecurityConfigurerAdapter() {
+                                        override fun configure(http: HttpSecurity) {
+                                            http
+                                                .oauth2ResourceServer { server ->
+                                                    server
+                                                        .jwt({jwt ->jwt
+                                                            .jwkSetUri("https://example.com/.well-known/jwks.json")})
+                                                        .opaqueToken({token ->token
+                                                            .introspectionUri("https://example.com/introspect")})
+                                                }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void alreadyMigratedNoChange() {
             rewriteRun(
-              //language=kotlin
-              kotlin(
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
-                  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
-                  import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
+                    //language=kotlin
+                    kotlin(
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                                    import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+                                    import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter
 
-                  @EnableWebSecurity
-                  class SecurityConfig : WebSecurityConfigurerAdapter() {
-                      override fun configure(http: HttpSecurity) {
-                          http
-                              .oauth2ResourceServer { server ->
-                                  server
-                                      .jwt { jwt ->
-                                          jwt
-                                              .jwkSetUri("https://example.com/.well-known/jwks.json")
-                                      }
-                                      .opaqueToken { token ->
-                                          token
-                                              .introspectionUri("https://example.com/introspect")
-                                      }
-                              }
-                      }
-                  }
-                  """
-              )
+                                    @EnableWebSecurity
+                                    class SecurityConfig : WebSecurityConfigurerAdapter() {
+                                        override fun configure(http: HttpSecurity) {
+                                            http
+                                                .oauth2ResourceServer { server ->
+                                                    server
+                                                        .jwt { jwt ->
+                                                            jwt
+                                                                .jwkSetUri("https://example.com/.well-known/jwks.json")
+                                                        }
+                                                        .opaqueToken { token ->
+                                                            token
+                                                                .introspectionUri("https://example.com/introspect")
+                                                        }
+                                                }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

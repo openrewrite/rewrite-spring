@@ -29,57 +29,57 @@ class MigrateJacksonPropertyNamingStrategyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_5")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(
-            new InMemoryExecutionContext(), "jackson-databind-2.19"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(
+                        new InMemoryExecutionContext(), "jackson-databind-2.19"));
     }
 
     @DocumentExample
     @Test
     void replaceSnakeCaseStrategyInJsonNamingAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.fasterxml.jackson.databind.PropertyNamingStrategy;
-              import com.fasterxml.jackson.databind.annotation.JsonNaming;
+                //language=java
+                java(
+                        """
+                                import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+                                import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
-              @JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.class)
-              class Test {
-              }
-              """,
-            """
-              import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-              import com.fasterxml.jackson.databind.annotation.JsonNaming;
+                                @JsonNaming(PropertyNamingStrategy.SnakeCaseStrategy.class)
+                                class Test {
+                                }
+                                """,
+                        """
+                                import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+                                import com.fasterxml.jackson.databind.annotation.JsonNaming;
 
-              @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-              class Test {
-              }
-              """
-          )
+                                @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+                                class Test {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceSnakeCaseConstant() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+                //language=java
+                java(
+                        """
+                                import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 
-              class Test {
-                  PropertyNamingStrategy strategy = PropertyNamingStrategy.SNAKE_CASE;
-              }
-              """,
-            """
-              import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-              import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+                                class Test {
+                                    PropertyNamingStrategy strategy = PropertyNamingStrategy.SNAKE_CASE;
+                                }
+                                """,
+                        """
+                                import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+                                import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 
-              class Test {
-                  PropertyNamingStrategy strategy = PropertyNamingStrategies.SNAKE_CASE;
-              }
-              """
-          )
+                                class Test {
+                                    PropertyNamingStrategy strategy = PropertyNamingStrategies.SNAKE_CASE;
+                                }
+                                """
+                )
         );
     }
 }

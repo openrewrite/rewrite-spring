@@ -176,9 +176,9 @@ public class AddConfigurationAnnotationIfBeansPresent extends ScanningRecipe<Set
                                 "package " + CONFIGURATION_PACKAGE +
                                         "; public @interface " + CONFIGURATION_SIMPLE_NAME + " {}"))
                         .build().apply(
-                                getCursor(),
-                                c.getCoordinates().addAnnotation(Comparator.comparing(J.Annotation::getSimpleName))
-                        );
+                        getCursor(),
+                        c.getCoordinates().addAnnotation(Comparator.comparing(J.Annotation::getSimpleName))
+                );
             }
         });
     }

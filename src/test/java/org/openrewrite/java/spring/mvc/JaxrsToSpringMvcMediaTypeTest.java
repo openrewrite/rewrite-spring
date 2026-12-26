@@ -29,205 +29,205 @@ class JaxrsToSpringMvcMediaTypeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new JaxrsToSpringMvcMediaType())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "jakarta.ws.rs-api-4", "javax.ws.rs-api-2"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "jakarta.ws.rs-api-4", "javax.ws.rs-api-2"));
     }
 
     @DocumentExample
     @Test
     void migrateMediaTypeJavaxTest() {
         rewriteRun(
-          java(
-                  """
-                          import javax.ws.rs.core.MediaType;
-                          import javax.ws.rs.Produces;
-
-                          class TestExample {
-
-                              @Produces(MediaType.APPLICATION_JSON)
-                              void updateUser() {}
-
-                              String getJsonType() {
-                                  return MediaType.APPLICATION_JSON;
-                              }
-
-                              MediaType getFormType() {
-                                  return MediaType.APPLICATION_FORM_URLENCODED_TYPE;
-                              }
-                          }
-                          """,
-                  """
-                          import org.springframework.http.MediaType;
-
-                          import javax.ws.rs.Produces;
-
-                          class TestExample {
-
-                              @Produces(MediaType.APPLICATION_JSON_VALUE)
-                              void updateUser() {}
-
-                              String getJsonType() {
-                                  return MediaType.APPLICATION_JSON_VALUE;
-                              }
-
-                              MediaType getFormType() {
-                                  return MediaType.APPLICATION_FORM_URLENCODED;
-                              }
-                          }
-                          """
-          )
+                java(
+                        """
+                                import javax.ws.rs.core.MediaType;
+                                import javax.ws.rs.Produces;
+                                
+                                class TestExample {
+                                
+                                    @Produces(MediaType.APPLICATION_JSON)
+                                    void updateUser() {}
+                                
+                                    String getJsonType() {
+                                        return MediaType.APPLICATION_JSON;
+                                    }
+                                
+                                    MediaType getFormType() {
+                                        return MediaType.APPLICATION_FORM_URLENCODED_TYPE;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.MediaType;
+                                
+                                import javax.ws.rs.Produces;
+                                
+                                class TestExample {
+                                
+                                    @Produces(MediaType.APPLICATION_JSON_VALUE)
+                                    void updateUser() {}
+                                
+                                    String getJsonType() {
+                                        return MediaType.APPLICATION_JSON_VALUE;
+                                    }
+                                
+                                    MediaType getFormType() {
+                                        return MediaType.APPLICATION_FORM_URLENCODED;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void fullyQualifiedJavaxFieldAccess() {
         rewriteRun(
-          java(
-                  """
-                          class TestExample {
-
-                              String getJsonType() {
-                                  return javax.ws.rs.core.MediaType.APPLICATION_JSON;
-                              }
-
-                              javax.ws.rs.core.MediaType getFormType() {
-                                  return javax.ws.rs.core.MediaType.APPLICATION_FORM_URLENCODED_TYPE;
-                              }
-                          }
-                          """,
-                  """
-                          import org.springframework.http.MediaType;
-
-                          class TestExample {
-
-                              String getJsonType() {
-                                  return MediaType.APPLICATION_JSON_VALUE;
-                              }
-
-                              MediaType getFormType() {
-                                  return MediaType.APPLICATION_FORM_URLENCODED;
-                              }
-                          }
-                          """
-          )
+                java(
+                        """
+                                class TestExample {
+                                
+                                    String getJsonType() {
+                                        return javax.ws.rs.core.MediaType.APPLICATION_JSON;
+                                    }
+                                
+                                    javax.ws.rs.core.MediaType getFormType() {
+                                        return javax.ws.rs.core.MediaType.APPLICATION_FORM_URLENCODED_TYPE;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.MediaType;
+                                
+                                class TestExample {
+                                
+                                    String getJsonType() {
+                                        return MediaType.APPLICATION_JSON_VALUE;
+                                    }
+                                
+                                    MediaType getFormType() {
+                                        return MediaType.APPLICATION_FORM_URLENCODED;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void fullyQualifiedJakartaFieldAccess() {
         rewriteRun(
-          java(
-                  """
-                          class TestExample {
-
-                              String getJsonType() {
-                                  return jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-                              }
-
-                              jakarta.ws.rs.core.MediaType getXmlType() {
-                                  return jakarta.ws.rs.core.MediaType.APPLICATION_XML_TYPE;
-                              }
-                          }
-                          """,
-                  """
-                          import org.springframework.http.MediaType;
-
-                          class TestExample {
-
-                              String getJsonType() {
-                                  return MediaType.APPLICATION_JSON_VALUE;
-                              }
-
-                              MediaType getXmlType() {
-                                  return MediaType.APPLICATION_XML;
-                              }
-                          }
-                          """
-          )
+                java(
+                        """
+                                class TestExample {
+                                
+                                    String getJsonType() {
+                                        return jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
+                                    }
+                                
+                                    jakarta.ws.rs.core.MediaType getXmlType() {
+                                        return jakarta.ws.rs.core.MediaType.APPLICATION_XML_TYPE;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.MediaType;
+                                
+                                class TestExample {
+                                
+                                    String getJsonType() {
+                                        return MediaType.APPLICATION_JSON_VALUE;
+                                    }
+                                
+                                    MediaType getXmlType() {
+                                        return MediaType.APPLICATION_XML;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void staticImportJavax() {
         rewriteRun(
-          java(
-                  """
-                          import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
-                          import static javax.ws.rs.core.MediaType.APPLICATION_XML_TYPE;
-
-                          class TestExample {
-
-                              String getJsonType() {
-                                  return APPLICATION_JSON;
-                              }
-
-                              javax.ws.rs.core.MediaType getXmlType() {
-                                  return APPLICATION_XML_TYPE;
-                              }
-                          }
-                          """,
-                  """
-                          import org.springframework.http.MediaType;
-
-                          import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
-                          import static org.springframework.http.MediaType.APPLICATION_XML;
-
-                          class TestExample {
-
-                              String getJsonType() {
-                                  return APPLICATION_JSON_VALUE;
-                              }
-
-                              MediaType getXmlType() {
-                                  return APPLICATION_XML;
-                              }
-                          }
-                          """
-          )
+                java(
+                        """
+                                import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+                                import static javax.ws.rs.core.MediaType.APPLICATION_XML_TYPE;
+                                
+                                class TestExample {
+                                
+                                    String getJsonType() {
+                                        return APPLICATION_JSON;
+                                    }
+                                
+                                    javax.ws.rs.core.MediaType getXmlType() {
+                                        return APPLICATION_XML_TYPE;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.MediaType;
+                                
+                                import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+                                import static org.springframework.http.MediaType.APPLICATION_XML;
+                                
+                                class TestExample {
+                                
+                                    String getJsonType() {
+                                        return APPLICATION_JSON_VALUE;
+                                    }
+                                
+                                    MediaType getXmlType() {
+                                        return APPLICATION_XML;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateMediaTypeJakartaTest() {
         rewriteRun(
-          java(
-                  """
-                          import jakarta.ws.rs.core.MediaType;
-                          import jakarta.ws.rs.Produces;
-
-                          class TestExample {
-
-                              @Produces(MediaType.APPLICATION_JSON)
-                              void updateUser() {}
-
-                              String getJsonType() {
-                                  return MediaType.APPLICATION_JSON;
-                              }
-
-                              MediaType getFormType() {
-                                  return MediaType.APPLICATION_FORM_URLENCODED_TYPE;
-                              }
-                          }
-                          """,
-                  """
-                          import jakarta.ws.rs.Produces;
-                          import org.springframework.http.MediaType;
-
-                          class TestExample {
-
-                              @Produces(MediaType.APPLICATION_JSON_VALUE)
-                              void updateUser() {}
-
-                              String getJsonType() {
-                                  return MediaType.APPLICATION_JSON_VALUE;
-                              }
-
-                              MediaType getFormType() {
-                                  return MediaType.APPLICATION_FORM_URLENCODED;
-                              }
-                          }
-                          """
-          )
+                java(
+                        """
+                                import jakarta.ws.rs.core.MediaType;
+                                import jakarta.ws.rs.Produces;
+                                
+                                class TestExample {
+                                
+                                    @Produces(MediaType.APPLICATION_JSON)
+                                    void updateUser() {}
+                                
+                                    String getJsonType() {
+                                        return MediaType.APPLICATION_JSON;
+                                    }
+                                
+                                    MediaType getFormType() {
+                                        return MediaType.APPLICATION_FORM_URLENCODED_TYPE;
+                                    }
+                                }
+                                """,
+                        """
+                                import jakarta.ws.rs.Produces;
+                                import org.springframework.http.MediaType;
+                                
+                                class TestExample {
+                                
+                                    @Produces(MediaType.APPLICATION_JSON_VALUE)
+                                    void updateUser() {}
+                                
+                                    String getJsonType() {
+                                        return MediaType.APPLICATION_JSON_VALUE;
+                                    }
+                                
+                                    MediaType getFormType() {
+                                        return MediaType.APPLICATION_FORM_URLENCODED;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

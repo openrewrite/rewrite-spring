@@ -30,10 +30,10 @@ class SpringRulesToJUnitExtensionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new SpringRulesToJUnitExtension())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "spring-boot-test-1.5.+", "spring-test-5.3.+")
-            .dependsOn("package org.junit; public @interface ClassRule {}", "package org.junit; public @interface Rule {}")
-          );
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "spring-boot-test-1.5.+", "spring-test-5.3.+")
+                        .dependsOn("package org.junit; public @interface ClassRule {}", "package org.junit; public @interface Rule {}")
+                );
     }
 
     @Disabled
@@ -41,38 +41,38 @@ class SpringRulesToJUnitExtensionTest implements RewriteTest {
     @Test
     void migrateWithSpringBootTestPresent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.test.context.junit4.rules.SpringClassRule;
-              import org.springframework.test.context.junit4.rules.SpringMethodRule;
-              import org.junit.ClassRule;
-              import org.junit.Rule;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.test.context.SpringBootTest;
+                                import org.springframework.test.context.junit4.rules.SpringClassRule;
+                                import org.springframework.test.context.junit4.rules.SpringMethodRule;
+                                import org.junit.ClassRule;
+                                import org.junit.Rule;
 
-              @SpringBootTest
-              class SomeTest {
+                                @SpringBootTest
+                                class SomeTest {
 
-                  @ClassRule
-                  public static final SpringClassRule springClassRule = new SpringClassRule();
+                                    @ClassRule
+                                    public static final SpringClassRule springClassRule = new SpringClassRule();
 
-                  @Rule
-                  public final SpringMethodRule springMethodRule = new SpringMethodRule();
+                                    @Rule
+                                    public final SpringMethodRule springMethodRule = new SpringMethodRule();
 
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.test.context.junit.jupiter.SpringExtension;
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.springframework.boot.test.context.SpringBootTest;
+                                import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-              @ExtendWith(SpringExtension.class)
-              @SpringBootTest
-              class SomeTest {
+                                @ExtendWith(SpringExtension.class)
+                                @SpringBootTest
+                                class SomeTest {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -80,67 +80,67 @@ class SpringRulesToJUnitExtensionTest implements RewriteTest {
     @Test
     void migrateSingleAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.test.context.junit4.rules.SpringMethodRule;
-              import org.junit.Rule;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.test.context.SpringBootTest;
+                                import org.springframework.test.context.junit4.rules.SpringMethodRule;
+                                import org.junit.Rule;
 
-              @SpringBootTest
-              class SomeTest {
+                                @SpringBootTest
+                                class SomeTest {
 
-                  @Rule
-                  public final SpringMethodRule springMethodRule = new SpringMethodRule();
+                                    @Rule
+                                    public final SpringMethodRule springMethodRule = new SpringMethodRule();
 
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.test.context.junit.jupiter.SpringExtension;
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.springframework.boot.test.context.SpringBootTest;
+                                import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-              @ExtendWith(SpringExtension.class)
-              @SpringBootTest
-              class SomeTest {
+                                @ExtendWith(SpringExtension.class)
+                                @SpringBootTest
+                                class SomeTest {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateAndAddSpringExtension() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.test.context.junit4.rules.SpringClassRule;
-              import org.springframework.test.context.junit4.rules.SpringMethodRule;
-              import org.junit.ClassRule;
-              import org.junit.Rule;
+                //language=java
+                java(
+                        """
+                                import org.springframework.test.context.junit4.rules.SpringClassRule;
+                                import org.springframework.test.context.junit4.rules.SpringMethodRule;
+                                import org.junit.ClassRule;
+                                import org.junit.Rule;
 
-              class SomeTest {
+                                class SomeTest {
 
-                  @ClassRule
-                  public static final SpringClassRule springClassRule = new SpringClassRule();
+                                    @ClassRule
+                                    public static final SpringClassRule springClassRule = new SpringClassRule();
 
-                  @Rule
-                  public final SpringMethodRule springMethodRule = new SpringMethodRule();
+                                    @Rule
+                                    public final SpringMethodRule springMethodRule = new SpringMethodRule();
 
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.springframework.test.context.junit.jupiter.SpringExtension;
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-              @ExtendWith(SpringExtension.class)
-              class SomeTest {
+                                @ExtendWith(SpringExtension.class)
+                                class SomeTest {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 }

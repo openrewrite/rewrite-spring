@@ -31,9 +31,9 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-core-5.+"))
-          .recipe(new UseObjectUtilsIsEmpty());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-core-5.+"))
+                .recipe(new UseObjectUtilsIsEmpty());
     }
 
     @DocumentExample
@@ -41,26 +41,26 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
     void replacesForStringArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.util.StringUtils;
+                java(
+                        """
+                                import org.springframework.util.StringUtils;
 
-              class A {
-                  boolean test(String s) {
-                      return StringUtils.isEmpty(s);
-                  }
-              }
-              """,
-            """
-              import org.springframework.util.ObjectUtils;
+                                class A {
+                                    boolean test(String s) {
+                                        return StringUtils.isEmpty(s);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.util.ObjectUtils;
 
-              class A {
-                  boolean test(String s) {
-                      return ObjectUtils.isEmpty(s);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    boolean test(String s) {
+                                        return ObjectUtils.isEmpty(s);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -68,26 +68,26 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
     void replacesForObjectArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.util.StringUtils;
+                java(
+                        """
+                                import org.springframework.util.StringUtils;
 
-              class A {
-                  boolean test(Object o) {
-                      return StringUtils.isEmpty(o);
-                  }
-              }
-              """,
-            """
-              import org.springframework.util.ObjectUtils;
+                                class A {
+                                    boolean test(Object o) {
+                                        return StringUtils.isEmpty(o);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.util.ObjectUtils;
 
-              class A {
-                  boolean test(Object o) {
-                      return ObjectUtils.isEmpty(o);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    boolean test(Object o) {
+                                        return ObjectUtils.isEmpty(o);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -99,18 +99,18 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
         void doesNotReplaceForListArgument() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import org.springframework.util.StringUtils;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import org.springframework.util.StringUtils;
 
-                  class A {
-                      boolean test(List<Object> list) {
-                          return StringUtils.isEmpty(list);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        boolean test(List<Object> list) {
+                                            return StringUtils.isEmpty(list);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -119,18 +119,18 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
         void doesNotReplaceForMapArgument() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Map;
-                  import org.springframework.util.StringUtils;
+                    java(
+                            """
+                                    import java.util.Map;
+                                    import org.springframework.util.StringUtils;
 
-                  class A {
-                      boolean test(Map<String, Object> map) {
-                          return StringUtils.isEmpty(map);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        boolean test(Map<String, Object> map) {
+                                            return StringUtils.isEmpty(map);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -139,17 +139,17 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
         void doesNotReplaceForArrayArgument() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.util.StringUtils;
+                    java(
+                            """
+                                    import org.springframework.util.StringUtils;
 
-                  class A {
-                      boolean test(String[] arr) {
-                          return StringUtils.isEmpty(arr);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        boolean test(String[] arr) {
+                                            return StringUtils.isEmpty(arr);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -158,18 +158,18 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
         void doesNotReplaceForOptionalArgument() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Optional;
-                  import org.springframework.util.StringUtils;
+                    java(
+                            """
+                                    import java.util.Optional;
+                                    import org.springframework.util.StringUtils;
 
-                  class A {
-                      boolean test(Optional<String> opt) {
-                          return StringUtils.isEmpty(opt);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        boolean test(Optional<String> opt) {
+                                            return StringUtils.isEmpty(opt);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

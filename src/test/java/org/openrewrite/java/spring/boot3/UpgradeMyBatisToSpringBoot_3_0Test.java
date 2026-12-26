@@ -35,57 +35,57 @@ class UpgradeMyBatisToSpringBoot_3_0Test implements RewriteTest {
     @Test
     void upgradePageHelperStarterInProperty() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <properties>
-                  <pagehelper.spring.boot.starter.version>1.2.5</pagehelper.spring.boot.starter.version>
-                </properties>
-                <dependencies>
-                  <dependency>
-                    <groupId>com.github.pagehelper</groupId>
-                    <artifactId>pagehelper-spring-boot-starter</artifactId>
-                    <version>${pagehelper.spring.boot.starter.version}</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .containsPattern("<pagehelper.spring.boot.starter.version>1\\.4\\.\\d+</pagehelper.spring.boot.starter.version>")
-              .actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <properties>
+                                    <pagehelper.spring.boot.starter.version>1.2.5</pagehelper.spring.boot.starter.version>
+                                  </properties>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>com.github.pagehelper</groupId>
+                                      <artifactId>pagehelper-spring-boot-starter</artifactId>
+                                      <version>${pagehelper.spring.boot.starter.version}</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .containsPattern("<pagehelper.spring.boot.starter.version>1\\.4\\.\\d+</pagehelper.spring.boot.starter.version>")
+                                .actual())
+                )
         );
     }
 
     @Test
     void upgradePageHelperAutoconfigure() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>com.github.pagehelper</groupId>
-                    <artifactId>pagehelper-spring-boot-autoconfigure</artifactId>
-                    <version>1.3.0</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .containsPattern("<version>1\\.4\\.\\d+</version>")
-              .actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>com.github.pagehelper</groupId>
+                                      <artifactId>pagehelper-spring-boot-autoconfigure</artifactId>
+                                      <version>1.3.0</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .containsPattern("<version>1\\.4\\.\\d+</version>")
+                                .actual())
+                )
         );
     }
 
@@ -95,24 +95,24 @@ class UpgradeMyBatisToSpringBoot_3_0Test implements RewriteTest {
         @Test
         void pageHelperStarterAlreadyOnNewerVersion() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>com.github.pagehelper</groupId>
-                        <artifactId>pagehelper-spring-boot-starter</artifactId>
-                        <version>2.1.0</version>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.example</groupId>
+                                      <artifactId>demo</artifactId>
+                                      <version>0.0.1-SNAPSHOT</version>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>com.github.pagehelper</groupId>
+                                          <artifactId>pagehelper-spring-boot-starter</artifactId>
+                                          <version>2.1.0</version>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
     }

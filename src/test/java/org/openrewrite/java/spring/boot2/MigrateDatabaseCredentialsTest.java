@@ -34,67 +34,67 @@ class MigrateDatabaseCredentialsTest implements RewriteTest {
     @Test
     void yamlMigration() {
         rewriteRun(
-          //language=yaml
-          yaml(
-            """
-              spring:
-                liquibase:
-                  url: host
-              """,
-            """
-              spring.liquibase:
-                url: host
-                user: ${spring.datasource.username}
-                password: ${spring.datasource.password}
-              """
-          )
+                //language=yaml
+                yaml(
+                        """
+                                spring:
+                                  liquibase:
+                                    url: host
+                                """,
+                        """
+                                spring.liquibase:
+                                  url: host
+                                  user: ${spring.datasource.username}
+                                  password: ${spring.datasource.password}
+                                """
+                )
         );
     }
 
     @Test
     void propertiesMigration() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              spring.liquibase.url=host
-              """,
-            """
-              spring.liquibase.password=${spring.datasource.password}
-              spring.liquibase.url=host
-              spring.liquibase.user=${spring.datasource.username}
-              """
-          )
+                //language=properties
+                properties(
+                        """
+                                spring.liquibase.url=host
+                                """,
+                        """
+                                spring.liquibase.password=${spring.datasource.password}
+                                spring.liquibase.url=host
+                                spring.liquibase.user=${spring.datasource.username}
+                                """
+                )
         );
     }
 
     @Test
     void flywayPropertiesMigration() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              spring.flyway.url=host
-              """,
-            """
-              spring.flyway.password=${spring.datasource.password}
-              spring.flyway.url=host
-              spring.flyway.user=${spring.datasource.username}
-              """
-          )
+                //language=properties
+                properties(
+                        """
+                                spring.flyway.url=host
+                                """,
+                        """
+                                spring.flyway.password=${spring.datasource.password}
+                                spring.flyway.url=host
+                                spring.flyway.user=${spring.datasource.username}
+                                """
+                )
         );
     }
 
     @Test
     void noChangeWhenUserAlreadySet() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              spring.flyway.url=host
-              spring.flyway.user=admin
-              """
-          )
+                //language=properties
+                properties(
+                        """
+                                spring.flyway.url=host
+                                spring.flyway.user=admin
+                                """
+                )
         );
     }
 }

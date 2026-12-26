@@ -33,302 +33,302 @@ class FindConfigurationPropertiesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new FindConfigurationProperties())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.7"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.7"));
     }
 
     @DocumentExample
     @Test
     void findConfigurationPropertiesWithValue() {
         rewriteRun(
-          // The parser leaves the reference `PREFIX` to a constant of the annotated class, inside the annotation, without a type.
-          spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
-              assertThat(rows).singleElement()
-                .matches(row -> separatorsToSystem("test/MyProperties.java").equals(row.getSourcePath()))
-                .matches(row -> "test.MyProperties".equals(row.getClassType()))
-                .matches(row -> "my.service".equals(row.getPrefix()))),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                // The parser leaves the reference `PREFIX` to a constant of the annotated class, inside the annotation, without a type.
+                spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
+                        assertThat(rows).singleElement()
+                                .matches(row -> separatorsToSystem("test/MyProperties.java").equals(row.getSourcePath()))
+                                .matches(row -> "test.MyProperties".equals(row.getClassType()))
+                                .matches(row -> "my.service".equals(row.getPrefix()))),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              @ConfigurationProperties("my.service")
-              public class MyProperties {
-                  private boolean enabled;
-                  private String url;
+                                @ConfigurationProperties("my.service")
+                                public class MyProperties {
+                                    private boolean enabled;
+                                    private String url;
 
-                  public boolean isEnabled() {
-                      return enabled;
-                  }
+                                    public boolean isEnabled() {
+                                        return enabled;
+                                    }
 
-                  public void setEnabled(boolean enabled) {
-                      this.enabled = enabled;
-                  }
+                                    public void setEnabled(boolean enabled) {
+                                        this.enabled = enabled;
+                                    }
 
-                  public String getUrl() {
-                      return url;
-                  }
+                                    public String getUrl() {
+                                        return url;
+                                    }
 
-                  public void setUrl(String url) {
-                      this.url = url;
-                  }
-              }
-              """,
-            """
-              package test;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                    public void setUrl(String url) {
+                                        this.url = url;
+                                    }
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties("my.service"))~~>*/@ConfigurationProperties("my.service")
-              public class MyProperties {
-                  private boolean enabled;
-                  private String url;
+                                /*~~(@ConfigurationProperties("my.service"))~~>*/@ConfigurationProperties("my.service")
+                                public class MyProperties {
+                                    private boolean enabled;
+                                    private String url;
 
-                  public boolean isEnabled() {
-                      return enabled;
-                  }
+                                    public boolean isEnabled() {
+                                        return enabled;
+                                    }
 
-                  public void setEnabled(boolean enabled) {
-                      this.enabled = enabled;
-                  }
+                                    public void setEnabled(boolean enabled) {
+                                        this.enabled = enabled;
+                                    }
 
-                  public String getUrl() {
-                      return url;
-                  }
+                                    public String getUrl() {
+                                        return url;
+                                    }
 
-                  public void setUrl(String url) {
-                      this.url = url;
-                  }
-              }
-              """
-          )
+                                    public void setUrl(String url) {
+                                        this.url = url;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void findConfigurationPropertiesWithExplicitValue() {
         rewriteRun(
-          // The parser leaves the reference `PREFIX` to a constant of the annotated class, inside the annotation, without a type.
-          spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
-              assertThat(rows).singleElement()
-                .matches(row -> separatorsToSystem("test/ServerProperties.java").equals(row.getSourcePath()))
-                .matches(row -> "test.ServerProperties".equals(row.getClassType()))
-                .matches(row -> "app.server".equals(row.getPrefix()))),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                // The parser leaves the reference `PREFIX` to a constant of the annotated class, inside the annotation, without a type.
+                spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
+                        assertThat(rows).singleElement()
+                                .matches(row -> separatorsToSystem("test/ServerProperties.java").equals(row.getSourcePath()))
+                                .matches(row -> "test.ServerProperties".equals(row.getClassType()))
+                                .matches(row -> "app.server".equals(row.getPrefix()))),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              @ConfigurationProperties(value = "app.server")
-              public class ServerProperties {
-                  private int port;
+                                @ConfigurationProperties(value = "app.server")
+                                public class ServerProperties {
+                                    private int port;
 
-                  public int getPort() {
-                      return port;
-                  }
+                                    public int getPort() {
+                                        return port;
+                                    }
 
-                  public void setPort(int port) {
-                      this.port = port;
-                  }
-              }
-              """,
-            """
-              package test;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                    public void setPort(int port) {
+                                        this.port = port;
+                                    }
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties("app.server"))~~>*/@ConfigurationProperties(value = "app.server")
-              public class ServerProperties {
-                  private int port;
+                                /*~~(@ConfigurationProperties("app.server"))~~>*/@ConfigurationProperties(value = "app.server")
+                                public class ServerProperties {
+                                    private int port;
 
-                  public int getPort() {
-                      return port;
-                  }
+                                    public int getPort() {
+                                        return port;
+                                    }
 
-                  public void setPort(int port) {
-                      this.port = port;
-                  }
-              }
-              """
-          )
+                                    public void setPort(int port) {
+                                        this.port = port;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void findConfigurationPropertiesWithPrefix() {
         rewriteRun(
-          // The parser leaves the reference `PREFIX` to a constant of the annotated class, inside the annotation, without a type.
-          spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
-              assertThat(rows).singleElement()
-                .matches(row -> separatorsToSystem("test/DatabaseProperties.java").equals(row.getSourcePath()))
-                .matches(row -> "test.DatabaseProperties".equals(row.getClassType()))
-                .matches(row -> "database.config".equals(row.getPrefix()))),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                // The parser leaves the reference `PREFIX` to a constant of the annotated class, inside the annotation, without a type.
+                spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
+                        assertThat(rows).singleElement()
+                                .matches(row -> separatorsToSystem("test/DatabaseProperties.java").equals(row.getSourcePath()))
+                                .matches(row -> "test.DatabaseProperties".equals(row.getClassType()))
+                                .matches(row -> "database.config".equals(row.getPrefix()))),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              @ConfigurationProperties(prefix = "database.config")
-              public class DatabaseProperties {
-                  private String url;
+                                @ConfigurationProperties(prefix = "database.config")
+                                public class DatabaseProperties {
+                                    private String url;
 
-                  public String getUrl() {
-                      return url;
-                  }
+                                    public String getUrl() {
+                                        return url;
+                                    }
 
-                  public void setUrl(String url) {
-                      this.url = url;
-                  }
-              }
-              """,
-            """
-              package test;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                    public void setUrl(String url) {
+                                        this.url = url;
+                                    }
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties("database.config"))~~>*/@ConfigurationProperties(prefix = "database.config")
-              public class DatabaseProperties {
-                  private String url;
+                                /*~~(@ConfigurationProperties("database.config"))~~>*/@ConfigurationProperties(prefix = "database.config")
+                                public class DatabaseProperties {
+                                    private String url;
 
-                  public String getUrl() {
-                      return url;
-                  }
+                                    public String getUrl() {
+                                        return url;
+                                    }
 
-                  public void setUrl(String url) {
-                      this.url = url;
-                  }
-              }
-              """
-          )
+                                    public void setUrl(String url) {
+                                        this.url = url;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void findConfigurationPropertiesWithConstantReference() {
         rewriteRun(
-          // The parser leaves the reference `PREFIX` to a constant of the annotated class, inside the annotation, without a type.
-          spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
-              assertThat(rows).singleElement()
-                .matches(row -> separatorsToSystem("test/KubernetesClientProperties.java").equals(row.getSourcePath()))
-                .matches(row -> "test.KubernetesClientProperties".equals(row.getClassType()))
-                .matches(row -> "spring.cloud.kubernetes.client".equals(row.getPrefix()))).typeValidationOptions(TypeValidation.all().identifiers(false)),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                // The parser leaves the reference `PREFIX` to a constant of the annotated class, inside the annotation, without a type.
+                spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
+                        assertThat(rows).singleElement()
+                                .matches(row -> separatorsToSystem("test/KubernetesClientProperties.java").equals(row.getSourcePath()))
+                                .matches(row -> "test.KubernetesClientProperties".equals(row.getClassType()))
+                                .matches(row -> "spring.cloud.kubernetes.client".equals(row.getPrefix()))).typeValidationOptions(TypeValidation.all().identifiers(false)),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              @ConfigurationProperties(PREFIX)
-              public class KubernetesClientProperties {
-                  public static final String PREFIX = "spring.cloud.kubernetes.client";
+                                @ConfigurationProperties(PREFIX)
+                                public class KubernetesClientProperties {
+                                    public static final String PREFIX = "spring.cloud.kubernetes.client";
 
-                  private String namespace;
+                                    private String namespace;
 
-                  public String getNamespace() {
-                      return namespace;
-                  }
+                                    public String getNamespace() {
+                                        return namespace;
+                                    }
 
-                  public void setNamespace(String namespace) {
-                      this.namespace = namespace;
-                  }
-              }
-              """,
-            """
-              package test;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                    public void setNamespace(String namespace) {
+                                        this.namespace = namespace;
+                                    }
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties(PREFIX = "spring.cloud.kubernetes.client"))~~>*/@ConfigurationProperties(PREFIX)
-              public class KubernetesClientProperties {
-                  public static final String PREFIX = "spring.cloud.kubernetes.client";
+                                /*~~(@ConfigurationProperties(PREFIX = "spring.cloud.kubernetes.client"))~~>*/@ConfigurationProperties(PREFIX)
+                                public class KubernetesClientProperties {
+                                    public static final String PREFIX = "spring.cloud.kubernetes.client";
 
-                  private String namespace;
+                                    private String namespace;
 
-                  public String getNamespace() {
-                      return namespace;
-                  }
+                                    public String getNamespace() {
+                                        return namespace;
+                                    }
 
-                  public void setNamespace(String namespace) {
-                      this.namespace = namespace;
-                  }
-              }
-              """
-          )
+                                    public void setNamespace(String namespace) {
+                                        this.namespace = namespace;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void findConfigurationPropertiesWithConstantReferenceInValueParam() {
         rewriteRun(
-          // The parser leaves the reference `PREFIX` to a constant of the annotated class, inside the annotation, without a type.
-          spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
-              assertThat(rows).singleElement()
-                .matches(row -> separatorsToSystem("test/AppProperties.java").equals(row.getSourcePath()))
-                .matches(row -> "test.AppProperties".equals(row.getClassType()))
-                .matches(row -> "app.config".equals(row.getPrefix()))).typeValidationOptions(TypeValidation.all().identifiers(false)),
-          //language=java
-          java(
-            """
-              package test;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                // The parser leaves the reference `PREFIX` to a constant of the annotated class, inside the annotation, without a type.
+                spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
+                        assertThat(rows).singleElement()
+                                .matches(row -> separatorsToSystem("test/AppProperties.java").equals(row.getSourcePath()))
+                                .matches(row -> "test.AppProperties".equals(row.getClassType()))
+                                .matches(row -> "app.config".equals(row.getPrefix()))).typeValidationOptions(TypeValidation.all().identifiers(false)),
+                //language=java
+                java(
+                        """
+                                package test;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              @ConfigurationProperties(value = PREFIX)
-              public class AppProperties {
-                  public static final String PREFIX = "app.config";
+                                @ConfigurationProperties(value = PREFIX)
+                                public class AppProperties {
+                                    public static final String PREFIX = "app.config";
 
-                  private String name;
+                                    private String name;
 
-                  public String getName() {
-                      return name;
-                  }
+                                    public String getName() {
+                                        return name;
+                                    }
 
-                  public void setName(String name) {
-                      this.name = name;
-                  }
-              }
-              """,
-            """
-              package test;
-              import org.springframework.boot.context.properties.ConfigurationProperties;
+                                    public void setName(String name) {
+                                        this.name = name;
+                                    }
+                                }
+                                """,
+                        """
+                                package test;
+                                import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties(PREFIX = "app.config"))~~>*/@ConfigurationProperties(value = PREFIX)
-              public class AppProperties {
-                  public static final String PREFIX = "app.config";
+                                /*~~(@ConfigurationProperties(PREFIX = "app.config"))~~>*/@ConfigurationProperties(value = PREFIX)
+                                public class AppProperties {
+                                    public static final String PREFIX = "app.config";
 
-                  private String name;
+                                    private String name;
 
-                  public String getName() {
-                      return name;
-                  }
+                                    public String getName() {
+                                        return name;
+                                    }
 
-                  public void setName(String name) {
-                      this.name = name;
-                  }
-              }
-              """
-          )
+                                    public void setName(String name) {
+                                        this.name = name;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void ignoreNonConfigurationPropertiesClasses() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              package test;
+                //language=java
+                java(
+                        """
+                                package test;
 
-              public class RegularClass {
-                  private String property;
+                                public class RegularClass {
+                                    private String property;
 
-                  public String getProperty() {
-                      return property;
-                  }
+                                    public String getProperty() {
+                                        return property;
+                                    }
 
-                  public void setProperty(String property) {
-                      this.property = property;
-                  }
-              }
-              """
-          )
+                                    public void setProperty(String property) {
+                                        this.property = property;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

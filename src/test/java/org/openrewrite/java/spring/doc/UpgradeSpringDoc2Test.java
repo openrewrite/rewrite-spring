@@ -34,34 +34,34 @@ class UpgradeSpringDoc2Test implements RewriteTest {
     @Test
     void upgradeMaven() {
         rewriteRun(
-          pomXml(
-            // language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.example</groupId>
-                  <artifactId>example</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springdoc</groupId>
-                          <artifactId>springdoc-openapi</artifactId>
-                          <version>1.5.13</version>
-                      </dependency>
-                      <dependency>
-                          <groupId>org.springdoc</groupId>
-                          <artifactId>springdoc-openapi-common</artifactId>
-                          <version>1.5.13</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            after -> after.after(actual -> actual).afterRecipe(doc -> {
-                MavenResolutionResult maven = doc.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow();
-                assertThat(maven.getPom().getRequestedDependencies())
-                  .allSatisfy(d1 -> assertThat(d1.getVersion()).startsWith("2."));
-            })
-          )
+                pomXml(
+                        // language=xml
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>example</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springdoc</groupId>
+                                            <artifactId>springdoc-openapi</artifactId>
+                                            <version>1.5.13</version>
+                                        </dependency>
+                                        <dependency>
+                                            <groupId>org.springdoc</groupId>
+                                            <artifactId>springdoc-openapi-common</artifactId>
+                                            <version>1.5.13</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        after -> after.after(actual -> actual).afterRecipe(doc -> {
+                            MavenResolutionResult maven = doc.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow();
+                            assertThat(maven.getPom().getRequestedDependencies())
+                                    .allSatisfy(d1 -> assertThat(d1.getVersion()).startsWith("2."));
+                        })
+                )
         );
     }
 }

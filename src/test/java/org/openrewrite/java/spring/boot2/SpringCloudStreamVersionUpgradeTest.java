@@ -34,68 +34,68 @@ class SpringCloudStreamVersionUpgradeTest implements RewriteTest {
     @Test
     void upgradesSpringCloudStreamBom() {
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <parent>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-parent</artifactId>
-                      <version>1.5.2.RELEASE</version>
-                      <relativePath/>
-                  </parent>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <properties>
-                      <spring-cloud-stream.version>Fishtown.SR4</spring-cloud-stream.version>
-                  </properties>
-                  <dependencyManagement>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.cloud</groupId>
-                              <artifactId>spring-cloud-stream-dependencies</artifactId>
-                              <version>${spring-cloud-stream.version}</version>
-                              <type>pom</type>
-                              <scope>import</scope>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-              </project>
-              """,
-            spec -> spec.after(actual ->
-              assertThat(actual)
-                .containsPattern("<spring-cloud-stream.version>3\\.2\\.\\d+</spring-cloud-stream.version>")
-                .actual()
-            )
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <parent>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                        <version>1.5.2.RELEASE</version>
+                                        <relativePath/>
+                                    </parent>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>demo</artifactId>
+                                    <version>0.0.1-SNAPSHOT</version>
+                                    <properties>
+                                        <spring-cloud-stream.version>Fishtown.SR4</spring-cloud-stream.version>
+                                    </properties>
+                                    <dependencyManagement>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.springframework.cloud</groupId>
+                                                <artifactId>spring-cloud-stream-dependencies</artifactId>
+                                                <version>${spring-cloud-stream.version}</version>
+                                                <type>pom</type>
+                                                <scope>import</scope>
+                                            </dependency>
+                                        </dependencies>
+                                    </dependencyManagement>
+                                </project>
+                                """,
+                        spec -> spec.after(actual ->
+                                assertThat(actual)
+                                        .containsPattern("<spring-cloud-stream.version>3\\.2\\.\\d+</spring-cloud-stream.version>")
+                                        .actual()
+                        )
+                )
         );
     }
 
     @Test
     void doesNotDowngradeNewerSpringCloudStreamBom() {
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <dependencyManagement>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.springframework.cloud</groupId>
-                              <artifactId>spring-cloud-stream-dependencies</artifactId>
-                              <version>4.0.0</version>
-                              <type>pom</type>
-                              <scope>import</scope>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-              </project>
-              """
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>demo</artifactId>
+                                    <version>0.0.1-SNAPSHOT</version>
+                                    <dependencyManagement>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.springframework.cloud</groupId>
+                                                <artifactId>spring-cloud-stream-dependencies</artifactId>
+                                                <version>4.0.0</version>
+                                                <type>pom</type>
+                                                <scope>import</scope>
+                                            </dependency>
+                                        </dependencies>
+                                    </dependencyManagement>
+                                </project>
+                                """
+                )
         );
     }
 }

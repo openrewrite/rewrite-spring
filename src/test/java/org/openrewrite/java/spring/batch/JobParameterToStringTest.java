@@ -29,10 +29,10 @@ class JobParameterToStringTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-4.3.+",
-            "spring-batch-infrastructure-4.3.10",
-            "spring-beans-4.3.+"))
-          .recipe(new JobParameterToString());
+                "spring-batch-core-4.3.+",
+                "spring-batch-infrastructure-4.3.10",
+                "spring-beans-4.3.+"))
+                .recipe(new JobParameterToString());
     }
 
     @DocumentExample
@@ -40,26 +40,26 @@ class JobParameterToStringTest implements RewriteTest {
     void insertGetValueBeforeToString() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.JobParameters;
+                java(
+                        """
+                                import org.springframework.batch.core.JobParameters;
 
-              class Foo {
-                  void foo(JobParameters jobParameters) throws Exception {
-                      jobParameters.getParameters().get("inputFile").toString();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.JobParameters;
+                                class Foo {
+                                    void foo(JobParameters jobParameters) throws Exception {
+                                        jobParameters.getParameters().get("inputFile").toString();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.JobParameters;
 
-              class Foo {
-                  void foo(JobParameters jobParameters) throws Exception {
-                      jobParameters.getParameters().get("inputFile").getValue().toString();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void foo(JobParameters jobParameters) throws Exception {
+                                        jobParameters.getParameters().get("inputFile").getValue().toString();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

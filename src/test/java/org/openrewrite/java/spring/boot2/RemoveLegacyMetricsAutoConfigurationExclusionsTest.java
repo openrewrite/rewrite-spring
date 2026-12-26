@@ -28,102 +28,102 @@ class RemoveLegacyMetricsAutoConfigurationExclusionsTest implements RewriteTest 
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-          .classpathFromResources(new InMemoryExecutionContext(),
-            "spring-beans-5",
-            "spring-boot-autoconfigure-1.+",
-            "spring-context-5.+")
-          .dependsOn(
-            "package org.springframework.boot.actuate.autoconfigure; public class MetricFilterAutoConfiguration {}",
-            "package org.springframework.boot.actuate.autoconfigure; public class MetricRepositoryAutoConfiguration {}"
-          ));
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-beans-5",
+                        "spring-boot-autoconfigure-1.+",
+                        "spring-context-5.+")
+                .dependsOn(
+                        "package org.springframework.boot.actuate.autoconfigure; public class MetricFilterAutoConfiguration {}",
+                        "package org.springframework.boot.actuate.autoconfigure; public class MetricRepositoryAutoConfiguration {}"
+                ));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-      "org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_0",
-      "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0"
+            "org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_0",
+            "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0"
     })
     void removeBothObsoleteClassExclusions(String recipe) {
         rewriteRun(
-          spec -> spec.recipeFromResources(recipe),
-          java(
-            """
-              import org.springframework.boot.actuate.autoconfigure.MetricFilterAutoConfiguration;
-              import org.springframework.boot.actuate.autoconfigure.MetricRepositoryAutoConfiguration;
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
+                spec -> spec.recipeFromResources(recipe),
+                java(
+                        """
+                                import org.springframework.boot.actuate.autoconfigure.MetricFilterAutoConfiguration;
+                                import org.springframework.boot.actuate.autoconfigure.MetricRepositoryAutoConfiguration;
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-              @SpringBootApplication(exclude = { MetricFilterAutoConfiguration.class, MetricRepositoryAutoConfiguration.class })
-              class Application {
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                @SpringBootApplication(exclude = { MetricFilterAutoConfiguration.class, MetricRepositoryAutoConfiguration.class })
+                                class Application {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-              @SpringBootApplication
-              class Application {
-              }
-              """
-          )
+                                @SpringBootApplication
+                                class Application {
+                                }
+                                """
+                )
         );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-      "org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_0",
-      "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0"
+            "org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_0",
+            "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0"
     })
     void preserveUnrelatedClassExclusion(String recipe) {
         rewriteRun(
-          spec -> spec.recipeFromResources(recipe),
-          java(
-            """
-              import org.springframework.boot.actuate.autoconfigure.MetricFilterAutoConfiguration;
-              import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+                spec -> spec.recipeFromResources(recipe),
+                java(
+                        """
+                                import org.springframework.boot.actuate.autoconfigure.MetricFilterAutoConfiguration;
+                                import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 
-              @EnableAutoConfiguration(exclude = { MetricFilterAutoConfiguration.class, OtherConfiguration.class },
-                  excludeName = "org.springframework.boot.actuate.autoconfigure.MetricRepositoryAutoConfiguration")
-              class Application {
-              }
-              class OtherConfiguration {
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+                                @EnableAutoConfiguration(exclude = { MetricFilterAutoConfiguration.class, OtherConfiguration.class },
+                                    excludeName = "org.springframework.boot.actuate.autoconfigure.MetricRepositoryAutoConfiguration")
+                                class Application {
+                                }
+                                class OtherConfiguration {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 
-              @EnableAutoConfiguration(exclude = { OtherConfiguration.class })
-              class Application {
-              }
-              class OtherConfiguration {
-              }
-              """
-          )
+                                @EnableAutoConfiguration(exclude = { OtherConfiguration.class })
+                                class Application {
+                                }
+                                class OtherConfiguration {
+                                }
+                                """
+                )
         );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-      "org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_0",
-      "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0"
+            "org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_0",
+            "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0"
     })
     void preserveUnrelatedNameExclusion(String recipe) {
         rewriteRun(
-          spec -> spec.recipeFromResources(recipe),
-          java(
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
+                spec -> spec.recipeFromResources(recipe),
+                java(
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-              @SpringBootApplication(excludeName = { "org.springframework.boot.actuate.autoconfigure.MetricFilterAutoConfiguration", "com.example.OtherConfiguration", "org.springframework.boot.actuate.autoconfigure.MetricRepositoryAutoConfiguration" })
-              class Application {
-              }
-              """,
-            """
-              import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                @SpringBootApplication(excludeName = { "org.springframework.boot.actuate.autoconfigure.MetricFilterAutoConfiguration", "com.example.OtherConfiguration", "org.springframework.boot.actuate.autoconfigure.MetricRepositoryAutoConfiguration" })
+                                class Application {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-              @SpringBootApplication(excludeName = { "com.example.OtherConfiguration" })
-              class Application {
-              }
-              """
-          )
+                                @SpringBootApplication(excludeName = { "com.example.OtherConfiguration" })
+                                class Application {
+                                }
+                                """
+                )
         );
     }
 }

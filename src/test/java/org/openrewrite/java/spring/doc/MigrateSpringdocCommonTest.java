@@ -29,10 +29,10 @@ class MigrateSpringdocCommonTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.springdoc.MigrateSpringdocCommon")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "springdoc-openapi-common-1.+",
-            "swagger-models-2.+"
-          ));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "springdoc-openapi-common-1.+",
+                        "swagger-models-2.+"
+                ));
     }
 
     @DocumentExample
@@ -40,52 +40,52 @@ class MigrateSpringdocCommonTest implements RewriteTest {
     void fixCustomiserAndGroupedOpenApi() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import io.swagger.v3.oas.models.OpenAPI;
-              import org.springdoc.core.GroupedOpenApi;
-              import org.springdoc.core.customizers.OpenApiCustomiser;
+                java(
+                        """
+                                import io.swagger.v3.oas.models.OpenAPI;
+                                import org.springdoc.core.GroupedOpenApi;
+                                import org.springdoc.core.customizers.OpenApiCustomiser;
 
-              public class OpenApiConfiguration {
+                                public class OpenApiConfiguration {
 
-                  public static void groupedOpenApi() {
-                      GroupedOpenApi.builder()
-                        .group("group")
-                        .pathsToMatch("/api/**")
-                        .addOpenApiCustomiser(new FoobarOpenApiCustomiser())
-                        .build();
-                  }
+                                    public static void groupedOpenApi() {
+                                        GroupedOpenApi.builder()
+                                          .group("group")
+                                          .pathsToMatch("/api/**")
+                                          .addOpenApiCustomiser(new FoobarOpenApiCustomiser())
+                                          .build();
+                                    }
 
-                  public static class FoobarOpenApiCustomiser implements OpenApiCustomiser {
-                      @Override
-                      public void customise(OpenAPI openApi) {
-                      }
-                  }
-              }
-              """,
-            """
-              import io.swagger.v3.oas.models.OpenAPI;
-              import org.springdoc.core.customizers.OpenApiCustomizer;
-              import org.springdoc.core.models.GroupedOpenApi;
+                                    public static class FoobarOpenApiCustomiser implements OpenApiCustomiser {
+                                        @Override
+                                        public void customise(OpenAPI openApi) {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import io.swagger.v3.oas.models.OpenAPI;
+                                import org.springdoc.core.customizers.OpenApiCustomizer;
+                                import org.springdoc.core.models.GroupedOpenApi;
 
-              public class OpenApiConfiguration {
+                                public class OpenApiConfiguration {
 
-                  public static void groupedOpenApi() {
-                      GroupedOpenApi.builder()
-                        .group("group")
-                        .pathsToMatch("/api/**")
-                        .addOpenApiCustomizer(new FoobarOpenApiCustomiser())
-                        .build();
-                  }
+                                    public static void groupedOpenApi() {
+                                        GroupedOpenApi.builder()
+                                          .group("group")
+                                          .pathsToMatch("/api/**")
+                                          .addOpenApiCustomizer(new FoobarOpenApiCustomiser())
+                                          .build();
+                                    }
 
-                  public static class FoobarOpenApiCustomiser implements OpenApiCustomizer {
-                      @Override
-                      public void customise(OpenAPI openApi) {
-                      }
-                  }
-              }
-              """
-          )
+                                    public static class FoobarOpenApiCustomiser implements OpenApiCustomizer {
+                                        @Override
+                                        public void customise(OpenAPI openApi) {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -33,292 +33,292 @@ class SimplifyWebTestClientCallsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new SimplifyWebTestClientCalls())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2", "spring-test-6.+"))
-          .parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2", "spring-test-6"));
+                .recipe(new SimplifyWebTestClientCalls())
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2", "spring-test-6.+"))
+                .parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2", "spring-test-6"));
     }
 
     @DocumentExample
     @Test
     void replaceKotlinInt() {
         rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient
 
-              class Test {
-                  val webClient: WebTestClient = WebTestClient.bindToServer().build()
-                  fun someMethod() {
-                    webClient
-                        .post()
-                        .uri("/some/url")
-                        .bodyValue("someValue")
-                        .exchange()
-                        .expectStatus()
-                        .isEqualTo(200)
-                  }
-              }
-              """,
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient
+                                class Test {
+                                    val webClient: WebTestClient = WebTestClient.bindToServer().build()
+                                    fun someMethod() {
+                                      webClient
+                                          .post()
+                                          .uri("/some/url")
+                                          .bodyValue("someValue")
+                                          .exchange()
+                                          .expectStatus()
+                                          .isEqualTo(200)
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient
 
-              class Test {
-                  val webClient: WebTestClient = WebTestClient.bindToServer().build()
-                  fun someMethod() {
-                    webClient
-                        .post()
-                        .uri("/some/url")
-                        .bodyValue("someValue")
-                        .exchange()
-                        .expectStatus()
-                        .isOk()
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    val webClient: WebTestClient = WebTestClient.bindToServer().build()
+                                    fun someMethod() {
+                                      webClient
+                                          .post()
+                                          .uri("/some/url")
+                                          .bodyValue("someValue")
+                                          .exchange()
+                                          .expectStatus()
+                                          .isOk()
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @CsvSource({
-      "200,isOk()",
-      "201,isCreated()",
-      "202,isAccepted()",
-      "204,isNoContent()",
-      "302,isFound()",
-      "303,isSeeOther()",
-      "304,isNotModified()",
-      "307,isTemporaryRedirect()",
-      "308,isPermanentRedirect()",
-      "400,isBadRequest()",
-      "401,isUnauthorized()",
-      "403,isForbidden()",
-      "404,isNotFound()"
+            "200,isOk()",
+            "201,isCreated()",
+            "202,isAccepted()",
+            "204,isNoContent()",
+            "302,isFound()",
+            "303,isSeeOther()",
+            "304,isNotModified()",
+            "307,isTemporaryRedirect()",
+            "308,isPermanentRedirect()",
+            "400,isBadRequest()",
+            "401,isUnauthorized()",
+            "403,isForbidden()",
+            "404,isNotFound()"
     })
     @ParameterizedTest
     void replacesAllIntStatusCodes(String httpStatus, String method) {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
+                //language=java
+                java(
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient;
 
-              class Test {
-                  private final WebTestClient webClient = WebTestClient.bindToServer().build();
-                  void someMethod() {
-                    webClient
-                        .post()
-                        .uri("/some/url")
-                        .bodyValue("someValue")
-                        .exchange()
-                        .expectStatus()
-                        .isEqualTo(%s);
-                  }
-              }
-              """.formatted(httpStatus),
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
+                                class Test {
+                                    private final WebTestClient webClient = WebTestClient.bindToServer().build();
+                                    void someMethod() {
+                                      webClient
+                                          .post()
+                                          .uri("/some/url")
+                                          .bodyValue("someValue")
+                                          .exchange()
+                                          .expectStatus()
+                                          .isEqualTo(%s);
+                                    }
+                                }
+                                """.formatted(httpStatus),
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient;
 
-              class Test {
-                  private final WebTestClient webClient = WebTestClient.bindToServer().build();
-                  void someMethod() {
-                    webClient
-                        .post()
-                        .uri("/some/url")
-                        .bodyValue("someValue")
-                        .exchange()
-                        .expectStatus()
-                        .%s;
-                  }
-              }
-              """.formatted(method)
-          )
+                                class Test {
+                                    private final WebTestClient webClient = WebTestClient.bindToServer().build();
+                                    void someMethod() {
+                                      webClient
+                                          .post()
+                                          .uri("/some/url")
+                                          .bodyValue("someValue")
+                                          .exchange()
+                                          .expectStatus()
+                                          .%s;
+                                    }
+                                }
+                                """.formatted(method)
+                )
         );
     }
 
     @Test
     void doesNotReplaceUnspecificStatusCode() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
+                //language=java
+                java(
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient;
 
-              class Test {
-                  private final WebTestClient webClient = WebTestClient.bindToServer().build();
-                  void someMethod() {
-                    webClient
-                        .post()
-                        .uri("/some/url")
-                        .bodyValue("someValue")
-                        .exchange()
-                        .expectStatus()
-                        .isEqualTo(300);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    private final WebTestClient webClient = WebTestClient.bindToServer().build();
+                                    void someMethod() {
+                                      webClient
+                                          .post()
+                                          .uri("/some/url")
+                                          .bodyValue("someValue")
+                                          .exchange()
+                                          .expectStatus()
+                                          .isEqualTo(300);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void usesIsOkForHttpStatusValueOf200() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
-              import org.springframework.http.HttpStatus;
+                //language=java
+                java(
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient;
+                                import org.springframework.http.HttpStatus;
 
-              class Test {
-                  private final WebTestClient webClient = WebTestClient.bindToServer().build();
-                  void someMethod() {
-                      webClient
-                          .post()
-                          .uri("/some/value")
-                          .exchange()
-                          .expectStatus()
-                          .isEqualTo(HttpStatus.valueOf(200));
-                  }
-              }
-              """,
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
+                                class Test {
+                                    private final WebTestClient webClient = WebTestClient.bindToServer().build();
+                                    void someMethod() {
+                                        webClient
+                                            .post()
+                                            .uri("/some/value")
+                                            .exchange()
+                                            .expectStatus()
+                                            .isEqualTo(HttpStatus.valueOf(200));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient;
 
-              class Test {
-                  private final WebTestClient webClient = WebTestClient.bindToServer().build();
-                  void someMethod() {
-                      webClient
-                          .post()
-                          .uri("/some/value")
-                          .exchange()
-                          .expectStatus()
-                          .isOk();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    private final WebTestClient webClient = WebTestClient.bindToServer().build();
+                                    void someMethod() {
+                                        webClient
+                                            .post()
+                                            .uri("/some/value")
+                                            .exchange()
+                                            .expectStatus()
+                                            .isOk();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void usesIsOkForHttpStatusValueCodeOf200() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
-              import org.springframework.http.HttpStatusCode;
+                //language=java
+                java(
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient;
+                                import org.springframework.http.HttpStatusCode;
 
-              class Test {
-                  private final WebTestClient webClient = WebTestClient.bindToServer().build();
-                  void someMethod() {
-                      webClient
-                          .post()
-                          .uri("/some/value")
-                          .exchange()
-                          .expectStatus()
-                          .isEqualTo(HttpStatusCode.valueOf(200));
-                  }
-              }
-              """,
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
+                                class Test {
+                                    private final WebTestClient webClient = WebTestClient.bindToServer().build();
+                                    void someMethod() {
+                                        webClient
+                                            .post()
+                                            .uri("/some/value")
+                                            .exchange()
+                                            .expectStatus()
+                                            .isEqualTo(HttpStatusCode.valueOf(200));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient;
 
-              class Test {
-                  private final WebTestClient webClient = WebTestClient.bindToServer().build();
-                  void someMethod() {
-                      webClient
-                          .post()
-                          .uri("/some/value")
-                          .exchange()
-                          .expectStatus()
-                          .isOk();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    private final WebTestClient webClient = WebTestClient.bindToServer().build();
+                                    void someMethod() {
+                                        webClient
+                                            .post()
+                                            .uri("/some/value")
+                                            .exchange()
+                                            .expectStatus()
+                                            .isOk();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @CsvSource({
-      "OK,isOk()",
-      "CREATED,isCreated()",
-      "ACCEPTED,isAccepted()",
-      "NO_CONTENT,isNoContent()",
-      "FOUND,isFound()",
-      "SEE_OTHER,isSeeOther()",
-      "NOT_MODIFIED,isNotModified()",
-      "TEMPORARY_REDIRECT,isTemporaryRedirect()",
-      "PERMANENT_REDIRECT,isPermanentRedirect()",
-      "BAD_REQUEST,isBadRequest()",
-      "UNAUTHORIZED,isUnauthorized()",
-      "FORBIDDEN,isForbidden()",
-      "NOT_FOUND,isNotFound()"
+            "OK,isOk()",
+            "CREATED,isCreated()",
+            "ACCEPTED,isAccepted()",
+            "NO_CONTENT,isNoContent()",
+            "FOUND,isFound()",
+            "SEE_OTHER,isSeeOther()",
+            "NOT_MODIFIED,isNotModified()",
+            "TEMPORARY_REDIRECT,isTemporaryRedirect()",
+            "PERMANENT_REDIRECT,isPermanentRedirect()",
+            "BAD_REQUEST,isBadRequest()",
+            "UNAUTHORIZED,isUnauthorized()",
+            "FORBIDDEN,isForbidden()",
+            "NOT_FOUND,isNotFound()"
     })
     @ParameterizedTest
     void usesIsOkForHttpStatusValue(String httpStatus, String method) {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
-              import org.springframework.http.HttpStatus;
+                //language=java
+                java(
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient;
+                                import org.springframework.http.HttpStatus;
 
-              class Test {
-                  private final WebTestClient webClient = WebTestClient.bindToServer().build();
-                  void someMethod() {
-                      webClient
-                          .post()
-                          .uri("/some/value")
-                          .exchange()
-                          .expectStatus()
-                          .isEqualTo(HttpStatus.%s);
-                  }
-              }
-              """.formatted(httpStatus),
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
+                                class Test {
+                                    private final WebTestClient webClient = WebTestClient.bindToServer().build();
+                                    void someMethod() {
+                                        webClient
+                                            .post()
+                                            .uri("/some/value")
+                                            .exchange()
+                                            .expectStatus()
+                                            .isEqualTo(HttpStatus.%s);
+                                    }
+                                }
+                                """.formatted(httpStatus),
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient;
 
-              class Test {
-                  private final WebTestClient webClient = WebTestClient.bindToServer().build();
-                  void someMethod() {
-                      webClient
-                          .post()
-                          .uri("/some/value")
-                          .exchange()
-                          .expectStatus()
-                          .%s;
-                  }
-              }
-              """.formatted(method)
-          )
+                                class Test {
+                                    private final WebTestClient webClient = WebTestClient.bindToServer().build();
+                                    void someMethod() {
+                                        webClient
+                                            .post()
+                                            .uri("/some/value")
+                                            .exchange()
+                                            .expectStatus()
+                                            .%s;
+                                    }
+                                }
+                                """.formatted(method)
+                )
         );
     }
 
     @Test
     void doesNotUseIsOkForHttpStatus300() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
-              import org.springframework.http.HttpStatus;
-              class Test {
-                  private final WebTestClient webClient = WebTestClient.bindToServer().build();
-                  void someMethod() {
-                      webClient
-                          .post()
-                          .uri("/some/value")
-                          .exchange()
-                          .expectStatus()
-                          .isEqualTo(HttpStatus.valueOf(300));
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.springframework.test.web.reactive.server.WebTestClient;
+                                import org.springframework.http.HttpStatus;
+                                class Test {
+                                    private final WebTestClient webClient = WebTestClient.bindToServer().build();
+                                    void someMethod() {
+                                        webClient
+                                            .post()
+                                            .uri("/some/value")
+                                            .exchange()
+                                            .expectStatus()
+                                            .isEqualTo(HttpStatus.valueOf(300));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

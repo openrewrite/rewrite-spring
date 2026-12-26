@@ -28,25 +28,25 @@ class RemoveUnusedSpringSecurityOpenIdTest implements RewriteTest {
 
     //language=xml
     private static final String POM = """
-      <project>
-          <modelVersion>4.0.0</modelVersion>
-          <groupId>com.example</groupId>
-          <artifactId>app</artifactId>
-          <version>1.0.0</version>
-          <dependencies>
-              <dependency>
-                  <groupId>org.springframework.security</groupId>
-                  <artifactId>spring-security-core</artifactId>
-                  <version>5.8.16</version>
-              </dependency>
-              <dependency>
-                  <groupId>org.springframework.security</groupId>
-                  <artifactId>spring-security-openid</artifactId>
-                  <version>5.8.16</version>
-              </dependency>
-          </dependencies>
-      </project>
-      """;
+            <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>com.example</groupId>
+                <artifactId>app</artifactId>
+                <version>1.0.0</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.springframework.security</groupId>
+                        <artifactId>spring-security-core</artifactId>
+                        <version>5.8.16</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.springframework.security</groupId>
+                        <artifactId>spring-security-openid</artifactId>
+                        <version>5.8.16</version>
+                    </dependency>
+                </dependencies>
+            </project>
+            """;
 
     @Override
     public void defaults(RecipeSpec spec) {
@@ -56,42 +56,42 @@ class RemoveUnusedSpringSecurityOpenIdTest implements RewriteTest {
     @Test
     void removeUnusedOpenId() {
         rewriteRun(
-          mavenProject("app",
-            pomXml(POM, spec -> spec.after(actual -> assertThat(actual)
-              .doesNotContain("spring-security-openid")
-              .containsPattern("<artifactId>spring-security-core</artifactId>\\s*<version>6\\.0\\.\\d+</version>")
-              .actual()))
-          )
+                mavenProject("app",
+                        pomXml(POM, spec -> spec.after(actual -> assertThat(actual)
+                                .doesNotContain("spring-security-openid")
+                                .containsPattern("<artifactId>spring-security-core</artifactId>\\s*<version>6\\.0\\.\\d+</version>")
+                                .actual()))
+                )
         );
     }
 
     @Test
     void keepOpenIdInUse() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-            //language=java
-            """
-              package org.springframework.security.openid;
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                        //language=java
+                        """
+                                package org.springframework.security.openid;
 
-              public class OpenIDAuthenticationToken {
-              }
-              """
-          )),
-          mavenProject("app",
-            pomXml(POM, spec -> spec.after(actual -> assertThat(actual).contains("spring-security-openid").actual())),
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import org.springframework.security.openid.OpenIDAuthenticationToken;
+                                public class OpenIDAuthenticationToken {
+                                }
+                                """
+                )),
+                mavenProject("app",
+                        pomXml(POM, spec -> spec.after(actual -> assertThat(actual).contains("spring-security-openid").actual())),
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import org.springframework.security.openid.OpenIDAuthenticationToken;
 
-                  class OpenIdLogin {
-                      OpenIDAuthenticationToken token;
-                  }
-                  """
-              )
-            )
-          )
+                                                class OpenIdLogin {
+                                                    OpenIDAuthenticationToken token;
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 }

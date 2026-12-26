@@ -54,12 +54,12 @@ public class MigrateStepExecutionTimestampTypes extends Recipe {
 
     private static boolean isTimestampMethod(J.MethodInvocation mi) {
         return Stream.of(STEP_GET_START_TIME,
-                        STEP_GET_END_TIME,
-                        STEP_GET_LAST_UPDATED,
-                        JOB_GET_START_TIME,
-                        JOB_GET_END_TIME,
-                        JOB_GET_CREATE_TIME,
-                        JOB_GET_LAST_UPDATED)
+                STEP_GET_END_TIME,
+                STEP_GET_LAST_UPDATED,
+                JOB_GET_START_TIME,
+                JOB_GET_END_TIME,
+                JOB_GET_CREATE_TIME,
+                JOB_GET_LAST_UPDATED)
                 .anyMatch(matcher -> matcher.matches(mi));
     }
 

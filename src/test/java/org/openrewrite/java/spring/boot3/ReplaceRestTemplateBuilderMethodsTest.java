@@ -29,141 +29,141 @@ class ReplaceRestTemplateBuilderMethodsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot3.ReplaceRestTemplateBuilderMethods")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-3.5", "spring-web-5.3"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-3.5", "spring-web-5.3"));
     }
 
     @DocumentExample
     @Test
     void replacesSetConnectTimeout() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
 
-              class Example {
-                  public void configure(RestTemplateBuilder builder) {
-                      builder.setConnectTimeout(java.time.Duration.ofSeconds(10));
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
+                                class Example {
+                                    public void configure(RestTemplateBuilder builder) {
+                                        builder.setConnectTimeout(java.time.Duration.ofSeconds(10));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
 
-              class Example {
-                  public void configure(RestTemplateBuilder builder) {
-                      builder.connectTimeout(java.time.Duration.ofSeconds(10));
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    public void configure(RestTemplateBuilder builder) {
+                                        builder.connectTimeout(java.time.Duration.ofSeconds(10));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replacesSetReadTimeout() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
 
-              class Example {
-                  public void configure(RestTemplateBuilder builder) {
-                      builder.setReadTimeout(java.time.Duration.ofSeconds(10));
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
+                                class Example {
+                                    public void configure(RestTemplateBuilder builder) {
+                                        builder.setReadTimeout(java.time.Duration.ofSeconds(10));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
 
-              class Example {
-                  public void configure(RestTemplateBuilder builder) {
-                      builder.readTimeout(java.time.Duration.ofSeconds(10));
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    public void configure(RestTemplateBuilder builder) {
+                                        builder.readTimeout(java.time.Duration.ofSeconds(10));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replacesSetSslBundle() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
-              import org.springframework.boot.ssl.SslBundle;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
+                                import org.springframework.boot.ssl.SslBundle;
 
-              class Example {
-                  public void configure(RestTemplateBuilder builder, SslBundle sslBundle) {
-                      builder.setSslBundle(sslBundle);
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
-              import org.springframework.boot.ssl.SslBundle;
+                                class Example {
+                                    public void configure(RestTemplateBuilder builder, SslBundle sslBundle) {
+                                        builder.setSslBundle(sslBundle);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
+                                import org.springframework.boot.ssl.SslBundle;
 
-              class Example {
-                  public void configure(RestTemplateBuilder builder, SslBundle sslBundle) {
-                      builder.sslBundle(sslBundle);
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    public void configure(RestTemplateBuilder builder, SslBundle sslBundle) {
+                                        builder.sslBundle(sslBundle);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replacesRequestFactory() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
-              import org.springframework.boot.web.client.RestTemplateBuilder;
-              import org.springframework.http.client.ClientHttpRequestFactory;
-              import java.util.function.Function;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
+                                import org.springframework.http.client.ClientHttpRequestFactory;
+                                import java.util.function.Function;
 
-              class Example {
-                  public void configure(RestTemplateBuilder builder, Function<ClientHttpRequestFactorySettings, ClientHttpRequestFactory> requestFactoryFunction) {
-                      builder.requestFactory(requestFactoryFunction);
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
-              import org.springframework.boot.web.client.RestTemplateBuilder;
-              import org.springframework.http.client.ClientHttpRequestFactory;
-              import java.util.function.Function;
+                                class Example {
+                                    public void configure(RestTemplateBuilder builder, Function<ClientHttpRequestFactorySettings, ClientHttpRequestFactory> requestFactoryFunction) {
+                                        builder.requestFactory(requestFactoryFunction);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
+                                import org.springframework.http.client.ClientHttpRequestFactory;
+                                import java.util.function.Function;
 
-              class Example {
-                  public void configure(RestTemplateBuilder builder, Function<ClientHttpRequestFactorySettings, ClientHttpRequestFactory> requestFactoryFunction) {
-                      builder.requestFactoryBuilder(settings -> requestFactoryFunction.apply(ClientHttpRequestFactorySettings.of(settings)));
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    public void configure(RestTemplateBuilder builder, Function<ClientHttpRequestFactorySettings, ClientHttpRequestFactory> requestFactoryFunction) {
+                                        builder.requestFactoryBuilder(settings -> requestFactoryFunction.apply(ClientHttpRequestFactorySettings.of(settings)));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doesNothingWhenNoDeprecatedMethodsPresent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
 
-              class Example {
-                  public void configure(RestTemplateBuilder builder) {
-                      builder.additionalCustomizers(customizer -> {});
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    public void configure(RestTemplateBuilder builder) {
+                                        builder.additionalCustomizers(customizer -> {});
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

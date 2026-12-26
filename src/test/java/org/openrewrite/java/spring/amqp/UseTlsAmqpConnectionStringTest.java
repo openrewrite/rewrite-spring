@@ -35,200 +35,200 @@ class UseTlsAmqpConnectionStringTest implements RewriteTest {
     @Test
     void useTls() {
         rewriteRun(
-          yaml(
-            """
-              spring:
-                rabbitmq:
-                  addresses: host1:5672
-              """,
-            """
-              spring:
-                rabbitmq:
-                  addresses: host1:5671
-                  ssl:
-                    enabled: true
-              """,
-            spec -> spec.path("application.yml")
-          ),
-          properties(
-            """
-              spring.rabbitmq.addresses=host1:5672
-              """,
-            """
-              spring.rabbitmq.addresses=host1:5671
-              spring.rabbitmq.ssl.enabled=true
-              """,
-            spec -> spec.path("application.properties")
-          )
+                yaml(
+                        """
+                                spring:
+                                  rabbitmq:
+                                    addresses: host1:5672
+                                """,
+                        """
+                                spring:
+                                  rabbitmq:
+                                    addresses: host1:5671
+                                    ssl:
+                                      enabled: true
+                                """,
+                        spec -> spec.path("application.yml")
+                ),
+                properties(
+                        """
+                                spring.rabbitmq.addresses=host1:5672
+                                """,
+                        """
+                                spring.rabbitmq.addresses=host1:5671
+                                spring.rabbitmq.ssl.enabled=true
+                                """,
+                        spec -> spec.path("application.properties")
+                )
         );
     }
 
     @Test
     void useTlsEmptyProperties() {
         rewriteRun(
-          spec -> spec.recipe(new UseTlsAmqpConnectionString("", 5672, 5671, null, null)),
-          yaml(
-            """
-              spring:
-                rabbitmq:
-                  addresses: host1:5672
-              """,
-            """
-              spring:
-                rabbitmq:
-                  addresses: host1:5671
-                  ssl:
-                    enabled: true
-              """,
-            spec -> spec.path("application.yml")
-          ),
-          properties(
-            """
-              spring.rabbitmq.addresses=host1:5672
-              """,
-            """
-              spring.rabbitmq.addresses=host1:5671
-              spring.rabbitmq.ssl.enabled=true
-              """,
-            spec -> spec.path("application.properties")
-          )
+                spec -> spec.recipe(new UseTlsAmqpConnectionString("", 5672, 5671, null, null)),
+                yaml(
+                        """
+                                spring:
+                                  rabbitmq:
+                                    addresses: host1:5672
+                                """,
+                        """
+                                spring:
+                                  rabbitmq:
+                                    addresses: host1:5671
+                                    ssl:
+                                      enabled: true
+                                """,
+                        spec -> spec.path("application.yml")
+                ),
+                properties(
+                        """
+                                spring.rabbitmq.addresses=host1:5672
+                                """,
+                        """
+                                spring.rabbitmq.addresses=host1:5671
+                                spring.rabbitmq.ssl.enabled=true
+                                """,
+                        spec -> spec.path("application.properties")
+                )
         );
     }
 
     @Test
     void multipleAddresses() {
         rewriteRun(
-          yaml(
-            """
-              spring:
-                rabbitmq:
-                  addresses: host1:5672,host2:5672
-              """,
-            """
-              spring:
-                rabbitmq:
-                  addresses: host1:5671,host2:5671
-                  ssl:
-                    enabled: true
-              """,
-            spec -> spec.path("application.yml")
-          ),
-          properties(
-            """
-              spring.rabbitmq.addresses=host1:5672,host2:5672
-              """,
-            """
-              spring.rabbitmq.addresses=host1:5671,host2:5671
-              spring.rabbitmq.ssl.enabled=true
-              """,
-            spec -> spec.path("application.properties")
-          )
+                yaml(
+                        """
+                                spring:
+                                  rabbitmq:
+                                    addresses: host1:5672,host2:5672
+                                """,
+                        """
+                                spring:
+                                  rabbitmq:
+                                    addresses: host1:5671,host2:5671
+                                    ssl:
+                                      enabled: true
+                                """,
+                        spec -> spec.path("application.yml")
+                ),
+                properties(
+                        """
+                                spring.rabbitmq.addresses=host1:5672,host2:5672
+                                """,
+                        """
+                                spring.rabbitmq.addresses=host1:5671,host2:5671
+                                spring.rabbitmq.ssl.enabled=true
+                                """,
+                        spec -> spec.path("application.properties")
+                )
         );
     }
 
     @Test
     void uri() {
         rewriteRun(
-          yaml(
-            """
-              spring:
-                rabbitmq:
-                  addresses: amqp://host1:5672,amqp://host2:5672
-              """,
-            """
-              spring:
-                rabbitmq:
-                  addresses: amqps://host1:5671,amqps://host2:5671
-              """,
-            spec -> spec.path("application.yml")
-          ),
-          properties(
-            """
-              spring.rabbitmq.addresses=amqp://host1:5672,amqp://host2:5672
-              """,
-            """
-              spring.rabbitmq.addresses=amqps://host1:5671,amqps://host2:5671
-              """,
-            spec -> spec.path("application.properties")
-          )
+                yaml(
+                        """
+                                spring:
+                                  rabbitmq:
+                                    addresses: amqp://host1:5672,amqp://host2:5672
+                                """,
+                        """
+                                spring:
+                                  rabbitmq:
+                                    addresses: amqps://host1:5671,amqps://host2:5671
+                                """,
+                        spec -> spec.path("application.yml")
+                ),
+                properties(
+                        """
+                                spring.rabbitmq.addresses=amqp://host1:5672,amqp://host2:5672
+                                """,
+                        """
+                                spring.rabbitmq.addresses=amqps://host1:5671,amqps://host2:5671
+                                """,
+                        spec -> spec.path("application.properties")
+                )
         );
     }
 
     @Test
     void customProperties() {
         rewriteRun(
-          spec -> spec.recipe(new UseTlsAmqpConnectionString("my.custom.addresses", 5672, 5671, "my.custom.ssl.enabled", null)),
-          yaml(
-            """
-              my:
-                custom:
-                  addresses: host1:5672
-              """,
-            """
-              my:
-                custom:
-                  addresses: host1:5671
-                  ssl:
-                    enabled: true
-              """,
-            spec -> spec.path("application.yml")
-          ),
-          properties(
-            """
-              my.custom.addresses=host1:5672
-              """,
-            """
-              my.custom.addresses=host1:5671
-              my.custom.ssl.enabled=true
-              """,
-            spec -> spec.path("application.properties")
-          )
+                spec -> spec.recipe(new UseTlsAmqpConnectionString("my.custom.addresses", 5672, 5671, "my.custom.ssl.enabled", null)),
+                yaml(
+                        """
+                                my:
+                                  custom:
+                                    addresses: host1:5672
+                                """,
+                        """
+                                my:
+                                  custom:
+                                    addresses: host1:5671
+                                    ssl:
+                                      enabled: true
+                                """,
+                        spec -> spec.path("application.yml")
+                ),
+                properties(
+                        """
+                                my.custom.addresses=host1:5672
+                                """,
+                        """
+                                my.custom.addresses=host1:5671
+                                my.custom.ssl.enabled=true
+                                """,
+                        spec -> spec.path("application.properties")
+                )
         );
     }
 
     @Test
     void profileSpecific() {
         rewriteRun(
-          spec -> spec.recipe(new UseTlsAmqpConnectionString("my.custom.addresses", 5672, 5671, "my.custom.ssl.enabled", List.of("**/application*.yml", "**/application*.yaml", "**/application*.properties"))),
-          yaml(
-            """
-              my:
-                custom:
-                  virtual-host: vhost
-              """,
-            spec -> spec.path("application.yml")
-          ),
-          yaml(
-            """
-              my:
-                custom:
-                  addresses: host1:5672
-              """,
-            """
-              my:
-                custom:
-                  addresses: host1:5671
-                  ssl:
-                    enabled: true
-              """,
-            spec -> spec.path("application-test.yml")
-          ),
-          properties(
-            """
-              my.custom.virtual-host=vhost
-              """,
-            spec -> spec.path("application.properties")
-          ),
-          properties(
-            """
-              my.custom.addresses=host1:5672
-              """,
-            """
-              my.custom.addresses=host1:5671
-              my.custom.ssl.enabled=true
-              """,
-            spec -> spec.path("application-test.properties")
-          )
+                spec -> spec.recipe(new UseTlsAmqpConnectionString("my.custom.addresses", 5672, 5671, "my.custom.ssl.enabled", List.of("**/application*.yml", "**/application*.yaml", "**/application*.properties"))),
+                yaml(
+                        """
+                                my:
+                                  custom:
+                                    virtual-host: vhost
+                                """,
+                        spec -> spec.path("application.yml")
+                ),
+                yaml(
+                        """
+                                my:
+                                  custom:
+                                    addresses: host1:5672
+                                """,
+                        """
+                                my:
+                                  custom:
+                                    addresses: host1:5671
+                                    ssl:
+                                      enabled: true
+                                """,
+                        spec -> spec.path("application-test.yml")
+                ),
+                properties(
+                        """
+                                my.custom.virtual-host=vhost
+                                """,
+                        spec -> spec.path("application.properties")
+                ),
+                properties(
+                        """
+                                my.custom.addresses=host1:5672
+                                """,
+                        """
+                                my.custom.addresses=host1:5671
+                                my.custom.ssl.enabled=true
+                                """,
+                        spec -> spec.path("application-test.properties")
+                )
         );
     }
 }

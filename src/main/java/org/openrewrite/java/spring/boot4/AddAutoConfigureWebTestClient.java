@@ -54,29 +54,29 @@ public class AddAutoConfigureWebTestClient extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return check(and(new UsesType<>(WEB_TEST_CLIENT, true),
-                        // this assumes either all or no `WebTestClient` is created manually
-                        not(new UsesMethod<>("org.springframework.test.web.reactive.server.WebTestClient.MockServerSpec build()", true))),
+                // this assumes either all or no `WebTestClient` is created manually
+                not(new UsesMethod<>("org.springframework.test.web.reactive.server.WebTestClient.MockServerSpec build()", true))),
                 new JavaIsoVisitor<ExecutionContext>() {
-            @Override
-            public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
-                J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
+                    @Override
+                    public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
+                        J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
 
-                AnnotationService annotationService = service(AnnotationService.class);
-                if (annotationService.matches(getCursor(), SPRING_BOOT_TEST) &&
-                        !annotationService.matches(getCursor(), AUTO_CONFIGURE_WEB_TEST_CLIENT) &&
-                        !annotationService.matches(getCursor(), BOOT_3_AUTO_CONFIGURE_WEB_TEST_CLIENT)) {
-                    maybeAddImport(FULLY_QUALIFIED);
-                    return JavaTemplate.builder("@" + SIMPLE_NAME)
-                            .imports(FULLY_QUALIFIED)
-                            .javaParser(JavaParser.fromJavaVersion().dependsOn(
-                                    "package org.springframework.boot.webtestclient.autoconfigure;" +
-                                            "public @interface AutoConfigureWebTestClient {}"))
-                            .build()
-                            .apply(updateCursor(cd), cd.getCoordinates().addAnnotation(comparing(J.Annotation::getSimpleName)));
-                }
+                        AnnotationService annotationService = service(AnnotationService.class);
+                        if (annotationService.matches(getCursor(), SPRING_BOOT_TEST) &&
+                                !annotationService.matches(getCursor(), AUTO_CONFIGURE_WEB_TEST_CLIENT) &&
+                                !annotationService.matches(getCursor(), BOOT_3_AUTO_CONFIGURE_WEB_TEST_CLIENT)) {
+                            maybeAddImport(FULLY_QUALIFIED);
+                            return JavaTemplate.builder("@" + SIMPLE_NAME)
+                                    .imports(FULLY_QUALIFIED)
+                                    .javaParser(JavaParser.fromJavaVersion().dependsOn(
+                                            "package org.springframework.boot.webtestclient.autoconfigure;" +
+                                                    "public @interface AutoConfigureWebTestClient {}"))
+                                    .build()
+                                    .apply(updateCursor(cd), cd.getCoordinates().addAnnotation(comparing(J.Annotation::getSimpleName)));
+                        }
 
-                return cd;
-            }
-        });
+                        return cd;
+                    }
+                });
     }
 }

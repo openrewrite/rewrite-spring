@@ -29,85 +29,85 @@ class AddAutoConfigureMockMvcTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new AddAutoConfigureMockMvc())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-boot-test-3.2",
-              "spring-beans-6")
-            .dependsOn(
-              """
-                package org.springframework.test.web.servlet;
-                public interface MockMvc {}
-                """,
-              """
-                package org.springframework.boot.webmvc.test.autoconfigure;
-                public @interface AutoConfigureMockMvc {}
-                """
-            ));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-boot-test-3.2",
+                                "spring-beans-6")
+                        .dependsOn(
+                                """
+                                        package org.springframework.test.web.servlet;
+                                        public interface MockMvc {}
+                                        """,
+                                """
+                                        package org.springframework.boot.webmvc.test.autoconfigure;
+                                        public @interface AutoConfigureMockMvc {}
+                                        """
+                        ));
     }
 
     @DocumentExample
     @Test
     void shouldAddAnnotationIfMockMvcIsUsed() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.test.web.servlet.MockMvc;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.test.context.SpringBootTest;
+                                import org.springframework.test.web.servlet.MockMvc;
 
-              @SpringBootTest
-              class ExampleTest {
-                  MockMvc mockMvc;
-              }
-              """,
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-              import org.springframework.test.web.servlet.MockMvc;
+                                @SpringBootTest
+                                class ExampleTest {
+                                    MockMvc mockMvc;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.test.context.SpringBootTest;
+                                import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+                                import org.springframework.test.web.servlet.MockMvc;
 
-              @AutoConfigureMockMvc
-              @SpringBootTest
-              class ExampleTest {
-                  MockMvc mockMvc;
-              }
-              """
-          )
+                                @AutoConfigureMockMvc
+                                @SpringBootTest
+                                class ExampleTest {
+                                    MockMvc mockMvc;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldNotAddAnnotationWithoutMockMvc() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @SpringBootTest
-              class ExampleTest {
-              }
-              """
-          )
+                                @SpringBootTest
+                                class ExampleTest {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldNotAddDuplicateAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-              import org.springframework.test.web.servlet.MockMvc;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.test.context.SpringBootTest;
+                                import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+                                import org.springframework.test.web.servlet.MockMvc;
 
-              @AutoConfigureMockMvc
-              @SpringBootTest
-              class ExampleTest {
-                  MockMvc mockMvc;
-              }
-              """
-          )
+                                @AutoConfigureMockMvc
+                                @SpringBootTest
+                                class ExampleTest {
+                                    MockMvc mockMvc;
+                                }
+                                """
+                )
         );
     }
 }

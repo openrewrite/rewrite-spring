@@ -34,46 +34,46 @@ class SpringBootMavenPluginMigrateAgentToAgentsTest implements RewriteTest {
     void migrateAgentToAgents() {
         //language=xml
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.openrewrite.example</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-maven-plugin</artifactId>
-                              <configuration>
-                                  <agent>some/directory/here.jar</agent>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """,
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.openrewrite.example</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-maven-plugin</artifactId>
-                              <configuration>
-                                  <agents>some/directory/here.jar</agents>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.openrewrite.example</groupId>
+                                    <artifactId>my-app</artifactId>
+                                    <version>1</version>
+                                    <build>
+                                        <plugins>
+                                            <plugin>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-maven-plugin</artifactId>
+                                                <configuration>
+                                                    <agent>some/directory/here.jar</agent>
+                                                </configuration>
+                                            </plugin>
+                                        </plugins>
+                                    </build>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.openrewrite.example</groupId>
+                                    <artifactId>my-app</artifactId>
+                                    <version>1</version>
+                                    <build>
+                                        <plugins>
+                                            <plugin>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-maven-plugin</artifactId>
+                                                <configuration>
+                                                    <agents>some/directory/here.jar</agents>
+                                                </configuration>
+                                            </plugin>
+                                        </plugins>
+                                    </build>
+                                </project>
+                                """
+                )
         );
     }
 
@@ -81,27 +81,27 @@ class SpringBootMavenPluginMigrateAgentToAgentsTest implements RewriteTest {
     void existingAgentsKey() {
         //language=xml
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.openrewrite.example</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-maven-plugin</artifactId>
-                              <configuration>
-                                  <agents>some/directory/here.jar</agents>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.openrewrite.example</groupId>
+                                    <artifactId>my-app</artifactId>
+                                    <version>1</version>
+                                    <build>
+                                        <plugins>
+                                            <plugin>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-maven-plugin</artifactId>
+                                                <configuration>
+                                                    <agents>some/directory/here.jar</agents>
+                                                </configuration>
+                                            </plugin>
+                                        </plugins>
+                                    </build>
+                                </project>
+                                """
+                )
         );
     }
 
@@ -109,24 +109,24 @@ class SpringBootMavenPluginMigrateAgentToAgentsTest implements RewriteTest {
     void noConfigurationFound() {
         //language=xml
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.openrewrite.example</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.springframework.boot</groupId>
-                              <artifactId>spring-boot-maven-plugin</artifactId>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.openrewrite.example</groupId>
+                                    <artifactId>my-app</artifactId>
+                                    <version>1</version>
+                                    <build>
+                                        <plugins>
+                                            <plugin>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-maven-plugin</artifactId>
+                                            </plugin>
+                                        </plugins>
+                                    </build>
+                                </project>
+                                """
+                )
         );
     }
 }

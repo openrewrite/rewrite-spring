@@ -34,8 +34,8 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new ImplicitWebAnnotationNames())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-5.3"))
-          .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(), "spring-web-5.3"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-5.3"))
+                .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(), "spring-web-5.3"));
     }
 
     @DocumentExample
@@ -43,38 +43,38 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
     void removeUnnecessaryAnnotationArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.bind.annotation.*;
+                java(
+                        """
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              @RequestMapping("/users")
-              public class UsersController {
-                  @GetMapping("/{id}")
-                  public ResponseEntity<String> getUser(@PathVariable("id") Long id,
-                                                        @PathVariable(required = false) Long p2,
-                                                        @PathVariable(value = "p3") Long anotherName) {
-                      System.out.println(anotherName);
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.bind.annotation.*;
+                                @RestController
+                                @RequestMapping("/users")
+                                public class UsersController {
+                                    @GetMapping("/{id}")
+                                    public ResponseEntity<String> getUser(@PathVariable("id") Long id,
+                                                                          @PathVariable(required = false) Long p2,
+                                                                          @PathVariable(value = "p3") Long anotherName) {
+                                        System.out.println(anotherName);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              @RequestMapping("/users")
-              public class UsersController {
-                  @GetMapping("/{id}")
-                  public ResponseEntity<String> getUser(@PathVariable Long id,
-                                                        @PathVariable(required = false) Long p2,
-                                                        @PathVariable(value = "p3") Long anotherName) {
-                      System.out.println(anotherName);
-                  }
-              }
-              """
-          )
+                                @RestController
+                                @RequestMapping("/users")
+                                public class UsersController {
+                                    @GetMapping("/{id}")
+                                    public ResponseEntity<String> getUser(@PathVariable Long id,
+                                                                          @PathVariable(required = false) Long p2,
+                                                                          @PathVariable(value = "p3") Long anotherName) {
+                                        System.out.println(anotherName);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -83,34 +83,34 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
     void removeUnnecessarySpacingInFollowingAnnotationArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.bind.annotation.*;
+                java(
+                        """
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              @RequestMapping("/users")
-              public class UsersController {
-                  @GetMapping("/{id}")
-                  public ResponseEntity<String> getUser(
-                          @RequestParam(name = "count", defaultValue = 3) int count) {
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.bind.annotation.*;
+                                @RestController
+                                @RequestMapping("/users")
+                                public class UsersController {
+                                    @GetMapping("/{id}")
+                                    public ResponseEntity<String> getUser(
+                                            @RequestParam(name = "count", defaultValue = 3) int count) {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              @RequestMapping("/users")
-              public class UsersController {
-                  @GetMapping("/{id}")
-                  public ResponseEntity<String> getUser(
-                          @RequestParam(defaultValue = 3) int count) {
-                  }
-              }
-              """
-          )
+                                @RestController
+                                @RequestMapping("/users")
+                                public class UsersController {
+                                    @GetMapping("/{id}")
+                                    public ResponseEntity<String> getUser(
+                                            @RequestParam(defaultValue = 3) int count) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -119,32 +119,32 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
     void autoFormatAfterRemovingArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.bind.annotation.*;
+                java(
+                        """
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              @RequestMapping("/users")
-              public class UsersController {
-                  @GetMapping("/{id}")
-                  public ResponseEntity<String> getUser(@PathVariable("id")Long id) {
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.bind.annotation.*;
+                                @RestController
+                                @RequestMapping("/users")
+                                public class UsersController {
+                                    @GetMapping("/{id}")
+                                    public ResponseEntity<String> getUser(@PathVariable("id")Long id) {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              @RequestMapping("/users")
-              public class UsersController {
-                  @GetMapping("/{id}")
-                  public ResponseEntity<String> getUser(@PathVariable Long id) {
-                  }
-              }
-              """
-          )
+                                @RestController
+                                @RequestMapping("/users")
+                                public class UsersController {
+                                    @GetMapping("/{id}")
+                                    public ResponseEntity<String> getUser(@PathVariable Long id) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -152,19 +152,19 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
     void doNotRemoveModelAttributeOnMethods() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
-              import java.util.*;
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
+                                import java.util.*;
 
-              public class UsersController {
-                  @ModelAttribute("types")
-                  public Collection<String> populateUserTypes() {
-                      return Arrays.asList("free", "premium");
-                  }
-              }
-              """
-          )
+                                public class UsersController {
+                                    @ModelAttribute("types")
+                                    public Collection<String> populateUserTypes() {
+                                        return Arrays.asList("free", "premium");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -172,18 +172,18 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
     void doesNotRenamePathVariable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.bind.annotation.*;
+                java(
+                        """
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.bind.annotation.*;
 
-              public class UsersController {
-                  public ResponseEntity<String> getUser(@PathVariable("uid") Long id,
-                                                        @PathVariable(value = "another_name") Long anotherName) {
-                  }
-              }
-              """
-          )
+                                public class UsersController {
+                                    public ResponseEntity<String> getUser(@PathVariable("uid") Long id,
+                                                                          @PathVariable(value = "another_name") Long anotherName) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -193,38 +193,38 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
         void removeUnnecessaryAnnotationArgument() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.springframework.http.ResponseEntity
-                  import org.springframework.web.bind.annotation.*
+                    kotlin(
+                            """
+                                    import org.springframework.http.ResponseEntity
+                                    import org.springframework.web.bind.annotation.*
 
-                  @RestController
-                  @RequestMapping("/users")
-                  class UsersController {
-                      @GetMapping("/{id}")
-                      fun getUser(@PathVariable("id") id: Long,
-                                  @PathVariable(required = false) p2: Long?,
-                                  @PathVariable(value = "p3") anotherName: Long): ResponseEntity<String> {
-                          return ResponseEntity.ok(anotherName)
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.http.ResponseEntity
-                  import org.springframework.web.bind.annotation.*
+                                    @RestController
+                                    @RequestMapping("/users")
+                                    class UsersController {
+                                        @GetMapping("/{id}")
+                                        fun getUser(@PathVariable("id") id: Long,
+                                                    @PathVariable(required = false) p2: Long?,
+                                                    @PathVariable(value = "p3") anotherName: Long): ResponseEntity<String> {
+                                            return ResponseEntity.ok(anotherName)
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.http.ResponseEntity
+                                    import org.springframework.web.bind.annotation.*
 
-                  @RestController
-                  @RequestMapping("/users")
-                  class UsersController {
-                      @GetMapping("/{id}")
-                      fun getUser(@PathVariable id: Long,
-                                  @PathVariable(required = false) p2: Long?,
-                                  @PathVariable(value = "p3") anotherName: Long): ResponseEntity<String> {
-                          return ResponseEntity.ok(anotherName)
-                      }
-                  }
-                  """
-              )
+                                    @RestController
+                                    @RequestMapping("/users")
+                                    class UsersController {
+                                        @GetMapping("/{id}")
+                                        fun getUser(@PathVariable id: Long,
+                                                    @PathVariable(required = false) p2: Long?,
+                                                    @PathVariable(value = "p3") anotherName: Long): ResponseEntity<String> {
+                                            return ResponseEntity.ok(anotherName)
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -232,34 +232,34 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
         void annotationNoWhitespaceBetweenAnnotationAndVariable() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.springframework.http.ResponseEntity
-                  import org.springframework.web.bind.annotation.*
+                    kotlin(
+                            """
+                                    import org.springframework.http.ResponseEntity
+                                    import org.springframework.web.bind.annotation.*
 
-                  @RestController
-                  @RequestMapping("/users")
-                  class UsersController {
-                      @GetMapping("/{id}")
-                      fun getUser(@PathVariable("id")id: Long): ResponseEntity<String> {
-                          return ResponseEntity.ok("")
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.http.ResponseEntity
-                  import org.springframework.web.bind.annotation.*
+                                    @RestController
+                                    @RequestMapping("/users")
+                                    class UsersController {
+                                        @GetMapping("/{id}")
+                                        fun getUser(@PathVariable("id")id: Long): ResponseEntity<String> {
+                                            return ResponseEntity.ok("")
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.http.ResponseEntity
+                                    import org.springframework.web.bind.annotation.*
 
-                  @RestController
-                  @RequestMapping("/users")
-                  class UsersController {
-                      @GetMapping("/{id}")
-                      fun getUser(@PathVariable id: Long): ResponseEntity<String> {
-                          return ResponseEntity.ok("")
-                      }
-                  }
-                  """
-              )
+                                    @RestController
+                                    @RequestMapping("/users")
+                                    class UsersController {
+                                        @GetMapping("/{id}")
+                                        fun getUser(@PathVariable id: Long): ResponseEntity<String> {
+                                            return ResponseEntity.ok("")
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -267,19 +267,19 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
         void doesNotRenamePathVariable() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.springframework.http.ResponseEntity
-                  import org.springframework.web.bind.annotation.*
+                    kotlin(
+                            """
+                                    import org.springframework.http.ResponseEntity
+                                    import org.springframework.web.bind.annotation.*
 
-                  class UsersController {
-                      fun getUser(@PathVariable("uid") id: Long,
-                                  @PathVariable(value = "another_name") anotherName: Long): ResponseEntity<String> {
-                          return ResponseEntity.ok("")
-                      }
-                  }
-                  """
-              )
+                                    class UsersController {
+                                        fun getUser(@PathVariable("uid") id: Long,
+                                                    @PathVariable(value = "another_name") anotherName: Long): ResponseEntity<String> {
+                                            return ResponseEntity.ok("")
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -287,22 +287,22 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
         void alreadyMigratedNoChange() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.springframework.http.ResponseEntity
-                  import org.springframework.web.bind.annotation.*
+                    kotlin(
+                            """
+                                    import org.springframework.http.ResponseEntity
+                                    import org.springframework.web.bind.annotation.*
 
-                  @RestController
-                  @RequestMapping("/users")
-                  class UsersController {
-                      @GetMapping("/{id}")
-                      fun getUser(@PathVariable id: Long,
-                                  @PathVariable(required = false) p2: Long?): ResponseEntity<String> {
-                          return ResponseEntity.ok("")
-                      }
-                  }
-                  """
-              )
+                                    @RestController
+                                    @RequestMapping("/users")
+                                    class UsersController {
+                                        @GetMapping("/{id}")
+                                        fun getUser(@PathVariable id: Long,
+                                                    @PathVariable(required = false) p2: Long?): ResponseEntity<String> {
+                                            return ResponseEntity.ok("")
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

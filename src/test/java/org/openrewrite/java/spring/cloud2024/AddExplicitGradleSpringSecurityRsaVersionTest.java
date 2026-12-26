@@ -35,24 +35,24 @@ class AddExplicitGradleSpringSecurityRsaVersionTest implements RewriteTest {
     @Test
     void kotlinPlatform() {
         rewriteRun(
-          buildGradleKts(
-            """
-              plugins { java }
-              repositories { mavenCentral() }
-              dependencies {
-                  implementation(platform("org.springframework.cloud:spring-cloud-dependencies:2023.0.2"))
-                  implementation("org.springframework.security:spring-security-rsa")
-              }
-              """,
-            """
-              plugins { java }
-              repositories { mavenCentral() }
-              dependencies {
-                  implementation(platform("org.springframework.cloud:spring-cloud-dependencies:2023.0.2"))
-                  implementation("org.springframework.security:spring-security-rsa:1.1.3")
-              }
-              """
-          )
+                buildGradleKts(
+                        """
+                                plugins { java }
+                                repositories { mavenCentral() }
+                                dependencies {
+                                    implementation(platform("org.springframework.cloud:spring-cloud-dependencies:2023.0.2"))
+                                    implementation("org.springframework.security:spring-security-rsa")
+                                }
+                                """,
+                        """
+                                plugins { java }
+                                repositories { mavenCentral() }
+                                dependencies {
+                                    implementation(platform("org.springframework.cloud:spring-cloud-dependencies:2023.0.2"))
+                                    implementation("org.springframework.security:spring-security-rsa:1.1.3")
+                                }
+                                """
+                )
         );
     }
 
@@ -61,28 +61,28 @@ class AddExplicitGradleSpringSecurityRsaVersionTest implements RewriteTest {
         @Test
         void explicitVersionsAndUnrelatedDependency() {
             rewriteRun(
-              buildGradle(
-                """
-                  plugins { id 'java' }
-                  repositories { mavenCentral() }
-                  def rsaVersion = '1.1.2'
-                  dependencies {
-                      implementation platform('org.springframework.cloud:spring-cloud-dependencies:2023.0.2')
-                      implementation "org.springframework.security:spring-security-rsa:$rsaVersion"
-                      implementation 'org.springframework.cloud:spring-cloud-context'
-                  }
-                  """
-              ),
-              buildGradleKts(
-                """
-                  plugins { java }
-                  repositories { mavenCentral() }
-                  dependencies {
-                      implementation(platform("org.springframework.cloud:spring-cloud-dependencies:2023.0.2"))
-                      implementation("org.springframework.security:spring-security-rsa:1.1.2")
-                  }
-                  """
-              )
+                    buildGradle(
+                            """
+                                    plugins { id 'java' }
+                                    repositories { mavenCentral() }
+                                    def rsaVersion = '1.1.2'
+                                    dependencies {
+                                        implementation platform('org.springframework.cloud:spring-cloud-dependencies:2023.0.2')
+                                        implementation "org.springframework.security:spring-security-rsa:$rsaVersion"
+                                        implementation 'org.springframework.cloud:spring-cloud-context'
+                                    }
+                                    """
+                    ),
+                    buildGradleKts(
+                            """
+                                    plugins { java }
+                                    repositories { mavenCentral() }
+                                    dependencies {
+                                        implementation(platform("org.springframework.cloud:spring-cloud-dependencies:2023.0.2"))
+                                        implementation("org.springframework.security:spring-security-rsa:1.1.2")
+                                    }
+                                    """
+                    )
             );
         }
     }

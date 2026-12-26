@@ -35,49 +35,49 @@ class UpgradeSpringBoot_3_2Test implements RewriteTest {
     @Test
     void addCommonsCodecWhenUsed() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                </project>
-                """,
-              spec -> spec.after(actual -> assertThat(actual)
-                .contains("<artifactId>commons-codec</artifactId>")
-                .containsPattern("<version>1\\.(1[7-9]|[2-9]\\d)\\.\\d+</version>")
-                .actual())
-            ),
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  package org.apache.commons.codec.binary;
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual -> assertThat(actual)
+                                        .contains("<artifactId>commons-codec</artifactId>")
+                                        .containsPattern("<version>1\\.(1[7-9]|[2-9]\\d)\\.\\d+</version>")
+                                        .actual())
+                        ),
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                package org.apache.commons.codec.binary;
 
-                  public class Hex {
-                      public static String encodeHexString(byte[] data) {
-                          return "";
-                      }
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  import org.apache.commons.codec.binary.Hex;
+                                                public class Hex {
+                                                    public static String encodeHexString(byte[] data) {
+                                                        return "";
+                                                    }
+                                                }
+                                                """
+                                ),
+                                //language=java
+                                java(
+                                        """
+                                                import org.apache.commons.codec.binary.Hex;
 
-                  class A {
-                      String hex(byte[] data) {
-                          return Hex.encodeHexString(data);
-                      }
-                  }
-                  """
-              )
-            )
-          )
+                                                class A {
+                                                    String hex(byte[] data) {
+                                                        return Hex.encodeHexString(data);
+                                                    }
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 }

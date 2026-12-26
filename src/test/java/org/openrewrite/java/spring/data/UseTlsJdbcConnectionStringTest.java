@@ -34,62 +34,62 @@ class UseTlsJdbcConnectionStringTest implements RewriteTest {
     @Test
     void useTls() {
         rewriteRun(
-          //language=yaml
-          yaml(
-            """
-              spring:
-                datasource:
-                  url: 'jdbc:db2://10.2.1.101:5021/DB2INST1:currentSchema=DEV;commandTimeout=30;'
-              """,
-            """
-              spring:
-                datasource:
-                  url: 'jdbc:db2://10.2.1.101:15021/DB2INST1:currentSchema=DEV;commandTimeout=30;sslConnection=true;'
-              """
-          ),
-          //language=properties
-          properties(
-            """
-              spring.datasource.url=jdbc:db2://10.2.1.101:5021/DB2INST1:currentSchema=DEV;commandTimeout=30;
-              """,
-            """
-              spring.datasource.url=jdbc:db2://10.2.1.101:15021/DB2INST1:currentSchema=DEV;commandTimeout=30;sslConnection=true;
-              """
-          )
+                //language=yaml
+                yaml(
+                        """
+                                spring:
+                                  datasource:
+                                    url: 'jdbc:db2://10.2.1.101:5021/DB2INST1:currentSchema=DEV;commandTimeout=30;'
+                                """,
+                        """
+                                spring:
+                                  datasource:
+                                    url: 'jdbc:db2://10.2.1.101:15021/DB2INST1:currentSchema=DEV;commandTimeout=30;sslConnection=true;'
+                                """
+                ),
+                //language=properties
+                properties(
+                        """
+                                spring.datasource.url=jdbc:db2://10.2.1.101:5021/DB2INST1:currentSchema=DEV;commandTimeout=30;
+                                """,
+                        """
+                                spring.datasource.url=jdbc:db2://10.2.1.101:15021/DB2INST1:currentSchema=DEV;commandTimeout=30;sslConnection=true;
+                                """
+                )
         );
     }
 
     @Test
     void oldPortDoesNotMatch() {
         rewriteRun(
-          //language=yaml
-          yaml(
-            """
-                spring:
-                    datasource:
-                      url: 'jdbc:db2://10.2.1.101:5000/DB2INST1:currentSchema=DEV;commandTimeout=30;'
-              """
-          )
+                //language=yaml
+                yaml(
+                        """
+                                  spring:
+                                      datasource:
+                                        url: 'jdbc:db2://10.2.1.101:5000/DB2INST1:currentSchema=DEV;commandTimeout=30;'
+                                """
+                )
         );
     }
 
     @Test
     void allowCustomPropertyKey() {
         rewriteRun(
-          spec -> spec.recipe(new UseTlsJdbcConnectionString("my.custom.url", 5021, 15021, "sslConnection=true;")),
-          //language=yaml
-          yaml(
-            """
-              my:
-                custom:
-                  url: 'jdbc:db2://10.2.1.101:5021/DB2INST1:currentSchema=DEV;commandTimeout=30;'
-              """,
-            """
-              my:
-                custom:
-                  url: 'jdbc:db2://10.2.1.101:15021/DB2INST1:currentSchema=DEV;commandTimeout=30;sslConnection=true;'
-              """
-          )
+                spec -> spec.recipe(new UseTlsJdbcConnectionString("my.custom.url", 5021, 15021, "sslConnection=true;")),
+                //language=yaml
+                yaml(
+                        """
+                                my:
+                                  custom:
+                                    url: 'jdbc:db2://10.2.1.101:5021/DB2INST1:currentSchema=DEV;commandTimeout=30;'
+                                """,
+                        """
+                                my:
+                                  custom:
+                                    url: 'jdbc:db2://10.2.1.101:15021/DB2INST1:currentSchema=DEV;commandTimeout=30;sslConnection=true;'
+                                """
+                )
         );
     }
 }

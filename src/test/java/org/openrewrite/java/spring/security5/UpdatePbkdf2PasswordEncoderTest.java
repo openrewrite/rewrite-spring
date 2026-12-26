@@ -28,8 +28,8 @@ class UpdatePbkdf2PasswordEncoderTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UpdatePbkdf2PasswordEncoder())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-security-crypto-5.8.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-security-crypto-5.8.+"));
     }
 
     @DocumentExample
@@ -37,26 +37,26 @@ class UpdatePbkdf2PasswordEncoderTest implements RewriteTest {
     void replaceDefaultConstructorCall() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+                                class T {
+                                    void encoderWithDefaults() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void encoderWithDefaults() {
+                                        Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -64,34 +64,34 @@ class UpdatePbkdf2PasswordEncoderTest implements RewriteTest {
     void replaceOneArgConstructorCall() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("");
-                  }
-                  void encoderWithCustomSecret() {
-                      String secret = "secret";
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder(secret);
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+                                class T {
+                                    void encoderWithDefaults() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("");
+                                    }
+                                    void encoderWithCustomSecret() {
+                                        String secret = "secret";
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder(secret);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
-                  }
-                  void encoderWithCustomSecret() {
-                      String secret = "secret";
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder(secret, 8, 185000, 256);
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void encoderWithDefaults() {
+                                        Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
+                                    }
+                                    void encoderWithCustomSecret() {
+                                        String secret = "secret";
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder(secret, 8, 185000, 256);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -99,48 +99,48 @@ class UpdatePbkdf2PasswordEncoderTest implements RewriteTest {
     void replaceTwoArgConstructorCall() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
-              class T {
-                  final int finalSaltLength = 8;
-                  int nonFinalSaltLength = 8;
-                  void encoderWithDefaults() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("", 8);
-                  }
-                  void encoderWithDefaultsFromConstant() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("", finalSaltLength);
-                  }
-                  void encoderWithCustomSecretAndSaltLength() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 20);
-                  }
-                  void encoderWithVariableSaltLength() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("", nonFinalSaltLength);
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+                                class T {
+                                    final int finalSaltLength = 8;
+                                    int nonFinalSaltLength = 8;
+                                    void encoderWithDefaults() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("", 8);
+                                    }
+                                    void encoderWithDefaultsFromConstant() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("", finalSaltLength);
+                                    }
+                                    void encoderWithCustomSecretAndSaltLength() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 20);
+                                    }
+                                    void encoderWithVariableSaltLength() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("", nonFinalSaltLength);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
-              class T {
-                  final int finalSaltLength = 8;
-                  int nonFinalSaltLength = 8;
-                  void encoderWithDefaults() {
-                      Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
-                  }
-                  void encoderWithDefaultsFromConstant() {
-                      Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
-                  }
-                  void encoderWithCustomSecretAndSaltLength() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 20, 185000, 256);
-                  }
-                  void encoderWithVariableSaltLength() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("", nonFinalSaltLength, 185000, 256);
-                  }
-              }
-              """
-          )
+                                class T {
+                                    final int finalSaltLength = 8;
+                                    int nonFinalSaltLength = 8;
+                                    void encoderWithDefaults() {
+                                        Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
+                                    }
+                                    void encoderWithDefaultsFromConstant() {
+                                        Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
+                                    }
+                                    void encoderWithCustomSecretAndSaltLength() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 20, 185000, 256);
+                                    }
+                                    void encoderWithVariableSaltLength() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("", nonFinalSaltLength, 185000, 256);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -148,46 +148,46 @@ class UpdatePbkdf2PasswordEncoderTest implements RewriteTest {
     void replaceThreeArgConstructorCall() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("", 185000, 256);
-                  }
-                  void encoderWithCustomSecretAndIterations() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 200000, 256);
-                  }
-                  void encoderWithCustomSecretIterationsAndHashHashWidth() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 200000, 320);
-                  }
-                  void encoderWithSha1HashWidth() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 200000, 160);
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+                                class T {
+                                    void encoderWithDefaults() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("", 185000, 256);
+                                    }
+                                    void encoderWithCustomSecretAndIterations() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 200000, 256);
+                                    }
+                                    void encoderWithCustomSecretIterationsAndHashHashWidth() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 200000, 320);
+                                    }
+                                    void encoderWithSha1HashWidth() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 200000, 160);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
-              import static org.springframework.security.crypto.password.Pbkdf2PasswordEncoder.SecretKeyFactoryAlgorithm.PBKDF2WithHmacSHA1;
+                                import static org.springframework.security.crypto.password.Pbkdf2PasswordEncoder.SecretKeyFactoryAlgorithm.PBKDF2WithHmacSHA1;
 
-              class T {
-                  void encoderWithDefaults() {
-                      Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
-                  }
-                  void encoderWithCustomSecretAndIterations() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 8, 200000, 256);
-                  }
-                  void encoderWithCustomSecretIterationsAndHashHashWidth() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 8, 200000, 320);
-                  }
-                  void encoderWithSha1HashWidth() {
-                      Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 8, 200000, PBKDF2WithHmacSHA1);
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void encoderWithDefaults() {
+                                        Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
+                                    }
+                                    void encoderWithCustomSecretAndIterations() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 8, 200000, 256);
+                                    }
+                                    void encoderWithCustomSecretIterationsAndHashHashWidth() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 8, 200000, 320);
+                                    }
+                                    void encoderWithSha1HashWidth() {
+                                        Pbkdf2PasswordEncoder encoder = new Pbkdf2PasswordEncoder("secret", 8, 200000, PBKDF2WithHmacSHA1);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -195,22 +195,22 @@ class UpdatePbkdf2PasswordEncoderTest implements RewriteTest {
     void noChangeInsideTargetClass() {
         // language=java
         rewriteRun(
-          java(
-            """
-              package org.springframework.security.crypto.password;
+                java(
+                        """
+                                package org.springframework.security.crypto.password;
 
-              public class Pbkdf2PasswordEncoder {
-                  public static Pbkdf2PasswordEncoder defaultsForSpringSecurity_v5_8() {
-                      return new Pbkdf2PasswordEncoder("", 185000, 256);
-                  }
-                  public Pbkdf2PasswordEncoder() {}
-                  public Pbkdf2PasswordEncoder(CharSequence secret) {}
-                  public Pbkdf2PasswordEncoder(CharSequence secret, int saltLength) {}
-                  public Pbkdf2PasswordEncoder(CharSequence secret, int iterations, int hashWidth) {}
-                  public enum SecretKeyFactoryAlgorithm { PBKDF2WithHmacSHA1, PBKDF2WithHmacSHA256, PBKDF2WithHmacSHA512 }
-              }
-              """
-          )
+                                public class Pbkdf2PasswordEncoder {
+                                    public static Pbkdf2PasswordEncoder defaultsForSpringSecurity_v5_8() {
+                                        return new Pbkdf2PasswordEncoder("", 185000, 256);
+                                    }
+                                    public Pbkdf2PasswordEncoder() {}
+                                    public Pbkdf2PasswordEncoder(CharSequence secret) {}
+                                    public Pbkdf2PasswordEncoder(CharSequence secret, int saltLength) {}
+                                    public Pbkdf2PasswordEncoder(CharSequence secret, int iterations, int hashWidth) {}
+                                    public enum SecretKeyFactoryAlgorithm { PBKDF2WithHmacSHA1, PBKDF2WithHmacSHA256, PBKDF2WithHmacSHA512 }
+                                }
+                                """
+                )
         );
     }
 
@@ -218,17 +218,17 @@ class UpdatePbkdf2PasswordEncoderTest implements RewriteTest {
     void keepVersion55FactoryCall() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
-              class T {
-                  void m() {
-                      Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void m() {
+                                        Pbkdf2PasswordEncoder encoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_5();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

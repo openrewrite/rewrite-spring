@@ -31,49 +31,49 @@ class MigrateResourceHttpMessageWriterAddHeadersMethodTest implements RewriteTes
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeQualityValidation(RecipeQualityValidation.all().types(TypeValidation.all().methodInvocations(false))) // Attempts to fix so far fail
-          .recipe(new MigrateResourceHttpMessageWriterAddHeadersMethod())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-web-6.1", "spring-core-6"));
+                .recipeQualityValidation(RecipeQualityValidation.all().types(TypeValidation.all().methodInvocations(false))) // Attempts to fix so far fail
+                .recipe(new MigrateResourceHttpMessageWriterAddHeadersMethod())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-web-6.1", "spring-core-6"));
     }
 
     @DocumentExample
     @Test
     void migrateResourceHttpMessageWriterAddHeadersMethod() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.springframework.web.reactive.HandlerResult;
-              import org.springframework.http.ReactiveHttpOutputMessage;
-              import org.springframework.core.io.Resource;
-              import org.springframework.http.MediaType;
-              import java.util.Map;
-              import org.springframework.http.codec.ResourceHttpMessageWriter;
+                // language=java
+                java(
+                        """
+                                import org.springframework.web.reactive.HandlerResult;
+                                import org.springframework.http.ReactiveHttpOutputMessage;
+                                import org.springframework.core.io.Resource;
+                                import org.springframework.http.MediaType;
+                                import java.util.Map;
+                                import org.springframework.http.codec.ResourceHttpMessageWriter;
 
-              class A {
-                  void writeResourceWithHeaders(ReactiveHttpOutputMessage message, Resource resource, MediaType contentType, Map<String, Object> hints) {
-                      ResourceHttpMessageWriter writer = new ResourceHttpMessageWriter();
-                      writer.addHeaders(message, resource, contentType, hints);
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.reactive.HandlerResult;
-              import org.springframework.http.ReactiveHttpOutputMessage;
-              import org.springframework.core.io.Resource;
-              import org.springframework.http.MediaType;
-              import java.util.Map;
-              import org.springframework.http.codec.ResourceHttpMessageWriter;
+                                class A {
+                                    void writeResourceWithHeaders(ReactiveHttpOutputMessage message, Resource resource, MediaType contentType, Map<String, Object> hints) {
+                                        ResourceHttpMessageWriter writer = new ResourceHttpMessageWriter();
+                                        writer.addHeaders(message, resource, contentType, hints);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.reactive.HandlerResult;
+                                import org.springframework.http.ReactiveHttpOutputMessage;
+                                import org.springframework.core.io.Resource;
+                                import org.springframework.http.MediaType;
+                                import java.util.Map;
+                                import org.springframework.http.codec.ResourceHttpMessageWriter;
 
-              class A {
-                  void writeResourceWithHeaders(ReactiveHttpOutputMessage message, Resource resource, MediaType contentType, Map<String, Object> hints) {
-                      ResourceHttpMessageWriter writer = new ResourceHttpMessageWriter();
-                      writer.addDefaultHeaders(message, resource, contentType, hints).block();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void writeResourceWithHeaders(ReactiveHttpOutputMessage message, Resource resource, MediaType contentType, Map<String, Object> hints) {
+                                        ResourceHttpMessageWriter writer = new ResourceHttpMessageWriter();
+                                        writer.addDefaultHeaders(message, resource, contentType, hints).block();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

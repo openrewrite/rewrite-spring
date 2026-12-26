@@ -39,7 +39,7 @@ class GeneratePropertiesMigratorConfiguration {
     private static final String DEPRECATION_PREFIX = "This property is deprecated: ";
     private static final String DEFAULT_DEPRECATION_COMMENT = "This property is deprecated and will be removed in future Spring Boot versions";
     private static final Map<String, String> UPSTREAM_TYPO_CORRECTIONS = Map.of(
-      "management.promethus.metrics.export.pushgateway.base-url", "management.prometheus.metrics.export.pushgateway.base-url"
+            "management.promethus.metrics.export.pushgateway.base-url", "management.prometheus.metrics.export.pushgateway.base-url"
     );
 
     public static void main(String[] args) throws IOException {
@@ -50,9 +50,9 @@ class GeneratePropertiesMigratorConfiguration {
 
         File[] listing = releasesDir.listFiles();
         Set<String> latestPatchReleases = List.of(args).contains("offline") ?
-          (listing == null ? emptySet() :
-            Arrays.stream(listing).map(File::getName).collect(toSet())) :
-          springBootReleases.latestPatchReleases();
+                (listing == null ? emptySet() :
+                        Arrays.stream(listing).map(File::getName).collect(toSet())) :
+                springBootReleases.latestPatchReleases();
 
         var alreadyDefined = new HashSet<>();
         for (String version : latestPatchReleases) {
@@ -67,7 +67,7 @@ class GeneratePropertiesMigratorConfiguration {
                 springBootReleases.download(version).forEach(download -> {
                     try {
                         Files.write(versionDir.toPath().resolve(
-                          download.getModuleName() + "-" + version + ".jar"), download.getBody());
+                                download.getModuleName() + "-" + version + ".jar"), download.getBody());
                     } catch (IOException e) {
                         throw new UncheckedIOException(e);
                     }
@@ -95,68 +95,68 @@ class GeneratePropertiesMigratorConfiguration {
 
     private static List<SpringConfigurationMetadata.ConfigurationProperty> getDeprecations(File versionDir, Set<Object> alreadyDefined) {
         try (ScanResult scanResult = new ClassGraph()
-          .overrideClasspath(Arrays.stream(requireNonNull(versionDir.listFiles())).map(File::toURI).collect(toList()))
-          .acceptPaths("META-INF")
-          .enableMemoryMapping()
-          .scan()) {
+                     .overrideClasspath(Arrays.stream(requireNonNull(versionDir.listFiles())).map(File::toURI).collect(toList()))
+                     .acceptPaths("META-INF")
+                     .enableMemoryMapping()
+                     .scan()) {
             ResourceList resources = scanResult.getResourcesMatchingWildcard("**/*spring-configuration-metadata.json");
             return resources.stream()
-              .flatMap(res -> {
-                  try (InputStream inputStream = res.open()) {
-                      final String text = new BufferedReader(
-                        new InputStreamReader(inputStream, StandardCharsets.UTF_8))
-                        .lines()
-                        .collect(joining("\n"));
-                      InputStream inputStream2 = new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8));
-                      var metadata = objectMapper.readValue(inputStream2, SpringConfigurationMetadata.class);
-                      return metadata.properties().stream()
-                        .filter(p -> p.deprecation() != null)
-                        .map(GeneratePropertiesMigratorConfiguration::correctUpstreamTypo)
-                        .filter(p -> alreadyDefined.add(getPropertyKey(p)));
-                  } catch (IOException e) {
-                      throw new UncheckedIOException(e);
-                  }
-              })
-              .toList();
+                    .flatMap(res -> {
+                        try (InputStream inputStream = res.open()) {
+                            final String text = new BufferedReader(
+                                    new InputStreamReader(inputStream, StandardCharsets.UTF_8))
+                                    .lines()
+                                    .collect(joining("\n"));
+                            InputStream inputStream2 = new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8));
+                            var metadata = objectMapper.readValue(inputStream2, SpringConfigurationMetadata.class);
+                            return metadata.properties().stream()
+                                    .filter(p -> p.deprecation() != null)
+                                    .map(GeneratePropertiesMigratorConfiguration::correctUpstreamTypo)
+                                    .filter(p -> alreadyDefined.add(getPropertyKey(p)));
+                        } catch (IOException e) {
+                            throw new UncheckedIOException(e);
+                        }
+                    })
+                    .toList();
         }
     }
 
     private static void generateReplacementRecipes(List<SpringConfigurationMetadata.ConfigurationProperty> properties, Path recipePath) throws IOException {
         var replacements = properties.stream()
-          .filter(d -> (d.deprecation() != null) && d.deprecation().replacement() != null)
-          .sorted(Comparator.comparing(SpringConfigurationMetadata.ConfigurationProperty::name))
-          .toList();
+                .filter(d -> (d.deprecation() != null) && d.deprecation().replacement() != null)
+                .sorted(Comparator.comparing(SpringConfigurationMetadata.ConfigurationProperty::name))
+                .toList();
 
         if (!replacements.isEmpty()) {
             Files.writeString(recipePath, replacements.stream()
-                .map(r -> """
-                    - org.openrewrite.java.spring.ChangeSpringPropertyKey:
-                        oldPropertyKey: %s
-                        newPropertyKey: %s
-                  """.formatted(
-                  r.name(), requireNonNull(r.deprecation()).replacement())
-                )
-                .collect(joining("", "\n", "\n")),
-              StandardOpenOption.APPEND);
+                            .map(r -> """
+                                              - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+                                                  oldPropertyKey: %s
+                                                  newPropertyKey: %s
+                                            """.formatted(
+                                            r.name(), requireNonNull(r.deprecation()).replacement())
+                            )
+                            .collect(joining("", "\n", "\n")),
+                    StandardOpenOption.APPEND);
         }
     }
 
     private static void generateCommentRecipesForDeprecations(List<SpringConfigurationMetadata.ConfigurationProperty> properties, Path recipePath) throws IOException {
         var deprecationsWithoutReplacement = properties.stream()
-          .filter(d -> (d.deprecation() != null) && d.deprecation().replacement() == null)
-          .sorted(Comparator.comparing(SpringConfigurationMetadata.ConfigurationProperty::name))
-          .toList();
+                .filter(d -> (d.deprecation() != null) && d.deprecation().replacement() == null)
+                .sorted(Comparator.comparing(SpringConfigurationMetadata.ConfigurationProperty::name))
+                .toList();
 
         if (!deprecationsWithoutReplacement.isEmpty()) {
             Files.writeString(recipePath, deprecationsWithoutReplacement.stream()
-                .map(r -> """
-                    - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
-                        propertyKey: %s
-                        comment: "%s"
-                  """.formatted(r.name(), r.deprecation().reason() != null ?
-                  DEPRECATION_PREFIX + r.deprecation().reason() : DEFAULT_DEPRECATION_COMMENT))
-                .collect(joining("", "", "\n")),
-              StandardOpenOption.APPEND);
+                            .map(r -> """
+                                      - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+                                          propertyKey: %s
+                                          comment: "%s"
+                                    """.formatted(r.name(), r.deprecation().reason() != null ?
+                                    DEPRECATION_PREFIX + r.deprecation().reason() : DEFAULT_DEPRECATION_COMMENT))
+                            .collect(joining("", "", "\n")),
+                    StandardOpenOption.APPEND);
         }
     }
 
@@ -167,26 +167,26 @@ class GeneratePropertiesMigratorConfiguration {
 
     private static String getPropertyKey(SpringConfigurationMetadata.ConfigurationProperty property) {
         String replacementSuffix = (property.deprecation() != null) &&
-          (property.deprecation().replacement() != null) ?
-          "->" + property.deprecation().replacement() : "";
+                (property.deprecation().replacement() != null) ?
+                "->" + property.deprecation().replacement() : "";
         return property.name() + replacementSuffix;
     }
 
     private static void writeFileHeader(String[] majorMinor, Path recipePath) throws IOException {
         Files.writeString(recipePath,
-          //language=yaml
-          """
-            # This file is automatically generated by the GeneratePropertiesMigratorConfiguration class.
-            # Do not edit this file manually. Update the Spring Boot property metadata upstream instead.
-            ---
-            type: specs.openrewrite.org/v1beta/recipe
-            name: org.openrewrite.java.spring.boot%1$s.SpringBootProperties_%1$s_%2$s
-            displayName: Migrate Spring Boot properties to %1$s.%2$s
-            description: Migrate properties found in `application.properties` and `application.yml`.
-            tags:
-              - spring
-              - boot
-            recipeList:""".formatted(majorMinor[0], majorMinor[1]));
+                //language=yaml
+                """
+                        # This file is automatically generated by the GeneratePropertiesMigratorConfiguration class.
+                        # Do not edit this file manually. Update the Spring Boot property metadata upstream instead.
+                        ---
+                        type: specs.openrewrite.org/v1beta/recipe
+                        name: org.openrewrite.java.spring.boot%1$s.SpringBootProperties_%1$s_%2$s
+                        displayName: Migrate Spring Boot properties to %1$s.%2$s
+                        description: Migrate properties found in `application.properties` and `application.yml`.
+                        tags:
+                          - spring
+                          - boot
+                        recipeList:""".formatted(majorMinor[0], majorMinor[1]));
     }
 }
 

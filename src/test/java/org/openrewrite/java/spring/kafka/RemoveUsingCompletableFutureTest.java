@@ -29,7 +29,7 @@ class RemoveUsingCompletableFutureTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResource("/META-INF/rewrite/spring-kafka-30.yml", "org.openrewrite.java.spring.kafka.UpgradeSpringKafka_3_0")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-kafka-2.9"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-kafka-2.9"));
     }
 
     @DocumentExample
@@ -37,34 +37,34 @@ class RemoveUsingCompletableFutureTest implements RewriteTest {
     void usingCompletableFuture() {
         //noinspection UnnecessaryLocalVariable
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.kafka.core.KafkaTemplate;
-              import org.springframework.kafka.core.KafkaOperations;
-              import org.springframework.kafka.core.KafkaOperations2;
-              import org.springframework.kafka.support.SendResult;
-              import java.util.concurrent.CompletableFuture;
+                //language=java
+                java(
+                        """
+                                import org.springframework.kafka.core.KafkaTemplate;
+                                import org.springframework.kafka.core.KafkaOperations;
+                                import org.springframework.kafka.core.KafkaOperations2;
+                                import org.springframework.kafka.support.SendResult;
+                                import java.util.concurrent.CompletableFuture;
 
-              class Foo {
-                  void bar(KafkaOperations<String, String> kafkaOperations) {
-                      KafkaOperations2<String, String> k2 = kafkaOperations.usingCompletableFuture();
-                  }
-              }
-              """,
-            """
-              import org.springframework.kafka.core.KafkaTemplate;
-              import org.springframework.kafka.core.KafkaOperations;
-              import org.springframework.kafka.support.SendResult;
-              import java.util.concurrent.CompletableFuture;
+                                class Foo {
+                                    void bar(KafkaOperations<String, String> kafkaOperations) {
+                                        KafkaOperations2<String, String> k2 = kafkaOperations.usingCompletableFuture();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.kafka.core.KafkaTemplate;
+                                import org.springframework.kafka.core.KafkaOperations;
+                                import org.springframework.kafka.support.SendResult;
+                                import java.util.concurrent.CompletableFuture;
 
-              class Foo {
-                  void bar(KafkaOperations<String, String> kafkaOperations) {
-                      KafkaOperations<String, String> k2 = kafkaOperations;
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void bar(KafkaOperations<String, String> kafkaOperations) {
+                                        KafkaOperations<String, String> k2 = kafkaOperations;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

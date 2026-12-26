@@ -29,10 +29,10 @@ class RestTemplateBuilderRequestFactoryTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RestTemplateBuilderRequestFactory())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-boot-1.+",
-            "spring-web-4.+",
-            "spring-core-4.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-boot-1.+",
+                        "spring-web-4.+",
+                        "spring-core-4.+"));
     }
 
     @DocumentExample
@@ -40,30 +40,30 @@ class RestTemplateBuilderRequestFactoryTest implements RewriteTest {
     void useSupplierArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
-              import org.springframework.http.client.SimpleClientHttpRequestFactory;
+                java(
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
+                                import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
-              public class A {
-                  static {
-                      RestTemplateBuilder builder = new RestTemplateBuilder()
-                              .requestFactory(new SimpleClientHttpRequestFactory());
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.client.RestTemplateBuilder;
-              import org.springframework.http.client.SimpleClientHttpRequestFactory;
+                                public class A {
+                                    static {
+                                        RestTemplateBuilder builder = new RestTemplateBuilder()
+                                                .requestFactory(new SimpleClientHttpRequestFactory());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.client.RestTemplateBuilder;
+                                import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
-              public class A {
-                  static {
-                      RestTemplateBuilder builder = new RestTemplateBuilder()
-                              .requestFactory(() -> new SimpleClientHttpRequestFactory());
-                  }
-              }
-              """
-          )
+                                public class A {
+                                    static {
+                                        RestTemplateBuilder builder = new RestTemplateBuilder()
+                                                .requestFactory(() -> new SimpleClientHttpRequestFactory());
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

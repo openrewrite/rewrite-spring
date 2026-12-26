@@ -29,7 +29,7 @@ class MigrateErrorPropertiesIncludeStackTraceConstantsTest implements RewriteTes
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_3")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-autoconfigure-2.3"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-autoconfigure-2.3"));
     }
 
     @DocumentExample
@@ -37,30 +37,30 @@ class MigrateErrorPropertiesIncludeStackTraceConstantsTest implements RewriteTes
     void updateFieldAccessToRecommendedReplacements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.test;
+                java(
+                        """
+                                package org.test;
 
-              import org.springframework.boot.autoconfigure.web.ErrorProperties;
+                                import org.springframework.boot.autoconfigure.web.ErrorProperties;
 
-              class Test {
-                  void methodA() {
-                      ErrorProperties.IncludeStacktrace value = ErrorProperties.IncludeStacktrace.ON_TRACE_PARAM;
-                  }
-              }
-              """,
-            """
-              package org.test;
+                                class Test {
+                                    void methodA() {
+                                        ErrorProperties.IncludeStacktrace value = ErrorProperties.IncludeStacktrace.ON_TRACE_PARAM;
+                                    }
+                                }
+                                """,
+                        """
+                                package org.test;
 
-              import org.springframework.boot.autoconfigure.web.ErrorProperties;
+                                import org.springframework.boot.autoconfigure.web.ErrorProperties;
 
-              class Test {
-                  void methodA() {
-                      ErrorProperties.IncludeStacktrace value = ErrorProperties.IncludeStacktrace.ON_PARAM;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void methodA() {
+                                        ErrorProperties.IncludeStacktrace value = ErrorProperties.IncludeStacktrace.ON_PARAM;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -68,24 +68,24 @@ class MigrateErrorPropertiesIncludeStackTraceConstantsTest implements RewriteTes
     void doNotUpdateCurrentAPIs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.test;
+                java(
+                        """
+                                package org.test;
 
-              import org.springframework.boot.autoconfigure.web.ErrorProperties;
+                                import org.springframework.boot.autoconfigure.web.ErrorProperties;
 
-              import static org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace.ALWAYS;
+                                import static org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace.ALWAYS;
 
-              class Test {
-                  void methodA() {
-                      ErrorProperties.IncludeStacktrace doNotUpdate = ErrorProperties.IncludeStacktrace.NEVER;
-                  }
-                  void methodB() {
-                      ErrorProperties.IncludeStacktrace doNotUpdate = ALWAYS;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void methodA() {
+                                        ErrorProperties.IncludeStacktrace doNotUpdate = ErrorProperties.IncludeStacktrace.NEVER;
+                                    }
+                                    void methodB() {
+                                        ErrorProperties.IncludeStacktrace doNotUpdate = ALWAYS;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -93,31 +93,31 @@ class MigrateErrorPropertiesIncludeStackTraceConstantsTest implements RewriteTes
     void updateEnumAccessToRecommendedReplacements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.test;
+                java(
+                        """
+                                package org.test;
 
-              import org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace;
+                                import org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace;
 
-              class Test {
-                  void methodA() {
-                      IncludeStacktrace value = IncludeStacktrace.ON_TRACE_PARAM;
-                  }
-              }
-              """,
-            """
-              package org.test;
+                                class Test {
+                                    void methodA() {
+                                        IncludeStacktrace value = IncludeStacktrace.ON_TRACE_PARAM;
+                                    }
+                                }
+                                """,
+                        """
+                                package org.test;
 
-              import org.springframework.boot.autoconfigure.web.ErrorProperties;
-              import org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace;
+                                import org.springframework.boot.autoconfigure.web.ErrorProperties;
+                                import org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace;
 
-              class Test {
-                  void methodA() {
-                      IncludeStacktrace value = ErrorProperties.IncludeStacktrace.ON_PARAM;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void methodA() {
+                                        IncludeStacktrace value = ErrorProperties.IncludeStacktrace.ON_PARAM;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -125,34 +125,34 @@ class MigrateErrorPropertiesIncludeStackTraceConstantsTest implements RewriteTes
     void updateStaticAccessToRecommendedReplacements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.test;
+                java(
+                        """
+                                package org.test;
 
-              import org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace;
+                                import org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace;
 
-              import static org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace.ON_TRACE_PARAM;
+                                import static org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace.ON_TRACE_PARAM;
 
-              class Test {
-                  void methodA() {
-                      IncludeStacktrace value = ON_TRACE_PARAM;
-                  }
-              }
-              """,
-            """
-              package org.test;
+                                class Test {
+                                    void methodA() {
+                                        IncludeStacktrace value = ON_TRACE_PARAM;
+                                    }
+                                }
+                                """,
+                        """
+                                package org.test;
 
-              import org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace;
+                                import org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace;
 
-              import static org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace.ON_PARAM;
+                                import static org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace.ON_PARAM;
 
-              class Test {
-                  void methodA() {
-                      IncludeStacktrace value = ON_PARAM;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void methodA() {
+                                        IncludeStacktrace value = ON_PARAM;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -160,28 +160,28 @@ class MigrateErrorPropertiesIncludeStackTraceConstantsTest implements RewriteTes
     void updateFullyQualifiedTarget() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.test;
+                java(
+                        """
+                                package org.test;
 
-              class Test {
-                  void methodA() {
-                      Object value = org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace.ON_TRACE_PARAM;
-                  }
-              }
-              """,
-            """
-              package org.test;
+                                class Test {
+                                    void methodA() {
+                                        Object value = org.springframework.boot.autoconfigure.web.ErrorProperties.IncludeStacktrace.ON_TRACE_PARAM;
+                                    }
+                                }
+                                """,
+                        """
+                                package org.test;
 
-              import org.springframework.boot.autoconfigure.web.ErrorProperties;
+                                import org.springframework.boot.autoconfigure.web.ErrorProperties;
 
-              class Test {
-                  void methodA() {
-                      Object value = ErrorProperties.IncludeStacktrace.ON_PARAM;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void methodA() {
+                                        Object value = ErrorProperties.IncludeStacktrace.ON_PARAM;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

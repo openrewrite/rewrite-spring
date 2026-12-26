@@ -36,14 +36,14 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new AddTransactionManagerToTaskletAndChunk())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-4.3",
-            "spring-batch-infrastructure-4.3.10",
-            "spring-beans-4.3.30.RELEASE",
-            "spring-context-4.3.30.RELEASE",
-            "spring-jdbc-4.1",
-            "spring-tx-4.1"
-          ));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-batch-core-4.3",
+                        "spring-batch-infrastructure-4.3.10",
+                        "spring-beans-4.3.30.RELEASE",
+                        "spring-context-4.3.30.RELEASE",
+                        "spring-jdbc-4.1",
+                        "spring-tx-4.1"
+                ));
     }
 
     @DocumentExample
@@ -51,58 +51,58 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void addTransactionManagerToTasklet() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Autowired
-                  private StepBuilderFactory stepBuilderFactory;
+                                    @Autowired
+                                    private StepBuilderFactory stepBuilderFactory;
 
-                  @Bean
-                  Step myStep(Tasklet myTasklet) {
-                      return stepBuilderFactory.get("myStep")
-                              .tasklet(myTasklet)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    @Bean
+                                    Step myStep(Tasklet myTasklet) {
+                                        return stepBuilderFactory.get("myStep")
+                                                .tasklet(myTasklet)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Autowired
-                  private StepBuilderFactory stepBuilderFactory;
+                                    @Autowired
+                                    private StepBuilderFactory stepBuilderFactory;
 
-                  @Bean
-                  Step myStep(Tasklet myTasklet, PlatformTransactionManager transactionManager) {
-                      return stepBuilderFactory.get("myStep")
-                              .tasklet(myTasklet, transactionManager)
-                              .build();
-                  }
-              }
-              """,
-            spec -> spec.afterRecipe(cu -> {
-                var myStep = (J.MethodDeclaration) cu.getClasses().getFirst().getBody().getStatements().get(1);
-                JavaType.Method type = requireNonNull(myStep.getMethodType());
-                assertThat(type.getParameterNames()).containsExactly("myTasklet", "transactionManager");
-                assertThat(type.getParameterTypes()).map(TypeUtils::toString).containsExactly(
-                  "org.springframework.batch.core.step.tasklet.Tasklet",
-                  "org.springframework.transaction.PlatformTransactionManager");
-                assertThat(FindMethods.find(cu, "org.springframework.batch.core.step.builder.StepBuilder tasklet(org.springframework.batch.core.step.tasklet.Tasklet, org.springframework.transaction.PlatformTransactionManager)")).isNotEmpty();
-            })
-          )
+                                    @Bean
+                                    Step myStep(Tasklet myTasklet, PlatformTransactionManager transactionManager) {
+                                        return stepBuilderFactory.get("myStep")
+                                                .tasklet(myTasklet, transactionManager)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        spec -> spec.afterRecipe(cu -> {
+                            var myStep = (J.MethodDeclaration) cu.getClasses().getFirst().getBody().getStatements().get(1);
+                            JavaType.Method type = requireNonNull(myStep.getMethodType());
+                            assertThat(type.getParameterNames()).containsExactly("myTasklet", "transactionManager");
+                            assertThat(type.getParameterTypes()).map(TypeUtils::toString).containsExactly(
+                                    "org.springframework.batch.core.step.tasklet.Tasklet",
+                                    "org.springframework.transaction.PlatformTransactionManager");
+                            assertThat(FindMethods.find(cu, "org.springframework.batch.core.step.builder.StepBuilder tasklet(org.springframework.batch.core.step.tasklet.Tasklet, org.springframework.transaction.PlatformTransactionManager)")).isNotEmpty();
+                        })
+                )
         );
     }
 
@@ -110,71 +110,71 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void addTransactionManagerToChunkInt() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Autowired
-                  private StepBuilderFactory stepBuilderFactory;
+                                    @Autowired
+                                    private StepBuilderFactory stepBuilderFactory;
 
-                  @Bean
-                  Step myStep() {
-                      return stepBuilderFactory.get("myStep")
-                              .<String, String>chunk(10)
-                              .reader(reader())
-                              .writer(writer())
-                              .build();
-                  }
+                                    @Bean
+                                    Step myStep() {
+                                        return stepBuilderFactory.get("myStep")
+                                                .<String, String>chunk(10)
+                                                .reader(reader())
+                                                .writer(writer())
+                                                .build();
+                                    }
 
-                  private ItemWriter<String> writer() {
-                      return null;
-                  }
+                                    private ItemWriter<String> writer() {
+                                        return null;
+                                    }
 
-                  private ItemReader<String> reader() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    private ItemReader<String> reader() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Autowired
-                  private StepBuilderFactory stepBuilderFactory;
+                                    @Autowired
+                                    private StepBuilderFactory stepBuilderFactory;
 
-                  @Bean
-                  Step myStep(PlatformTransactionManager transactionManager) {
-                      return stepBuilderFactory.get("myStep")
-                              .<String, String>chunk(10, transactionManager)
-                              .reader(reader())
-                              .writer(writer())
-                              .build();
-                  }
+                                    @Bean
+                                    Step myStep(PlatformTransactionManager transactionManager) {
+                                        return stepBuilderFactory.get("myStep")
+                                                .<String, String>chunk(10, transactionManager)
+                                                .reader(reader())
+                                                .writer(writer())
+                                                .build();
+                                    }
 
-                  private ItemWriter<String> writer() {
-                      return null;
-                  }
+                                    private ItemWriter<String> writer() {
+                                        return null;
+                                    }
 
-                  private ItemReader<String> reader() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    private ItemReader<String> reader() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -182,81 +182,81 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void addTransactionManagerToChunkCompletionPolicy() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.batch.repeat.CompletionPolicy;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.batch.repeat.CompletionPolicy;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Autowired
-                  private StepBuilderFactory stepBuilderFactory;
+                                    @Autowired
+                                    private StepBuilderFactory stepBuilderFactory;
 
-                  @Bean
-                  Step myStep() {
-                      return stepBuilderFactory.get("myStep")
-                              .<String, String>chunk(completionPolicy())
-                              .reader(reader())
-                              .writer(writer())
-                              .build();
-                  }
+                                    @Bean
+                                    Step myStep() {
+                                        return stepBuilderFactory.get("myStep")
+                                                .<String, String>chunk(completionPolicy())
+                                                .reader(reader())
+                                                .writer(writer())
+                                                .build();
+                                    }
 
-                  private CompletionPolicy completionPolicy() {
-                      return null;
-                  }
+                                    private CompletionPolicy completionPolicy() {
+                                        return null;
+                                    }
 
-                  private ItemWriter<String> writer() {
-                      return null;
-                  }
+                                    private ItemWriter<String> writer() {
+                                        return null;
+                                    }
 
-                  private ItemReader<String> reader() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.item.ItemReader;
-              import org.springframework.batch.item.ItemWriter;
-              import org.springframework.batch.repeat.CompletionPolicy;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    private ItemReader<String> reader() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.item.ItemReader;
+                                import org.springframework.batch.item.ItemWriter;
+                                import org.springframework.batch.repeat.CompletionPolicy;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Autowired
-                  private StepBuilderFactory stepBuilderFactory;
+                                    @Autowired
+                                    private StepBuilderFactory stepBuilderFactory;
 
-                  @Bean
-                  Step myStep(PlatformTransactionManager transactionManager) {
-                      return stepBuilderFactory.get("myStep")
-                              .<String, String>chunk(completionPolicy(), transactionManager)
-                              .reader(reader())
-                              .writer(writer())
-                              .build();
-                  }
+                                    @Bean
+                                    Step myStep(PlatformTransactionManager transactionManager) {
+                                        return stepBuilderFactory.get("myStep")
+                                                .<String, String>chunk(completionPolicy(), transactionManager)
+                                                .reader(reader())
+                                                .writer(writer())
+                                                .build();
+                                    }
 
-                  private CompletionPolicy completionPolicy() {
-                      return null;
-                  }
+                                    private CompletionPolicy completionPolicy() {
+                                        return null;
+                                    }
 
-                  private ItemWriter<String> writer() {
-                      return null;
-                  }
+                                    private ItemWriter<String> writer() {
+                                        return null;
+                                    }
 
-                  private ItemReader<String> reader() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    private ItemReader<String> reader() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -264,40 +264,40 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void reuseTransactionManagerSubtypeWithDifferentName() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
-              class MyJobConfig {
-                  StepBuilderFactory stepBuilderFactory;
+                                class MyJobConfig {
+                                    StepBuilderFactory stepBuilderFactory;
 
-                  Step myStep(Tasklet tasklet, DataSourceTransactionManager txManager) {
-                      return stepBuilderFactory.get("myStep")
-                              .tasklet(tasklet)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+                                    Step myStep(Tasklet tasklet, DataSourceTransactionManager txManager) {
+                                        return stepBuilderFactory.get("myStep")
+                                                .tasklet(tasklet)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
-              class MyJobConfig {
-                  StepBuilderFactory stepBuilderFactory;
+                                class MyJobConfig {
+                                    StepBuilderFactory stepBuilderFactory;
 
-                  Step myStep(Tasklet tasklet, DataSourceTransactionManager txManager) {
-                      return stepBuilderFactory.get("myStep")
-                              .tasklet(tasklet, txManager)
-                              .build();
-                  }
-              }
-              """
-          )
+                                    Step myStep(Tasklet tasklet, DataSourceTransactionManager txManager) {
+                                        return stepBuilderFactory.get("myStep")
+                                                .tasklet(tasklet, txManager)
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -305,50 +305,50 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void reuseTransactionManagerFieldForUnconfiguredChain() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  StepBuilderFactory stepBuilderFactory;
-                  PlatformTransactionManager existingManager;
+                                class MyJobConfig {
+                                    StepBuilderFactory stepBuilderFactory;
+                                    PlatformTransactionManager existingManager;
 
-                  Step myStep(Tasklet tasklet) {
-                      Step configured = stepBuilderFactory.get("configured")
-                              .tasklet(tasklet)
-                              .transactionManager(existingManager)
-                              .build();
-                      return stepBuilderFactory.get("unconfigured")
-                              .tasklet(tasklet)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    Step myStep(Tasklet tasklet) {
+                                        Step configured = stepBuilderFactory.get("configured")
+                                                .tasklet(tasklet)
+                                                .transactionManager(existingManager)
+                                                .build();
+                                        return stepBuilderFactory.get("unconfigured")
+                                                .tasklet(tasklet)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  StepBuilderFactory stepBuilderFactory;
-                  PlatformTransactionManager existingManager;
+                                class MyJobConfig {
+                                    StepBuilderFactory stepBuilderFactory;
+                                    PlatformTransactionManager existingManager;
 
-                  Step myStep(Tasklet tasklet) {
-                      Step configured = stepBuilderFactory.get("configured")
-                              .tasklet(tasklet)
-                              .transactionManager(existingManager)
-                              .build();
-                      return stepBuilderFactory.get("unconfigured")
-                              .tasklet(tasklet, existingManager)
-                              .build();
-                  }
-              }
-              """
-          )
+                                    Step myStep(Tasklet tasklet) {
+                                        Step configured = stepBuilderFactory.get("configured")
+                                                .tasklet(tasklet)
+                                                .transactionManager(existingManager)
+                                                .build();
+                                        return stepBuilderFactory.get("unconfigured")
+                                                .tasklet(tasklet, existingManager)
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -356,40 +356,40 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void staticMethodDoesNotReuseInstanceField() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  PlatformTransactionManager existingManager;
+                                class MyJobConfig {
+                                    PlatformTransactionManager existingManager;
 
-                  static Step myStep(StepBuilderFactory stepBuilderFactory, Tasklet tasklet) {
-                      return stepBuilderFactory.get("myStep")
-                              .tasklet(tasklet)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    static Step myStep(StepBuilderFactory stepBuilderFactory, Tasklet tasklet) {
+                                        return stepBuilderFactory.get("myStep")
+                                                .tasklet(tasklet)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  PlatformTransactionManager existingManager;
+                                class MyJobConfig {
+                                    PlatformTransactionManager existingManager;
 
-                  static Step myStep(StepBuilderFactory stepBuilderFactory, Tasklet tasklet, PlatformTransactionManager transactionManager) {
-                      return stepBuilderFactory.get("myStep")
-                              .tasklet(tasklet, transactionManager)
-                              .build();
-                  }
-              }
-              """
-          )
+                                    static Step myStep(StepBuilderFactory stepBuilderFactory, Tasklet tasklet, PlatformTransactionManager transactionManager) {
+                                        return stepBuilderFactory.get("myStep")
+                                                .tasklet(tasklet, transactionManager)
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -397,52 +397,52 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void reuseLocalTransactionManager() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  private StepBuilderFactory stepBuilderFactory;
+                                    private StepBuilderFactory stepBuilderFactory;
 
-                  Step myStep(Tasklet myTasklet) {
-                      PlatformTransactionManager transactionManager = find();
-                      return stepBuilderFactory.get("myStep")
-                              .tasklet(myTasklet)
-                              .build();
-                  }
+                                    Step myStep(Tasklet myTasklet) {
+                                        PlatformTransactionManager transactionManager = find();
+                                        return stepBuilderFactory.get("myStep")
+                                                .tasklet(myTasklet)
+                                                .build();
+                                    }
 
-                  PlatformTransactionManager find() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    PlatformTransactionManager find() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  private StepBuilderFactory stepBuilderFactory;
+                                    private StepBuilderFactory stepBuilderFactory;
 
-                  Step myStep(Tasklet myTasklet) {
-                      PlatformTransactionManager transactionManager = find();
-                      return stepBuilderFactory.get("myStep")
-                              .tasklet(myTasklet, transactionManager)
-                              .build();
-                  }
+                                    Step myStep(Tasklet myTasklet) {
+                                        PlatformTransactionManager transactionManager = find();
+                                        return stepBuilderFactory.get("myStep")
+                                                .tasklet(myTasklet, transactionManager)
+                                                .build();
+                                    }
 
-                  PlatformTransactionManager find() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    PlatformTransactionManager find() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -450,68 +450,68 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void reuseOnlyALocalAssignedOnceWhereDeclared() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              import java.util.function.Supplier;
+                                import java.util.function.Supplier;
 
-              class MyJobConfig {
-                  StepBuilderFactory stepBuilderFactory;
+                                class MyJobConfig {
+                                    StepBuilderFactory stepBuilderFactory;
 
-                  Supplier<Step> reassigned(Tasklet tasklet) {
-                      PlatformTransactionManager existingManager = find();
-                      existingManager = find();
-                      return () -> stepBuilderFactory.get("reassigned").tasklet(tasklet).build();
-                  }
+                                    Supplier<Step> reassigned(Tasklet tasklet) {
+                                        PlatformTransactionManager existingManager = find();
+                                        existingManager = find();
+                                        return () -> stepBuilderFactory.get("reassigned").tasklet(tasklet).build();
+                                    }
 
-                  Step unassigned(Tasklet tasklet, boolean found) {
-                      PlatformTransactionManager existingManager;
-                      if (found) {
-                          existingManager = find();
-                      }
-                      return stepBuilderFactory.get("unassigned").tasklet(tasklet).build();
-                  }
+                                    Step unassigned(Tasklet tasklet, boolean found) {
+                                        PlatformTransactionManager existingManager;
+                                        if (found) {
+                                            existingManager = find();
+                                        }
+                                        return stepBuilderFactory.get("unassigned").tasklet(tasklet).build();
+                                    }
 
-                  PlatformTransactionManager find() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    PlatformTransactionManager find() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              import java.util.function.Supplier;
+                                import java.util.function.Supplier;
 
-              class MyJobConfig {
-                  StepBuilderFactory stepBuilderFactory;
+                                class MyJobConfig {
+                                    StepBuilderFactory stepBuilderFactory;
 
-                  Supplier<Step> reassigned(Tasklet tasklet, PlatformTransactionManager transactionManager) {
-                      PlatformTransactionManager existingManager = find();
-                      existingManager = find();
-                      return () -> stepBuilderFactory.get("reassigned").tasklet(tasklet, transactionManager).build();
-                  }
+                                    Supplier<Step> reassigned(Tasklet tasklet, PlatformTransactionManager transactionManager) {
+                                        PlatformTransactionManager existingManager = find();
+                                        existingManager = find();
+                                        return () -> stepBuilderFactory.get("reassigned").tasklet(tasklet, transactionManager).build();
+                                    }
 
-                  Step unassigned(Tasklet tasklet, boolean found, PlatformTransactionManager transactionManager) {
-                      PlatformTransactionManager existingManager;
-                      if (found) {
-                          existingManager = find();
-                      }
-                      return stepBuilderFactory.get("unassigned").tasklet(tasklet, transactionManager).build();
-                  }
+                                    Step unassigned(Tasklet tasklet, boolean found, PlatformTransactionManager transactionManager) {
+                                        PlatformTransactionManager existingManager;
+                                        if (found) {
+                                            existingManager = find();
+                                        }
+                                        return stepBuilderFactory.get("unassigned").tasklet(tasklet, transactionManager).build();
+                                    }
 
-                  PlatformTransactionManager find() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    PlatformTransactionManager find() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -519,41 +519,41 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void newParameterAvoidsALocalOfItsName() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
 
-              class MyJobConfig {
-                  StepBuilderFactory stepBuilderFactory;
+                                class MyJobConfig {
+                                    StepBuilderFactory stepBuilderFactory;
 
-                  Step myStep(Tasklet tasklet) {
-                      String transactionManager = "myStep";
-                      return stepBuilderFactory.get(transactionManager)
-                              .tasklet(tasklet)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    Step myStep(Tasklet tasklet) {
+                                        String transactionManager = "myStep";
+                                        return stepBuilderFactory.get(transactionManager)
+                                                .tasklet(tasklet)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  StepBuilderFactory stepBuilderFactory;
+                                class MyJobConfig {
+                                    StepBuilderFactory stepBuilderFactory;
 
-                  Step myStep(Tasklet tasklet, PlatformTransactionManager transactionManager1) {
-                      String transactionManager = "myStep";
-                      return stepBuilderFactory.get(transactionManager)
-                              .tasklet(tasklet, transactionManager1)
-                              .build();
-                  }
-              }
-              """
-          )
+                                    Step myStep(Tasklet tasklet, PlatformTransactionManager transactionManager1) {
+                                        String transactionManager = "myStep";
+                                        return stepBuilderFactory.get(transactionManager)
+                                                .tasklet(tasklet, transactionManager1)
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -561,48 +561,48 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void staticNestedClassDoesNotReuseOuterInstanceField() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  PlatformTransactionManager existingManager;
+                                class MyJobConfig {
+                                    PlatformTransactionManager existingManager;
 
-                  static class Steps {
-                      StepBuilderFactory stepBuilderFactory;
+                                    static class Steps {
+                                        StepBuilderFactory stepBuilderFactory;
 
-                      Step myStep(Tasklet tasklet) {
-                          return stepBuilderFactory.get("myStep")
-                                  .tasklet(tasklet)
-                                  .build();
-                      }
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                        Step myStep(Tasklet tasklet) {
+                                            return stepBuilderFactory.get("myStep")
+                                                    .tasklet(tasklet)
+                                                    .build();
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  PlatformTransactionManager existingManager;
+                                class MyJobConfig {
+                                    PlatformTransactionManager existingManager;
 
-                  static class Steps {
-                      StepBuilderFactory stepBuilderFactory;
+                                    static class Steps {
+                                        StepBuilderFactory stepBuilderFactory;
 
-                      Step myStep(Tasklet tasklet, PlatformTransactionManager transactionManager) {
-                          return stepBuilderFactory.get("myStep")
-                                  .tasklet(tasklet, transactionManager)
-                                  .build();
-                      }
-                  }
-              }
-              """
-          )
+                                        Step myStep(Tasklet tasklet, PlatformTransactionManager transactionManager) {
+                                            return stepBuilderFactory.get("myStep")
+                                                    .tasklet(tasklet, transactionManager)
+                                                    .build();
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -610,50 +610,50 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void existingTransactionManagerParameter() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Autowired
-                  private StepBuilderFactory stepBuilderFactory;
+                                    @Autowired
+                                    private StepBuilderFactory stepBuilderFactory;
 
-                  @Bean
-                  Step myStep(Tasklet myTasklet, PlatformTransactionManager txManager) {
-                      return stepBuilderFactory.get("myStep")
-                              .tasklet(myTasklet)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    @Bean
+                                    Step myStep(Tasklet myTasklet, PlatformTransactionManager txManager) {
+                                        return stepBuilderFactory.get("myStep")
+                                                .tasklet(myTasklet)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Autowired
-                  private StepBuilderFactory stepBuilderFactory;
+                                    @Autowired
+                                    private StepBuilderFactory stepBuilderFactory;
 
-                  @Bean
-                  Step myStep(Tasklet myTasklet, PlatformTransactionManager txManager) {
-                      return stepBuilderFactory.get("myStep")
-                              .tasklet(myTasklet, txManager)
-                              .build();
-                  }
-              }
-              """
-          )
+                                    @Bean
+                                    Step myStep(Tasklet myTasklet, PlatformTransactionManager txManager) {
+                                        return stepBuilderFactory.get("myStep")
+                                                .tasklet(myTasklet, txManager)
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -661,63 +661,63 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void addParameterToMethodDeclaringLocalAndAnonymousClass() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
 
-              import java.util.function.Supplier;
+                                import java.util.function.Supplier;
 
-              class MyJobConfig {
-                  StepBuilderFactory stepBuilderFactory;
+                                class MyJobConfig {
+                                    StepBuilderFactory stepBuilderFactory;
 
-                  Step myStep(Tasklet tasklet) {
-                      Supplier<Step> lambda = () -> stepBuilderFactory.get("lambda").tasklet(tasklet).build();
-                      class Local {
-                          Step make() {
-                              return stepBuilderFactory.get("local").tasklet(tasklet).build();
-                          }
-                      }
-                      Supplier<Step> anonymous = new Supplier<Step>() {
-                          @Override
-                          public Step get() {
-                              return stepBuilderFactory.get("anonymous").tasklet(tasklet).build();
-                          }
-                      };
-                      return new Local().make();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    Step myStep(Tasklet tasklet) {
+                                        Supplier<Step> lambda = () -> stepBuilderFactory.get("lambda").tasklet(tasklet).build();
+                                        class Local {
+                                            Step make() {
+                                                return stepBuilderFactory.get("local").tasklet(tasklet).build();
+                                            }
+                                        }
+                                        Supplier<Step> anonymous = new Supplier<Step>() {
+                                            @Override
+                                            public Step get() {
+                                                return stepBuilderFactory.get("anonymous").tasklet(tasklet).build();
+                                            }
+                                        };
+                                        return new Local().make();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              import java.util.function.Supplier;
+                                import java.util.function.Supplier;
 
-              class MyJobConfig {
-                  StepBuilderFactory stepBuilderFactory;
+                                class MyJobConfig {
+                                    StepBuilderFactory stepBuilderFactory;
 
-                  Step myStep(Tasklet tasklet, PlatformTransactionManager transactionManager) {
-                      Supplier<Step> lambda = () -> stepBuilderFactory.get("lambda").tasklet(tasklet, transactionManager).build();
-                      class Local {
-                          Step make() {
-                              return stepBuilderFactory.get("local").tasklet(tasklet, transactionManager).build();
-                          }
-                      }
-                      Supplier<Step> anonymous = new Supplier<Step>() {
-                          @Override
-                          public Step get() {
-                              return stepBuilderFactory.get("anonymous").tasklet(tasklet, transactionManager).build();
-                          }
-                      };
-                      return new Local().make();
-                  }
-              }
-              """
-          )
+                                    Step myStep(Tasklet tasklet, PlatformTransactionManager transactionManager) {
+                                        Supplier<Step> lambda = () -> stepBuilderFactory.get("lambda").tasklet(tasklet, transactionManager).build();
+                                        class Local {
+                                            Step make() {
+                                                return stepBuilderFactory.get("local").tasklet(tasklet, transactionManager).build();
+                                            }
+                                        }
+                                        Supplier<Step> anonymous = new Supplier<Step>() {
+                                            @Override
+                                            public Step get() {
+                                                return stepBuilderFactory.get("anonymous").tasklet(tasklet, transactionManager).build();
+                                            }
+                                        };
+                                        return new Local().make();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -725,44 +725,44 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
     void constructorOnlyUsesExistingTransactionManagerParameter() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                java(
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step step;
+                                class MyJobConfig {
+                                    Step step;
 
-                  MyJobConfig(StepBuilderFactory stepBuilderFactory, Tasklet tasklet) {
-                      step = stepBuilderFactory.get("myStep").tasklet(tasklet).build();
-                  }
+                                    MyJobConfig(StepBuilderFactory stepBuilderFactory, Tasklet tasklet) {
+                                        step = stepBuilderFactory.get("myStep").tasklet(tasklet).build();
+                                    }
 
-                  MyJobConfig(StepBuilderFactory stepBuilderFactory, Tasklet tasklet, PlatformTransactionManager transactionManager) {
-                      step = stepBuilderFactory.get("myStep").tasklet(tasklet).build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-              import org.springframework.batch.core.step.tasklet.Tasklet;
-              import org.springframework.transaction.PlatformTransactionManager;
+                                    MyJobConfig(StepBuilderFactory stepBuilderFactory, Tasklet tasklet, PlatformTransactionManager transactionManager) {
+                                        step = stepBuilderFactory.get("myStep").tasklet(tasklet).build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                import org.springframework.batch.core.step.tasklet.Tasklet;
+                                import org.springframework.transaction.PlatformTransactionManager;
 
-              class MyJobConfig {
-                  Step step;
+                                class MyJobConfig {
+                                    Step step;
 
-                  MyJobConfig(StepBuilderFactory stepBuilderFactory, Tasklet tasklet) {
-                      step = stepBuilderFactory.get("myStep").tasklet(tasklet).build();
-                  }
+                                    MyJobConfig(StepBuilderFactory stepBuilderFactory, Tasklet tasklet) {
+                                        step = stepBuilderFactory.get("myStep").tasklet(tasklet).build();
+                                    }
 
-                  MyJobConfig(StepBuilderFactory stepBuilderFactory, Tasklet tasklet, PlatformTransactionManager transactionManager) {
-                      step = stepBuilderFactory.get("myStep").tasklet(tasklet, transactionManager).build();
-                  }
-              }
-              """
-          )
+                                    MyJobConfig(StepBuilderFactory stepBuilderFactory, Tasklet tasklet, PlatformTransactionManager transactionManager) {
+                                        step = stepBuilderFactory.get("myStep").tasklet(tasklet, transactionManager).build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -773,41 +773,41 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
         void transactionManagerConfiguredLaterInChain() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.beans.factory.annotation.Autowired;
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.beans.factory.annotation.Autowired;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
+                                    class MyJobConfig {
 
-                      @Autowired
-                      private StepBuilderFactory stepBuilderFactory;
+                                        @Autowired
+                                        private StepBuilderFactory stepBuilderFactory;
 
-                      @Bean
-                      Step myStep(PlatformTransactionManager transactionManager) {
-                          return stepBuilderFactory.get("myStep")
-                                  .<String, String>chunk(10)
-                                  .reader(reader())
-                                  .writer(writer())
-                                  .transactionManager(transactionManager)
-                                  .build();
-                      }
+                                        @Bean
+                                        Step myStep(PlatformTransactionManager transactionManager) {
+                                            return stepBuilderFactory.get("myStep")
+                                                    .<String, String>chunk(10)
+                                                    .reader(reader())
+                                                    .writer(writer())
+                                                    .transactionManager(transactionManager)
+                                                    .build();
+                                        }
 
-                      private ItemWriter<String> writer() {
-                          return null;
-                      }
+                                        private ItemWriter<String> writer() {
+                                            return null;
+                                        }
 
-                      private ItemReader<String> reader() {
-                          return null;
-                      }
-                  }
-                  """
-              )
+                                        private ItemReader<String> reader() {
+                                            return null;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -815,31 +815,31 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
         void transactionManagerConfiguredLaterInChainForTasklet() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-                  import org.springframework.batch.core.step.tasklet.Tasklet;
-                  import org.springframework.beans.factory.annotation.Autowired;
-                  import org.springframework.context.annotation.Bean;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                    import org.springframework.batch.core.step.tasklet.Tasklet;
+                                    import org.springframework.beans.factory.annotation.Autowired;
+                                    import org.springframework.context.annotation.Bean;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
+                                    class MyJobConfig {
 
-                      @Autowired
-                      private StepBuilderFactory stepBuilderFactory;
+                                        @Autowired
+                                        private StepBuilderFactory stepBuilderFactory;
 
-                      @Bean
-                      Step myStep(Tasklet myTasklet, PlatformTransactionManager transactionManager) {
-                          return stepBuilderFactory.get("myStep")
-                                  .tasklet(myTasklet)
-                                  .allowStartIfComplete(true)
-                                  .transactionManager(transactionManager)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                        @Bean
+                                        Step myStep(Tasklet myTasklet, PlatformTransactionManager transactionManager) {
+                                            return stepBuilderFactory.get("myStep")
+                                                    .tasklet(myTasklet)
+                                                    .allowStartIfComplete(true)
+                                                    .transactionManager(transactionManager)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -847,29 +847,29 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
         void transactionManagerSubtypeConfiguredInChunkChain() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-                  import org.springframework.batch.item.ItemReader;
-                  import org.springframework.batch.item.ItemWriter;
-                  import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                    import org.springframework.batch.item.ItemReader;
+                                    import org.springframework.batch.item.ItemWriter;
+                                    import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
-                  class MyJobConfig {
-                      StepBuilderFactory stepBuilderFactory;
+                                    class MyJobConfig {
+                                        StepBuilderFactory stepBuilderFactory;
 
-                      Step step1(DataSourceTransactionManager transactionManager,
-                                 ItemReader<String> reader, ItemWriter<String> writer) {
-                          return stepBuilderFactory.get("step1")
-                                  .<String, String>chunk(3)
-                                  .reader(reader)
-                                  .writer(writer)
-                                  .transactionManager(transactionManager)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                        Step step1(DataSourceTransactionManager transactionManager,
+                                                   ItemReader<String> reader, ItemWriter<String> writer) {
+                                            return stepBuilderFactory.get("step1")
+                                                    .<String, String>chunk(3)
+                                                    .reader(reader)
+                                                    .writer(writer)
+                                                    .transactionManager(transactionManager)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -877,27 +877,27 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
         void transactionManagerConfiguredFromField() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-                  import org.springframework.batch.core.step.tasklet.Tasklet;
-                  import org.springframework.transaction.PlatformTransactionManager;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                    import org.springframework.batch.core.step.tasklet.Tasklet;
+                                    import org.springframework.transaction.PlatformTransactionManager;
 
-                  class MyJobConfig {
-                      StepBuilderFactory stepBuilderFactory;
-                      PlatformTransactionManager txManager;
+                                    class MyJobConfig {
+                                        StepBuilderFactory stepBuilderFactory;
+                                        PlatformTransactionManager txManager;
 
-                      Step myStep(Tasklet tasklet) {
-                          return stepBuilderFactory.get("myStep")
-                                  .tasklet(tasklet)
-                                  .allowStartIfComplete(true)
-                                  .transactionManager(txManager)
-                                  .build();
-                      }
-                  }
-                  """
-              )
+                                        Step myStep(Tasklet tasklet) {
+                                            return stepBuilderFactory.get("myStep")
+                                                    .tasklet(tasklet)
+                                                    .allowStartIfComplete(true)
+                                                    .transactionManager(txManager)
+                                                    .build();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -905,19 +905,19 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
         void fieldInitializer() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-                  import org.springframework.batch.core.step.tasklet.Tasklet;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                    import org.springframework.batch.core.step.tasklet.Tasklet;
 
-                  class MyJobConfig {
-                      StepBuilderFactory stepBuilderFactory;
-                      Tasklet tasklet;
-                      Step step = stepBuilderFactory.get("myStep").tasklet(tasklet).build();
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        StepBuilderFactory stepBuilderFactory;
+                                        Tasklet tasklet;
+                                        Step step = stepBuilderFactory.get("myStep").tasklet(tasklet).build();
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -925,26 +925,26 @@ class AddTransactionManagerToTaskletAndChunkTest implements RewriteTest {
         void anonymousClassInFieldInitializer() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.batch.core.Step;
-                  import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
-                  import org.springframework.batch.core.step.tasklet.Tasklet;
+                    java(
+                            """
+                                    import org.springframework.batch.core.Step;
+                                    import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+                                    import org.springframework.batch.core.step.tasklet.Tasklet;
 
-                  import java.util.function.Supplier;
+                                    import java.util.function.Supplier;
 
-                  class MyJobConfig {
-                      StepBuilderFactory stepBuilderFactory;
-                      Tasklet tasklet;
-                      Supplier<Step> step = new Supplier<Step>() {
-                          @Override
-                          public Step get() {
-                              return stepBuilderFactory.get("myStep").tasklet(tasklet).build();
-                          }
-                      };
-                  }
-                  """
-              )
+                                    class MyJobConfig {
+                                        StepBuilderFactory stepBuilderFactory;
+                                        Tasklet tasklet;
+                                        Supplier<Step> step = new Supplier<Step>() {
+                                            @Override
+                                            public Step get() {
+                                                return stepBuilderFactory.get("myStep").tasklet(tasklet).build();
+                                            }
+                                        };
+                                    }
+                                    """
+                    )
             );
         }
     }

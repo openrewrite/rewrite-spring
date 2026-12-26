@@ -29,13 +29,13 @@ class PropagateAuthenticationServiceExceptionsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new PropagateAuthenticationServiceExceptions())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-context-5.3.+",
-            "spring-beans-5.3.+",
-            "spring-web-5.3.+",
-            "spring-security-web-5.8.+",
-            "spring-security-config-5.8.+"));
+                .recipe(new PropagateAuthenticationServiceExceptions())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-context-5.3.+",
+                        "spring-beans-5.3.+",
+                        "spring-web-5.3.+",
+                        "spring-security-web-5.8.+",
+                        "spring-security-config-5.8.+"));
     }
 
     @DocumentExample
@@ -44,27 +44,27 @@ class PropagateAuthenticationServiceExceptionsTest implements RewriteTest {
     void removeCallWithTrueLiteral() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
+                java(
+                        """
+                                import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
 
-              class T {
-                  void m() {
-                      AuthenticationEntryPointFailureHandler handler = null;
-                      handler.setRethrowAuthenticationServiceException(true);
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
+                                class T {
+                                    void m() {
+                                        AuthenticationEntryPointFailureHandler handler = null;
+                                        handler.setRethrowAuthenticationServiceException(true);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
 
-              class T {
-                  void m() {
-                      AuthenticationEntryPointFailureHandler handler = null;
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void m() {
+                                        AuthenticationEntryPointFailureHandler handler = null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -72,37 +72,37 @@ class PropagateAuthenticationServiceExceptionsTest implements RewriteTest {
     void keepEnclosingCallOfBlockLambda() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
+                java(
+                        """
+                                import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
 
-              import java.util.function.Consumer;
+                                import java.util.function.Consumer;
 
-              class T {
-                  void m() {
-                      register(h -> {
-                          h.setRethrowAuthenticationServiceException(true);
-                      });
-                  }
-                  void register(Consumer<AuthenticationEntryPointFailureHandler> customizer) {
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
+                                class T {
+                                    void m() {
+                                        register(h -> {
+                                            h.setRethrowAuthenticationServiceException(true);
+                                        });
+                                    }
+                                    void register(Consumer<AuthenticationEntryPointFailureHandler> customizer) {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
 
-              import java.util.function.Consumer;
+                                import java.util.function.Consumer;
 
-              class T {
-                  void m() {
-                      register(h -> {
-                      });
-                  }
-                  void register(Consumer<AuthenticationEntryPointFailureHandler> customizer) {
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void m() {
+                                        register(h -> {
+                                        });
+                                    }
+                                    void register(Consumer<AuthenticationEntryPointFailureHandler> customizer) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -110,26 +110,26 @@ class PropagateAuthenticationServiceExceptionsTest implements RewriteTest {
     void emptyExpressionLambdaBody() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
+                java(
+                        """
+                                import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
 
-              import java.util.function.Consumer;
+                                import java.util.function.Consumer;
 
-              class T {
-                  Consumer<AuthenticationEntryPointFailureHandler> c = h -> h.setRethrowAuthenticationServiceException(true);
-              }
-              """,
-            """
-              import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
+                                class T {
+                                    Consumer<AuthenticationEntryPointFailureHandler> c = h -> h.setRethrowAuthenticationServiceException(true);
+                                }
+                                """,
+                        """
+                                import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
 
-              import java.util.function.Consumer;
+                                import java.util.function.Consumer;
 
-              class T {
-                  Consumer<AuthenticationEntryPointFailureHandler> c = h -> {};
-              }
-              """
-          )
+                                class T {
+                                    Consumer<AuthenticationEntryPointFailureHandler> c = h -> {};
+                                }
+                                """
+                )
         );
     }
 
@@ -139,17 +139,17 @@ class PropagateAuthenticationServiceExceptionsTest implements RewriteTest {
         void keepFalseArgument() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
+                    java(
+                            """
+                                    import org.springframework.security.web.authentication.AuthenticationEntryPointFailureHandler;
 
-                  class T {
-                      void m(AuthenticationEntryPointFailureHandler handler) {
-                          handler.setRethrowAuthenticationServiceException(false);
-                      }
-                  }
-                  """
-              )
+                                    class T {
+                                        void m(AuthenticationEntryPointFailureHandler handler) {
+                                            handler.setRethrowAuthenticationServiceException(false);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }
