@@ -28,7 +28,7 @@ class UpdateArgon2PasswordEncoderTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UpdateArgon2PasswordEncoder())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-security-crypto-5.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-security-crypto-5.+"));
     }
 
     @DocumentExample
@@ -36,26 +36,26 @@ class UpdateArgon2PasswordEncoderTest implements RewriteTest {
     void replaceDefaultConstructorCall() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      Argon2PasswordEncoder encoder = new Argon2PasswordEncoder();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+                                class T {
+                                    void encoderWithDefaults() {
+                                        Argon2PasswordEncoder encoder = new Argon2PasswordEncoder();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      Argon2PasswordEncoder encoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_2();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void encoderWithDefaults() {
+                                        Argon2PasswordEncoder encoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_2();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -63,34 +63,34 @@ class UpdateArgon2PasswordEncoderTest implements RewriteTest {
     void replaceFullConstructorCallMatchingV52Defaults() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
-              class T {
-                  final int saltLength = 16;
-                  void encoderWithDefaults() {
-                      Argon2PasswordEncoder encoder = new Argon2PasswordEncoder(16, 32, 1, 4096, 3);
-                  }
-                  void encoderWithDefaultsUsingSomeConstant() {
-                      Argon2PasswordEncoder encoder = new Argon2PasswordEncoder(saltLength, 32, 1, 4096, 3);
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+                                class T {
+                                    final int saltLength = 16;
+                                    void encoderWithDefaults() {
+                                        Argon2PasswordEncoder encoder = new Argon2PasswordEncoder(16, 32, 1, 4096, 3);
+                                    }
+                                    void encoderWithDefaultsUsingSomeConstant() {
+                                        Argon2PasswordEncoder encoder = new Argon2PasswordEncoder(saltLength, 32, 1, 4096, 3);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
-              class T {
-                  final int saltLength = 16;
-                  void encoderWithDefaults() {
-                      Argon2PasswordEncoder encoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_2();
-                  }
-                  void encoderWithDefaultsUsingSomeConstant() {
-                      Argon2PasswordEncoder encoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_2();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    final int saltLength = 16;
+                                    void encoderWithDefaults() {
+                                        Argon2PasswordEncoder encoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_2();
+                                    }
+                                    void encoderWithDefaultsUsingSomeConstant() {
+                                        Argon2PasswordEncoder encoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_2();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -98,26 +98,26 @@ class UpdateArgon2PasswordEncoderTest implements RewriteTest {
     void replaceFullConstructorCallMatchingV58Defaults() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      Argon2PasswordEncoder encoder = new Argon2PasswordEncoder(16, 32, 1, 16384, 2);
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+                                class T {
+                                    void encoderWithDefaults() {
+                                        Argon2PasswordEncoder encoder = new Argon2PasswordEncoder(16, 32, 1, 16384, 2);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      Argon2PasswordEncoder encoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void encoderWithDefaults() {
+                                        Argon2PasswordEncoder encoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -125,22 +125,22 @@ class UpdateArgon2PasswordEncoderTest implements RewriteTest {
     void noChangeInsideTargetClass() {
         // language=java
         rewriteRun(
-          java(
-            """
-              package org.springframework.security.crypto.argon2;
+                java(
+                        """
+                                package org.springframework.security.crypto.argon2;
 
-              public class Argon2PasswordEncoder {
-                  public static Argon2PasswordEncoder defaultsForSpringSecurity_v5_2() {
-                      return new Argon2PasswordEncoder(16, 32, 1, 4096, 3);
-                  }
-                  public static Argon2PasswordEncoder defaultsForSpringSecurity_v5_8() {
-                      return new Argon2PasswordEncoder(16, 32, 1, 16384, 2);
-                  }
-                  public Argon2PasswordEncoder() {}
-                  public Argon2PasswordEncoder(int saltLength, int hashLength, int parallelism, int memory, int iterations) {}
-              }
-              """
-          )
+                                public class Argon2PasswordEncoder {
+                                    public static Argon2PasswordEncoder defaultsForSpringSecurity_v5_2() {
+                                        return new Argon2PasswordEncoder(16, 32, 1, 4096, 3);
+                                    }
+                                    public static Argon2PasswordEncoder defaultsForSpringSecurity_v5_8() {
+                                        return new Argon2PasswordEncoder(16, 32, 1, 16384, 2);
+                                    }
+                                    public Argon2PasswordEncoder() {}
+                                    public Argon2PasswordEncoder(int saltLength, int hashLength, int parallelism, int memory, int iterations) {}
+                                }
+                                """
+                )
         );
     }
 
@@ -148,18 +148,18 @@ class UpdateArgon2PasswordEncoderTest implements RewriteTest {
     void leaveFullConstructorCallUsingNonFinalConstant() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
-              class T {
-                  int saltLength = 64;
-                  void encoderWithDefaultsNotAsConstant() {
-                      Argon2PasswordEncoder encoder = new Argon2PasswordEncoder(16384, 8, 1, 32, saltLength);
-                  }
-              }
-              """
-          )
+                                class T {
+                                    int saltLength = 64;
+                                    void encoderWithDefaultsNotAsConstant() {
+                                        Argon2PasswordEncoder encoder = new Argon2PasswordEncoder(16384, 8, 1, 32, saltLength);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

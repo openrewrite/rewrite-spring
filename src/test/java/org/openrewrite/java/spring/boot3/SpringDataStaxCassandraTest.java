@@ -35,101 +35,101 @@ class SpringDataStaxCassandraTest implements RewriteTest {
     @Test
     void groupIdChangeCassandraBom() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencyManagement>
-                        <dependencies>
-                            <dependency>
-                                <groupId>com.datastax.oss</groupId>
-                                <artifactId>java-driver-bom</artifactId>
-                                <version>4.17.0</version>
-                                <type>pom</type>
-                                <scope>import</scope>
-                            </dependency>
-                        </dependencies>
-                    </dependencyManagement>
-                </project>
-                """,
-              spec -> spec.after(actual ->
-                assertThat(actual)
-                  .containsPattern("<groupId>org.apache.cassandra</groupId>")
-                  .containsPattern("<version>4.18.\\d+</version>")
-                  .actual()
-              )
-            )
-          )
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencyManagement>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>com.datastax.oss</groupId>
+                                                        <artifactId>java-driver-bom</artifactId>
+                                                        <version>4.17.0</version>
+                                                        <type>pom</type>
+                                                        <scope>import</scope>
+                                                    </dependency>
+                                                </dependencies>
+                                            </dependencyManagement>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual ->
+                                        assertThat(actual)
+                                                .containsPattern("<groupId>org.apache.cassandra</groupId>")
+                                                .containsPattern("<version>4.18.\\d+</version>")
+                                                .actual()
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void groupIdChangeCassandraLibraryJar() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>com.datastax.oss</groupId>
-                            <artifactId>java-driver-core</artifactId>
-                            <version>4.17.0</version>
-                            <type>jar</type>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(actual ->
-                assertThat(actual)
-                  .containsPattern("<groupId>org.apache.cassandra</groupId>")
-                  .containsPattern("<version>4.18.\\d+</version>")
-                  .actual()
-              )
-            )
-          )
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>com.datastax.oss</groupId>
+                                                    <artifactId>java-driver-core</artifactId>
+                                                    <version>4.17.0</version>
+                                                    <type>jar</type>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual ->
+                                        assertThat(actual)
+                                                .containsPattern("<groupId>org.apache.cassandra</groupId>")
+                                                .containsPattern("<version>4.18.\\d+</version>")
+                                                .actual()
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void noGroupIdChangeForDatastax() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>com.datastax.oss</groupId>
-                            <artifactId>native-protocol</artifactId>
-                            <version>1.5.1</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(actual ->
-                assertThat(actual)
-                  .containsPattern("<groupId>com.datastax.oss</groupId>")
-                  .containsPattern("<version>1.5.1</version>")
-                  .actual()
-              )
-            )
-          )
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>com.datastax.oss</groupId>
+                                                    <artifactId>native-protocol</artifactId>
+                                                    <version>1.5.1</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual ->
+                                        assertThat(actual)
+                                                .containsPattern("<groupId>com.datastax.oss</groupId>")
+                                                .containsPattern("<version>1.5.1</version>")
+                                                .actual()
+                                )
+                        )
+                )
         );
     }
 }

@@ -30,56 +30,56 @@ class RemoveBeanValidatorPluginsConfigurationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RemoveBeanValidatorPluginsConfiguration())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+", "springfox-bean-validators-3.+"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+", "springfox-bean-validators-3.+"));
     }
 
     @DocumentExample
     @Test
     void removeImportWithBeanValidatorPluginsConfiguration() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Import;
-              import springfox.bean.validators.configuration.BeanValidatorPluginsConfiguration;
+                //language=java
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Import;
+                                import springfox.bean.validators.configuration.BeanValidatorPluginsConfiguration;
 
-              @Configuration
-              @Import(BeanValidatorPluginsConfiguration.class)
-              class ApplicationConfiguration {}
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
+                                @Configuration
+                                @Import(BeanValidatorPluginsConfiguration.class)
+                                class ApplicationConfiguration {}
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class ApplicationConfiguration {}
-              """
-          )
+                                @Configuration
+                                class ApplicationConfiguration {}
+                                """
+                )
         );
     }
 
     @Test
     void removeImportWithBeanValidatorPluginsConfigurationWhenSingleArray() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Import;
-              import springfox.bean.validators.configuration.BeanValidatorPluginsConfiguration;
+                //language=java
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Import;
+                                import springfox.bean.validators.configuration.BeanValidatorPluginsConfiguration;
 
-              @Configuration
-              @Import({BeanValidatorPluginsConfiguration.class})
-              class ApplicationConfiguration {}
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
+                                @Configuration
+                                @Import({BeanValidatorPluginsConfiguration.class})
+                                class ApplicationConfiguration {}
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class ApplicationConfiguration {}
-              """
-          )
+                                @Configuration
+                                class ApplicationConfiguration {}
+                                """
+                )
         );
     }
 
@@ -87,31 +87,31 @@ class RemoveBeanValidatorPluginsConfigurationTest implements RewriteTest {
     void removeBeanValidatorPluginsConfigurationWhenMultipleArray() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Some {}
-              class SomeOther {}
-              """
-          ),
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Import;
-              import springfox.bean.validators.configuration.BeanValidatorPluginsConfiguration;
+                java(
+                        """
+                                class Some {}
+                                class SomeOther {}
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Import;
+                                import springfox.bean.validators.configuration.BeanValidatorPluginsConfiguration;
 
-              @Configuration
-              @Import({Some.class, BeanValidatorPluginsConfiguration.class, SomeOther.class})
-              class ApplicationConfiguration {}
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.context.annotation.Import;
+                                @Configuration
+                                @Import({Some.class, BeanValidatorPluginsConfiguration.class, SomeOther.class})
+                                class ApplicationConfiguration {}
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.context.annotation.Import;
 
-              @Configuration
-              @Import({Some.class, SomeOther.class})
-              class ApplicationConfiguration {}
-              """
-          )
+                                @Configuration
+                                @Import({Some.class, SomeOther.class})
+                                class ApplicationConfiguration {}
+                                """
+                )
         );
     }
 }

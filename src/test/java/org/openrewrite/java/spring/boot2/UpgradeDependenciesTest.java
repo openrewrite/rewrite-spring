@@ -32,61 +32,61 @@ class UpgradeDependenciesTest implements RewriteTest {
     @Test
     void upgradeVersion() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
 
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
 
-                <dependencies>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot</artifactId>
-                    <version>2.0.1.RELEASE</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-test</artifactId>
-                    <version>2.0.1.RELEASE</version>
-                    <scope>test</scope>
-                    <exclusions>
-                      <exclusion>
-                        <groupId>org.junit.vintage</groupId>
-                        <artifactId>junit-vintage-engine</artifactId>
-                      </exclusion>
-                    </exclusions>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot</artifactId>
+                                      <version>2.0.1.RELEASE</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-test</artifactId>
+                                      <version>2.0.1.RELEASE</version>
+                                      <scope>test</scope>
+                                      <exclusions>
+                                        <exclusion>
+                                          <groupId>org.junit.vintage</groupId>
+                                          <artifactId>junit-vintage-engine</artifactId>
+                                        </exclusion>
+                                      </exclusions>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
 
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
 
-                <dependencies>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot</artifactId>
-                    <version>2.4.13</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-test</artifactId>
-                    <version>2.4.13</version>
-                    <scope>test</scope>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot</artifactId>
+                                      <version>2.4.13</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-test</artifactId>
+                                      <version>2.4.13</version>
+                                      <scope>test</scope>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 }

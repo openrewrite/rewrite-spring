@@ -35,54 +35,54 @@ class SpringBoot41PropertiesTest implements RewriteTest {
     @Test
     void migrateProperties() {
         rewriteRun(
-          srcMainResources(
-            properties(
-              """
-                logging.file.clean-history-on-start=true
-                logging.file.max-history=7
-                logging.file.max-size=10MB
-                logging.file.total-size-cap=1GB
-                logging.pattern.rolling-file-name=app-%d.log
-                """,
-              """
-                logging.logback.rollingpolicy.clean-history-on-start=true
-                logging.logback.rollingpolicy.max-history=7
-                logging.logback.rollingpolicy.max-file-size=10MB
-                logging.logback.rollingpolicy.total-size-cap=1GB
-                logging.logback.rollingpolicy.file-name-pattern=app-%d.log
-                """
-            )
-          )
+                srcMainResources(
+                        properties(
+                                """
+                                        logging.file.clean-history-on-start=true
+                                        logging.file.max-history=7
+                                        logging.file.max-size=10MB
+                                        logging.file.total-size-cap=1GB
+                                        logging.pattern.rolling-file-name=app-%d.log
+                                        """,
+                                """
+                                        logging.logback.rollingpolicy.clean-history-on-start=true
+                                        logging.logback.rollingpolicy.max-history=7
+                                        logging.logback.rollingpolicy.max-file-size=10MB
+                                        logging.logback.rollingpolicy.total-size-cap=1GB
+                                        logging.logback.rollingpolicy.file-name-pattern=app-%d.log
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void migrateYaml() {
         rewriteRun(
-          srcMainResources(
-            yaml(
-              """
-                logging:
-                  file:
-                    clean-history-on-start: true
-                    max-history: 7
-                    max-size: 10MB
-                    total-size-cap: 1GB
-                  pattern:
-                    rolling-file-name: app-%d.log
-                """,
-              """
-                logging:
-                  logback:
-                    rollingpolicy:
-                      clean-history-on-start: true
-                      max-history: 7
-                      max-file-size: 10MB
-                      total-size-cap: 1GB
-                      file-name-pattern: app-%d.log
-                """
-            )
-          )
+                srcMainResources(
+                        yaml(
+                                """
+                                        logging:
+                                          file:
+                                            clean-history-on-start: true
+                                            max-history: 7
+                                            max-size: 10MB
+                                            total-size-cap: 1GB
+                                          pattern:
+                                            rolling-file-name: app-%d.log
+                                        """,
+                                """
+                                        logging:
+                                          logback:
+                                            rollingpolicy:
+                                              clean-history-on-start: true
+                                              max-history: 7
+                                              max-file-size: 10MB
+                                              total-size-cap: 1GB
+                                              file-name-pattern: app-%d.log
+                                        """
+                        )
+                )
         );
     }
 }

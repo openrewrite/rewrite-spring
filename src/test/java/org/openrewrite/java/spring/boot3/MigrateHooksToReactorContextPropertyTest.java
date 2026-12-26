@@ -29,102 +29,102 @@ class MigrateHooksToReactorContextPropertyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateHooksToReactorContextProperty())
-          .parser(JavaParser.fromJavaVersion()
-            //language=java
-            .dependsOn(
-              """
-                package org.springframework.boot.autoconfigure;
-                public @interface SpringBootApplication {}
-                """,
-              """
-                package org.springframework.boot;
-                public class SpringApplication {
-                    public static void run(Class<?> cls, String[] args) {}
-                }
-                """,
-              """
-                package reactor.core.publisher;
-                public class Hooks {
-                    public static void enableAutomaticContextPropagation() {}
-                }
-                """
-            )
-          );
+                .parser(JavaParser.fromJavaVersion()
+                        //language=java
+                        .dependsOn(
+                                """
+                                        package org.springframework.boot.autoconfigure;
+                                        public @interface SpringBootApplication {}
+                                        """,
+                                """
+                                        package org.springframework.boot;
+                                        public class SpringApplication {
+                                            public static void run(Class<?> cls, String[] args) {}
+                                        }
+                                        """,
+                                """
+                                        package reactor.core.publisher;
+                                        public class Hooks {
+                                            public static void enableAutomaticContextPropagation() {}
+                                        }
+                                        """
+                        )
+                );
     }
 
     @DocumentExample
     @Test
     void replaceMethodCallWithProperty() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              java(
-                """
-                  import reactor.core.publisher.Hooks;
-                  import org.springframework.boot.SpringApplication;
-                  import org.springframework.boot.autoconfigure.SpringBootApplication;
+                mavenProject("project",
+                        srcMainJava(
+                                java(
+                                        """
+                                                import reactor.core.publisher.Hooks;
+                                                import org.springframework.boot.SpringApplication;
+                                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-                  @SpringBootApplication
-                  public class MyApplication {
-                      public static void main(String[] args) {
-                          Hooks.enableAutomaticContextPropagation();
-                          SpringApplication.run(MyApplication.class, args);
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.boot.SpringApplication;
-                  import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                                @SpringBootApplication
+                                                public class MyApplication {
+                                                    public static void main(String[] args) {
+                                                        Hooks.enableAutomaticContextPropagation();
+                                                        SpringApplication.run(MyApplication.class, args);
+                                                    }
+                                                }
+                                                """,
+                                        """
+                                                import org.springframework.boot.SpringApplication;
+                                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-                  @SpringBootApplication
-                  public class MyApplication {
-                      public static void main(String[] args) {
-                          SpringApplication.run(MyApplication.class, args);
-                      }
-                  }
-                  """
-              )
-            ),
-            srcTestResources(
-              properties(
-                "",
-                "spring.reactor.context-propagation=auto",
-                spec -> spec.path("application.properties")
-              )
-            )
-          )
+                                                @SpringBootApplication
+                                                public class MyApplication {
+                                                    public static void main(String[] args) {
+                                                        SpringApplication.run(MyApplication.class, args);
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        srcTestResources(
+                                properties(
+                                        "",
+                                        "spring.reactor.context-propagation=auto",
+                                        spec -> spec.path("application.properties")
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void shouldNotAddPropertyWhenNoHooksPresent() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              java(
-                """
-                  import org.springframework.boot.SpringApplication;
-                  import org.springframework.boot.autoconfigure.SpringBootApplication;
+                mavenProject("project",
+                        srcMainJava(
+                                java(
+                                        """
+                                                import org.springframework.boot.SpringApplication;
+                                                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-                  @SpringBootApplication
-                  public class MyApplication {
-                      public static void main(String[] args) {
-                          // No Hooks.enableAutomaticContextPropagation() here
-                          SpringApplication.run(MyApplication.class, args);
-                      }
-                  }
-                  """
-              )
-            ),
-            srcTestResources(
-              properties(
-                """
-                  server.port=8080
-                  """,
-                spec -> spec.path("application.properties")
-              )
-            )
-          )
+                                                @SpringBootApplication
+                                                public class MyApplication {
+                                                    public static void main(String[] args) {
+                                                        // No Hooks.enableAutomaticContextPropagation() here
+                                                        SpringApplication.run(MyApplication.class, args);
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        srcTestResources(
+                                properties(
+                                        """
+                                                server.port=8080
+                                                """,
+                                        spec -> spec.path("application.properties")
+                                )
+                        )
+                )
         );
     }
 }

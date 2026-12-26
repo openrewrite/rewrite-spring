@@ -29,7 +29,7 @@ class RefactorSimpleMongoDbFactoryTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.data.UpgradeSpringData_2_3")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-data-mongodb-2.2.+", "mongo-java-driver-3.12.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-data-mongodb-2.2.+", "mongo-java-driver-3.12.+"));
     }
 
     @DocumentExample
@@ -38,29 +38,29 @@ class RefactorSimpleMongoDbFactoryTest implements RewriteTest {
     void constructorWithAttribute() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.data.mongodb.MongoDbFactory;
-              import org.springframework.data.mongodb.core.SimpleMongoDbFactory;
-              import com.mongodb.MongoClientURI;
+                java(
+                        """
+                                import org.springframework.data.mongodb.MongoDbFactory;
+                                import org.springframework.data.mongodb.core.SimpleMongoDbFactory;
+                                import com.mongodb.MongoClientURI;
 
-              class Test {
-                  MongoDbFactory setupUri(String uri) {
-                      return new SimpleMongoDbFactory(new MongoClientURI(uri));
-                  }
-              }
-              """,
-            """
-              import org.springframework.data.mongodb.MongoDatabaseFactory;
-              import org.springframework.data.mongodb.core.SimpleMongoClientDatabaseFactory;
+                                class Test {
+                                    MongoDbFactory setupUri(String uri) {
+                                        return new SimpleMongoDbFactory(new MongoClientURI(uri));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.data.mongodb.MongoDatabaseFactory;
+                                import org.springframework.data.mongodb.core.SimpleMongoClientDatabaseFactory;
 
-              class Test {
-                  MongoDatabaseFactory setupUri(String uri) {
-                      return new SimpleMongoClientDatabaseFactory(uri);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    MongoDatabaseFactory setupUri(String uri) {
+                                        return new SimpleMongoClientDatabaseFactory(uri);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

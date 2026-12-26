@@ -56,9 +56,9 @@ public class MigrateMultipartConfigFactory extends Recipe {
                                     .javaParser(JavaParser.fromJavaVersion()
                                             .classpathFromResources(ctx, "spring-core-5.*", "spring-boot-2.*"))
                                     .build().apply(
-                                            getCursor(),
-                                            m.getCoordinates().replaceArguments(),
-                                            m.getArguments().get(0));
+                                    getCursor(),
+                                    m.getCoordinates().replaceArguments(),
+                                    m.getArguments().get(0));
                         } else if (SET_MAX_FILE_SIZE_BY_STRING.matches(m) || SET_MAX_REQUEST_SIZE_BY_STRING.matches(m) || SET_FILE_SIZE_THRESHOLD_BY_STRING.matches(m)) {
                             m = JavaTemplate
                                     .builder("DataSize.parse(#{any(java.lang.String)})")
@@ -66,9 +66,9 @@ public class MigrateMultipartConfigFactory extends Recipe {
                                     .javaParser(JavaParser.fromJavaVersion()
                                             .classpathFromResources(ctx, "spring-core-5.*", "spring-boot-2.*"))
                                     .build().apply(
-                                            getCursor(),
-                                            m.getCoordinates().replaceArguments(),
-                                            m.getArguments().get(0));
+                                    getCursor(),
+                                    m.getCoordinates().replaceArguments(),
+                                    m.getArguments().get(0));
                         }
                         maybeAddImport("org.springframework.util.unit.DataSize");
                         return m;

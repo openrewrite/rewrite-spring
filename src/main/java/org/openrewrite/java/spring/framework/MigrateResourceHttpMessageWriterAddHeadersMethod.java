@@ -45,11 +45,11 @@ public class MigrateResourceHttpMessageWriterAddHeadersMethod extends Recipe {
                 J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
                 if (ADD_HEADERS_MATCHER.matches(m)) {
                     return JavaTemplate.builder("#{any(org.springframework.http.codec.ResourceHttpMessageWriter)}" +
-                                    ".addDefaultHeaders(#{any(org.springframework.http.ReactiveHttpOutputMessage)}," +
-                                    " #{any(org.springframework.core.io.Resource)}," +
-                                    " #{any(org.springframework.http.MediaType)}," +
-                                    " #{any(java.util.Map)})" +
-                                    ".block()")
+                            ".addDefaultHeaders(#{any(org.springframework.http.ReactiveHttpOutputMessage)}," +
+                            " #{any(org.springframework.core.io.Resource)}," +
+                            " #{any(org.springframework.http.MediaType)}," +
+                            " #{any(java.util.Map)})" +
+                            ".block()")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-web-6.2", "spring-core-6"))
                             .build()
                             .apply(getCursor(),

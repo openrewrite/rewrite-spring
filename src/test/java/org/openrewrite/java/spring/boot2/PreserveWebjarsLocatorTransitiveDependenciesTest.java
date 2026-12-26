@@ -32,168 +32,168 @@ class PreserveWebjarsLocatorTransitiveDependenciesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot2.PreserveWebjarsLocatorTransitiveDependencies")
-          .parser(JavaParser.fromJavaVersion().dependsOn(
-            //language=java
-            """
-              package org.apache.commons.lang3.builder;
-              public class ToStringBuilder {
-                  public static String reflectionToString(Object o) { return null; }
-              }
-              """
-          ));
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                        //language=java
+                        """
+                                package org.apache.commons.lang3.builder;
+                                public class ToStringBuilder {
+                                    public static String reflectionToString(Object o) { return null; }
+                                }
+                                """
+                ));
     }
 
     @DocumentExample
     @Test
     void addCommonsLang3WhenUsed() {
         rewriteRun(
-          mavenProject("calendar",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import org.apache.commons.lang3.builder.ToStringBuilder;
+                mavenProject("calendar",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import org.apache.commons.lang3.builder.ToStringBuilder;
 
-                  class Event {
-                      @Override
-                      public String toString() {
-                          return ToStringBuilder.reflectionToString(this);
-                      }
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <groupId>com.example</groupId>
-                    <artifactId>calendar</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.webjars</groupId>
-                            <artifactId>webjars-locator</artifactId>
-                            <version>0.50</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("<artifactId>commons-lang3</artifactId>")
-                .doesNotContain("<artifactId>jackson-databind</artifactId>")
-                .doesNotContain("<artifactId>commons-text</artifactId>")
-                .actual())
-            )
-          )
+                                                class Event {
+                                                    @Override
+                                                    public String toString() {
+                                                        return ToStringBuilder.reflectionToString(this);
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>calendar</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.webjars</groupId>
+                                                    <artifactId>webjars-locator</artifactId>
+                                                    <version>0.50</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("<artifactId>commons-lang3</artifactId>")
+                                        .doesNotContain("<artifactId>jackson-databind</artifactId>")
+                                        .doesNotContain("<artifactId>commons-text</artifactId>")
+                                        .actual())
+                        )
+                )
         );
     }
 
     @Test
     void noChangeWithoutWebjarsLocator() {
         rewriteRun(
-          mavenProject("calendar",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import org.apache.commons.lang3.builder.ToStringBuilder;
+                mavenProject("calendar",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import org.apache.commons.lang3.builder.ToStringBuilder;
 
-                  class Event {
-                      @Override
-                      public String toString() {
-                          return ToStringBuilder.reflectionToString(this);
-                      }
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <groupId>com.example</groupId>
-                    <artifactId>calendar</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.webjars</groupId>
-                            <artifactId>webjars-locator-core</artifactId>
-                            <version>0.50</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                                                class Event {
+                                                    @Override
+                                                    public String toString() {
+                                                        return ToStringBuilder.reflectionToString(this);
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>calendar</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.webjars</groupId>
+                                                    <artifactId>webjars-locator-core</artifactId>
+                                                    <version>0.50</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void versionlessWhereSpringBootManagesIt() {
         rewriteRun(
-          mavenProject("calendar",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import org.apache.commons.lang3.builder.ToStringBuilder;
+                mavenProject("calendar",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import org.apache.commons.lang3.builder.ToStringBuilder;
 
-                  class Event {
-                      @Override
-                      public String toString() {
-                          return ToStringBuilder.reflectionToString(this);
-                      }
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>2.7.18</version>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>calendar</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.webjars</groupId>
-                            <artifactId>webjars-locator</artifactId>
-                            <version>0.50</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>2.7.18</version>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>calendar</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.apache.commons</groupId>
-                            <artifactId>commons-lang3</artifactId>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.webjars</groupId>
-                            <artifactId>webjars-locator</artifactId>
-                            <version>0.50</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                                                class Event {
+                                                    @Override
+                                                    public String toString() {
+                                                        return ToStringBuilder.reflectionToString(this);
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.7.18</version>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>calendar</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.webjars</groupId>
+                                                    <artifactId>webjars-locator</artifactId>
+                                                    <version>0.50</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.7.18</version>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>calendar</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.apache.commons</groupId>
+                                                    <artifactId>commons-lang3</artifactId>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.webjars</groupId>
+                                                    <artifactId>webjars-locator</artifactId>
+                                                    <version>0.50</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 }

@@ -30,78 +30,78 @@ class SpringBoot3BestPracticesOnlyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot3.SpringBoot3BestPracticesOnly")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2", "spring-test-6.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2", "spring-test-6.+"));
     }
 
     @DocumentExample
     @Test
     void simplifyMediaTypeParseCallsOutsideController() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2", "spring-core-6.+")),
-          //language=java
-          java(
-            """
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.MediaType;
+                spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2", "spring-core-6.+")),
+                //language=java
+                java(
+                        """
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.MediaType;
 
-              class GreetingClient {
-                  void accept(HttpHeaders headers) {
-                      headers.setContentType(MediaType.parseMediaType(MediaType.APPLICATION_JSON_VALUE));
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.MediaType;
+                                class GreetingClient {
+                                    void accept(HttpHeaders headers) {
+                                        headers.setContentType(MediaType.parseMediaType(MediaType.APPLICATION_JSON_VALUE));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.MediaType;
 
-              class GreetingClient {
-                  void accept(HttpHeaders headers) {
-                      headers.setContentType(MediaType.APPLICATION_JSON);
-                  }
-              }
-              """
-          )
+                                class GreetingClient {
+                                    void accept(HttpHeaders headers) {
+                                        headers.setContentType(MediaType.APPLICATION_JSON);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void simplifyWebTestClientCallsInTestWithoutController() {
         rewriteRun(
-          srcTestJava(
-            //language=java
-            java(
-              """
-                import org.springframework.test.web.reactive.server.WebTestClient;
+                srcTestJava(
+                        //language=java
+                        java(
+                                """
+                                        import org.springframework.test.web.reactive.server.WebTestClient;
 
-                class GreetingTest {
-                    WebTestClient webClient;
+                                        class GreetingTest {
+                                            WebTestClient webClient;
 
-                    void greeting() {
-                        webClient.get()
-                          .uri("/greeting")
-                          .exchange()
-                          .expectStatus()
-                          .isEqualTo(200);
-                    }
-                }
-                """,
-              """
-                import org.springframework.test.web.reactive.server.WebTestClient;
+                                            void greeting() {
+                                                webClient.get()
+                                                  .uri("/greeting")
+                                                  .exchange()
+                                                  .expectStatus()
+                                                  .isEqualTo(200);
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import org.springframework.test.web.reactive.server.WebTestClient;
 
-                class GreetingTest {
-                    WebTestClient webClient;
+                                        class GreetingTest {
+                                            WebTestClient webClient;
 
-                    void greeting() {
-                        webClient.get()
-                          .uri("/greeting")
-                          .exchange()
-                          .expectStatus()
-                          .isOk();
-                    }
-                }
-                """
-            )
-          )
+                                            void greeting() {
+                                                webClient.get()
+                                                  .uri("/greeting")
+                                                  .exchange()
+                                                  .expectStatus()
+                                                  .isOk();
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 }

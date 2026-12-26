@@ -29,12 +29,12 @@ class MaintainTrailingSlashURLMappingsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MaintainTrailingSlashURLMappings())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-webmvc-5.+",
-              "spring-webflux-5.+",
-              "spring-web-5.3",
-              "spring-context-5.+"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-webmvc-5.+",
+                                "spring-webflux-5.+",
+                                "spring-web-5.3",
+                                "spring-context-5.+"));
     }
 
     @DocumentExample
@@ -42,32 +42,32 @@ class MaintainTrailingSlashURLMappingsTest implements RewriteTest {
     void noConfigOverridden() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
+                                @RestController
+                                public class ExampleController {
 
-                  @GetMapping("/get")
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.bind.annotation.*;
+                                    @GetMapping("/get")
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
+                                @RestController
+                                public class ExampleController {
 
-                  @GetMapping({"/get", "/get/"})
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
-              }
-              """
-          )
+                                    @GetMapping({"/get", "/get/"})
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -75,35 +75,35 @@ class MaintainTrailingSlashURLMappingsTest implements RewriteTest {
     void noChangeWithConfigOverriddenByWebMvcConfigurer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
+                                @RestController
+                                public class ExampleController {
 
-                  @GetMapping("/get")
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                    @GetMapping("/get")
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              @Configuration
-              public class MyMvcConfig implements WebMvcConfigurer {
-                  @Override
-                  public void configurePathMatch(PathMatchConfigurer configurer) {
-                      configurer.setUseTrailingSlashMatch(true);
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class MyMvcConfig implements WebMvcConfigurer {
+                                    @Override
+                                    public void configurePathMatch(PathMatchConfigurer configurer) {
+                                        configurer.setUseTrailingSlashMatch(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -111,47 +111,47 @@ class MaintainTrailingSlashURLMappingsTest implements RewriteTest {
     void addSetUseTrailingSlashMatchForWebMvcConfigurer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
+                                @RestController
+                                public class ExampleController {
 
-                  @GetMapping("/get")
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                    @GetMapping("/get")
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              @Configuration
-              public class MyMvcConfig implements WebMvcConfigurer {
-                  @Override
-                  public void configurePathMatch(PathMatchConfigurer configurer) {
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                @Configuration
+                                public class MyMvcConfig implements WebMvcConfigurer {
+                                    @Override
+                                    public void configurePathMatch(PathMatchConfigurer configurer) {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              @Configuration
-              public class MyMvcConfig implements WebMvcConfigurer {
-                  @Override
-                  public void configurePathMatch(PathMatchConfigurer configurer) {
-                      configurer.setUseTrailingSlashMatch(true);
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class MyMvcConfig implements WebMvcConfigurer {
+                                    @Override
+                                    public void configurePathMatch(PathMatchConfigurer configurer) {
+                                        configurer.setUseTrailingSlashMatch(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -159,35 +159,35 @@ class MaintainTrailingSlashURLMappingsTest implements RewriteTest {
     void noChangeWithConfigOverriddenByWebFluxConfigurer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
+                                @RestController
+                                public class ExampleController {
 
-                  @GetMapping("/get")
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.reactive.config.PathMatchConfigurer;
-              import org.springframework.web.reactive.config.WebFluxConfigurer;
+                                    @GetMapping("/get")
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.reactive.config.PathMatchConfigurer;
+                                import org.springframework.web.reactive.config.WebFluxConfigurer;
 
-              @Configuration
-              public class MyWebConfig implements WebFluxConfigurer {
-                  @Override
-                  public void configurePathMatching(PathMatchConfigurer configurer) {
-                      configurer.setUseTrailingSlashMatch(true);
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class MyWebConfig implements WebFluxConfigurer {
+                                    @Override
+                                    public void configurePathMatching(PathMatchConfigurer configurer) {
+                                        configurer.setUseTrailingSlashMatch(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -195,47 +195,47 @@ class MaintainTrailingSlashURLMappingsTest implements RewriteTest {
     void addSetUseTrailingSlashForWebFluxConfigurer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
+                                @RestController
+                                public class ExampleController {
 
-                  @GetMapping("/get")
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.reactive.config.PathMatchConfigurer;
-              import org.springframework.web.reactive.config.WebFluxConfigurer;
+                                    @GetMapping("/get")
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.reactive.config.PathMatchConfigurer;
+                                import org.springframework.web.reactive.config.WebFluxConfigurer;
 
-              @Configuration
-              public class MyWebConfig implements WebFluxConfigurer {
-                  @Override
-                  public void configurePathMatching(PathMatchConfigurer configurer) {
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.reactive.config.PathMatchConfigurer;
-              import org.springframework.web.reactive.config.WebFluxConfigurer;
+                                @Configuration
+                                public class MyWebConfig implements WebFluxConfigurer {
+                                    @Override
+                                    public void configurePathMatching(PathMatchConfigurer configurer) {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.reactive.config.PathMatchConfigurer;
+                                import org.springframework.web.reactive.config.WebFluxConfigurer;
 
-              @Configuration
-              public class MyWebConfig implements WebFluxConfigurer {
-                  @Override
-                  public void configurePathMatching(PathMatchConfigurer configurer) {
-                      configurer.setUseTrailingSlashMatch(true);
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class MyWebConfig implements WebFluxConfigurer {
+                                    @Override
+                                    public void configurePathMatching(PathMatchConfigurer configurer) {
+                                        configurer.setUseTrailingSlashMatch(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

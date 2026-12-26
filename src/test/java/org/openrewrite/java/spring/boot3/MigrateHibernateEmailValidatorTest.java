@@ -27,34 +27,34 @@ class MigrateHibernateEmailValidatorTest implements RewriteTest {
     @Test
     void migrateDirectEmailValidation() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0")
-            .parser(JavaParser.fromJavaVersion().dependsOn(
-              """
-                package org.hibernate.validator.internal.constraintvalidators.hv;
-                public class EmailValidator {
-                    public boolean isValid(CharSequence value, Object context) { return true; }
-                }
-                """)),
-          java(
-            """
-              import org.hibernate.validator.internal.constraintvalidators.hv.EmailValidator;
+                spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0")
+                        .parser(JavaParser.fromJavaVersion().dependsOn(
+                                """
+                                        package org.hibernate.validator.internal.constraintvalidators.hv;
+                                        public class EmailValidator {
+                                            public boolean isValid(CharSequence value, Object context) { return true; }
+                                        }
+                                        """)),
+                java(
+                        """
+                                import org.hibernate.validator.internal.constraintvalidators.hv.EmailValidator;
 
-              class A {
-                  boolean valid(String value) {
-                      return new EmailValidator().isValid(value, null);
-                  }
-              }
-              """,
-            """
-              import org.hibernate.validator.internal.constraintvalidators.bv.EmailValidator;
+                                class A {
+                                    boolean valid(String value) {
+                                        return new EmailValidator().isValid(value, null);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.hibernate.validator.internal.constraintvalidators.bv.EmailValidator;
 
-              class A {
-                  boolean valid(String value) {
-                      return new EmailValidator().isValid(value, null);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    boolean valid(String value) {
+                                        return new EmailValidator().isValid(value, null);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

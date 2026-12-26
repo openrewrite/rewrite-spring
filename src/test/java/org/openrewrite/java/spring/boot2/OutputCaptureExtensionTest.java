@@ -31,10 +31,10 @@ class OutputCaptureExtensionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new OutputCaptureExtension())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-boot-test-1.+",
-            "hamcrest-2.2",
-            "junit-4.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-boot-test-1.+",
+                        "hamcrest-2.2",
+                        "junit-4.+"));
     }
 
     @DocumentExample
@@ -42,43 +42,43 @@ class OutputCaptureExtensionTest implements RewriteTest {
     void expectationsRegisteredBeforeOutputAreAssertedAtEnd() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.springframework.boot.test.rule.OutputCapture;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.springframework.boot.test.rule.OutputCapture;
 
-              import static org.hamcrest.Matchers.containsString;
+                                import static org.hamcrest.Matchers.containsString;
 
-              class MyTest {
-                  @Rule
-                  OutputCapture capture = new OutputCapture();
+                                class MyTest {
+                                    @Rule
+                                    OutputCapture capture = new OutputCapture();
 
-                  void test() {
-                      capture.expect(containsString("first"));
-                      capture.expect(containsString("second"));
-                      System.out.println("first second");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.springframework.boot.test.system.CapturedOutput;
-              import org.springframework.boot.test.system.OutputCaptureExtension;
+                                    void test() {
+                                        capture.expect(containsString("first"));
+                                        capture.expect(containsString("second"));
+                                        System.out.println("first second");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.springframework.boot.test.system.CapturedOutput;
+                                import org.springframework.boot.test.system.OutputCaptureExtension;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.containsString;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.containsString;
 
-              @ExtendWith(OutputCaptureExtension.class)
-              class MyTest {
+                                @ExtendWith(OutputCaptureExtension.class)
+                                class MyTest {
 
-                  void test(CapturedOutput capture) {
-                      System.out.println("first second");
-                      assertThat(capture.getAll(), containsString("first"));
-                      assertThat(capture.getAll(), containsString("second"));
-                  }
-              }
-              """
-          )
+                                    void test(CapturedOutput capture) {
+                                        System.out.println("first second");
+                                        assertThat(capture.getAll(), containsString("first"));
+                                        assertThat(capture.getAll(), containsString("second"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -87,42 +87,42 @@ class OutputCaptureExtensionTest implements RewriteTest {
     void outputCaptureExtension() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.springframework.boot.test.rule.OutputCapture;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.springframework.boot.test.rule.OutputCapture;
 
-              class MyTest {
-                  @Rule
-                  OutputCapture capture = new OutputCapture();
+                                class MyTest {
+                                    @Rule
+                                    OutputCapture capture = new OutputCapture();
 
-                  void test() {
-                      System.out.println(capture.toString());
-                      System.out.println(this.capture.toString());
-                  }
+                                    void test() {
+                                        System.out.println(capture.toString());
+                                        System.out.println(this.capture.toString());
+                                    }
 
-                  void doesntUse() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.springframework.boot.test.system.CapturedOutput;
-              import org.springframework.boot.test.system.OutputCaptureExtension;
+                                    void doesntUse() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.springframework.boot.test.system.CapturedOutput;
+                                import org.springframework.boot.test.system.OutputCaptureExtension;
 
-              @ExtendWith(OutputCaptureExtension.class)
-              class MyTest {
+                                @ExtendWith(OutputCaptureExtension.class)
+                                class MyTest {
 
-                  void test(CapturedOutput capture) {
-                      System.out.println(capture.toString());
-                      System.out.println(capture.toString());
-                  }
+                                    void test(CapturedOutput capture) {
+                                        System.out.println(capture.toString());
+                                        System.out.println(capture.toString());
+                                    }
 
-                  void doesntUse() {
-                  }
-              }
-              """
-          )
+                                    void doesntUse() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -131,46 +131,46 @@ class OutputCaptureExtensionTest implements RewriteTest {
     void outputCaptureMatcherConversion() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.hamcrest.CoreMatchers;
-              import org.junit.Rule;
-              import org.springframework.boot.test.rule.OutputCapture;
+                java(
+                        """
+                                import org.hamcrest.CoreMatchers;
+                                import org.junit.Rule;
+                                import org.springframework.boot.test.rule.OutputCapture;
 
-              class MyTest {
-                  @Rule
-                  OutputCapture capture = new OutputCapture();
+                                class MyTest {
+                                    @Rule
+                                    OutputCapture capture = new OutputCapture();
 
-                  void test() {
-                      System.out.println("I am here");
-                      this.capture.expect(CoreMatchers.containsString("here"));
-                  }
+                                    void test() {
+                                        System.out.println("I am here");
+                                        this.capture.expect(CoreMatchers.containsString("here"));
+                                    }
 
-                  void doesntUse() {
-                  }
-              }
-              """,
-            """
-              import org.hamcrest.CoreMatchers;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.springframework.boot.test.system.CapturedOutput;
-              import org.springframework.boot.test.system.OutputCaptureExtension;
+                                    void doesntUse() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.hamcrest.CoreMatchers;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.springframework.boot.test.system.CapturedOutput;
+                                import org.springframework.boot.test.system.OutputCaptureExtension;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.MatcherAssert.assertThat;
 
-              @ExtendWith(OutputCaptureExtension.class)
-              class MyTest {
+                                @ExtendWith(OutputCaptureExtension.class)
+                                class MyTest {
 
-                  void test(CapturedOutput capture) {
-                      System.out.println("I am here");
-                      assertThat(capture.getAll(), CoreMatchers.containsString("here"));
-                  }
+                                    void test(CapturedOutput capture) {
+                                        System.out.println("I am here");
+                                        assertThat(capture.getAll(), CoreMatchers.containsString("here"));
+                                    }
 
-                  void doesntUse() {
-                  }
-              }
-              """
-          )
+                                    void doesntUse() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -179,15 +179,15 @@ class OutputCaptureExtensionTest implements RewriteTest {
     void onlyCaptureOutputCaptureRules() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class FooConfig {
-                  void test(String name) {
-                      System.out.println(name);
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                class FooConfig {
+                                    void test(String name) {
+                                        System.out.println(name);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

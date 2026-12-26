@@ -30,97 +30,97 @@ class RenameDeprecatedStartersManagedVersionsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0")
-          .beforeRecipe(withToolingApi());
+                .recipeFromResources("org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0")
+                .beforeRecipe(withToolingApi());
     }
 
 
     @Test
     void renameStarterWithoutVersionWhenDepMgmtPluginPresent() {
         rewriteRun(
-          mavenProject("sample",
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java'
-                    id 'org.springframework.boot' version '3.4.1'
-                    id 'io.spring.dependency-management' version '1.1.7'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'org.springframework.boot:spring-boot-starter-web'
-                }
-                """,
-              spec -> spec.after(gradle ->
-                assertThat(gradle)
-                  .contains("spring-boot-starter-webmvc")
-                  .doesNotContain("spring-boot-starter-webmvc:")
-                  .doesNotContain("spring-boot-starter-web'")
-                  .doesNotContain("spring-boot-starter-web:")
-                  .actual())
-            )
-          )
+                mavenProject("sample",
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id 'java'
+                                            id 'org.springframework.boot' version '3.4.1'
+                                            id 'io.spring.dependency-management' version '1.1.7'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'org.springframework.boot:spring-boot-starter-web'
+                                        }
+                                        """,
+                                spec -> spec.after(gradle ->
+                                        assertThat(gradle)
+                                                .contains("spring-boot-starter-webmvc")
+                                                .doesNotContain("spring-boot-starter-webmvc:")
+                                                .doesNotContain("spring-boot-starter-web'")
+                                                .doesNotContain("spring-boot-starter-web:")
+                                                .actual())
+                        )
+                )
         );
     }
 
     @Test
     void renameStarterWithVersionWhenDepMgmtPluginAbsent() {
         rewriteRun(
-          mavenProject("sample",
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'org.springframework.boot:spring-boot-starter-web:3.4.1'
-                }
-                """,
-              spec -> spec.after(gradle ->
-                assertThat(gradle)
-                  .contains("spring-boot-starter-webmvc")
-                  .containsPattern("spring-boot-starter-webmvc:4\\.0\\.\\d+")
-                  .doesNotContain("spring-boot-starter-web'")
-                  .doesNotContain("spring-boot-starter-web:")
-                  .actual())
-            )
-          )
+                mavenProject("sample",
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id 'java'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'org.springframework.boot:spring-boot-starter-web:3.4.1'
+                                        }
+                                        """,
+                                spec -> spec.after(gradle ->
+                                        assertThat(gradle)
+                                                .contains("spring-boot-starter-webmvc")
+                                                .containsPattern("spring-boot-starter-webmvc:4\\.0\\.\\d+")
+                                                .doesNotContain("spring-boot-starter-web'")
+                                                .doesNotContain("spring-boot-starter-web:")
+                                                .actual())
+                        )
+                )
         );
     }
 
     @Test
     void removeAopStarterWhenAspectjUnusedAndDepMgmtPluginPresent() {
         rewriteRun(
-          mavenProject("sample",
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java'
-                    id 'org.springframework.boot' version '3.4.1'
-                    id 'io.spring.dependency-management' version '1.1.7'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'org.springframework.boot:spring-boot-starter-aop'
-                }
-                """,
-              spec -> spec.after(gradle ->
-                assertThat(gradle)
-                  .doesNotContain("spring-boot-starter-aop")
-                  .doesNotContain("spring-boot-starter-aspectj")
-                  .actual())
-            )
-          )
+                mavenProject("sample",
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id 'java'
+                                            id 'org.springframework.boot' version '3.4.1'
+                                            id 'io.spring.dependency-management' version '1.1.7'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'org.springframework.boot:spring-boot-starter-aop'
+                                        }
+                                        """,
+                                spec -> spec.after(gradle ->
+                                        assertThat(gradle)
+                                                .doesNotContain("spring-boot-starter-aop")
+                                                .doesNotContain("spring-boot-starter-aspectj")
+                                                .actual())
+                        )
+                )
         );
     }
 }

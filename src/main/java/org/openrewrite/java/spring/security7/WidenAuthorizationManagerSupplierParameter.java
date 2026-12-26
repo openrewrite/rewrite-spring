@@ -56,8 +56,8 @@ public class WidenAuthorizationManagerSupplierParameter extends Recipe {
                 }
                 J.ParameterizedType supplier = (J.ParameterizedType) param.getTypeExpression();
                 if (supplier.getTypeParameters() == null || supplier.getTypeParameters().size() != 1 ||
-                    !(supplier.getTypeParameters().get(0) instanceof TypeTree) ||
-                    !TypeUtils.isOfClassType(supplier.getTypeParameters().get(0).getType(), "org.springframework.security.core.Authentication")) {
+                        !(supplier.getTypeParameters().get(0) instanceof TypeTree) ||
+                        !TypeUtils.isOfClassType(supplier.getTypeParameters().get(0).getType(), "org.springframework.security.core.Authentication")) {
                     return md;
                 }
 

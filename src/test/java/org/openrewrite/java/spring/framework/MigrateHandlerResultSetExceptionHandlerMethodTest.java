@@ -30,134 +30,134 @@ class MigrateHandlerResultSetExceptionHandlerMethodTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          // The parser leaves the input's `Mono.empty()` calls without a method type
-          .typeValidationOptions(TypeValidation.all().identifiers(false).methodInvocations(false))
-          .recipe(new MigrateHandlerResultSetExceptionHandlerMethod())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "reactor-core-3.6.+", "spring-webflux-6.1.+"));
+                // The parser leaves the input's `Mono.empty()` calls without a method type
+                .typeValidationOptions(TypeValidation.all().identifiers(false).methodInvocations(false))
+                .recipe(new MigrateHandlerResultSetExceptionHandlerMethod())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "reactor-core-3.6.+", "spring-webflux-6.1.+"));
     }
 
     @DocumentExample
     @Test
     void migrateHandlerResultSetExceptionHandlerMethodParameterIsInlineLambdaFunction() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.springframework.web.reactive.HandlerResult;
-              import reactor.core.publisher.Mono;
+                // language=java
+                java(
+                        """
+                                import org.springframework.web.reactive.HandlerResult;
+                                import reactor.core.publisher.Mono;
 
-              class MyHandler {
-                  void configureHandler(HandlerResult result) {
-                      result.setExceptionHandler(ex -> Mono.empty());
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.reactive.HandlerResult;
-              import reactor.core.publisher.Mono;
+                                class MyHandler {
+                                    void configureHandler(HandlerResult result) {
+                                        result.setExceptionHandler(ex -> Mono.empty());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.reactive.HandlerResult;
+                                import reactor.core.publisher.Mono;
 
-              class MyHandler {
-                  void configureHandler(HandlerResult result) {
-                      result.setExceptionHandler((exchange, ex) -> Mono.empty());
-                  }
-              }
-              """
-          )
+                                class MyHandler {
+                                    void configureHandler(HandlerResult result) {
+                                        result.setExceptionHandler((exchange, ex) -> Mono.empty());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateHandlerResultSetExceptionHandlerMethodParameterIsNonInlineLambdaFunction() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.springframework.web.reactive.HandlerResult;
-              import reactor.core.publisher.Mono;
+                // language=java
+                java(
+                        """
+                                import org.springframework.web.reactive.HandlerResult;
+                                import reactor.core.publisher.Mono;
 
-              class MyHandler {
-                  void configureHandler(HandlerResult result) {
-                      result.setExceptionHandler(ex -> {
-                          // do something
-                          return Mono.empty();
-                      });
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.reactive.HandlerResult;
-              import reactor.core.publisher.Mono;
+                                class MyHandler {
+                                    void configureHandler(HandlerResult result) {
+                                        result.setExceptionHandler(ex -> {
+                                            // do something
+                                            return Mono.empty();
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.reactive.HandlerResult;
+                                import reactor.core.publisher.Mono;
 
-              class MyHandler {
-                  void configureHandler(HandlerResult result) {
-                      result.setExceptionHandler((exchange, ex) -> {
-                          // do something
-                          return Mono.empty();
-                      });
-                  }
-              }
-              """
-          )
+                                class MyHandler {
+                                    void configureHandler(HandlerResult result) {
+                                        result.setExceptionHandler((exchange, ex) -> {
+                                            // do something
+                                            return Mono.empty();
+                                        });
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateHandlerResultSetExceptionHandlerMethodParameterIsIdentifier() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.springframework.web.reactive.HandlerResult;
-              import reactor.core.publisher.Mono;
+                // language=java
+                java(
+                        """
+                                import org.springframework.web.reactive.HandlerResult;
+                                import reactor.core.publisher.Mono;
 
-              import java.util.function.Function;
+                                import java.util.function.Function;
 
-              class MyHandler {
-                  void configureHandler(HandlerResult result) {
-                      Function<Throwable, Mono<HandlerResult>> func = (ex -> Mono.empty());
-                      result.setExceptionHandler(func);
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.reactive.HandlerResult;
-              import reactor.core.publisher.Mono;
+                                class MyHandler {
+                                    void configureHandler(HandlerResult result) {
+                                        Function<Throwable, Mono<HandlerResult>> func = (ex -> Mono.empty());
+                                        result.setExceptionHandler(func);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.reactive.HandlerResult;
+                                import reactor.core.publisher.Mono;
 
-              import java.util.function.Function;
+                                import java.util.function.Function;
 
-              class MyHandler {
-                  void configureHandler(HandlerResult result) {
-                      Function<Throwable, Mono<HandlerResult>> func = (ex -> Mono.empty());
-                      result.setExceptionHandler((exchange, ex) -> func.apply(ex));
-                  }
-              }
-              """
-          )
+                                class MyHandler {
+                                    void configureHandler(HandlerResult result) {
+                                        Function<Throwable, Mono<HandlerResult>> func = (ex -> Mono.empty());
+                                        result.setExceptionHandler((exchange, ex) -> func.apply(ex));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateHandlerResultSetExceptionHandlerMethodParameterIsDispatchExceptionHandler() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.springframework.web.reactive.HandlerResult;
-              import reactor.core.publisher.Mono;
+                // language=java
+                java(
+                        """
+                                import org.springframework.web.reactive.HandlerResult;
+                                import reactor.core.publisher.Mono;
 
-              import java.util.function.Function;
+                                import java.util.function.Function;
 
-              class MyHandler {
-                  void configureHandler(HandlerResult result) {
-                      result.setExceptionHandler((exchange, ex) -> {
-                          // do something
-                          return Mono.empty();
-                      });
-                  }
-              }
-              """
-          )
+                                class MyHandler {
+                                    void configureHandler(HandlerResult result) {
+                                        result.setExceptionHandler((exchange, ex) -> {
+                                            // do something
+                                            return Mono.empty();
+                                        });
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

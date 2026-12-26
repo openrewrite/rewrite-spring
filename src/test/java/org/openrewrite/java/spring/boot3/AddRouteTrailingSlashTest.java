@@ -37,193 +37,193 @@ class AddRouteTrailingSlashTest implements RewriteTest {
                 "spring-security-web-5.8",
                 "spring-web-5.3",
                 "spring-core-5"))
-          .recipe(new AddRouteTrailingSlash());
+                .recipe(new AddRouteTrailingSlash());
     }
 
     @DocumentExample
     @Test
     void simpleCase() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
+                                @RestController
+                                public class ExampleController {
 
-                  @GetMapping("/get")
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.bind.annotation.*;
+                                    @GetMapping("/get")
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
+                                @RestController
+                                public class ExampleController {
 
-                  @GetMapping({"/get", "/get/"})
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
-              }
-              """
-          )
+                                    @GetMapping({"/get", "/get/"})
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotChangeIfWithTrailingSlash() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
+                                @RestController
+                                public class ExampleController {
 
-                  @GetMapping("/get/")
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
+                                    @GetMapping("/get/")
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
 
-                  @RequestMapping(value = "/request/", method = RequestMethod.GET)
-                  public String requestExample() {
-                      return "This is a generic request example.";
-                  }
-              }
-              """
-          )
+                                    @RequestMapping(value = "/request/", method = RequestMethod.GET)
+                                    public String requestExample() {
+                                        return "This is a generic request example.";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotChangeWithWildcard() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
+                                @RestController
+                                public class ExampleController {
 
-                  @GetMapping("/**")
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
-              }
-              """
-          )
+                                    @GetMapping("/**")
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void allSixKindHttpVerbMappings() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              @RequestMapping("/example")
-              public class ExampleController {
+                                @RestController
+                                @RequestMapping("/example")
+                                public class ExampleController {
 
-                  @GetMapping("/get")
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
+                                    @GetMapping("/get")
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
 
-                  @PostMapping("/post")
-                  public String postExample() {
-                      return "This is a POST example.";
-                  }
+                                    @PostMapping("/post")
+                                    public String postExample() {
+                                        return "This is a POST example.";
+                                    }
 
-                  @PutMapping("/put")
-                  public String putExample() {
-                      return "This is a PUT example.";
-                  }
+                                    @PutMapping("/put")
+                                    public String putExample() {
+                                        return "This is a PUT example.";
+                                    }
 
-                  @PatchMapping("/patch")
-                  public String patchExample() {
-                      return "This is a PATCH example.";
-                  }
+                                    @PatchMapping("/patch")
+                                    public String patchExample() {
+                                        return "This is a PATCH example.";
+                                    }
 
-                  @DeleteMapping("/delete")
-                  public String deleteExample() {
-                      return "This is a DELETE example.";
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.bind.annotation.*;
+                                    @DeleteMapping("/delete")
+                                    public String deleteExample() {
+                                        return "This is a DELETE example.";
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              @RequestMapping({"/example", "/example/"})
-              public class ExampleController {
+                                @RestController
+                                @RequestMapping({"/example", "/example/"})
+                                public class ExampleController {
 
-                  @GetMapping({"/get", "/get/"})
-                  public String getExample() {
-                      return "This is a GET example.";
-                  }
+                                    @GetMapping({"/get", "/get/"})
+                                    public String getExample() {
+                                        return "This is a GET example.";
+                                    }
 
-                  @PostMapping({"/post", "/post/"})
-                  public String postExample() {
-                      return "This is a POST example.";
-                  }
+                                    @PostMapping({"/post", "/post/"})
+                                    public String postExample() {
+                                        return "This is a POST example.";
+                                    }
 
-                  @PutMapping({"/put", "/put/"})
-                  public String putExample() {
-                      return "This is a PUT example.";
-                  }
+                                    @PutMapping({"/put", "/put/"})
+                                    public String putExample() {
+                                        return "This is a PUT example.";
+                                    }
 
-                  @PatchMapping({"/patch", "/patch/"})
-                  public String patchExample() {
-                      return "This is a PATCH example.";
-                  }
+                                    @PatchMapping({"/patch", "/patch/"})
+                                    public String patchExample() {
+                                        return "This is a PATCH example.";
+                                    }
 
-                  @DeleteMapping({"/delete", "/delete/"})
-                  public String deleteExample() {
-                      return "This is a DELETE example.";
-                  }
-              }
-              """
-          )
+                                    @DeleteMapping({"/delete", "/delete/"})
+                                    public String deleteExample() {
+                                        return "This is a DELETE example.";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mappingHasValue() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.bind.annotation.*;
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
-                  @RequestMapping(value = "/request", method = RequestMethod.GET)
-                  public String requestExample() {
-                      return "This is a generic request example.";
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.bind.annotation.*;
+                                @RestController
+                                public class ExampleController {
+                                    @RequestMapping(value = "/request", method = RequestMethod.GET)
+                                    public String requestExample() {
+                                        return "This is a generic request example.";
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.bind.annotation.*;
 
-              @RestController
-              public class ExampleController {
-                  @RequestMapping(value = {"/request", "/request/"}, method = RequestMethod.GET)
-                  public String requestExample() {
-                      return "This is a generic request example.";
-                  }
-              }
-              """
-          )
+                                @RestController
+                                public class ExampleController {
+                                    @RequestMapping(value = {"/request", "/request/"}, method = RequestMethod.GET)
+                                    public String requestExample() {
+                                        return "This is a generic request example.";
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

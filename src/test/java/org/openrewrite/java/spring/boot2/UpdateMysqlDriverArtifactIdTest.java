@@ -44,96 +44,96 @@ class UpdateMysqlDriverArtifactIdTest implements RewriteTest {
         @Test
         void switchArtifactIdAndUpdateVersionNumber() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>mysql</groupId>
-                        <artifactId>mysql-connector-java</artifactId>
-                        <version>8.0.30</version>
-                        <scope>runtime</scope>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """,
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>com.mysql</groupId>
-                        <artifactId>mysql-connector-j</artifactId>
-                        <version>8.0.33</version>
-                        <scope>runtime</scope>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              ));
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.example</groupId>
+                                      <artifactId>demo</artifactId>
+                                      <version>0.0.1-SNAPSHOT</version>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>mysql</groupId>
+                                          <artifactId>mysql-connector-java</artifactId>
+                                          <version>8.0.30</version>
+                                          <scope>runtime</scope>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """,
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.example</groupId>
+                                      <artifactId>demo</artifactId>
+                                      <version>0.0.1-SNAPSHOT</version>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>com.mysql</groupId>
+                                          <artifactId>mysql-connector-j</artifactId>
+                                          <version>8.0.33</version>
+                                          <scope>runtime</scope>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    ));
         }
 
         @Test
         void doNotPinWhenNotVersioned() {
             rewriteRun(
-              pomXml(
-                //language=xml
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <parent>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-parent</artifactId>
-                      <version>2.7.7</version>
-                      <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <dependencies>
-                      <dependency>
-                        <groupId>mysql</groupId>
-                        <artifactId>mysql-connector-java</artifactId>
-                        <scope>runtime</scope>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """,
-                spec -> spec.after(pom -> {
-                    Matcher version = Pattern.compile("2.7.\\d+").matcher(pom);
-                    assertThat(version.find()).describedAs("Expected 2.7.x in %s", pom).isTrue();
-                    //language=xml
-                    return """
-                      <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <groupId>com.example</groupId>
-                        <artifactId>demo</artifactId>
-                        <version>0.0.1-SNAPSHOT</version>
-                        <parent>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-parent</artifactId>
-                          <version>%s</version>
-                          <relativePath/> <!-- lookup parent from repository -->
-                        </parent>
-                        <dependencies>
-                          <dependency>
-                            <groupId>com.mysql</groupId>
-                            <artifactId>mysql-connector-j</artifactId>
-                            <scope>runtime</scope>
-                          </dependency>
-                        </dependencies>
-                      </project>
-                      """.formatted(version.group(0));
-                })
-              )
+                    pomXml(
+                            //language=xml
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.example</groupId>
+                                      <artifactId>demo</artifactId>
+                                      <version>0.0.1-SNAPSHOT</version>
+                                      <parent>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                        <version>2.7.7</version>
+                                        <relativePath/> <!-- lookup parent from repository -->
+                                      </parent>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>mysql</groupId>
+                                          <artifactId>mysql-connector-java</artifactId>
+                                          <scope>runtime</scope>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """,
+                            spec -> spec.after(pom -> {
+                                Matcher version = Pattern.compile("2.7.\\d+").matcher(pom);
+                                assertThat(version.find()).describedAs("Expected 2.7.x in %s", pom).isTrue();
+                                //language=xml
+                                return """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>com.example</groupId>
+                                          <artifactId>demo</artifactId>
+                                          <version>0.0.1-SNAPSHOT</version>
+                                          <parent>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-parent</artifactId>
+                                            <version>%s</version>
+                                            <relativePath/> <!-- lookup parent from repository -->
+                                          </parent>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>com.mysql</groupId>
+                                              <artifactId>mysql-connector-j</artifactId>
+                                              <scope>runtime</scope>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """.formatted(version.group(0));
+                            })
+                    )
             );
         }
     }
@@ -146,41 +146,41 @@ class UpdateMysqlDriverArtifactIdTest implements RewriteTest {
         @Test
         void switchArtifactIdAndUpdateVersionNumber() {
             rewriteRun(spec -> spec.beforeRecipe(withToolingApi()),
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                    id 'java'
-                  }
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                      id 'java'
+                                    }
 
-                  repositories {
-                     mavenCentral()
-                  }
+                                    repositories {
+                                       mavenCentral()
+                                    }
 
-                  dependencies {
-                      runtimeOnly 'mysql:mysql-connector-java:8.0.30'
-                  }
-                  tasks.withType(Test).configureEach {
-                      useJUnitPlatform()
-                  }
-                  """,
-                """
-                  plugins {
-                    id 'java'
-                  }
+                                    dependencies {
+                                        runtimeOnly 'mysql:mysql-connector-java:8.0.30'
+                                    }
+                                    tasks.withType(Test).configureEach {
+                                        useJUnitPlatform()
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                      id 'java'
+                                    }
 
-                  repositories {
-                     mavenCentral()
-                  }
+                                    repositories {
+                                       mavenCentral()
+                                    }
 
-                  dependencies {
-                      runtimeOnly 'com.mysql:mysql-connector-j:8.0.33'
-                  }
-                  tasks.withType(Test).configureEach {
-                      useJUnitPlatform()
-                  }
-                  """
-              )
+                                    dependencies {
+                                        runtimeOnly 'com.mysql:mysql-connector-j:8.0.33'
+                                    }
+                                    tasks.withType(Test).configureEach {
+                                        useJUnitPlatform()
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -189,50 +189,50 @@ class UpdateMysqlDriverArtifactIdTest implements RewriteTest {
         @Test
         void pinWhenSpringBootDoesNotManageNewCoordinates() {
             rewriteRun(spec -> spec.beforeRecipe(withToolingApi()),
-              buildGradle(
-                //language=gradle
-                """
-                  plugins {
-                    id 'java'
-                    id 'org.springframework.boot' version '2.5.14'
-                    id 'io.spring.dependency-management' version '1.0.11.RELEASE'
-                  }
+                    buildGradle(
+                            //language=gradle
+                            """
+                                    plugins {
+                                      id 'java'
+                                      id 'org.springframework.boot' version '2.5.14'
+                                      id 'io.spring.dependency-management' version '1.0.11.RELEASE'
+                                    }
 
-                  repositories {
-                     mavenCentral()
-                  }
+                                    repositories {
+                                       mavenCentral()
+                                    }
 
-                  dependencies {
-                      runtimeOnly 'mysql:mysql-connector-java'
-                  }
-                  tasks.withType(Test).configureEach {
-                      useJUnitPlatform()
-                  }
-                  """,
-                spec -> spec.after(gradle -> {
-                    Matcher version = Pattern.compile("2\\.5\\.\\d+").matcher(gradle);
-                    assertThat(version.find()).describedAs("Expected 2.5.x in %s", gradle).isTrue();
-                    //language=gradle
-                    return """
-                      plugins {
-                        id 'java'
-                        id 'org.springframework.boot' version '%s'
-                        id 'io.spring.dependency-management' version '1.0.15.RELEASE'
-                      }
+                                    dependencies {
+                                        runtimeOnly 'mysql:mysql-connector-java'
+                                    }
+                                    tasks.withType(Test).configureEach {
+                                        useJUnitPlatform()
+                                    }
+                                    """,
+                            spec -> spec.after(gradle -> {
+                                Matcher version = Pattern.compile("2\\.5\\.\\d+").matcher(gradle);
+                                assertThat(version.find()).describedAs("Expected 2.5.x in %s", gradle).isTrue();
+                                //language=gradle
+                                return """
+                                        plugins {
+                                          id 'java'
+                                          id 'org.springframework.boot' version '%s'
+                                          id 'io.spring.dependency-management' version '1.0.15.RELEASE'
+                                        }
 
-                      repositories {
-                         mavenCentral()
-                      }
+                                        repositories {
+                                           mavenCentral()
+                                        }
 
-                      dependencies {
-                          runtimeOnly 'com.mysql:mysql-connector-j:8.0.33'
-                      }
-                      tasks.withType(Test).configureEach {
-                          useJUnitPlatform()
-                      }
-                      """.formatted(version.group());
-                })
-              )
+                                        dependencies {
+                                            runtimeOnly 'com.mysql:mysql-connector-j:8.0.33'
+                                        }
+                                        tasks.withType(Test).configureEach {
+                                            useJUnitPlatform()
+                                        }
+                                        """.formatted(version.group());
+                            })
+                    )
             );
         }
 
@@ -240,45 +240,45 @@ class UpdateMysqlDriverArtifactIdTest implements RewriteTest {
         @Test
         void doNotPinWhenSpringBootManagesNewCoordinates() {
             rewriteRun(spec -> spec.beforeRecipe(withToolingApi()),
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                    id 'java'
-                    id 'org.springframework.boot' version '2.7.18'
-                    id 'io.spring.dependency-management' version '1.0.15.RELEASE'
-                  }
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                      id 'java'
+                                      id 'org.springframework.boot' version '2.7.18'
+                                      id 'io.spring.dependency-management' version '1.0.15.RELEASE'
+                                    }
 
-                  repositories {
-                     mavenCentral()
-                  }
+                                    repositories {
+                                       mavenCentral()
+                                    }
 
-                  dependencies {
-                      runtimeOnly 'mysql:mysql-connector-java'
-                  }
-                  tasks.withType(Test).configureEach {
-                      useJUnitPlatform()
-                  }
-                  """,
-                """
-                  plugins {
-                    id 'java'
-                    id 'org.springframework.boot' version '2.7.18'
-                    id 'io.spring.dependency-management' version '1.0.15.RELEASE'
-                  }
+                                    dependencies {
+                                        runtimeOnly 'mysql:mysql-connector-java'
+                                    }
+                                    tasks.withType(Test).configureEach {
+                                        useJUnitPlatform()
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                      id 'java'
+                                      id 'org.springframework.boot' version '2.7.18'
+                                      id 'io.spring.dependency-management' version '1.0.15.RELEASE'
+                                    }
 
-                  repositories {
-                     mavenCentral()
-                  }
+                                    repositories {
+                                       mavenCentral()
+                                    }
 
-                  dependencies {
-                      runtimeOnly 'com.mysql:mysql-connector-j'
-                  }
-                  tasks.withType(Test).configureEach {
-                      useJUnitPlatform()
-                  }
-                  """
-              )
+                                    dependencies {
+                                        runtimeOnly 'com.mysql:mysql-connector-j'
+                                    }
+                                    tasks.withType(Test).configureEach {
+                                        useJUnitPlatform()
+                                    }
+                                    """
+                    )
             );
         }
     }

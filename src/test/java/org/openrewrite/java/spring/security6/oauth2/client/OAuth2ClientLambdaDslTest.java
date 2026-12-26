@@ -29,61 +29,61 @@ class OAuth2ClientLambdaDslTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          // Some `client(..)` invocations have no method type.
-          .typeValidationOptions(TypeValidation.all().methodInvocations(false))
-          .recipe(new OAuth2ClientLambdaDsl())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-boot-2.4",
-              "spring-beans-5.3",
-              "spring-context-5.3",
-              "spring-web-5.3",
-              "spring-core-5.3",
-              "spring-security-core-5.5",
-              "spring-security-config-5.5",
-              "spring-security-web-5.5",
-              "tomcat-embed"));
+                // Some `client(..)` invocations have no method type.
+                .typeValidationOptions(TypeValidation.all().methodInvocations(false))
+                .recipe(new OAuth2ClientLambdaDsl())
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-boot-2.4",
+                                "spring-beans-5.3",
+                                "spring-context-5.3",
+                                "spring-web-5.3",
+                                "spring-core-5.3",
+                                "spring-security-core-5.5",
+                                "spring-security-config-5.5",
+                                "spring-security-web-5.5",
+                                "tomcat-embed"));
     }
 
     @DocumentExample
     @Test
     void simple() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                //language=java
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .oauth2Client(client -> client
-                                      .authorizationCodeGrant()
-                                              .accessTokenResponseClient(null));
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .oauth2Client(client -> client
+                                                        .authorizationCodeGrant()
+                                                                .accessTokenResponseClient(null));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .oauth2Client(client -> client
-                                      .authorizationCodeGrant(grant -> grant
-                                              .accessTokenResponseClient(null)));
-                  }
-              }
-              """
-          )
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .oauth2Client(client -> client
+                                                        .authorizationCodeGrant(grant -> grant
+                                                                .accessTokenResponseClient(null)));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

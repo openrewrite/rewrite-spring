@@ -30,10 +30,10 @@ class NoRepoAnnotationOnRepoInterfaceTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new NoRepoAnnotationOnRepoInterface())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-context-5.+",
-            "spring-beans-5.+",
-            "spring-data-commons-2.7.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-context-5.+",
+                        "spring-beans-5.+",
+                        "spring-data-commons-2.7.+"));
     }
 
     @DocumentExample
@@ -41,20 +41,19 @@ class NoRepoAnnotationOnRepoInterfaceTest implements RewriteTest {
     void simpleCase() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.stereotype.Repository;
+                java(
+                        """
+                                import org.springframework.stereotype.Repository;
 
-              @Repository
-              public interface MyRepo extends org.springframework.data.repository.Repository {
-              }
-              """,
-            """
-
-              public interface MyRepo extends org.springframework.data.repository.Repository {
-              }
-              """
-          )
+                                @Repository
+                                public interface MyRepo extends org.springframework.data.repository.Repository {
+                                }
+                                """,
+                        """
+                                public interface MyRepo extends org.springframework.data.repository.Repository {
+                                }
+                                """
+                )
         );
     }
 
@@ -62,20 +61,19 @@ class NoRepoAnnotationOnRepoInterfaceTest implements RewriteTest {
     void simpleCaseWithNoParameters() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.stereotype.Repository;
+                java(
+                        """
+                                import org.springframework.stereotype.Repository;
 
-              @Repository( )
-              public interface MyRepo extends org.springframework.data.repository.Repository {
-              }
-              """,
-            """
-
-              public interface MyRepo extends org.springframework.data.repository.Repository {
-              }
-              """
-          )
+                                @Repository( )
+                                public interface MyRepo extends org.springframework.data.repository.Repository {
+                                }
+                                """,
+                        """
+                                public interface MyRepo extends org.springframework.data.repository.Repository {
+                                }
+                                """
+                )
         );
     }
 
@@ -83,24 +81,24 @@ class NoRepoAnnotationOnRepoInterfaceTest implements RewriteTest {
     void crudRepoInterface() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.data.repository.CrudRepository;
-              import org.springframework.stereotype.Repository;
+                java(
+                        """
+                                import org.springframework.data.repository.CrudRepository;
+                                import org.springframework.stereotype.Repository;
 
-              @Repository
-              public interface MyRepo extends CrudRepository<String, String> {
+                                @Repository
+                                public interface MyRepo extends CrudRepository<String, String> {
 
-              }
-              """,
-            """
-              import org.springframework.data.repository.CrudRepository;
+                                }
+                                """,
+                        """
+                                import org.springframework.data.repository.CrudRepository;
 
-              public interface MyRepo extends CrudRepository<String, String> {
+                                public interface MyRepo extends CrudRepository<String, String> {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -108,26 +106,26 @@ class NoRepoAnnotationOnRepoInterfaceTest implements RewriteTest {
     void crudRepoInterfaceWithMultipleAnnotations() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.data.repository.CrudRepository;
-              import org.springframework.stereotype.Repository;
+                java(
+                        """
+                                import org.springframework.data.repository.CrudRepository;
+                                import org.springframework.stereotype.Repository;
 
-              @Repository
-              @Deprecated
-              public interface MyRepo extends CrudRepository<String, String> {
+                                @Repository
+                                @Deprecated
+                                public interface MyRepo extends CrudRepository<String, String> {
 
-              }
-              """,
-            """
-              import org.springframework.data.repository.CrudRepository;
+                                }
+                                """,
+                        """
+                                import org.springframework.data.repository.CrudRepository;
 
-              @Deprecated
-              public interface MyRepo extends CrudRepository<String, String> {
+                                @Deprecated
+                                public interface MyRepo extends CrudRepository<String, String> {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -138,74 +136,74 @@ class NoRepoAnnotationOnRepoInterfaceTest implements RewriteTest {
         void crudRepoClass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Optional;
+                    java(
+                            """
+                                    import java.util.Optional;
 
-                  import org.springframework.data.repository.CrudRepository;
-                  import org.springframework.stereotype.Repository;
+                                    import org.springframework.data.repository.CrudRepository;
+                                    import org.springframework.stereotype.Repository;
 
-                  @Repository
-                  public class MyRepo implements CrudRepository<String, String> {
+                                    @Repository
+                                    public class MyRepo implements CrudRepository<String, String> {
 
-                      @Override
-                      public <S extends String> S save(S entity) {
-                          return null;
-                      }
+                                        @Override
+                                        public <S extends String> S save(S entity) {
+                                            return null;
+                                        }
 
-                      @Override
-                      public <S extends String> Iterable<S> saveAll(Iterable<S> entities) {
-                          return null;
-                      }
+                                        @Override
+                                        public <S extends String> Iterable<S> saveAll(Iterable<S> entities) {
+                                            return null;
+                                        }
 
-                      @Override
-                      public Optional<String> findById(String id) {
-                          return Optional.empty();
-                      }
+                                        @Override
+                                        public Optional<String> findById(String id) {
+                                            return Optional.empty();
+                                        }
 
-                      @Override
-                      public boolean existsById(String id) {
-                          return false;
-                      }
+                                        @Override
+                                        public boolean existsById(String id) {
+                                            return false;
+                                        }
 
-                      @Override
-                      public Iterable<String> findAll() {
-                          return null;
-                      }
+                                        @Override
+                                        public Iterable<String> findAll() {
+                                            return null;
+                                        }
 
-                      @Override
-                      public Iterable<String> findAllById(Iterable<String> ids) {
-                          return null;
-                      }
+                                        @Override
+                                        public Iterable<String> findAllById(Iterable<String> ids) {
+                                            return null;
+                                        }
 
-                      @Override
-                      public long count() {
-                          return 0;
-                      }
+                                        @Override
+                                        public long count() {
+                                            return 0;
+                                        }
 
-                      @Override
-                      public void deleteById(String id) {
-                      }
+                                        @Override
+                                        public void deleteById(String id) {
+                                        }
 
-                      @Override
-                      public void delete(String entity) {
-                      }
+                                        @Override
+                                        public void delete(String entity) {
+                                        }
 
-                      @Override
-                      public void deleteAllById(Iterable<? extends String> ids) {
-                      }
+                                        @Override
+                                        public void deleteAllById(Iterable<? extends String> ids) {
+                                        }
 
-                      @Override
-                      public void deleteAll(Iterable<? extends String> entities) {
-                      }
+                                        @Override
+                                        public void deleteAll(Iterable<? extends String> entities) {
+                                        }
 
-                      @Override
-                      public void deleteAll() {
-                      }
+                                        @Override
+                                        public void deleteAll() {
+                                        }
 
-                  }
-                  """
-              )
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -213,17 +211,17 @@ class NoRepoAnnotationOnRepoInterfaceTest implements RewriteTest {
         void repoAnnotationWithParameters() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.data.repository.CrudRepository;
-                  import org.springframework.stereotype.Repository;
+                    java(
+                            """
+                                    import org.springframework.data.repository.CrudRepository;
+                                    import org.springframework.stereotype.Repository;
 
-                  @Repository("myRepoBean")
-                  public interface MyRepo extends CrudRepository<String, String> {
+                                    @Repository("myRepoBean")
+                                    public interface MyRepo extends CrudRepository<String, String> {
 
-                  }
-                  """
-              )
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -231,17 +229,17 @@ class NoRepoAnnotationOnRepoInterfaceTest implements RewriteTest {
         void noRepoSubclass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.List;
 
-                  import org.springframework.stereotype.Repository;
+                                    import org.springframework.stereotype.Repository;
 
-                  @Repository
-                  public interface MyRepo extends List<String> {
-                  }
-                  """
-              )
+                                    @Repository
+                                    public interface MyRepo extends List<String> {
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -249,14 +247,14 @@ class NoRepoAnnotationOnRepoInterfaceTest implements RewriteTest {
         void noRepoAnnotation() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.data.repository.CrudRepository;
+                    java(
+                            """
+                                    import org.springframework.data.repository.CrudRepository;
 
-                  public interface MyRepo extends CrudRepository<String, String> {
-                  }
-                  """
-              )
+                                    public interface MyRepo extends CrudRepository<String, String> {
+                                    }
+                                    """
+                    )
             );
         }
     }

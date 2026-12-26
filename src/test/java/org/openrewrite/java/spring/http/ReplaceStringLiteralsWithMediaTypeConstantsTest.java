@@ -30,90 +30,90 @@ class ReplaceStringLiteralsWithMediaTypeConstantsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.http.ReplaceStringLiteralsWithMediaTypeConstants")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2"));
     }
 
     @DocumentExample
     @Test
     void replaceInModuleWithSpringWeb() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import org.springframework.web.bind.annotation.GetMapping;
+                mavenProject("project",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import org.springframework.web.bind.annotation.GetMapping;
 
-                  class GreetingController {
-                      @GetMapping(path = "/greeting", produces = "application/json")
-                      String greeting() {
-                          return "{}";
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.http.MediaType;
-                  import org.springframework.web.bind.annotation.GetMapping;
+                                                class GreetingController {
+                                                    @GetMapping(path = "/greeting", produces = "application/json")
+                                                    String greeting() {
+                                                        return "{}";
+                                                    }
+                                                }
+                                                """,
+                                        """
+                                                import org.springframework.http.MediaType;
+                                                import org.springframework.web.bind.annotation.GetMapping;
 
-                  class GreetingController {
-                      @GetMapping(path = "/greeting", produces = MediaType.APPLICATION_JSON_VALUE)
-                      String greeting() {
-                          return "{}";
-                      }
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <groupId>com.example</groupId>
-                    <artifactId>client</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework</groupId>
-                            <artifactId>spring-web</artifactId>
-                            <version>6.2.19</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                                                class GreetingController {
+                                                    @GetMapping(path = "/greeting", produces = MediaType.APPLICATION_JSON_VALUE)
+                                                    String greeting() {
+                                                        return "{}";
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>client</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework</groupId>
+                                                    <artifactId>spring-web</artifactId>
+                                                    <version>6.2.19</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void noChangeInModuleWithoutSpringWeb() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import java.util.Map;
+                mavenProject("project",
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import java.util.Map;
 
-                  class Client {
-                      Map<String, String> headers() {
-                          return Map.of("Content-Type", "application/json");
-                      }
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <groupId>com.example</groupId>
-                    <artifactId>client</artifactId>
-                    <version>1.0.0</version>
-                </project>
-                """
-            )
-          )
+                                                class Client {
+                                                    Map<String, String> headers() {
+                                                        return Map.of("Content-Type", "application/json");
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>client</artifactId>
+                                            <version>1.0.0</version>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 }

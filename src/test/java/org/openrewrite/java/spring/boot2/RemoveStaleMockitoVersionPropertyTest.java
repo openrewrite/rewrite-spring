@@ -35,28 +35,28 @@ class RemoveStaleMockitoVersionPropertyTest implements RewriteTest {
     @Test
     void removeStaleMockitoVersion() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>fooservice</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <properties>
-                      <mockito.version>2.18.3</mockito.version>
-                  </properties>
-              </project>
-              """,
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>fooservice</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>fooservice</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <properties>
+                                        <mockito.version>2.18.3</mockito.version>
+                                    </properties>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>fooservice</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                </project>
+                                """
+                )
         );
     }
 
@@ -64,28 +64,28 @@ class RemoveStaleMockitoVersionPropertyTest implements RewriteTest {
     @ValueSource(strings = {"2.18.3", "3.12.4", "4.0.0", "4.2.0"})
     void removeVersionsPredatingMockitoBom(String version) {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>fooservice</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <properties>
-                      <mockito.version>%s</mockito.version>
-                  </properties>
-              </project>
-              """.formatted(version),
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>fooservice</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>fooservice</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <properties>
+                                        <mockito.version>%s</mockito.version>
+                                    </properties>
+                                </project>
+                                """.formatted(version),
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>fooservice</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                </project>
+                                """
+                )
         );
     }
 
@@ -93,20 +93,20 @@ class RemoveStaleMockitoVersionPropertyTest implements RewriteTest {
     @ValueSource(strings = {"4.3.0", "4.11.0", "5.2.0"})
     void retainVersionsManagedByMockitoBom(String version) {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>fooservice</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <properties>
-                      <mockito.version>%s</mockito.version>
-                  </properties>
-              </project>
-              """.formatted(version)
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>fooservice</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <properties>
+                                        <mockito.version>%s</mockito.version>
+                                    </properties>
+                                </project>
+                                """.formatted(version)
+                )
         );
     }
 }

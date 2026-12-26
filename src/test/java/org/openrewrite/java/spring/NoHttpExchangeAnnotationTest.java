@@ -29,206 +29,206 @@ class NoHttpExchangeAnnotationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new NoHttpExchangeAnnotation())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2"));
     }
 
     @DocumentExample
     @Test
     void getExchange() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.service.annotation.HttpExchange;
+                java(
+                        """
+                                import org.springframework.web.service.annotation.HttpExchange;
 
-              interface UserApi {
-                  @HttpExchange(method = "GET", value = "/api/users")
-                  String getUsers();
-              }
-              """,
-            """
-              import org.springframework.web.service.annotation.GetExchange;
+                                interface UserApi {
+                                    @HttpExchange(method = "GET", value = "/api/users")
+                                    String getUsers();
+                                }
+                                """,
+                        """
+                                import org.springframework.web.service.annotation.GetExchange;
 
-              interface UserApi {
-                  @GetExchange("/api/users")
-                  String getUsers();
-              }
-              """
-          )
+                                interface UserApi {
+                                    @GetExchange("/api/users")
+                                    String getUsers();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void postExchange() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.service.annotation.HttpExchange;
+                java(
+                        """
+                                import org.springframework.web.service.annotation.HttpExchange;
 
-              interface UserApi {
-                  @HttpExchange(method = "POST", value = "/api/users")
-                  String postUser();
-              }
-              """,
-            """
-              import org.springframework.web.service.annotation.PostExchange;
+                                interface UserApi {
+                                    @HttpExchange(method = "POST", value = "/api/users")
+                                    String postUser();
+                                }
+                                """,
+                        """
+                                import org.springframework.web.service.annotation.PostExchange;
 
-              interface UserApi {
-                  @PostExchange("/api/users")
-                  String postUser();
-              }
-              """
-          )
+                                interface UserApi {
+                                    @PostExchange("/api/users")
+                                    String postUser();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void putExchange() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.service.annotation.HttpExchange;
+                java(
+                        """
+                                import org.springframework.web.service.annotation.HttpExchange;
 
-              interface UserApi {
-                  @HttpExchange(method = "PUT", value = "/api/users/{id}")
-                  String putUser();
-              }
-              """,
-            """
-              import org.springframework.web.service.annotation.PutExchange;
+                                interface UserApi {
+                                    @HttpExchange(method = "PUT", value = "/api/users/{id}")
+                                    String putUser();
+                                }
+                                """,
+                        """
+                                import org.springframework.web.service.annotation.PutExchange;
 
-              interface UserApi {
-                  @PutExchange("/api/users/{id}")
-                  String putUser();
-              }
-              """
-          )
+                                interface UserApi {
+                                    @PutExchange("/api/users/{id}")
+                                    String putUser();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void patchExchange() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.service.annotation.HttpExchange;
+                java(
+                        """
+                                import org.springframework.web.service.annotation.HttpExchange;
 
-              interface UserApi {
-                  @HttpExchange(method = "PATCH", value = "/api/users/{id}")
-                  String patchUser();
-              }
-              """,
-            """
-              import org.springframework.web.service.annotation.PatchExchange;
+                                interface UserApi {
+                                    @HttpExchange(method = "PATCH", value = "/api/users/{id}")
+                                    String patchUser();
+                                }
+                                """,
+                        """
+                                import org.springframework.web.service.annotation.PatchExchange;
 
-              interface UserApi {
-                  @PatchExchange("/api/users/{id}")
-                  String patchUser();
-              }
-              """
-          )
+                                interface UserApi {
+                                    @PatchExchange("/api/users/{id}")
+                                    String patchUser();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void deleteExchange() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.service.annotation.HttpExchange;
+                java(
+                        """
+                                import org.springframework.web.service.annotation.HttpExchange;
 
-              interface UserApi {
-                  @HttpExchange(method = "DELETE", value = "/api/users")
-                  String deleteUser();
-              }
-              """,
-            """
-              import org.springframework.web.service.annotation.DeleteExchange;
+                                interface UserApi {
+                                    @HttpExchange(method = "DELETE", value = "/api/users")
+                                    String deleteUser();
+                                }
+                                """,
+                        """
+                                import org.springframework.web.service.annotation.DeleteExchange;
 
-              interface UserApi {
-                  @DeleteExchange("/api/users")
-                  String deleteUser();
-              }
-              """
-          )
+                                interface UserApi {
+                                    @DeleteExchange("/api/users")
+                                    String deleteUser();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void methodOnlyWithoutValue() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.service.annotation.HttpExchange;
+                java(
+                        """
+                                import org.springframework.web.service.annotation.HttpExchange;
 
-              interface UserApi {
-                  @HttpExchange(method = "GET")
-                  String getUsers();
-              }
-              """,
-            """
-              import org.springframework.web.service.annotation.GetExchange;
+                                interface UserApi {
+                                    @HttpExchange(method = "GET")
+                                    String getUsers();
+                                }
+                                """,
+                        """
+                                import org.springframework.web.service.annotation.GetExchange;
 
-              interface UserApi {
-                  @GetExchange
-                  String getUsers();
-              }
-              """
-          )
+                                interface UserApi {
+                                    @GetExchange
+                                    String getUsers();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noMethodArgument() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.service.annotation.HttpExchange;
+                java(
+                        """
+                                import org.springframework.web.service.annotation.HttpExchange;
 
-              interface UserApi {
-                  @HttpExchange("/api/users")
-                  String getUsers();
-              }
-              """
-          )
+                                interface UserApi {
+                                    @HttpExchange("/api/users")
+                                    String getUsers();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void multipleMethods() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.service.annotation.HttpExchange;
+                java(
+                        """
+                                import org.springframework.web.service.annotation.HttpExchange;
 
-              interface UserApi {
-                  @HttpExchange(method = "GET", value = "/api/users")
-                  String getUsers();
+                                interface UserApi {
+                                    @HttpExchange(method = "GET", value = "/api/users")
+                                    String getUsers();
 
-                  @HttpExchange(method = "POST", value = "/api/users")
-                  String createUser();
+                                    @HttpExchange(method = "POST", value = "/api/users")
+                                    String createUser();
 
-                  @HttpExchange(method = "DELETE", value = "/api/users/{id}")
-                  void deleteUser();
-              }
-              """,
-            """
-              import org.springframework.web.service.annotation.DeleteExchange;
-              import org.springframework.web.service.annotation.GetExchange;
-              import org.springframework.web.service.annotation.PostExchange;
+                                    @HttpExchange(method = "DELETE", value = "/api/users/{id}")
+                                    void deleteUser();
+                                }
+                                """,
+                        """
+                                import org.springframework.web.service.annotation.DeleteExchange;
+                                import org.springframework.web.service.annotation.GetExchange;
+                                import org.springframework.web.service.annotation.PostExchange;
 
-              interface UserApi {
-                  @GetExchange("/api/users")
-                  String getUsers();
+                                interface UserApi {
+                                    @GetExchange("/api/users")
+                                    String getUsers();
 
-                  @PostExchange("/api/users")
-                  String createUser();
+                                    @PostExchange("/api/users")
+                                    String createUser();
 
-                  @DeleteExchange("/api/users/{id}")
-                  void deleteUser();
-              }
-              """
-          )
+                                    @DeleteExchange("/api/users/{id}")
+                                    void deleteUser();
+                                }
+                                """
+                )
         );
     }
 }

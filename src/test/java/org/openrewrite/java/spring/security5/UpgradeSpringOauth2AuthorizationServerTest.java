@@ -32,49 +32,49 @@ class UpgradeSpringOauth2AuthorizationServerTest implements RewriteTest {
     @Test
     void verifyDependencyUpgrades() {
         rewriteRun(
-          // language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.example</groupId>
-                  <artifactId>example</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.security</groupId>
-                          <artifactId>spring-security-core</artifactId>
-                          <version>5.6.0</version>
-                      </dependency>
-                      <dependency>
-                          <groupId>org.springframework.security</groupId>
-                          <artifactId>spring-security-oauth2-authorization-server</artifactId>
-                          <version>0.2.0</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.example</groupId>
-                  <artifactId>example</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.security</groupId>
-                          <artifactId>spring-security-core</artifactId>
-                          <version>5.7.14</version>
-                      </dependency>
-                      <dependency>
-                          <groupId>org.springframework.security</groupId>
-                          <artifactId>spring-security-oauth2-authorization-server</artifactId>
-                          <version>0.3.1</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                // language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>example</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.security</groupId>
+                                            <artifactId>spring-security-core</artifactId>
+                                            <version>5.6.0</version>
+                                        </dependency>
+                                        <dependency>
+                                            <groupId>org.springframework.security</groupId>
+                                            <artifactId>spring-security-oauth2-authorization-server</artifactId>
+                                            <version>0.2.0</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>example</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.security</groupId>
+                                            <artifactId>spring-security-core</artifactId>
+                                            <version>5.7.14</version>
+                                        </dependency>
+                                        <dependency>
+                                            <groupId>org.springframework.security</groupId>
+                                            <artifactId>spring-security-oauth2-authorization-server</artifactId>
+                                            <version>0.3.1</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 }

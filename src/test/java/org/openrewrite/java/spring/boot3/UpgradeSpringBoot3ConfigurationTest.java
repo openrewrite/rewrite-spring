@@ -30,37 +30,37 @@ class UpgradeSpringBoot3ConfigurationTest implements RewriteTest {
     @Test
     void moveMaxHttpHeaderSize() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot3.MigrateMaxHttpHeaderSize"),
-          mavenProject("test",
-            srcMainResources(
-              properties(
-                //language=properties
-                """
-                  # application.properties
-                  server.max-http-header-size=10KB
-                  """,
-                //language=properties
-                """
-                  # application.properties
-                  server.max-http-request-header-size=10KB
-                  """,
-                s -> s.path("src/main/resources/application.properties")
-              ),
-              yaml(
-                //language=properties
-                """
-                      server:
-                        max-http-header-size: 10KB
-                  """,
-                //language=properties
-                """
-                      server:
-                        max-http-request-header-size: 10KB
-                  """,
-                s -> s.path("src/main/resources/application.yml")
-              )
-            )
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot3.MigrateMaxHttpHeaderSize"),
+                mavenProject("test",
+                        srcMainResources(
+                                properties(
+                                        //language=properties
+                                        """
+                                                # application.properties
+                                                server.max-http-header-size=10KB
+                                                """,
+                                        //language=properties
+                                        """
+                                                # application.properties
+                                                server.max-http-request-header-size=10KB
+                                                """,
+                                        s -> s.path("src/main/resources/application.properties")
+                                ),
+                                yaml(
+                                        //language=properties
+                                        """
+                                                    server:
+                                                      max-http-header-size: 10KB
+                                                """,
+                                        //language=properties
+                                        """
+                                                    server:
+                                                      max-http-request-header-size: 10KB
+                                                """,
+                                        s -> s.path("src/main/resources/application.yml")
+                                )
+                        )
+                )
         );
     }
 }

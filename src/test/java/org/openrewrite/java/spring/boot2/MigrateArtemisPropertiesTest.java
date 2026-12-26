@@ -34,99 +34,99 @@ class MigrateArtemisPropertiesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateArtemisProperties())
-          .allSources(sourceSpec -> sourceSpec.markers(new JavaSourceSet(Tree.randomId(), "main", List.of(), Map.of())));
+                .allSources(sourceSpec -> sourceSpec.markers(new JavaSourceSet(Tree.randomId(), "main", List.of(), Map.of())));
     }
 
     @DocumentExample
     @Test
     void migratesHostAndPortToBrokerUrl() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              spring.artemis.host=myhost
-              spring.artemis.port=1234
-              """,
-            """
-              spring.artemis.broker-url=tcp://myhost:1234
-              """
-          )
+                //language=properties
+                properties(
+                        """
+                                spring.artemis.host=myhost
+                                spring.artemis.port=1234
+                                """,
+                        """
+                                spring.artemis.broker-url=tcp://myhost:1234
+                                """
+                )
         );
     }
 
     @Test
     void migratesHostOnlyWithDefaultPort() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              spring.artemis.host=myhost
-              """,
-            """
-              spring.artemis.broker-url=tcp://myhost:61616
-              """
-          )
+                //language=properties
+                properties(
+                        """
+                                spring.artemis.host=myhost
+                                """,
+                        """
+                                spring.artemis.broker-url=tcp://myhost:61616
+                                """
+                )
         );
     }
 
     @Test
     void migratesPortOnlyWithDefaultHost() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              spring.artemis.port=1234
-              """,
-            """
-              spring.artemis.broker-url=tcp://localhost:1234
-              """
-          )
+                //language=properties
+                properties(
+                        """
+                                spring.artemis.port=1234
+                                """,
+                        """
+                                spring.artemis.broker-url=tcp://localhost:1234
+                                """
+                )
         );
     }
 
     @Test
     void migratesHostAndPortInYaml() {
         rewriteRun(
-          //language=yaml
-          yaml(
-            """
-              spring:
-                artemis:
-                  host: myhost
-                  port: 1234
-              """,
-            """
-              spring:
-                artemis:
-                  broker-url: tcp://myhost:1234
-              """
-          )
+                //language=yaml
+                yaml(
+                        """
+                                spring:
+                                  artemis:
+                                    host: myhost
+                                    port: 1234
+                                """,
+                        """
+                                spring:
+                                  artemis:
+                                    broker-url: tcp://myhost:1234
+                                """
+                )
         );
     }
 
     @Test
     void doesNotModifyUnrelatedProperties() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              spring.artemis.mode=native
-              """
-          )
+                //language=properties
+                properties(
+                        """
+                                spring.artemis.mode=native
+                                """
+                )
         );
     }
 
     @Test
     void doesNotModifyUnrelatedFiles() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              spring.artemis.host=myhost
-              spring.artemis.port=1234
-              """,
-            spec -> spec.mapBeforeRecipe(file -> file.withMarkers(Markers.EMPTY))
-          )
+                //language=properties
+                properties(
+                        """
+                                spring.artemis.host=myhost
+                                spring.artemis.port=1234
+                                """,
+                        spec -> spec.mapBeforeRecipe(file -> file.withMarkers(Markers.EMPTY))
+                )
         );
     }
 }

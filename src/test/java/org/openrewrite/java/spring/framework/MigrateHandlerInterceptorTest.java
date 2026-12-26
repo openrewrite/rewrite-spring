@@ -30,11 +30,11 @@ class MigrateHandlerInterceptorTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-webmvc-5.3",
-            "spring-core-5",
-            "javax.servlet-api-4"))
-          .recipe(new MigrateHandlerInterceptor());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-webmvc-5.3",
+                        "spring-core-5",
+                        "javax.servlet-api-4"))
+                .recipe(new MigrateHandlerInterceptor());
     }
 
     @DocumentExample
@@ -42,52 +42,52 @@ class MigrateHandlerInterceptorTest implements RewriteTest {
     void migrateHandlerInterceptorAdapter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import javax.servlet.http.*;
+                java(
+                        """
+                                import javax.servlet.http.*;
 
-              import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
-              import org.springframework.web.servlet.ModelAndView;
+                                import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+                                import org.springframework.web.servlet.ModelAndView;
 
-              class MyInterceptor extends HandlerInterceptorAdapter {
-                  @Override
-                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-                      return super.preHandle(request, response, handler);
-                  }
+                                class MyInterceptor extends HandlerInterceptorAdapter {
+                                    @Override
+                                    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                                        return super.preHandle(request, response, handler);
+                                    }
 
-                  @Override
-                  public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
-                      super.postHandle(request, response, handler, modelAndView);
-                  }
+                                    @Override
+                                    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+                                        super.postHandle(request, response, handler, modelAndView);
+                                    }
 
-                  @Override
-                  public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
-                      super.afterCompletion(request, response, handler, ex);
-                  }
-              }
-              """,
-            """
-              import javax.servlet.http.*;
+                                    @Override
+                                    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+                                        super.afterCompletion(request, response, handler, ex);
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.servlet.http.*;
 
-              import org.springframework.web.servlet.HandlerInterceptor;
-              import org.springframework.web.servlet.ModelAndView;
+                                import org.springframework.web.servlet.HandlerInterceptor;
+                                import org.springframework.web.servlet.ModelAndView;
 
-              class MyInterceptor implements HandlerInterceptor {
-                  @Override
-                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-                      return true;
-                  }
+                                class MyInterceptor implements HandlerInterceptor {
+                                    @Override
+                                    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                                        return true;
+                                    }
 
-                  @Override
-                  public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
-                  }
+                                    @Override
+                                    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+                                    }
 
-                  @Override
-                  public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -95,57 +95,57 @@ class MigrateHandlerInterceptorTest implements RewriteTest {
     void migrateSuperCallsDeclaredByAdapterBeforeSpring53() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-webmvc-5.2",
-            "spring-web-5.2",
-            "spring-core-5",
-            "javax.servlet-api-4")),
-          java(
-            """
-              import javax.servlet.http.*;
+                spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-webmvc-5.2",
+                        "spring-web-5.2",
+                        "spring-core-5",
+                        "javax.servlet-api-4")),
+                java(
+                        """
+                                import javax.servlet.http.*;
 
-              import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
-              import org.springframework.web.servlet.ModelAndView;
+                                import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+                                import org.springframework.web.servlet.ModelAndView;
 
-              class MyInterceptor extends HandlerInterceptorAdapter {
-                  @Override
-                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-                      return super.preHandle(request, response, handler);
-                  }
+                                class MyInterceptor extends HandlerInterceptorAdapter {
+                                    @Override
+                                    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                                        return super.preHandle(request, response, handler);
+                                    }
 
-                  @Override
-                  public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
-                      super.postHandle(request, response, handler, modelAndView);
-                  }
+                                    @Override
+                                    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+                                        super.postHandle(request, response, handler, modelAndView);
+                                    }
 
-                  @Override
-                  public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
-                      super.afterCompletion(request, response, handler, ex);
-                  }
-              }
-              """,
-            """
-              import javax.servlet.http.*;
+                                    @Override
+                                    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+                                        super.afterCompletion(request, response, handler, ex);
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.servlet.http.*;
 
-              import org.springframework.web.servlet.HandlerInterceptor;
-              import org.springframework.web.servlet.ModelAndView;
+                                import org.springframework.web.servlet.HandlerInterceptor;
+                                import org.springframework.web.servlet.ModelAndView;
 
-              class MyInterceptor implements HandlerInterceptor {
-                  @Override
-                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-                      return true;
-                  }
+                                class MyInterceptor implements HandlerInterceptor {
+                                    @Override
+                                    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                                        return true;
+                                    }
 
-                  @Override
-                  public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
-                  }
+                                    @Override
+                                    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+                                    }
 
-                  @Override
-                  public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -153,43 +153,43 @@ class MigrateHandlerInterceptorTest implements RewriteTest {
     void implementAsyncHandlerInterceptorWhenOverridingAfterConcurrentHandlingStarted() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+                java(
+                        """
+                                import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
-              import javax.servlet.http.*;
+                                import javax.servlet.http.*;
 
-              class MyInterceptor extends HandlerInterceptorAdapter {
-                  @Override
-                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-                      return super.preHandle(request, response, handler);
-                  }
+                                class MyInterceptor extends HandlerInterceptorAdapter {
+                                    @Override
+                                    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                                        return super.preHandle(request, response, handler);
+                                    }
 
-                  @Override
-                  public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-                      super.afterConcurrentHandlingStarted(request, response, handler);
-                      request.removeAttribute("started");
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.servlet.AsyncHandlerInterceptor;
+                                    @Override
+                                    public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                                        super.afterConcurrentHandlingStarted(request, response, handler);
+                                        request.removeAttribute("started");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.servlet.AsyncHandlerInterceptor;
 
-              import javax.servlet.http.*;
+                                import javax.servlet.http.*;
 
-              class MyInterceptor implements AsyncHandlerInterceptor {
-                  @Override
-                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-                      return true;
-                  }
+                                class MyInterceptor implements AsyncHandlerInterceptor {
+                                    @Override
+                                    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                                        return true;
+                                    }
 
-                  @Override
-                  public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-                      request.removeAttribute("started");
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                                        request.removeAttribute("started");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -197,36 +197,36 @@ class MigrateHandlerInterceptorTest implements RewriteTest {
     void implementAsyncHandlerInterceptorBeforeSpring53() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-webmvc-5.2",
-            "spring-web-5.2",
-            "spring-core-5",
-            "javax.servlet-api-4")),
-          java(
-            """
-              import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+                spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-webmvc-5.2",
+                        "spring-web-5.2",
+                        "spring-core-5",
+                        "javax.servlet-api-4")),
+                java(
+                        """
+                                import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
-              import javax.servlet.http.*;
+                                import javax.servlet.http.*;
 
-              class MyInterceptor extends HandlerInterceptorAdapter {
-                  @Override
-                  public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-                      super.afterConcurrentHandlingStarted(request, response, handler);
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.servlet.AsyncHandlerInterceptor;
+                                class MyInterceptor extends HandlerInterceptorAdapter {
+                                    @Override
+                                    public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                                        super.afterConcurrentHandlingStarted(request, response, handler);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.servlet.AsyncHandlerInterceptor;
 
-              import javax.servlet.http.*;
+                                import javax.servlet.http.*;
 
-              class MyInterceptor implements AsyncHandlerInterceptor {
-                  @Override
-                  public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-                  }
-              }
-              """
-          )
+                                class MyInterceptor implements AsyncHandlerInterceptor {
+                                    @Override
+                                    public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -234,30 +234,30 @@ class MigrateHandlerInterceptorTest implements RewriteTest {
     void keepOtherImplementedInterfaces() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.core.Ordered;
-              import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+                java(
+                        """
+                                import org.springframework.core.Ordered;
+                                import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
-              class MyInterceptor extends HandlerInterceptorAdapter implements Ordered {
-                  @Override
-                  public int getOrder() {
-                      return 0;
-                  }
-              }
-              """,
-            """
-              import org.springframework.core.Ordered;
-              import org.springframework.web.servlet.HandlerInterceptor;
+                                class MyInterceptor extends HandlerInterceptorAdapter implements Ordered {
+                                    @Override
+                                    public int getOrder() {
+                                        return 0;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.core.Ordered;
+                                import org.springframework.web.servlet.HandlerInterceptor;
 
-              class MyInterceptor implements Ordered, HandlerInterceptor {
-                  @Override
-                  public int getOrder() {
-                      return 0;
-                  }
-              }
-              """
-          )
+                                class MyInterceptor implements Ordered, HandlerInterceptor {
+                                    @Override
+                                    public int getOrder() {
+                                        return 0;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -266,68 +266,68 @@ class MigrateHandlerInterceptorTest implements RewriteTest {
     void doesNotReplaceInterceptorsExtendingOwnInterceptors() {
         //language=java
         rewriteRun(
-          // Do change classes that directly extend HandlerInterceptorAdapter
-          java(
-            """
-              import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+                // Do change classes that directly extend HandlerInterceptorAdapter
+                java(
+                        """
+                                import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
-              import javax.servlet.http.*;
+                                import javax.servlet.http.*;
 
-              class MySuperInterceptor extends HandlerInterceptorAdapter {
-                  @Override
-                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-                      return super.preHandle(request, response, handler);
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.servlet.HandlerInterceptor;
+                                class MySuperInterceptor extends HandlerInterceptorAdapter {
+                                    @Override
+                                    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                                        return super.preHandle(request, response, handler);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.servlet.HandlerInterceptor;
 
-              import javax.servlet.http.*;
+                                import javax.servlet.http.*;
 
-              class MySuperInterceptor implements HandlerInterceptor {
-                  @Override
-                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-                      return true;
-                  }
-              }
-              """
-          ),
-          // But do not change classes that transitively extend HandlerInterceptorAdapter
-          java(
-            """
-              import org.springframework.web.servlet.handler.HandlerInterceptorAdapter; // Unused but untouched
+                                class MySuperInterceptor implements HandlerInterceptor {
+                                    @Override
+                                    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                                        return true;
+                                    }
+                                }
+                                """
+                ),
+                // But do not change classes that transitively extend HandlerInterceptorAdapter
+                java(
+                        """
+                                import org.springframework.web.servlet.handler.HandlerInterceptorAdapter; // Unused but untouched
 
-              import javax.servlet.http.*;
+                                import javax.servlet.http.*;
 
-              class MyInterceptor extends MySuperInterceptor {
-                  @Override
-                  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-                      return super.preHandle(request, response, handler);
-                  }
-              }
-              """
-          ),
-          // And do not change any other super call when HandlerInterceptorAdapter is used
-          java(
-            """
-              import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+                                class MyInterceptor extends MySuperInterceptor {
+                                    @Override
+                                    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                                        return super.preHandle(request, response, handler);
+                                    }
+                                }
+                                """
+                ),
+                // And do not change any other super call when HandlerInterceptorAdapter is used
+                java(
+                        """
+                                import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
-              class B extends A {
-                  @Override
-                  public String test() {
-                      new HandlerInterceptorAdapter() {};
-                      return super.test();
-                  }
-              }
+                                class B extends A {
+                                    @Override
+                                    public String test() {
+                                        new HandlerInterceptorAdapter() {};
+                                        return super.test();
+                                    }
+                                }
 
-              class A {
-                  public String test() {
-                      return "test";
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public String test() {
+                                        return "test";
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

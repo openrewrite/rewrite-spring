@@ -30,8 +30,8 @@ class MigrateUtf8MediaTypesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.framework.UpgradeSpringFramework_5_2")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-core-5", "spring-web-5.3"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-core-5", "spring-web-5.3"));
     }
 
     @DocumentExample
@@ -39,32 +39,32 @@ class MigrateUtf8MediaTypesTest implements RewriteTest {
     void updateFieldAccess() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.MediaType;
+                java(
+                        """
+                                import org.springframework.http.MediaType;
 
-              class A {
-                  void method() {
-                      MediaType valueA = MediaType.APPLICATION_JSON_UTF8;
-                      String valueB = MediaType.APPLICATION_JSON_UTF8_VALUE;
-                      MediaType valueC = MediaType.APPLICATION_PROBLEM_JSON_UTF8;
-                      String valueD = MediaType.APPLICATION_PROBLEM_JSON_UTF8_VALUE;
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.MediaType;
+                                class A {
+                                    void method() {
+                                        MediaType valueA = MediaType.APPLICATION_JSON_UTF8;
+                                        String valueB = MediaType.APPLICATION_JSON_UTF8_VALUE;
+                                        MediaType valueC = MediaType.APPLICATION_PROBLEM_JSON_UTF8;
+                                        String valueD = MediaType.APPLICATION_PROBLEM_JSON_UTF8_VALUE;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.MediaType;
 
-              class A {
-                  void method() {
-                      MediaType valueA = MediaType.APPLICATION_JSON;
-                      String valueB = MediaType.APPLICATION_JSON_VALUE;
-                      MediaType valueC = MediaType.APPLICATION_PROBLEM_JSON;
-                      String valueD = MediaType.APPLICATION_PROBLEM_JSON_VALUE;
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void method() {
+                                        MediaType valueA = MediaType.APPLICATION_JSON;
+                                        String valueB = MediaType.APPLICATION_JSON_VALUE;
+                                        MediaType valueC = MediaType.APPLICATION_PROBLEM_JSON;
+                                        String valueD = MediaType.APPLICATION_PROBLEM_JSON_VALUE;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -72,34 +72,34 @@ class MigrateUtf8MediaTypesTest implements RewriteTest {
     void updateStaticConstant() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.MediaType;
-              import static org.springframework.http.MediaType.*;
+                java(
+                        """
+                                import org.springframework.http.MediaType;
+                                import static org.springframework.http.MediaType.*;
 
-              class A {
-                  void method() {
-                      MediaType valueA = APPLICATION_JSON_UTF8;
-                      String valueB = APPLICATION_JSON_UTF8_VALUE;
-                      MediaType valueC = APPLICATION_PROBLEM_JSON_UTF8;
-                      String valueD = APPLICATION_PROBLEM_JSON_UTF8_VALUE;
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.MediaType;
-              import static org.springframework.http.MediaType.*;
+                                class A {
+                                    void method() {
+                                        MediaType valueA = APPLICATION_JSON_UTF8;
+                                        String valueB = APPLICATION_JSON_UTF8_VALUE;
+                                        MediaType valueC = APPLICATION_PROBLEM_JSON_UTF8;
+                                        String valueD = APPLICATION_PROBLEM_JSON_UTF8_VALUE;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.MediaType;
+                                import static org.springframework.http.MediaType.*;
 
-              class A {
-                  void method() {
-                      MediaType valueA = APPLICATION_JSON;
-                      String valueB = APPLICATION_JSON_VALUE;
-                      MediaType valueC = APPLICATION_PROBLEM_JSON;
-                      String valueD = APPLICATION_PROBLEM_JSON_VALUE;
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void method() {
+                                        MediaType valueA = APPLICATION_JSON;
+                                        String valueB = APPLICATION_JSON_VALUE;
+                                        MediaType valueC = APPLICATION_PROBLEM_JSON;
+                                        String valueD = APPLICATION_PROBLEM_JSON_VALUE;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -107,30 +107,30 @@ class MigrateUtf8MediaTypesTest implements RewriteTest {
     void updateFullyQualifiedTarget() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.MediaType;
-              class A {
-                  void method() {
-                      MediaType valueA = org.springframework.http.MediaType.APPLICATION_JSON_UTF8;
-                      String valueB = org.springframework.http.MediaType.APPLICATION_JSON_UTF8_VALUE;
-                      MediaType valueC = org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_UTF8;
-                      String valueD = org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_UTF8_VALUE;
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.MediaType;
-              class A {
-                  void method() {
-                      MediaType valueA = MediaType.APPLICATION_JSON;
-                      String valueB = MediaType.APPLICATION_JSON_VALUE;
-                      MediaType valueC = MediaType.APPLICATION_PROBLEM_JSON;
-                      String valueD = MediaType.APPLICATION_PROBLEM_JSON_VALUE;
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                import org.springframework.http.MediaType;
+                                class A {
+                                    void method() {
+                                        MediaType valueA = org.springframework.http.MediaType.APPLICATION_JSON_UTF8;
+                                        String valueB = org.springframework.http.MediaType.APPLICATION_JSON_UTF8_VALUE;
+                                        MediaType valueC = org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_UTF8;
+                                        String valueD = org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON_UTF8_VALUE;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.MediaType;
+                                class A {
+                                    void method() {
+                                        MediaType valueA = MediaType.APPLICATION_JSON;
+                                        String valueB = MediaType.APPLICATION_JSON_VALUE;
+                                        MediaType valueC = MediaType.APPLICATION_PROBLEM_JSON;
+                                        String valueD = MediaType.APPLICATION_PROBLEM_JSON_VALUE;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

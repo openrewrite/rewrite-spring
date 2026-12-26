@@ -30,14 +30,14 @@ class ConfigurationOverEnableSecurityTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new ConfigurationOverEnableSecurity(false))
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-5",
-              "spring-context-5",
-              "spring-boot-2.7",
-              "spring-security-config-5.8",
-              "spring-web-5.3",
-              "spring-core-5"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-beans-5",
+                                "spring-context-5",
+                                "spring-boot-2.7",
+                                "spring-security-config-5.8",
+                                "spring-web-5.3",
+                                "spring-core-5"));
     }
 
     @DocumentExample
@@ -45,22 +45,22 @@ class ConfigurationOverEnableSecurityTest implements RewriteTest {
     void enableWebSecurity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
-              @EnableWebSecurity
-              class A {}
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                @EnableWebSecurity
+                                class A {}
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
-              @Configuration
-              @EnableWebSecurity
-              class A {}
-              """
-          )
+                                @Configuration
+                                @EnableWebSecurity
+                                class A {}
+                                """
+                )
         );
     }
 
@@ -68,16 +68,16 @@ class ConfigurationOverEnableSecurityTest implements RewriteTest {
     void doNotChangeIfItExist() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
-              @Configuration
-              @EnableWebSecurity
-              class A {}
-              """
-          )
+                                @Configuration
+                                @EnableWebSecurity
+                                class A {}
+                                """
+                )
         );
     }
 
@@ -85,14 +85,14 @@ class ConfigurationOverEnableSecurityTest implements RewriteTest {
     void enableRSocketSecurity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.rsocket.EnableRSocketSecurity;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.rsocket.EnableRSocketSecurity;
 
-              @EnableRSocketSecurity
-              class A{}
-              """
-          )
+                                @EnableRSocketSecurity
+                                class A{}
+                                """
+                )
         );
     }
 
@@ -100,22 +100,22 @@ class ConfigurationOverEnableSecurityTest implements RewriteTest {
     void enableWebFluxSecurity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 
-              @EnableWebFluxSecurity
-              class A {}
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
+                                @EnableWebFluxSecurity
+                                class A {}
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 
-              @Configuration
-              @EnableWebFluxSecurity
-              class A {}
-              """
-          )
+                                @Configuration
+                                @EnableWebFluxSecurity
+                                class A {}
+                                """
+                )
         );
     }
 
@@ -123,22 +123,22 @@ class ConfigurationOverEnableSecurityTest implements RewriteTest {
     void enableMethodSecurity() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
-              @EnableMethodSecurity
-              class A {}
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+                                @EnableMethodSecurity
+                                class A {}
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 
-              @Configuration
-              @EnableMethodSecurity
-              class A {}
-              """
-          )
+                                @Configuration
+                                @EnableMethodSecurity
+                                class A {}
+                                """
+                )
         );
     }
 }

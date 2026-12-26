@@ -37,140 +37,140 @@ class UpgradeSpringCloud2025Test implements RewriteTest {
     @Test
     void renameProperty() {
         rewriteRun(
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.cloud</groupId>
-                            <artifactId>spring-cloud-gateway-webflux</artifactId>
-                            <version>4.2.4</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .containsPattern("4\\.3\\.\\d+")
-                .actual())
-            ),
-            srcMainResources(
-              //language=properties
-              properties(
-                "spring.cloud.gateway.proxy=foo",
-                "spring.cloud.gateway.proxy-exchange.webflux=foo",
-                spec -> spec.path("application.properties")
-              )
-            )
-          )
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.cloud</groupId>
+                                                    <artifactId>spring-cloud-gateway-webflux</artifactId>
+                                                    <version>4.2.4</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .containsPattern("4\\.3\\.\\d+")
+                                        .actual())
+                        ),
+                        srcMainResources(
+                                //language=properties
+                                properties(
+                                        "spring.cloud.gateway.proxy=foo",
+                                        "spring.cloud.gateway.proxy-exchange.webflux=foo",
+                                        spec -> spec.path("application.properties")
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void doesNotReMigrateAlreadyMigratedProperties() {
         rewriteRun(
-          srcMainResources(
-            //language=properties
-            properties(
-              """
-                spring.cloud.gateway.server.webmvc.forwarded-request-headers-filter.enabled=false
-                spring.cloud.gateway.server.webmvc.x-forwarded-request-headers-filter.enabled=false
-                spring.cloud.gateway.server.webflux.routes[0].id=foo
-                """,
-              spec -> spec.path("application.properties")
-            )
-          )
+                srcMainResources(
+                        //language=properties
+                        properties(
+                                """
+                                        spring.cloud.gateway.server.webmvc.forwarded-request-headers-filter.enabled=false
+                                        spring.cloud.gateway.server.webmvc.x-forwarded-request-headers-filter.enabled=false
+                                        spring.cloud.gateway.server.webflux.routes[0].id=foo
+                                        """,
+                                spec -> spec.path("application.properties")
+                        )
+                )
         );
     }
 
     @Test
     void migratesMvcPropertiesToWebMvc() {
         rewriteRun(
-          srcMainResources(
-            //language=properties
-            properties(
-              "spring.cloud.gateway.mvc.routes[0].id=foo",
-              "spring.cloud.gateway.server.webmvc.routes[0].id=foo",
-              spec -> spec.path("application.properties")
-            )
-          )
+                srcMainResources(
+                        //language=properties
+                        properties(
+                                "spring.cloud.gateway.mvc.routes[0].id=foo",
+                                "spring.cloud.gateway.server.webmvc.routes[0].id=foo",
+                                spec -> spec.path("application.properties")
+                        )
+                )
         );
     }
 
     @Test
     void renameWebMvcProxyProperty() {
         rewriteRun(
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.cloud</groupId>
-                            <artifactId>spring-cloud-gateway-mvc</artifactId>
-                            <version>4.2.4</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("spring-cloud-gateway-proxyexchange-webmvc")
-                .actual())
-            ),
-            srcMainResources(
-              //language=properties
-              properties(
-                "spring.cloud.gateway.proxy.auto-forward=foo",
-                "spring.cloud.gateway.proxy-exchange.webmvc.auto-forward=foo",
-                spec -> spec.path("application.properties")
-              )
-            )
-          )
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.cloud</groupId>
+                                                    <artifactId>spring-cloud-gateway-mvc</artifactId>
+                                                    <version>4.2.4</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("spring-cloud-gateway-proxyexchange-webmvc")
+                                        .actual())
+                        ),
+                        srcMainResources(
+                                //language=properties
+                                properties(
+                                        "spring.cloud.gateway.proxy.auto-forward=foo",
+                                        "spring.cloud.gateway.proxy-exchange.webmvc.auto-forward=foo",
+                                        spec -> spec.path("application.properties")
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void renameProxyPropertyWithProxyExchangeWebMvc() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.cloud2025.SpringCloudGatewayProxyWebMvcProperties"),
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.cloud</groupId>
-                            <artifactId>spring-cloud-gateway-proxyexchange-webmvc</artifactId>
-                            <version>4.3.0</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            ),
-            srcMainResources(
-              //language=properties
-              properties(
-                "spring.cloud.gateway.proxy.auto-forward=foo",
-                "spring.cloud.gateway.proxy-exchange.webmvc.auto-forward=foo",
-                spec -> spec.path("application.properties")
-              )
-            )
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.spring.cloud2025.SpringCloudGatewayProxyWebMvcProperties"),
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.cloud</groupId>
+                                                    <artifactId>spring-cloud-gateway-proxyexchange-webmvc</artifactId>
+                                                    <version>4.3.0</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        srcMainResources(
+                                //language=properties
+                                properties(
+                                        "spring.cloud.gateway.proxy.auto-forward=foo",
+                                        "spring.cloud.gateway.proxy-exchange.webmvc.auto-forward=foo",
+                                        spec -> spec.path("application.properties")
+                                )
+                        )
+                )
         );
     }
 }

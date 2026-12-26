@@ -30,259 +30,259 @@ class AddAutoConfigureTestRestTemplateTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new AddAutoConfigureTestRestTemplate())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-boot-resttestclient-4",
-              "spring-boot-autoconfigure-3",
-              "spring-boot-3.5",
-              "spring-boot-test-3.2",
-              "spring-boot-test-autoconfigure-3",
-              "spring-beans-6",
-              "spring-context-6.2",
-              "spring-web-6.2",
-              "spring-core-6"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-boot-resttestclient-4",
+                                "spring-boot-autoconfigure-3",
+                                "spring-boot-3.5",
+                                "spring-boot-test-3.2",
+                                "spring-boot-test-autoconfigure-3",
+                                "spring-beans-6",
+                                "spring-context-6.2",
+                                "spring-web-6.2",
+                                "spring-core-6"));
     }
 
     @DocumentExample
     @Test
     void shouldAddAnnotationIfTypeIsUsed() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.resttestclient.TestRestTemplate;
-              import org.springframework.boot.test.context.SpringBootTest;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.resttestclient.TestRestTemplate;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @SpringBootTest
-              class ExampleTest {
-                  TestRestTemplate testRestTemplate;
-              }
-              """,
-            """
-              import org.springframework.boot.resttestclient.TestRestTemplate;
-              import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
-              import org.springframework.boot.test.context.SpringBootTest;
+                                @SpringBootTest
+                                class ExampleTest {
+                                    TestRestTemplate testRestTemplate;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.resttestclient.TestRestTemplate;
+                                import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @AutoConfigureTestRestTemplate
-              @SpringBootTest
-              class ExampleTest {
-                  TestRestTemplate testRestTemplate;
-              }
-              """
-          )
+                                @AutoConfigureTestRestTemplate
+                                @SpringBootTest
+                                class ExampleTest {
+                                    TestRestTemplate testRestTemplate;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldAddAnnotationForOldPackageLocation() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-boot-resttestclient-4",
-              "spring-boot-test-3.2",
-              "spring-beans-6")
-            .dependsOn(
-              """
-                package org.springframework.boot.test.web.client;
-                public class TestRestTemplate {}
-                """
-            )),
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.web.client.TestRestTemplate;
-              import org.springframework.boot.test.context.SpringBootTest;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-boot-resttestclient-4",
+                                "spring-boot-test-3.2",
+                                "spring-beans-6")
+                        .dependsOn(
+                                """
+                                        package org.springframework.boot.test.web.client;
+                                        public class TestRestTemplate {}
+                                        """
+                        )),
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.test.web.client.TestRestTemplate;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @SpringBootTest
-              class ExampleTest {
-                  TestRestTemplate testRestTemplate;
-              }
-              """,
-            """
-              import org.springframework.boot.test.web.client.TestRestTemplate;
-              import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
-              import org.springframework.boot.test.context.SpringBootTest;
+                                @SpringBootTest
+                                class ExampleTest {
+                                    TestRestTemplate testRestTemplate;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.test.web.client.TestRestTemplate;
+                                import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @AutoConfigureTestRestTemplate
-              @SpringBootTest
-              class ExampleTest {
-                  TestRestTemplate testRestTemplate;
-              }
-              """
-          )
+                                @AutoConfigureTestRestTemplate
+                                @SpringBootTest
+                                class ExampleTest {
+                                    TestRestTemplate testRestTemplate;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldAddAnnotationIfInjectedComponentUsesType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.resttestclient.TestRestTemplate;
-              import org.springframework.stereotype.Component;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.resttestclient.TestRestTemplate;
+                                import org.springframework.stereotype.Component;
 
-              @Component
-              class HttpClient {
-                  HttpClient(TestRestTemplate restTemplate) {
-                  }
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.boot.test.context.SpringBootTest;
+                                @Component
+                                class HttpClient {
+                                    HttpClient(TestRestTemplate restTemplate) {
+                                    }
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @SpringBootTest
-              class ExampleTest {
-                  @Autowired
-                  HttpClient http;
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
-              import org.springframework.boot.test.context.SpringBootTest;
+                                @SpringBootTest
+                                class ExampleTest {
+                                    @Autowired
+                                    HttpClient http;
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @AutoConfigureTestRestTemplate
-              @SpringBootTest
-              class ExampleTest {
-                  @Autowired
-                  HttpClient http;
-              }
-              """
-          )
+                                @AutoConfigureTestRestTemplate
+                                @SpringBootTest
+                                class ExampleTest {
+                                    @Autowired
+                                    HttpClient http;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldAddAnnotationIfBaseClassUsesType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.boot.resttestclient.TestRestTemplate;
+                //language=java
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.boot.resttestclient.TestRestTemplate;
 
-              abstract class AbstractIntegrationTest {
-                  @Autowired
-                  TestRestTemplate restTemplate;
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
+                                abstract class AbstractIntegrationTest {
+                                    @Autowired
+                                    TestRestTemplate restTemplate;
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @SpringBootTest
-              class ExampleTest extends AbstractIntegrationTest {
-              }
-              """,
-            """
-              import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
-              import org.springframework.boot.test.context.SpringBootTest;
+                                @SpringBootTest
+                                class ExampleTest extends AbstractIntegrationTest {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @AutoConfigureTestRestTemplate
-              @SpringBootTest
-              class ExampleTest extends AbstractIntegrationTest {
-              }
-              """
-          )
+                                @AutoConfigureTestRestTemplate
+                                @SpringBootTest
+                                class ExampleTest extends AbstractIntegrationTest {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldAddAnnotationIfGrandparentClassUsesType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.boot.resttestclient.TestRestTemplate;
+                //language=java
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.boot.resttestclient.TestRestTemplate;
 
-              abstract class AbstractIntegrationTest {
-                  @Autowired
-                  TestRestTemplate restTemplate;
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              abstract class AbstractApiTest extends AbstractIntegrationTest {
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
+                                abstract class AbstractIntegrationTest {
+                                    @Autowired
+                                    TestRestTemplate restTemplate;
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                abstract class AbstractApiTest extends AbstractIntegrationTest {
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @SpringBootTest
-              class ExampleTest extends AbstractApiTest {
-              }
-              """,
-            """
-              import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
-              import org.springframework.boot.test.context.SpringBootTest;
+                                @SpringBootTest
+                                class ExampleTest extends AbstractApiTest {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @AutoConfigureTestRestTemplate
-              @SpringBootTest
-              class ExampleTest extends AbstractApiTest {
-              }
-              """
-          )
+                                @AutoConfigureTestRestTemplate
+                                @SpringBootTest
+                                class ExampleTest extends AbstractApiTest {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldAddAnnotationIfInjectedSubclassOfComponentUsesType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.resttestclient.TestRestTemplate;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.resttestclient.TestRestTemplate;
 
-              class HttpClient {
-                  TestRestTemplate restTemplate;
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              class AdminClient extends HttpClient {
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.boot.test.context.SpringBootTest;
+                                class HttpClient {
+                                    TestRestTemplate restTemplate;
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                class AdminClient extends HttpClient {
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @SpringBootTest
-              class ExampleTest {
-                  @Autowired
-                  AdminClient client;
-              }
-              """,
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
-              import org.springframework.boot.test.context.SpringBootTest;
+                                @SpringBootTest
+                                class ExampleTest {
+                                    @Autowired
+                                    AdminClient client;
+                                }
+                                """,
+                        """
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+                                import org.springframework.boot.test.context.SpringBootTest;
 
-              @AutoConfigureTestRestTemplate
-              @SpringBootTest
-              class ExampleTest {
-                  @Autowired
-                  AdminClient client;
-              }
-              """
-          )
+                                @AutoConfigureTestRestTemplate
+                                @SpringBootTest
+                                class ExampleTest {
+                                    @Autowired
+                                    AdminClient client;
+                                }
+                                """
+                )
         );
     }
 
@@ -291,177 +291,177 @@ class AddAutoConfigureTestRestTemplateTest implements RewriteTest {
         @Test
         void shouldNotAddAnnotationIfBaseClassOnlyHasTheAnnotation() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 
-                  @AutoConfigureTestRestTemplate
-                  abstract class AbstractIntegrationTest {
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.test.context.SpringBootTest;
+                                    @AutoConfigureTestRestTemplate
+                                    abstract class AbstractIntegrationTest {
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.test.context.SpringBootTest;
 
-                  @SpringBootTest
-                  class ExampleTest extends AbstractIntegrationTest {
-                  }
-                  """
-              )
+                                    @SpringBootTest
+                                    class ExampleTest extends AbstractIntegrationTest {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotAddAnnotationIfNoTestRestTemplate() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.test.context.SpringBootTest;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.test.context.SpringBootTest;
 
-                  @SpringBootTest
-                  class ExampleTest {
-                  }
-                  """
-              )
+                                    @SpringBootTest
+                                    class ExampleTest {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotAddAnnotationIfNoSpringBootTest() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.resttestclient.TestRestTemplate;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.resttestclient.TestRestTemplate;
 
-                  class ExampleTest {
-                      TestRestTemplate testRestTemplate;
-                  }
-                  """
-              )
+                                    class ExampleTest {
+                                        TestRestTemplate testRestTemplate;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotAddAnnotationIfOnlyAnotherClassUsesType() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.resttestclient.TestRestTemplate;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.resttestclient.TestRestTemplate;
 
-                  class HttpClient {
-                      TestRestTemplate restTemplate;
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.test.context.SpringBootTest;
+                                    class HttpClient {
+                                        TestRestTemplate restTemplate;
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.test.context.SpringBootTest;
 
-                  @SpringBootTest
-                  class ExampleTest {
-                  }
-                  """
-              )
+                                    @SpringBootTest
+                                    class ExampleTest {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotAddAnnotationIfOnlyAnotherClassInTheSameFileUsesType() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.resttestclient.TestRestTemplate;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.resttestclient.TestRestTemplate;
 
-                  class HttpClient {
-                      TestRestTemplate restTemplate;
-                  }
+                                    class HttpClient {
+                                        TestRestTemplate restTemplate;
+                                    }
 
-                  class Dto {
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.test.context.SpringBootTest;
+                                    class Dto {
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.test.context.SpringBootTest;
 
-                  @SpringBootTest
-                  class ExampleTest {
-                      Dto dto;
-                  }
-                  """
-              )
+                                    @SpringBootTest
+                                    class ExampleTest {
+                                        Dto dto;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotAddAnnotationIfOnlyAnotherSpringBootTestUsesType() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.resttestclient.TestRestTemplate;
-                  import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
-                  import org.springframework.boot.test.context.SpringBootTest;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.resttestclient.TestRestTemplate;
+                                    import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+                                    import org.springframework.boot.test.context.SpringBootTest;
 
-                  @AutoConfigureTestRestTemplate
-                  @SpringBootTest
-                  class FirstTest {
-                      static final String URL = "/api";
-                      TestRestTemplate restTemplate;
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.test.context.SpringBootTest;
+                                    @AutoConfigureTestRestTemplate
+                                    @SpringBootTest
+                                    class FirstTest {
+                                        static final String URL = "/api";
+                                        TestRestTemplate restTemplate;
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.test.context.SpringBootTest;
 
-                  @SpringBootTest
-                  class OtherTest {
-                      String url = FirstTest.URL;
-                  }
-                  """
-              )
+                                    @SpringBootTest
+                                    class OtherTest {
+                                        String url = FirstTest.URL;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void shouldNotAddAnnotationIfOnlyAConstantOfATypeThatUsesItIsRead() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.resttestclient.TestRestTemplate;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.resttestclient.TestRestTemplate;
 
-                  class TestUtils {
-                      static final String BASE = "/api";
+                                    class TestUtils {
+                                        static final String BASE = "/api";
 
-                      static String get(TestRestTemplate restTemplate) {
-                          return restTemplate.getForObject(BASE, String.class);
-                      }
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.test.context.SpringBootTest;
+                                        static String get(TestRestTemplate restTemplate) {
+                                            return restTemplate.getForObject(BASE, String.class);
+                                        }
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.test.context.SpringBootTest;
 
-                  @SpringBootTest
-                  class ExampleTest {
-                      String url = TestUtils.BASE;
-                  }
-                  """
-              )
+                                    @SpringBootTest
+                                    class ExampleTest {
+                                        String url = TestUtils.BASE;
+                                    }
+                                    """
+                    )
             );
         }
     }

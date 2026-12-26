@@ -28,95 +28,95 @@ class SpringFoxToSpringDocJsonTypesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.springdoc.SpringFoxToSpringDoc")
-          .parser(JavaParser.fromJavaVersion()
-            //language=java
-            .dependsOn(
-              """
-                package springfox.documentation.spring.web.json;
-                public class Json {
-                    private final String value;
-                    public Json(String value) { this.value = value; }
-                    public String value() { return value; }
-                }
-                """,
-              """
-                package springfox.documentation.spring.web.json;
-                import java.util.List;
-                public class JsonSerializer {
-                    public JsonSerializer(List<JacksonModuleRegistrar> modules) {}
-                    public Json toJson(Object toSerialize) { return new Json(""); }
-                }
-                """,
-              """
-                package springfox.documentation.spring.web.json;
-                import com.fasterxml.jackson.databind.ObjectMapper;
-                public interface JacksonModuleRegistrar {
-                    void maybeRegisterModule(ObjectMapper objectMapper);
-                }
-                """
-            ));
+                .parser(JavaParser.fromJavaVersion()
+                        //language=java
+                        .dependsOn(
+                                """
+                                        package springfox.documentation.spring.web.json;
+                                        public class Json {
+                                            private final String value;
+                                            public Json(String value) { this.value = value; }
+                                            public String value() { return value; }
+                                        }
+                                        """,
+                                """
+                                        package springfox.documentation.spring.web.json;
+                                        import java.util.List;
+                                        public class JsonSerializer {
+                                            public JsonSerializer(List<JacksonModuleRegistrar> modules) {}
+                                            public Json toJson(Object toSerialize) { return new Json(""); }
+                                        }
+                                        """,
+                                """
+                                        package springfox.documentation.spring.web.json;
+                                        import com.fasterxml.jackson.databind.ObjectMapper;
+                                        public interface JacksonModuleRegistrar {
+                                            void maybeRegisterModule(ObjectMapper objectMapper);
+                                        }
+                                        """
+                        ));
     }
 
     @DocumentExample
     @Test
     void addTodoCommentToJsonSerializerConstructor() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import springfox.documentation.spring.web.json.JacksonModuleRegistrar;
-              import springfox.documentation.spring.web.json.JsonSerializer;
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import springfox.documentation.spring.web.json.JacksonModuleRegistrar;
+                                import springfox.documentation.spring.web.json.JsonSerializer;
+                                import java.util.List;
 
-              class SwaggerConfig {
+                                class SwaggerConfig {
 
-                  public JsonSerializer jsonSerializer(List<JacksonModuleRegistrar> registrars) {
-                      return new JsonSerializer(registrars);
-                  }
-              }
-              """,
-            """
-              import springfox.documentation.spring.web.json.JacksonModuleRegistrar;
-              import springfox.documentation.spring.web.json.JsonSerializer;
-              import java.util.List;
+                                    public JsonSerializer jsonSerializer(List<JacksonModuleRegistrar> registrars) {
+                                        return new JsonSerializer(registrars);
+                                    }
+                                }
+                                """,
+                        """
+                                import springfox.documentation.spring.web.json.JacksonModuleRegistrar;
+                                import springfox.documentation.spring.web.json.JsonSerializer;
+                                import java.util.List;
 
-              class SwaggerConfig {
+                                class SwaggerConfig {
 
-                  public JsonSerializer jsonSerializer(List<JacksonModuleRegistrar> registrars) {
-                      return /* TODO: springfox.documentation.spring.web.json types have no SpringDoc equivalent. Remove this Springfox-internal code and use Jackson ObjectMapper directly if JSON serialization is still needed. See https://springdoc.org/migrating-from-springfox.html for guidance. */ new JsonSerializer(registrars);
-                  }
-              }
-              """
-          )
+                                    public JsonSerializer jsonSerializer(List<JacksonModuleRegistrar> registrars) {
+                                        return /* TODO: springfox.documentation.spring.web.json types have no SpringDoc equivalent. Remove this Springfox-internal code and use Jackson ObjectMapper directly if JSON serialization is still needed. See https://springdoc.org/migrating-from-springfox.html for guidance. */ new JsonSerializer(registrars);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addTodoCommentToJsonConstructor() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import springfox.documentation.spring.web.json.Json;
+                //language=java
+                java(
+                        """
+                                import springfox.documentation.spring.web.json.Json;
 
-              class SwaggerConfig {
+                                class SwaggerConfig {
 
-                  public Json createJson(String value) {
-                      return new Json(value);
-                  }
-              }
-              """,
-            """
-              import springfox.documentation.spring.web.json.Json;
+                                    public Json createJson(String value) {
+                                        return new Json(value);
+                                    }
+                                }
+                                """,
+                        """
+                                import springfox.documentation.spring.web.json.Json;
 
-              class SwaggerConfig {
+                                class SwaggerConfig {
 
-                  public Json createJson(String value) {
-                      return /* TODO: springfox.documentation.spring.web.json types have no SpringDoc equivalent. Remove this Springfox-internal code and use Jackson ObjectMapper directly if JSON serialization is still needed. See https://springdoc.org/migrating-from-springfox.html for guidance. */ new Json(value);
-                  }
-              }
-              """
-          )
+                                    public Json createJson(String value) {
+                                        return /* TODO: springfox.documentation.spring.web.json types have no SpringDoc equivalent. Remove this Springfox-internal code and use Jackson ObjectMapper directly if JSON serialization is still needed. See https://springdoc.org/migrating-from-springfox.html for guidance. */ new Json(value);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

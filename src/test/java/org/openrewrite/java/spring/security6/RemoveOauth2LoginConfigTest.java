@@ -28,13 +28,13 @@ class RemoveOauth2LoginConfigTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RemoveOauth2LoginConfig())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-context-5.3.+",
-            "spring-beans-5.3.+",
-            "spring-web-5.3.+",
-            "spring-security-web-5.8.+",
-            "spring-security-config-5.8.+",
-            "spring-security-oauth2-client-5.8.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-context-5.3.+",
+                        "spring-beans-5.3.+",
+                        "spring-web-5.3.+",
+                        "spring-security-web-5.8.+",
+                        "spring-security-config-5.8.+",
+                        "spring-security-oauth2-client-5.8.+"));
     }
 
     @DocumentExample
@@ -42,57 +42,57 @@ class RemoveOauth2LoginConfigTest implements RewriteTest {
     void removeUnneededConfigFromEndOfCallChain() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              import java.util.HashSet;
-              import java.util.Set;
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              @Configuration
-              @EnableWebSecurity
-              public class SecurityConfig {
-                  @Bean
-                  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-                      http.authorizeHttpRequests(authorize -> authorize
-                              .requestMatchers("/public", "/public/*").permitAll()
-                              .requestMatchers("/login").permitAll()
-                              .anyRequest().authenticated())
-                          .oauth2Login()
-                          .userInfoEndpoint()
-                              .userAuthoritiesMapper(null);
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                                @Configuration
+                                @EnableWebSecurity
+                                public class SecurityConfig {
+                                    @Bean
+                                    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                                        http.authorizeHttpRequests(authorize -> authorize
+                                                .requestMatchers("/public", "/public/*").permitAll()
+                                                .requestMatchers("/login").permitAll()
+                                                .anyRequest().authenticated())
+                                            .oauth2Login()
+                                            .userInfoEndpoint()
+                                                .userAuthoritiesMapper(null);
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              import java.util.HashSet;
-              import java.util.Set;
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              @Configuration
-              @EnableWebSecurity
-              public class SecurityConfig {
-                  @Bean
-                  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-                      http.authorizeHttpRequests(authorize -> authorize
-                              .requestMatchers("/public", "/public/*").permitAll()
-                              .requestMatchers("/login").permitAll()
-                              .anyRequest().authenticated());
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                @EnableWebSecurity
+                                public class SecurityConfig {
+                                    @Bean
+                                    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                                        http.authorizeHttpRequests(authorize -> authorize
+                                                .requestMatchers("/public", "/public/*").permitAll()
+                                                .requestMatchers("/login").permitAll()
+                                                .anyRequest().authenticated());
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -100,34 +100,34 @@ class RemoveOauth2LoginConfigTest implements RewriteTest {
     void noChangeIfMethodsAreInTheMiddleOfChain() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              import java.util.HashSet;
-              import java.util.Set;
+                                import java.util.HashSet;
+                                import java.util.Set;
 
-              @Configuration
-              @EnableWebSecurity
-              public class SecurityConfig {
-                  @Bean
-                  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-                      http.authorizeHttpRequests(authorize -> authorize
-                              .requestMatchers("/public", "/public/*").permitAll()
-                              .requestMatchers("/login").permitAll()
-                              .anyRequest().authenticated())
-                          .oauth2Login()
-                          .userInfoEndpoint()
-                              .oidcUserService(null);
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                @EnableWebSecurity
+                                public class SecurityConfig {
+                                    @Bean
+                                    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                                        http.authorizeHttpRequests(authorize -> authorize
+                                                .requestMatchers("/public", "/public/*").permitAll()
+                                                .requestMatchers("/login").permitAll()
+                                                .anyRequest().authenticated())
+                                            .oauth2Login()
+                                            .userInfoEndpoint()
+                                                .oidcUserService(null);
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -135,48 +135,48 @@ class RemoveOauth2LoginConfigTest implements RewriteTest {
     void removeUserInfoEndpointStatement() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              @EnableWebSecurity
-              public class SecurityConfig {
-                  @Bean
-                  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-                      OAuth2LoginConfigurer<HttpSecurity> auth2 = http.oauth2Login();
-                      auth2.userInfoEndpoint()
-                          .userAuthoritiesMapper(null);
-                      auth2.init(null);
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
-              import org.springframework.security.web.SecurityFilterChain;
+                                @Configuration
+                                @EnableWebSecurity
+                                public class SecurityConfig {
+                                    @Bean
+                                    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                                        OAuth2LoginConfigurer<HttpSecurity> auth2 = http.oauth2Login();
+                                        auth2.userInfoEndpoint()
+                                            .userAuthoritiesMapper(null);
+                                        auth2.init(null);
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              @EnableWebSecurity
-              public class SecurityConfig {
-                  @Bean
-                  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-                      OAuth2LoginConfigurer<HttpSecurity> auth2 = http.oauth2Login();
-                      auth2.init(null);
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                @EnableWebSecurity
+                                public class SecurityConfig {
+                                    @Bean
+                                    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                                        OAuth2LoginConfigurer<HttpSecurity> auth2 = http.oauth2Login();
+                                        auth2.init(null);
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -184,55 +184,55 @@ class RemoveOauth2LoginConfigTest implements RewriteTest {
     void removeUserAuthoritiesMapperStatement() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              @EnableWebSecurity
-              public class SecurityConfig {
-                  @Bean
-                  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-                      OAuth2LoginConfigurer<HttpSecurity>.UserInfoEndpointConfig x = http.authorizeHttpRequests(authorize -> authorize
-                              .requestMatchers("/public", "/public/*").permitAll()
-                              .requestMatchers("/login").permitAll()
-                              .anyRequest().authenticated())
-                          .oauth2Login()
-                          .userInfoEndpoint();
-                      x.userAuthoritiesMapper(null);
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
-              import org.springframework.security.web.SecurityFilterChain;
+                                @Configuration
+                                @EnableWebSecurity
+                                public class SecurityConfig {
+                                    @Bean
+                                    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                                        OAuth2LoginConfigurer<HttpSecurity>.UserInfoEndpointConfig x = http.authorizeHttpRequests(authorize -> authorize
+                                                .requestMatchers("/public", "/public/*").permitAll()
+                                                .requestMatchers("/login").permitAll()
+                                                .anyRequest().authenticated())
+                                            .oauth2Login()
+                                            .userInfoEndpoint();
+                                        x.userAuthoritiesMapper(null);
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              @EnableWebSecurity
-              public class SecurityConfig {
-                  @Bean
-                  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-                      OAuth2LoginConfigurer<HttpSecurity>.UserInfoEndpointConfig x = http.authorizeHttpRequests(authorize -> authorize
-                              .requestMatchers("/public", "/public/*").permitAll()
-                              .requestMatchers("/login").permitAll()
-                              .anyRequest().authenticated())
-                          .oauth2Login()
-                          .userInfoEndpoint();
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                @EnableWebSecurity
+                                public class SecurityConfig {
+                                    @Bean
+                                    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+                                        OAuth2LoginConfigurer<HttpSecurity>.UserInfoEndpointConfig x = http.authorizeHttpRequests(authorize -> authorize
+                                                .requestMatchers("/public", "/public/*").permitAll()
+                                                .requestMatchers("/login").permitAll()
+                                                .anyRequest().authenticated())
+                                            .oauth2Login()
+                                            .userInfoEndpoint();
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -240,18 +240,18 @@ class RemoveOauth2LoginConfigTest implements RewriteTest {
     void noChangeForReturn() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
 
-              public class config2 {
-                  OAuth2LoginConfigurer<HttpSecurity> get(HttpSecurity http) throws Exception {
-                      return http.oauth2Login();
-                  }
-              }
-              """
-          )
+                                public class config2 {
+                                    OAuth2LoginConfigurer<HttpSecurity> get(HttpSecurity http) throws Exception {
+                                        return http.oauth2Login();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

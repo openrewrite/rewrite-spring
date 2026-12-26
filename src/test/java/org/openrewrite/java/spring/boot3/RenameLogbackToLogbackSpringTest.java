@@ -34,133 +34,133 @@ class RenameLogbackToLogbackSpringTest implements RewriteTest {
     @Test
     void renameWhenSpringProfilePresent() {
         rewriteRun(
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <configuration>
-                <springProfile name="dev">
-                  <logger name="com.example" level="DEBUG"/>
-                </springProfile>
-                <root level="INFO">
-                  <appender-ref ref="STDOUT"/>
-                </root>
-              </configuration>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <configuration>
-                <springProfile name="dev">
-                  <logger name="com.example" level="DEBUG"/>
-                </springProfile>
-                <root level="INFO">
-                  <appender-ref ref="STDOUT"/>
-                </root>
-              </configuration>
-              """,
-            spec -> spec.path("src/main/resources/logback.xml")
-              .afterRecipe(doc -> assertThat(doc.getSourcePath()).hasToString("src/main/resources/logback-spring.xml"))
-          )
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <configuration>
+                                  <springProfile name="dev">
+                                    <logger name="com.example" level="DEBUG"/>
+                                  </springProfile>
+                                  <root level="INFO">
+                                    <appender-ref ref="STDOUT"/>
+                                  </root>
+                                </configuration>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <configuration>
+                                  <springProfile name="dev">
+                                    <logger name="com.example" level="DEBUG"/>
+                                  </springProfile>
+                                  <root level="INFO">
+                                    <appender-ref ref="STDOUT"/>
+                                  </root>
+                                </configuration>
+                                """,
+                        spec -> spec.path("src/main/resources/logback.xml")
+                                .afterRecipe(doc -> assertThat(doc.getSourcePath()).hasToString("src/main/resources/logback-spring.xml"))
+                )
         );
     }
 
     @Test
     void renameWhenSpringPropertyPresent() {
         rewriteRun(
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <configuration>
-                <springProperty scope="context" name="appName" source="spring.application.name"/>
-                <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-                  <encoder>
-                    <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
-                  </encoder>
-                </appender>
-              </configuration>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <configuration>
-                <springProperty scope="context" name="appName" source="spring.application.name"/>
-                <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-                  <encoder>
-                    <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
-                  </encoder>
-                </appender>
-              </configuration>
-              """,
-            spec -> spec.path("src/main/resources/logback.xml")
-              .afterRecipe(doc -> assertThat(doc.getSourcePath()).hasToString("src/main/resources/logback-spring.xml"))
-          )
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <configuration>
+                                  <springProperty scope="context" name="appName" source="spring.application.name"/>
+                                  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+                                    <encoder>
+                                      <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+                                    </encoder>
+                                  </appender>
+                                </configuration>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <configuration>
+                                  <springProperty scope="context" name="appName" source="spring.application.name"/>
+                                  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+                                    <encoder>
+                                      <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+                                    </encoder>
+                                  </appender>
+                                </configuration>
+                                """,
+                        spec -> spec.path("src/main/resources/logback.xml")
+                                .afterRecipe(doc -> assertThat(doc.getSourcePath()).hasToString("src/main/resources/logback-spring.xml"))
+                )
         );
     }
 
     @Test
     void noChangeWithoutSpringTags() {
         rewriteRun(
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <configuration>
-                <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-                  <encoder>
-                    <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
-                  </encoder>
-                </appender>
-                <root level="INFO">
-                  <appender-ref ref="STDOUT"/>
-                </root>
-              </configuration>
-              """,
-            spec -> spec.path("src/main/resources/logback.xml")
-          )
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <configuration>
+                                  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+                                    <encoder>
+                                      <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+                                    </encoder>
+                                  </appender>
+                                  <root level="INFO">
+                                    <appender-ref ref="STDOUT"/>
+                                  </root>
+                                </configuration>
+                                """,
+                        spec -> spec.path("src/main/resources/logback.xml")
+                )
         );
     }
 
     @Test
     void noChangeForLogbackTestXml() {
         rewriteRun(
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <configuration>
-                <springProfile name="test">
-                  <logger name="com.example" level="DEBUG"/>
-                </springProfile>
-              </configuration>
-              """,
-            spec -> spec.path("src/test/resources/logback-test.xml")
-          )
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <configuration>
+                                  <springProfile name="test">
+                                    <logger name="com.example" level="DEBUG"/>
+                                  </springProfile>
+                                </configuration>
+                                """,
+                        spec -> spec.path("src/test/resources/logback-test.xml")
+                )
         );
     }
 
     @Test
     void deeplyNestedSpringTags() {
         rewriteRun(
-          xml(
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <configuration>
-                <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-                  <springProfile name="production">
-                    <file>/var/log/app.log</file>
-                  </springProfile>
-                </appender>
-              </configuration>
-              """,
-            """
-              <?xml version="1.0" encoding="UTF-8"?>
-              <configuration>
-                <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-                  <springProfile name="production">
-                    <file>/var/log/app.log</file>
-                  </springProfile>
-                </appender>
-              </configuration>
-              """,
-            spec -> spec.path("src/main/resources/logback.xml")
-              .afterRecipe(doc -> assertThat(doc.getSourcePath()).hasToString("src/main/resources/logback-spring.xml"))
-          )
+                xml(
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <configuration>
+                                  <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                                    <springProfile name="production">
+                                      <file>/var/log/app.log</file>
+                                    </springProfile>
+                                  </appender>
+                                </configuration>
+                                """,
+                        """
+                                <?xml version="1.0" encoding="UTF-8"?>
+                                <configuration>
+                                  <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                                    <springProfile name="production">
+                                      <file>/var/log/app.log</file>
+                                    </springProfile>
+                                  </appender>
+                                </configuration>
+                                """,
+                        spec -> spec.path("src/main/resources/logback.xml")
+                                .afterRecipe(doc -> assertThat(doc.getSourcePath()).hasToString("src/main/resources/logback-spring.xml"))
+                )
         );
     }
 }

@@ -28,34 +28,34 @@ class MigrateClientHttpResponseGetRawStatusCodeMethodTest implements RewriteTest
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateClientHttpResponseGetRawStatusCodeMethod())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.2"));
     }
 
     @DocumentExample
     @Test
     void migratesMethodIntoChain() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.http.client.ClientHttpResponse;
+                //language=java
+                java(
+                        """
+                                import org.springframework.http.client.ClientHttpResponse;
 
-              class A {
-                  public int someMethod(ClientHttpResponse response) {
-                      return response.getRawStatusCode();
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.client.ClientHttpResponse;
+                                class A {
+                                    public int someMethod(ClientHttpResponse response) {
+                                        return response.getRawStatusCode();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.client.ClientHttpResponse;
 
-              class A {
-                  public int someMethod(ClientHttpResponse response) {
-                      return response.getStatusCode().value();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public int someMethod(ClientHttpResponse response) {
+                                        return response.getStatusCode().value();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

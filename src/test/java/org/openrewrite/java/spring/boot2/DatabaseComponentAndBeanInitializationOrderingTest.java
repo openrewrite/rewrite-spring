@@ -33,532 +33,532 @@ import static org.openrewrite.maven.Assertions.pomXml;
 class DatabaseComponentAndBeanInitializationOrderingTest implements RewriteTest {
 
     private static final @Language("xml") String POM_WITH_SPRING_BOOT_25 = """
-      <project>
-          <groupId>com.example</groupId>
-          <artifactId>foo</artifactId>
-          <version>1.0.0</version>
-          <dependencies>
-            <dependency>
-              <groupId>org.springframework.boot</groupId>
-              <artifactId>spring-boot</artifactId>
-              <version>2.5.1</version>
-            </dependency>
-          </dependencies>
-      </project>
-      """;
+            <project>
+                <groupId>com.example</groupId>
+                <artifactId>foo</artifactId>
+                <version>1.0.0</version>
+                <dependencies>
+                  <dependency>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot</artifactId>
+                    <version>2.5.1</version>
+                  </dependency>
+                </dependencies>
+            </project>
+            """;
     private final JavaParser.Builder<? extends JavaParser, ?> JAVA_PARSER = JavaParser.fromJavaVersion()
-      .classpathFromResources(new InMemoryExecutionContext(),
-        "spring-beans-5.+",
-        "spring-context-5.+",
-        "spring-boot-2.4",
-        "spring-jdbc-4.1.+",
-        "spring-orm-5.3.+",
-        "jooq-3.14.15",
-        "jakarta.persistence-api-2.2.3");
+            .classpathFromResources(new InMemoryExecutionContext(),
+                    "spring-beans-5.+",
+                    "spring-context-5.+",
+                    "spring-boot-2.4",
+                    "spring-jdbc-4.1.+",
+                    "spring-orm-5.3.+",
+                    "jooq-3.14.15",
+                    "jakarta.persistence-api-2.2.3");
     private final KotlinParser.Builder KOTLIN_PARSER = KotlinParser.builder()
-      .classpathFromResources(new InMemoryExecutionContext(),
-        "spring-beans-5", "spring-context-5", "spring-boot-2.4", "spring-jdbc-4.1", "spring-orm-5.3",
-        "jooq-3.14.15", "jakarta.persistence-api-2.2.3");
+            .classpathFromResources(new InMemoryExecutionContext(),
+                    "spring-beans-5", "spring-context-5", "spring-boot-2.4", "spring-jdbc-4.1", "spring-orm-5.3",
+                    "jooq-3.14.15", "jakarta.persistence-api-2.2.3");
 
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.spring.boot2.DatabaseComponentAndBeanInitializationOrdering")
-          .parser(JAVA_PARSER)
-          .parser(KOTLIN_PARSER);
+                .recipeFromResources("org.openrewrite.java.spring.boot2.DatabaseComponentAndBeanInitializationOrdering")
+                .parser(JAVA_PARSER)
+                .parser(KOTLIN_PARSER);
     }
 
     @DocumentExample
     @Test
     void dslContextBeanShouldNotBeAnnotated() {
         rewriteRun(
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            //language=java
-            java(
-              """
-                import org.jooq.impl.DSL;
-                import org.jooq.DSLContext;
-                import org.jooq.SQLDialect;
-                import javax.sql.DataSource;
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.context.annotation.Bean;
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        //language=java
+                        java(
+                                """
+                                        import org.jooq.impl.DSL;
+                                        import org.jooq.DSLContext;
+                                        import org.jooq.SQLDialect;
+                                        import javax.sql.DataSource;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                class PersistenceConfiguration {
+                                        @Configuration
+                                        class PersistenceConfiguration {
 
-                    public static class A { private DataSource ds;}
+                                            public static class A { private DataSource ds;}
 
-                    @Bean
-                    DSLContext dslContext(DataSource ds) {
-                        return DSL.using(ds, SQLDialect.SQLITE);
-                    }
+                                            @Bean
+                                            DSLContext dslContext(DataSource ds) {
+                                                return DSL.using(ds, SQLDialect.SQLITE);
+                                            }
 
-                    @Bean
-                    A a() {
-                        return new A();
-                    }
-                }
-                """,
-              """
-                import org.jooq.impl.DSL;
-                import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
-                import org.jooq.DSLContext;
-                import org.jooq.SQLDialect;
-                import javax.sql.DataSource;
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.context.annotation.Bean;
+                                            @Bean
+                                            A a() {
+                                                return new A();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import org.jooq.impl.DSL;
+                                        import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
+                                        import org.jooq.DSLContext;
+                                        import org.jooq.SQLDialect;
+                                        import javax.sql.DataSource;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                class PersistenceConfiguration {
+                                        @Configuration
+                                        class PersistenceConfiguration {
 
-                    public static class A { private DataSource ds;}
+                                            public static class A { private DataSource ds;}
 
-                    @Bean
-                    DSLContext dslContext(DataSource ds) {
-                        return DSL.using(ds, SQLDialect.SQLITE);
-                    }
+                                            @Bean
+                                            DSLContext dslContext(DataSource ds) {
+                                                return DSL.using(ds, SQLDialect.SQLITE);
+                                            }
 
-                    @Bean
-                    @DependsOnDatabaseInitialization
-                    A a() {
-                        return new A();
-                    }
-                }
-                """
-            )
-          )
+                                            @Bean
+                                            @DependsOnDatabaseInitialization
+                                            A a() {
+                                                return new A();
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void jdbcOperationsBeanShouldNotBeAnnotated() {
         rewriteRun(
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            //language=java
-            java(
-              """
-                import javax.sql.DataSource;
-                import org.springframework.jdbc.core.JdbcOperations;
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.jdbc.core.JdbcTemplate;
-                import org.springframework.context.annotation.Bean;
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        //language=java
+                        java(
+                                """
+                                        import javax.sql.DataSource;
+                                        import org.springframework.jdbc.core.JdbcOperations;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.jdbc.core.JdbcTemplate;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                class PersistenceConfiguration {
+                                        @Configuration
+                                        class PersistenceConfiguration {
 
-                    @Bean
-                    JdbcOperations template(DataSource dataSource) {
-                        return new JdbcTemplate(dataSource);
-                    }
-                }
-                """
-            )
-          )
+                                            @Bean
+                                            JdbcOperations template(DataSource dataSource) {
+                                                return new JdbcTemplate(dataSource);
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void namedParameterJdbcOperationsBeanShouldNotBeAnnotated() {
         rewriteRun(
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            //language=java
-            java(
-              """
-                import javax.sql.DataSource;
-                import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
-                import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.context.annotation.Bean;
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        //language=java
+                        java(
+                                """
+                                        import javax.sql.DataSource;
+                                        import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
+                                        import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                class PersistenceConfiguration {
+                                        @Configuration
+                                        class PersistenceConfiguration {
 
-                    @Bean
-                    NamedParameterJdbcOperations template(DataSource dataSource) {
-                        return new NamedParameterJdbcTemplate(dataSource);
-                    }
-                }
-                """
-            )
-          )
+                                            @Bean
+                                            NamedParameterJdbcOperations template(DataSource dataSource) {
+                                                return new NamedParameterJdbcTemplate(dataSource);
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void abstractEntityManagerFactoryBeanShouldNotBeAnnotated() {
         rewriteRun(
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            //language=java
-            java(
-              """
-                import org.springframework.orm.jpa.AbstractEntityManagerFactoryBean;
-                import org.springframework.orm.jpa.LocalEntityManagerFactoryBean;
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.context.annotation.Bean;
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        //language=java
+                        java(
+                                """
+                                        import org.springframework.orm.jpa.AbstractEntityManagerFactoryBean;
+                                        import org.springframework.orm.jpa.LocalEntityManagerFactoryBean;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                class PersistenceConfiguration {
+                                        @Configuration
+                                        class PersistenceConfiguration {
 
-                    @Bean
-                    AbstractEntityManagerFactoryBean entityManagerFactoryBean() {
-                        return new LocalEntityManagerFactoryBean();
-                    }
-                }
-                """
-            )
-          )
+                                            @Bean
+                                            AbstractEntityManagerFactoryBean entityManagerFactoryBean() {
+                                                return new LocalEntityManagerFactoryBean();
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void entityManagerFactoryBeanShouldNotBeAnnotated() {
         rewriteRun(
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            //language=java
-            java(
-              """
-                import javax.persistence.Persistence;
-                import javax.persistence.EntityManagerFactory;
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.context.annotation.Bean;
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        //language=java
+                        java(
+                                """
+                                        import javax.persistence.Persistence;
+                                        import javax.persistence.EntityManagerFactory;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                class PersistenceConfiguration {
+                                        @Configuration
+                                        class PersistenceConfiguration {
 
-                    @Bean
-                    EntityManagerFactory entityManagerFactory() {
-                        return Persistence.createEntityManagerFactory("PERSISTENCE_UNIT_NAME");
-                    }
-                }
-                """
-            )
-          )
+                                            @Bean
+                                            EntityManagerFactory entityManagerFactory() {
+                                                return Persistence.createEntityManagerFactory("PERSISTENCE_UNIT_NAME");
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void nonDataSourceBeanShouldNotBeAnnotated() {
         rewriteRun(
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            //language=java
-            java(
-              """
-                public class MyService {
-                }
-                """
-            ),
-            //language=java
-            java(
-              """
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.context.annotation.Bean;
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        //language=java
+                        java(
+                                """
+                                        public class MyService {
+                                        }
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                class MyThing {
+                                        @Configuration
+                                        class MyThing {
 
-                    @Bean
-                    MyService myService() {
-                        return new MyService();
-                    }
-                }
-                """
-            )
-          )
+                                            @Bean
+                                            MyService myService() {
+                                                return new MyService();
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void beanDeclarationForBeanHavingMethodWithDataSourceParameter() {
         rewriteRun(
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            //language=java
-            java(
-              """
-                import javax.sql.DataSource;
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        //language=java
+                        java(
+                                """
+                                        import javax.sql.DataSource;
 
-                public class CustomDataSourceInitializer {
-                    public void initDatabase(DataSource ds, String sql) {}
-                }
-                """
-            ),
-            //language=java
-            java(
-              """
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.context.annotation.Bean;
+                                        public class CustomDataSourceInitializer {
+                                            public void initDatabase(DataSource ds, String sql) {}
+                                        }
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                public class MyAppDataConfig {
+                                        @Configuration
+                                        public class MyAppDataConfig {
 
-                    @Bean
-                    public CustomDataSourceInitializer customDataSourceInitializer() {
-                        return new CustomDataSourceInitializer();
-                    }
-                }
-                """,
-              """
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
-                import org.springframework.context.annotation.Bean;
+                                            @Bean
+                                            public CustomDataSourceInitializer customDataSourceInitializer() {
+                                                return new CustomDataSourceInitializer();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                public class MyAppDataConfig {
+                                        @Configuration
+                                        public class MyAppDataConfig {
 
-                    @Bean
-                    @DependsOnDatabaseInitialization
-                    public CustomDataSourceInitializer customDataSourceInitializer() {
-                        return new CustomDataSourceInitializer();
-                    }
-                }
-                """
-            )
-          )
+                                            @Bean
+                                            @DependsOnDatabaseInitialization
+                                            public CustomDataSourceInitializer customDataSourceInitializer() {
+                                                return new CustomDataSourceInitializer();
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void beanDeclarationForBeanDependingOnDataSourceInConfiguration() {
         rewriteRun(
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            //language=java
-            java(
-              """
-                import javax.sql.DataSource;
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        //language=java
+                        java(
+                                """
+                                        import javax.sql.DataSource;
 
-                public class CustomDataSourceInitializer {
-                    private final DataSource ds;
+                                        public class CustomDataSourceInitializer {
+                                            private final DataSource ds;
 
-                    CustomDataSourceInitializer(DataSource ds) {
-                        this.ds = ds;
-                    }
+                                            CustomDataSourceInitializer(DataSource ds) {
+                                                this.ds = ds;
+                                            }
 
-                    public void initDatabase(String sql) {}
-                }
-                """
-            ),
-            //language=java
-            java(
-              """
-                import javax.sql.DataSource;
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.context.annotation.Bean;
+                                            public void initDatabase(String sql) {}
+                                        }
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        import javax.sql.DataSource;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                public class MyAppDataConfig {
+                                        @Configuration
+                                        public class MyAppDataConfig {
 
-                    @Bean
-                    public CustomDataSourceInitializer customDataSourceInitializer(DataSource ds) {
-                        return new CustomDataSourceInitializer(ds);
-                    }
-                }
-                """,
-              """
-                import javax.sql.DataSource;
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
-                import org.springframework.context.annotation.Bean;
+                                            @Bean
+                                            public CustomDataSourceInitializer customDataSourceInitializer(DataSource ds) {
+                                                return new CustomDataSourceInitializer(ds);
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import javax.sql.DataSource;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                public class MyAppDataConfig {
+                                        @Configuration
+                                        public class MyAppDataConfig {
 
-                    @Bean
-                    @DependsOnDatabaseInitialization
-                    public CustomDataSourceInitializer customDataSourceInitializer(DataSource ds) {
-                        return new CustomDataSourceInitializer(ds);
-                    }
-                }
-                """
-            )
-          )
+                                            @Bean
+                                            @DependsOnDatabaseInitialization
+                                            public CustomDataSourceInitializer customDataSourceInitializer(DataSource ds) {
+                                                return new CustomDataSourceInitializer(ds);
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void beanDeclarationForThirdPartyDataSourceInitialization() {
         rewriteRun(
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            //language=java
-            java(
-              """
-                package com.db.magic;
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        //language=java
+                        java(
+                                """
+                                        package com.db.magic;
 
-                import org.springframework.beans.factory.annotation.Autowired;
-                import javax.sql.DataSource;
+                                        import org.springframework.beans.factory.annotation.Autowired;
+                                        import javax.sql.DataSource;
 
-                public class MagicDataSourceInitializer {
-                    @Autowired
-                    private final DataSource ds;
+                                        public class MagicDataSourceInitializer {
+                                            @Autowired
+                                            private final DataSource ds;
 
-                    public void initDatabase(String sql) {}
-                }
-                """
-            ),
-            //language=java
-            java(
-              """
-                package com.my.dbinit;
+                                            public void initDatabase(String sql) {}
+                                        }
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        package com.my.dbinit;
 
-                import com.db.magic.MagicDataSourceInitializer;
-                import org.springframework.context.annotation.Bean;
-                import org.springframework.context.annotation.Configuration;
+                                        import com.db.magic.MagicDataSourceInitializer;
+                                        import org.springframework.context.annotation.Bean;
+                                        import org.springframework.context.annotation.Configuration;
 
-                @Configuration
-                public class MyMagicDataConfig {
+                                        @Configuration
+                                        public class MyMagicDataConfig {
 
-                    @Bean
-                    public MagicDataSourceInitializer magicDataSourceInitializer() {
-                        return new MagicDataSourceInitializer();
-                    }
-                }
-                """,
-              """
-                package com.my.dbinit;
+                                            @Bean
+                                            public MagicDataSourceInitializer magicDataSourceInitializer() {
+                                                return new MagicDataSourceInitializer();
+                                            }
+                                        }
+                                        """,
+                                """
+                                        package com.my.dbinit;
 
-                import com.db.magic.MagicDataSourceInitializer;
-                import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
-                import org.springframework.context.annotation.Bean;
-                import org.springframework.context.annotation.Configuration;
+                                        import com.db.magic.MagicDataSourceInitializer;
+                                        import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
+                                        import org.springframework.context.annotation.Bean;
+                                        import org.springframework.context.annotation.Configuration;
 
-                @Configuration
-                public class MyMagicDataConfig {
+                                        @Configuration
+                                        public class MyMagicDataConfig {
 
-                    @Bean
-                    @DependsOnDatabaseInitialization
-                    public MagicDataSourceInitializer magicDataSourceInitializer() {
-                        return new MagicDataSourceInitializer();
-                    }
-                }
-                """
-            )
-          )
+                                            @Bean
+                                            @DependsOnDatabaseInitialization
+                                            public MagicDataSourceInitializer magicDataSourceInitializer() {
+                                                return new MagicDataSourceInitializer();
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void componentDoesDdl() {
         rewriteRun(
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            //language=java
-            java(
-              """
-                import javax.sql.DataSource;
-                import org.springframework.stereotype.Component;
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        //language=java
+                        java(
+                                """
+                                        import javax.sql.DataSource;
+                                        import org.springframework.stereotype.Component;
 
-                @Component
-                public class MyDbInitializerComponent {
+                                        @Component
+                                        public class MyDbInitializerComponent {
 
-                    public void initSchema(DataSource ds) {
-                    }
-                }
-                """,
-              """
-                import javax.sql.DataSource;
+                                            public void initSchema(DataSource ds) {
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import javax.sql.DataSource;
 
-                import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
-                import org.springframework.stereotype.Component;
+                                        import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
+                                        import org.springframework.stereotype.Component;
 
-                @Component
-                @DependsOnDatabaseInitialization
-                public class MyDbInitializerComponent {
+                                        @Component
+                                        @DependsOnDatabaseInitialization
+                                        public class MyDbInitializerComponent {
 
-                    public void initSchema(DataSource ds) {
-                    }
-                }
-                """
-            )
-          )
+                                            public void initSchema(DataSource ds) {
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void donotMigrateIfAlreadyAnnotated() {
         rewriteRun(
-          spec -> spec.parser(JAVA_PARSER.dependsOn("""
-            package org.springframework.boot.sql.init.dependency;
-            public @interface DependsOnDatabaseInitialization {}
-            """)),
-          mavenProject("project-maven",
-            pomXml(POM_WITH_SPRING_BOOT_25),
-            java(
-              //language=java
-              """
-                import javax.sql.DataSource;
+                spec -> spec.parser(JAVA_PARSER.dependsOn("""
+                        package org.springframework.boot.sql.init.dependency;
+                        public @interface DependsOnDatabaseInitialization {}
+                        """)),
+                mavenProject("project-maven",
+                        pomXml(POM_WITH_SPRING_BOOT_25),
+                        java(
+                                //language=java
+                                """
+                                        import javax.sql.DataSource;
 
-                import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
-                import org.springframework.stereotype.Component;
+                                        import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
+                                        import org.springframework.stereotype.Component;
 
-                @Component
-                @DependsOnDatabaseInitialization
-                public class MyDbInitializerComponent {
+                                        @Component
+                                        @DependsOnDatabaseInitialization
+                                        public class MyDbInitializerComponent {
 
-                    public void initSchema(DataSource ds) {
-                    }
-                }
-                """
-            )
-          )
+                                            public void initSchema(DataSource ds) {
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void dontAnnotateNonBootModules() {
         rewriteRun(
-          mavenProject("project-maven",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <groupId>com.example</groupId>
-                    <artifactId>foo</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>org.springframework</groupId>
-                        <artifactId>spring-context</artifactId>
-                        <version>5.3.1</version>
-                      </dependency>
-                    </dependencies>
-                </project>
-                """
-            ),
-            //language=java
-            java(
-              """
-                import org.jooq.impl.DSL;
-                import org.jooq.DSLContext;
-                import org.jooq.SQLDialect;
-                import javax.sql.DataSource;
-                import org.springframework.context.annotation.Configuration;
-                import org.springframework.context.annotation.Bean;
+                mavenProject("project-maven",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>foo</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                              <dependency>
+                                                <groupId>org.springframework</groupId>
+                                                <artifactId>spring-context</artifactId>
+                                                <version>5.3.1</version>
+                                              </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        import org.jooq.impl.DSL;
+                                        import org.jooq.DSLContext;
+                                        import org.jooq.SQLDialect;
+                                        import javax.sql.DataSource;
+                                        import org.springframework.context.annotation.Configuration;
+                                        import org.springframework.context.annotation.Bean;
 
-                @Configuration
-                class PersistenceConfiguration {
+                                        @Configuration
+                                        class PersistenceConfiguration {
 
-                    public static class A { private DataSource ds;}
+                                            public static class A { private DataSource ds;}
 
-                    @Bean
-                    DSLContext dslContext(DataSource ds) {
-                        return DSL.using(ds, SQLDialect.SQLITE);
-                    }
+                                            @Bean
+                                            DSLContext dslContext(DataSource ds) {
+                                                return DSL.using(ds, SQLDialect.SQLITE);
+                                            }
 
-                    @Bean
-                    A a() {
-                        return new A();
-                    }
-                }
-                """
-            )
-          )
+                                            @Bean
+                                            A a() {
+                                                return new A();
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
@@ -567,184 +567,184 @@ class DatabaseComponentAndBeanInitializationOrderingTest implements RewriteTest 
         @Test
         void configurationWithDataSourceDependency() {
             rewriteRun(
-              mavenProject("project-maven",
-                pomXml(POM_WITH_SPRING_BOOT_25),
-                //language=kotlin
-                kotlin(
-                  """
-                    import javax.sql.DataSource
-                    import org.springframework.context.annotation.Configuration
-                    import org.springframework.context.annotation.Bean
+                    mavenProject("project-maven",
+                            pomXml(POM_WITH_SPRING_BOOT_25),
+                            //language=kotlin
+                            kotlin(
+                                    """
+                                            import javax.sql.DataSource
+                                            import org.springframework.context.annotation.Configuration
+                                            import org.springframework.context.annotation.Bean
 
-                    @Configuration
-                    class PersistenceConfiguration {
+                                            @Configuration
+                                            class PersistenceConfiguration {
 
-                        class CustomDataSourceInitializer(private val ds: DataSource) {
-                            fun initDatabase(sql: String) {}
-                        }
+                                                class CustomDataSourceInitializer(private val ds: DataSource) {
+                                                    fun initDatabase(sql: String) {}
+                                                }
 
-                        @Bean
-                        fun customDataSourceInitializer(ds: DataSource): CustomDataSourceInitializer {
-                            return CustomDataSourceInitializer(ds)
-                        }
-                    }
-                    """,
-                  """
-                    import javax.sql.DataSource
-                    import org.springframework.context.annotation.Configuration
-                    import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
-                    import org.springframework.context.annotation.Bean
+                                                @Bean
+                                                fun customDataSourceInitializer(ds: DataSource): CustomDataSourceInitializer {
+                                                    return CustomDataSourceInitializer(ds)
+                                                }
+                                            }
+                                            """,
+                                    """
+                                            import javax.sql.DataSource
+                                            import org.springframework.context.annotation.Configuration
+                                            import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
+                                            import org.springframework.context.annotation.Bean
 
-                    @Configuration
-                    class PersistenceConfiguration {
+                                            @Configuration
+                                            class PersistenceConfiguration {
 
-                        class CustomDataSourceInitializer(private val ds: DataSource) {
-                            fun initDatabase(sql: String) {}
-                        }
+                                                class CustomDataSourceInitializer(private val ds: DataSource) {
+                                                    fun initDatabase(sql: String) {}
+                                                }
 
-                        @Bean
-                        @DependsOnDatabaseInitialization
-                        fun customDataSourceInitializer(ds: DataSource): CustomDataSourceInitializer {
-                            return CustomDataSourceInitializer(ds)
-                        }
-                    }
-                    """
-                )
-              )
+                                                @Bean
+                                                @DependsOnDatabaseInitialization
+                                                fun customDataSourceInitializer(ds: DataSource): CustomDataSourceInitializer {
+                                                    return CustomDataSourceInitializer(ds)
+                                                }
+                                            }
+                                            """
+                            )
+                    )
             );
         }
 
         @Test
         void componentWithDataSourceDependency() {
             rewriteRun(
-              mavenProject("project-maven",
-                pomXml(POM_WITH_SPRING_BOOT_25),
-                //language=kotlin
-                kotlin(
-                  """
-                    import javax.sql.DataSource
-                    import org.springframework.stereotype.Component
+                    mavenProject("project-maven",
+                            pomXml(POM_WITH_SPRING_BOOT_25),
+                            //language=kotlin
+                            kotlin(
+                                    """
+                                            import javax.sql.DataSource
+                                            import org.springframework.stereotype.Component
 
-                    @Component
-                    class MyDbInitializerComponent {
+                                            @Component
+                                            class MyDbInitializerComponent {
 
-                        fun initSchema(ds: DataSource) {
-                        }
-                    }
-                    """,
-                  """
-                    import javax.sql.DataSource
+                                                fun initSchema(ds: DataSource) {
+                                                }
+                                            }
+                                            """,
+                                    """
+                                            import javax.sql.DataSource
 
-                    import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
-                    import org.springframework.stereotype.Component
+                                            import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
+                                            import org.springframework.stereotype.Component
 
-                    @Component
-                    @DependsOnDatabaseInitialization
-                    class MyDbInitializerComponent {
+                                            @Component
+                                            @DependsOnDatabaseInitialization
+                                            class MyDbInitializerComponent {
 
-                        fun initSchema(ds: DataSource) {
-                        }
-                    }
-                    """
-                )
-              )
+                                                fun initSchema(ds: DataSource) {
+                                                }
+                                            }
+                                            """
+                            )
+                    )
             );
         }
 
         @Test
         void nonDataSourceBeanShouldNotBeAnnotated() {
             rewriteRun(
-              mavenProject("project-maven",
-                pomXml(POM_WITH_SPRING_BOOT_25),
-                //language=kotlin
-                kotlin(
-                  """
-                    class MyService
-                    """
-                ),
-                //language=kotlin
-                kotlin(
-                  """
-                    import org.springframework.context.annotation.Configuration
-                    import org.springframework.context.annotation.Bean
+                    mavenProject("project-maven",
+                            pomXml(POM_WITH_SPRING_BOOT_25),
+                            //language=kotlin
+                            kotlin(
+                                    """
+                                            class MyService
+                                            """
+                            ),
+                            //language=kotlin
+                            kotlin(
+                                    """
+                                            import org.springframework.context.annotation.Configuration
+                                            import org.springframework.context.annotation.Bean
 
-                    @Configuration
-                    class MyThing {
+                                            @Configuration
+                                            class MyThing {
 
-                        @Bean
-                        fun myService(): MyService {
-                            return MyService()
-                        }
-                    }
-                    """
-                )
-              )
+                                                @Bean
+                                                fun myService(): MyService {
+                                                    return MyService()
+                                                }
+                                            }
+                                            """
+                            )
+                    )
             );
         }
 
         @Test
         void kotlinAlreadyMigratedConfigurationNoChange() {
             rewriteRun(
-              spec -> spec.parser(KOTLIN_PARSER.dependsOn("""
-                package org.springframework.boot.sql.init.dependency
-                annotation class DependsOnDatabaseInitialization {}
-                """)),
-              mavenProject("project-maven",
-                pomXml(POM_WITH_SPRING_BOOT_25),
-                //language=kotlin
-                kotlin(
-                  """
-                    import javax.sql.DataSource
-                    import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
-                    import org.springframework.context.annotation.Configuration
-                    import org.springframework.context.annotation.Bean
+                    spec -> spec.parser(KOTLIN_PARSER.dependsOn("""
+                            package org.springframework.boot.sql.init.dependency
+                            annotation class DependsOnDatabaseInitialization {}
+                            """)),
+                    mavenProject("project-maven",
+                            pomXml(POM_WITH_SPRING_BOOT_25),
+                            //language=kotlin
+                            kotlin(
+                                    """
+                                            import javax.sql.DataSource
+                                            import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
+                                            import org.springframework.context.annotation.Configuration
+                                            import org.springframework.context.annotation.Bean
 
-                    @Configuration
-                    class PersistenceConfiguration {
+                                            @Configuration
+                                            class PersistenceConfiguration {
 
-                        class CustomDataSourceInitializer(private val ds: DataSource) {
-                            fun initDatabase(sql: String) {}
-                        }
+                                                class CustomDataSourceInitializer(private val ds: DataSource) {
+                                                    fun initDatabase(sql: String) {}
+                                                }
 
-                        @Bean
-                        @DependsOnDatabaseInitialization
-                        fun customDataSourceInitializer(ds: DataSource): CustomDataSourceInitializer {
-                            return CustomDataSourceInitializer(ds)
-                        }
-                    }
-                    """
-                )
-              )
+                                                @Bean
+                                                @DependsOnDatabaseInitialization
+                                                fun customDataSourceInitializer(ds: DataSource): CustomDataSourceInitializer {
+                                                    return CustomDataSourceInitializer(ds)
+                                                }
+                                            }
+                                            """
+                            )
+                    )
             );
         }
 
         @Test
         void kotlinAlreadyMigratedComponentNoChange() {
             rewriteRun(
-              spec ->
-                spec.parser(KOTLIN_PARSER.dependsOn("""
-                  package org.springframework.boot.sql.init.dependency
-                  annotation class DependsOnDatabaseInitialization {}
-                  """)),
-              mavenProject("project-maven",
-                pomXml(POM_WITH_SPRING_BOOT_25),
-                //language=kotlin
-                kotlin(
-                  """
-                    import javax.sql.DataSource
-                    import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
-                    import org.springframework.stereotype.Component
+                    spec ->
+                            spec.parser(KOTLIN_PARSER.dependsOn("""
+                                    package org.springframework.boot.sql.init.dependency
+                                    annotation class DependsOnDatabaseInitialization {}
+                                    """)),
+                    mavenProject("project-maven",
+                            pomXml(POM_WITH_SPRING_BOOT_25),
+                            //language=kotlin
+                            kotlin(
+                                    """
+                                            import javax.sql.DataSource
+                                            import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
+                                            import org.springframework.stereotype.Component
 
-                    @Component
-                    @DependsOnDatabaseInitialization
-                    class MyDbInitializerComponent {
+                                            @Component
+                                            @DependsOnDatabaseInitialization
+                                            class MyDbInitializerComponent {
 
-                        fun initSchema(ds: DataSource) {
-                        }
-                    }
-                    """
-                )
-              )
+                                                fun initSchema(ds: DataSource) {
+                                                }
+                                            }
+                                            """
+                            )
+                    )
             );
         }
     }

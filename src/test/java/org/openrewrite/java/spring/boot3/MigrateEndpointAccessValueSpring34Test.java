@@ -33,10 +33,10 @@ class MigrateEndpointAccessValueSpring34Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-3.5"))
-          .recipeFromResource(
-            "/META-INF/rewrite/spring-boot-34-properties.yml",
-            "org.openrewrite.java.spring.boot3.SpringBootProperties_3_4");
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-3.5"))
+                .recipeFromResource(
+                        "/META-INF/rewrite/spring-boot-34-properties.yml",
+                        "org.openrewrite.java.spring.boot3.SpringBootProperties_3_4");
     }
 
     @Nested
@@ -44,66 +44,66 @@ class MigrateEndpointAccessValueSpring34Test implements RewriteTest {
         @Test
         void migrateTrue() {
             rewriteRun(
-              properties(
-                //language=properties
-                """
-                  management.endpoints.enabled-by-default=true
-                  """,
-                //language=properties
-                """
-                  management.endpoints.access.default=read-only
-                  """,
-                sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
-              ),
-              yaml(
-                //language=yaml
-                """
-                  management:
-                    endpoints:
-                      enabled-by-default: true
-                  """,
-                //language=yaml
-                """
-                  management:
-                    endpoints:
-                      access:
-                        default: read-only
-                  """,
-                sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
-              )
+                    properties(
+                            //language=properties
+                            """
+                                    management.endpoints.enabled-by-default=true
+                                    """,
+                            //language=properties
+                            """
+                                    management.endpoints.access.default=read-only
+                                    """,
+                            sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
+                    ),
+                    yaml(
+                            //language=yaml
+                            """
+                                    management:
+                                      endpoints:
+                                        enabled-by-default: true
+                                    """,
+                            //language=yaml
+                            """
+                                    management:
+                                      endpoints:
+                                        access:
+                                          default: read-only
+                                    """,
+                            sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
+                    )
             );
         }
 
         @Test
         void migrateFalse() {
             rewriteRun(
-              properties(
-                //language=properties
-                """
-                  management.endpoints.enabled-by-default=false
-                  """,
-                //language=properties
-                """
-                  management.endpoints.access.default=none
-                  """,
-                sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
-              ),
-              yaml(
-                //language=yaml
-                """
-                  management:
-                    endpoints:
-                      enabled-by-default: false
-                  """,
-                //language=yaml
-                """
-                  management:
-                    endpoints:
-                      access:
-                        default: none
-                  """,
-                sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
-              )
+                    properties(
+                            //language=properties
+                            """
+                                    management.endpoints.enabled-by-default=false
+                                    """,
+                            //language=properties
+                            """
+                                    management.endpoints.access.default=none
+                                    """,
+                            sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
+                    ),
+                    yaml(
+                            //language=yaml
+                            """
+                                    management:
+                                      endpoints:
+                                        enabled-by-default: false
+                                    """,
+                            //language=yaml
+                            """
+                                    management:
+                                      endpoints:
+                                        access:
+                                          default: none
+                                    """,
+                            sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
+                    )
             );
         }
     }
@@ -115,38 +115,38 @@ class MigrateEndpointAccessValueSpring34Test implements RewriteTest {
             @Test
             void migrateTrue() {
                 rewriteRun(
-                  properties(
-                    //language=properties
-                    """
-                      management.endpoint.auditevents.enabled=true
-                      management.endpoint.threaddump.enabled=true
-                      """,
-                    //language=properties
-                    """
-                      management.endpoint.auditevents.access=read-only
-                      management.endpoint.threaddump.access=read-only
-                      """,
-                    sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
-                  )
+                        properties(
+                                //language=properties
+                                """
+                                        management.endpoint.auditevents.enabled=true
+                                        management.endpoint.threaddump.enabled=true
+                                        """,
+                                //language=properties
+                                """
+                                        management.endpoint.auditevents.access=read-only
+                                        management.endpoint.threaddump.access=read-only
+                                        """,
+                                sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
+                        )
                 );
             }
 
             @Test
             void migrateFalse() {
                 rewriteRun(
-                  properties(
-                    //language=properties
-                    """
-                      management.endpoint.auditevents.enabled=false
-                      management.endpoint.threaddump.enabled=false
-                      """,
-                    //language=properties
-                    """
-                      management.endpoint.auditevents.access=none
-                      management.endpoint.threaddump.access=none
-                      """,
-                    sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
-                  )
+                        properties(
+                                //language=properties
+                                """
+                                        management.endpoint.auditevents.enabled=false
+                                        management.endpoint.threaddump.enabled=false
+                                        """,
+                                //language=properties
+                                """
+                                        management.endpoint.auditevents.access=none
+                                        management.endpoint.threaddump.access=none
+                                        """,
+                                sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
+                        )
                 );
             }
         }
@@ -156,54 +156,54 @@ class MigrateEndpointAccessValueSpring34Test implements RewriteTest {
             @Test
             void migrateTrue() {
                 rewriteRun(
-                  yaml(
-                    //language=yaml
-                    """
-                      management:
-                        endpoint:
-                          auditevents:
-                            enabled: true
-                          threaddump:
-                            enabled: true
-                      """,
-                    //language=yaml
-                    """
-                      management:
-                        endpoint:
-                          auditevents:
-                            access: read-only
-                          threaddump:
-                            access: read-only
-                      """,
-                    sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
-                  )
+                        yaml(
+                                //language=yaml
+                                """
+                                        management:
+                                          endpoint:
+                                            auditevents:
+                                              enabled: true
+                                            threaddump:
+                                              enabled: true
+                                        """,
+                                //language=yaml
+                                """
+                                        management:
+                                          endpoint:
+                                            auditevents:
+                                              access: read-only
+                                            threaddump:
+                                              access: read-only
+                                        """,
+                                sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
+                        )
                 );
             }
 
             @Test
             void migrateFalse() {
                 rewriteRun(
-                  yaml(
-                    //language=yaml
-                    """
-                      management:
-                        endpoint:
-                          auditevents:
-                            enabled: false
-                          threaddump:
-                            enabled: false
-                      """,
-                    //language=yaml
-                    """
-                      management:
-                        endpoint:
-                          auditevents:
-                            access: none
-                          threaddump:
-                            access: none
-                      """,
-                    sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
-                  )
+                        yaml(
+                                //language=yaml
+                                """
+                                        management:
+                                          endpoint:
+                                            auditevents:
+                                              enabled: false
+                                            threaddump:
+                                              enabled: false
+                                        """,
+                                //language=yaml
+                                """
+                                        management:
+                                          endpoint:
+                                            auditevents:
+                                              access: none
+                                            threaddump:
+                                              access: none
+                                        """,
+                                sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
+                        )
                 );
             }
         }

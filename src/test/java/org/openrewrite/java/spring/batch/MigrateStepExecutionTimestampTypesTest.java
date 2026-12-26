@@ -29,10 +29,10 @@ class MigrateStepExecutionTimestampTypesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateStepExecutionTimestampTypes())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-4.3.+",
-            "spring-batch-infrastructure-4.3.10"
-          ));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-batch-core-4.3.+",
+                        "spring-batch-infrastructure-4.3.10"
+                ));
     }
 
     @DocumentExample
@@ -40,32 +40,32 @@ class MigrateStepExecutionTimestampTypesTest implements RewriteTest {
     void stepExecutionGetStartTime() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.StepExecution;
+                java(
+                        """
+                                import org.springframework.batch.core.StepExecution;
 
-              import java.util.Date;
+                                import java.util.Date;
 
-              class MyListener {
-                  void afterStep(StepExecution stepExecution) {
-                      Date startTime = stepExecution.getStartTime();
-                      Date endTime = stepExecution.getEndTime();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.StepExecution;
+                                class MyListener {
+                                    void afterStep(StepExecution stepExecution) {
+                                        Date startTime = stepExecution.getStartTime();
+                                        Date endTime = stepExecution.getEndTime();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.StepExecution;
 
-              import java.time.LocalDateTime;
+                                import java.time.LocalDateTime;
 
-              class MyListener {
-                  void afterStep(StepExecution stepExecution) {
-                      LocalDateTime startTime = stepExecution.getStartTime();
-                      LocalDateTime endTime = stepExecution.getEndTime();
-                  }
-              }
-              """
-          )
+                                class MyListener {
+                                    void afterStep(StepExecution stepExecution) {
+                                        LocalDateTime startTime = stepExecution.getStartTime();
+                                        LocalDateTime endTime = stepExecution.getEndTime();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -73,36 +73,36 @@ class MigrateStepExecutionTimestampTypesTest implements RewriteTest {
     void jobExecutionTimestamps() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.JobExecution;
+                java(
+                        """
+                                import org.springframework.batch.core.JobExecution;
 
-              import java.util.Date;
+                                import java.util.Date;
 
-              class MyListener {
-                  void afterJob(JobExecution jobExecution) {
-                      Date startTime = jobExecution.getStartTime();
-                      Date endTime = jobExecution.getEndTime();
-                      Date createTime = jobExecution.getCreateTime();
-                      Date lastUpdated = jobExecution.getLastUpdated();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.JobExecution;
+                                class MyListener {
+                                    void afterJob(JobExecution jobExecution) {
+                                        Date startTime = jobExecution.getStartTime();
+                                        Date endTime = jobExecution.getEndTime();
+                                        Date createTime = jobExecution.getCreateTime();
+                                        Date lastUpdated = jobExecution.getLastUpdated();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.JobExecution;
 
-              import java.time.LocalDateTime;
+                                import java.time.LocalDateTime;
 
-              class MyListener {
-                  void afterJob(JobExecution jobExecution) {
-                      LocalDateTime startTime = jobExecution.getStartTime();
-                      LocalDateTime endTime = jobExecution.getEndTime();
-                      LocalDateTime createTime = jobExecution.getCreateTime();
-                      LocalDateTime lastUpdated = jobExecution.getLastUpdated();
-                  }
-              }
-              """
-          )
+                                class MyListener {
+                                    void afterJob(JobExecution jobExecution) {
+                                        LocalDateTime startTime = jobExecution.getStartTime();
+                                        LocalDateTime endTime = jobExecution.getEndTime();
+                                        LocalDateTime createTime = jobExecution.getCreateTime();
+                                        LocalDateTime lastUpdated = jobExecution.getLastUpdated();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -110,31 +110,31 @@ class MigrateStepExecutionTimestampTypesTest implements RewriteTest {
     void dateStillUsedElsewhereRetainsImport() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Date;
-              import org.springframework.batch.core.StepExecution;
+                java(
+                        """
+                                import java.util.Date;
+                                import org.springframework.batch.core.StepExecution;
 
-              class MyListener {
-                  void afterStep(StepExecution stepExecution) {
-                      Date startTime = stepExecution.getStartTime();
-                      Date today = new Date();
-                  }
-              }
-              """,
-            """
-              import java.time.LocalDateTime;
-              import java.util.Date;
-              import org.springframework.batch.core.StepExecution;
+                                class MyListener {
+                                    void afterStep(StepExecution stepExecution) {
+                                        Date startTime = stepExecution.getStartTime();
+                                        Date today = new Date();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.LocalDateTime;
+                                import java.util.Date;
+                                import org.springframework.batch.core.StepExecution;
 
-              class MyListener {
-                  void afterStep(StepExecution stepExecution) {
-                      LocalDateTime startTime = stepExecution.getStartTime();
-                      Date today = new Date();
-                  }
-              }
-              """
-          )
+                                class MyListener {
+                                    void afterStep(StepExecution stepExecution) {
+                                        LocalDateTime startTime = stepExecution.getStartTime();
+                                        Date today = new Date();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -142,31 +142,31 @@ class MigrateStepExecutionTimestampTypesTest implements RewriteTest {
     void dateUsedOutsideVariableDeclarationsRetainsImport() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Date;
-              import org.springframework.batch.core.StepExecution;
+                java(
+                        """
+                                import java.util.Date;
+                                import org.springframework.batch.core.StepExecution;
 
-              class MyListener {
-                  Date afterStep(StepExecution stepExecution) {
-                      Date startTime = stepExecution.getStartTime();
-                      return Date.from(java.time.Instant.now());
-                  }
-              }
-              """,
-            """
-              import java.time.LocalDateTime;
-              import java.util.Date;
-              import org.springframework.batch.core.StepExecution;
+                                class MyListener {
+                                    Date afterStep(StepExecution stepExecution) {
+                                        Date startTime = stepExecution.getStartTime();
+                                        return Date.from(java.time.Instant.now());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.LocalDateTime;
+                                import java.util.Date;
+                                import org.springframework.batch.core.StepExecution;
 
-              class MyListener {
-                  Date afterStep(StepExecution stepExecution) {
-                      LocalDateTime startTime = stepExecution.getStartTime();
-                      return Date.from(java.time.Instant.now());
-                  }
-              }
-              """
-          )
+                                class MyListener {
+                                    Date afterStep(StepExecution stepExecution) {
+                                        LocalDateTime startTime = stepExecution.getStartTime();
+                                        return Date.from(java.time.Instant.now());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -174,17 +174,17 @@ class MigrateStepExecutionTimestampTypesTest implements RewriteTest {
     void alreadyLocalDateTimeNoChange() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.StepExecution;
+                java(
+                        """
+                                import org.springframework.batch.core.StepExecution;
 
-              class MyListener {
-                  void afterStep(StepExecution stepExecution) {
-                      Object startTime = stepExecution.getStartTime();
-                  }
-              }
-              """
-          )
+                                class MyListener {
+                                    void afterStep(StepExecution stepExecution) {
+                                        Object startTime = stepExecution.getStartTime();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -192,19 +192,19 @@ class MigrateStepExecutionTimestampTypesTest implements RewriteTest {
     void noTimestampMethodNoChange() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Date;
-              import org.springframework.batch.core.StepExecution;
+                java(
+                        """
+                                import java.util.Date;
+                                import org.springframework.batch.core.StepExecution;
 
-              class MyListener {
-                  void afterStep(StepExecution stepExecution) {
-                      Date today = new Date();
-                      String name = stepExecution.getStepName();
-                  }
-              }
-              """
-          )
+                                class MyListener {
+                                    void afterStep(StepExecution stepExecution) {
+                                        Date today = new Date();
+                                        String name = stepExecution.getStepName();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

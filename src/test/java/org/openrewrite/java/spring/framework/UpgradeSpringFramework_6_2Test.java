@@ -31,95 +31,95 @@ class UpgradeSpringFramework_6_2Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.framework.UpgradeSpringFramework_6_2")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.1"))
-          .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.1"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.1"))
+                .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(), "spring-web-6.1"));
     }
 
     @DocumentExample
     @Test
     void migrateFromHttpUrlToFromUriString() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.util.UriComponentsBuilder;
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.util.UriComponentsBuilder;
 
-              class A {
-                  void test() {
-                      String url = "https://example.com";
-                      UriComponentsBuilder.fromHttpUrl(url).queryParam("foo", "bar");
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.util.UriComponentsBuilder;
+                                class A {
+                                    void test() {
+                                        String url = "https://example.com";
+                                        UriComponentsBuilder.fromHttpUrl(url).queryParam("foo", "bar");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.util.UriComponentsBuilder;
 
-              class A {
-                  void test() {
-                      String url = "https://example.com";
-                      UriComponentsBuilder.fromUriString(url).queryParam("foo", "bar");
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        String url = "https://example.com";
+                                        UriComponentsBuilder.fromUriString(url).queryParam("foo", "bar");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateFromHttpUrlToFromUriStringStaticImported() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.springframework.web.util.UriComponentsBuilder.fromHttpUrl;
+                //language=java
+                java(
+                        """
+                                import static org.springframework.web.util.UriComponentsBuilder.fromHttpUrl;
 
-              class A {
-                  void test() {
-                      String url = "https://example.com";
-                      fromHttpUrl(url).queryParam("foo", "bar");
-                  }
-              }
-              """,
-            """
-              import static org.springframework.web.util.UriComponentsBuilder.fromUriString;
+                                class A {
+                                    void test() {
+                                        String url = "https://example.com";
+                                        fromHttpUrl(url).queryParam("foo", "bar");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.springframework.web.util.UriComponentsBuilder.fromUriString;
 
-              class A {
-                  void test() {
-                      String url = "https://example.com";
-                      fromUriString(url).queryParam("foo", "bar");
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        String url = "https://example.com";
+                                        fromUriString(url).queryParam("foo", "bar");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateFromHttpUrlToFromUriStringInKotlin() {
         rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.springframework.web.util.UriComponentsBuilder
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.springframework.web.util.UriComponentsBuilder
 
-              class A {
-                  fun test() {
-                      val url = "https://example.com"
-                      UriComponentsBuilder.fromHttpUrl(url).queryParam("foo", "bar")
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.util.UriComponentsBuilder
+                                class A {
+                                    fun test() {
+                                        val url = "https://example.com"
+                                        UriComponentsBuilder.fromHttpUrl(url).queryParam("foo", "bar")
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.util.UriComponentsBuilder
 
-              class A {
-                  fun test() {
-                      val url = "https://example.com"
-                      UriComponentsBuilder.fromUriString(url).queryParam("foo", "bar")
-                  }
-              }
-              """
-          )
+                                class A {
+                                    fun test() {
+                                        val url = "https://example.com"
+                                        UriComponentsBuilder.fromUriString(url).queryParam("foo", "bar")
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

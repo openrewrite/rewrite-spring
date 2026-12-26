@@ -29,10 +29,10 @@ class MigrateResponseEntityExceptionHandlerHttpStatusToHttpStatusCodeTest implem
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateResponseEntityExceptionHandlerHttpStatusToHttpStatusCode())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-web-5.3",
-            "spring-webmvc-5",
-            "jspecify-1"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-web-5.3",
+                        "spring-webmvc-5",
+                        "jspecify-1"));
     }
 
     @DocumentExample
@@ -40,40 +40,40 @@ class MigrateResponseEntityExceptionHandlerHttpStatusToHttpStatusCodeTest implem
     void migrateHttpStatustoHttpStatusCode() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.HttpStatus;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.context.request.WebRequest;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                java(
+                        """
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.HttpStatus;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.context.request.WebRequest;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+                                class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-                  @Override
-                  protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatus status, WebRequest request) {
-                      // Imagine we log or manipulate the status here somehow
-                      return super.handleExceptionInternal(ex, body, headers, status, request);
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.HttpStatusCode;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.context.request.WebRequest;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                                    @Override
+                                    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatus status, WebRequest request) {
+                                        // Imagine we log or manipulate the status here somehow
+                                        return super.handleExceptionInternal(ex, body, headers, status, request);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.HttpStatusCode;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.context.request.WebRequest;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+                                class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-                  @Override
-                  protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-                      // Imagine we log or manipulate the status here somehow
-                      return super.handleExceptionInternal(ex, body, headers, status, request);
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+                                        // Imagine we log or manipulate the status here somehow
+                                        return super.handleExceptionInternal(ex, body, headers, status, request);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -81,44 +81,44 @@ class MigrateResponseEntityExceptionHandlerHttpStatusToHttpStatusCodeTest implem
     void migrateHttpStatustoHttpStatusCodeWithAnnotatedArguments() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.jspecify.annotations.Nullable;
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.HttpStatus;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.context.request.WebRequest;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                java(
+                        """
+                                import org.jspecify.annotations.Nullable;
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.HttpStatus;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.context.request.WebRequest;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+                                class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-                  @Override
-                  protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
-                      @Nullable HttpStatus status, WebRequest request) {
-                      // Imagine we log or manipulate the status here somehow
-                      return super.handleExceptionInternal(ex, body, headers, status, request);
-                  }
-              }
-              """,
-            """
-              import org.jspecify.annotations.Nullable;
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.HttpStatusCode;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.context.request.WebRequest;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                                    @Override
+                                    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
+                                        @Nullable HttpStatus status, WebRequest request) {
+                                        // Imagine we log or manipulate the status here somehow
+                                        return super.handleExceptionInternal(ex, body, headers, status, request);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jspecify.annotations.Nullable;
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.HttpStatusCode;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.context.request.WebRequest;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+                                class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-                  @Override
-                  protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
-                      @Nullable HttpStatusCode status, WebRequest request) {
-                      // Imagine we log or manipulate the status here somehow
-                      return super.handleExceptionInternal(ex, body, headers, status, request);
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
+                                        @Nullable HttpStatusCode status, WebRequest request) {
+                                        // Imagine we log or manipulate the status here somehow
+                                        return super.handleExceptionInternal(ex, body, headers, status, request);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -126,40 +126,40 @@ class MigrateResponseEntityExceptionHandlerHttpStatusToHttpStatusCodeTest implem
     void changeTypeOfValueCallAndRemoveImport() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.HttpStatus;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.context.request.WebRequest;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                java(
+                        """
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.HttpStatus;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.context.request.WebRequest;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+                                class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-                  @Override
-                  protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatus status, WebRequest request) {
-                      int value = status.value();
-                      return super.handleExceptionInternal(ex, body, headers, status, request);
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.HttpStatusCode;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.context.request.WebRequest;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                                    @Override
+                                    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatus status, WebRequest request) {
+                                        int value = status.value();
+                                        return super.handleExceptionInternal(ex, body, headers, status, request);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.HttpStatusCode;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.context.request.WebRequest;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+                                class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-                  @Override
-                  protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-                      int value = status.value();
-                      return super.handleExceptionInternal(ex, body, headers, status, request);
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+                                        int value = status.value();
+                                        return super.handleExceptionInternal(ex, body, headers, status, request);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -167,41 +167,41 @@ class MigrateResponseEntityExceptionHandlerHttpStatusToHttpStatusCodeTest implem
     void shouldNotChangeEnumUsageAndImport() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.HttpStatus;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.context.request.WebRequest;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                java(
+                        """
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.HttpStatus;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.context.request.WebRequest;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+                                class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-                  @Override
-                  protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatus status, WebRequest request) {
-                      HttpStatus enumValue = HttpStatus.INTERNAL_SERVER_ERROR;
-                      return super.handleExceptionInternal(ex, body, headers, enumValue, request);
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.HttpStatus;
-              import org.springframework.http.HttpStatusCode;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.context.request.WebRequest;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                                    @Override
+                                    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatus status, WebRequest request) {
+                                        HttpStatus enumValue = HttpStatus.INTERNAL_SERVER_ERROR;
+                                        return super.handleExceptionInternal(ex, body, headers, enumValue, request);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.HttpStatus;
+                                import org.springframework.http.HttpStatusCode;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.context.request.WebRequest;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+                                class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-                  @Override
-                  protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-                      HttpStatus enumValue = HttpStatus.INTERNAL_SERVER_ERROR;
-                      return super.handleExceptionInternal(ex, body, headers, enumValue, request);
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+                                        HttpStatus enumValue = HttpStatus.INTERNAL_SERVER_ERROR;
+                                        return super.handleExceptionInternal(ex, body, headers, enumValue, request);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -209,40 +209,40 @@ class MigrateResponseEntityExceptionHandlerHttpStatusToHttpStatusCodeTest implem
     void noSuperCallChangeMethodSignature() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.HttpStatus;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.context.request.WebRequest;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                java(
+                        """
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.HttpStatus;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.context.request.WebRequest;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+                                class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-                  @Override
-                  protected ResponseEntity<Object> handleExceptionInternal(
-                      Exception ex, Object body, HttpHeaders headers, HttpStatus status, WebRequest request) {
-                      return ResponseEntity.ok().build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.HttpHeaders;
-              import org.springframework.http.HttpStatusCode;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.context.request.WebRequest;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                                    @Override
+                                    protected ResponseEntity<Object> handleExceptionInternal(
+                                        Exception ex, Object body, HttpHeaders headers, HttpStatus status, WebRequest request) {
+                                        return ResponseEntity.ok().build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.HttpHeaders;
+                                import org.springframework.http.HttpStatusCode;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.context.request.WebRequest;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+                                class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-                  @Override
-                  protected ResponseEntity<Object> handleExceptionInternal(
-                      Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-                      return ResponseEntity.ok().build();
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected ResponseEntity<Object> handleExceptionInternal(
+                                        Exception ex, Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+                                        return ResponseEntity.ok().build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -250,24 +250,24 @@ class MigrateResponseEntityExceptionHandlerHttpStatusToHttpStatusCodeTest implem
     void leaveOwnHelperMethodsAlone() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.HttpStatus;
-              import org.springframework.http.ResponseEntity;
-              import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+                java(
+                        """
+                                import org.springframework.http.HttpStatus;
+                                import org.springframework.http.ResponseEntity;
+                                import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-              class ExceptionHandlerAdvice extends ResponseEntityExceptionHandler {
+                                class ExceptionHandlerAdvice extends ResponseEntityExceptionHandler {
 
-                  private ResponseEntity<Object> error(Exception ex, HttpStatus status) {
-                      return ResponseEntity.status(status).body(reason(status));
-                  }
+                                    private ResponseEntity<Object> error(Exception ex, HttpStatus status) {
+                                        return ResponseEntity.status(status).body(reason(status));
+                                    }
 
-                  private static String reason(HttpStatus status) {
-                      return status.getReasonPhrase();
-                  }
-              }
-              """
-          )
+                                    private static String reason(HttpStatus status) {
+                                        return status.getReasonPhrase();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

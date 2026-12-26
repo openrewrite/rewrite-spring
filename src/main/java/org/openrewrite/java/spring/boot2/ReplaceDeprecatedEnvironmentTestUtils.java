@@ -251,10 +251,10 @@ public class ReplaceDeprecatedEnvironmentTestUtils extends Recipe {
                                 .classpathFromResources(ctx, "spring-boot-test-2", "spring-boot-2", "spring-core-5", "spring-context-5", "spring-beans-5"))
                         .imports("org.springframework.boot.test.util.TestPropertyValues")
                         .build().apply(
-                                getCursor(),
-                                m.getCoordinates().replace(),
-                                marker.parameters.toArray()
-                        );
+                        getCursor(),
+                        m.getCoordinates().replace(),
+                        marker.parameters.toArray()
+                );
 
                 maybeRemoveImport("org.springframework.boot.test.util.EnvironmentTestUtils.addEnvironment");
                 maybeAddImport("org.springframework.boot.test.util.TestPropertyValues");

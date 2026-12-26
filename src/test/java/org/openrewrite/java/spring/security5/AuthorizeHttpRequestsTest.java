@@ -34,27 +34,27 @@ class AuthorizeHttpRequestsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new AuthorizeHttpRequests())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-boot-2.7",
-              "spring-beans-4",
-              "spring-context-4",
-              "spring-web-4",
-              "spring-core-4",
-              "spring-security-core-5.7",
-              "spring-security-config-5.7",
-              "spring-security-web-5.7",
-              "tomcat-embed"))
-          .parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-4",
-              "spring-context-4",
-              "spring-web-4",
-              "spring-core-4",
-              "spring-security-core-5.7",
-              "spring-security-config-5.7",
-              "spring-security-web-5.7",
-              "tomcat-embed"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-boot-2.7",
+                                "spring-beans-4",
+                                "spring-context-4",
+                                "spring-web-4",
+                                "spring-core-4",
+                                "spring-security-core-5.7",
+                                "spring-security-config-5.7",
+                                "spring-security-web-5.7",
+                                "tomcat-embed"))
+                .parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-beans-4",
+                                "spring-context-4",
+                                "spring-web-4",
+                                "spring-core-4",
+                                "spring-security-core-5.7",
+                                "spring-security-config-5.7",
+                                "spring-security-web-5.7",
+                                "tomcat-embed"));
     }
 
     @DocumentExample
@@ -62,140 +62,140 @@ class AuthorizeHttpRequestsTest implements RewriteTest {
     void noArgAuthorizeRequests() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class SecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                          .authorizeRequests()
-                              .antMatchers("/blog/**").permitAll()
-                              .anyRequest().authenticated()
-                              .and()
-                          .formLogin()
-                              .loginPage("/login")
-                              .permitAll()
-                              .and()
-                          .rememberMe();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                            .authorizeRequests()
+                                                .antMatchers("/blog/**").permitAll()
+                                                .anyRequest().authenticated()
+                                                .and()
+                                            .formLogin()
+                                                .loginPage("/login")
+                                                .permitAll()
+                                                .and()
+                                            .rememberMe();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class SecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                          .authorizeHttpRequests()
-                              .antMatchers("/blog/**").permitAll()
-                              .anyRequest().authenticated()
-                              .and()
-                          .formLogin()
-                              .loginPage("/login")
-                              .permitAll()
-                              .and()
-                          .rememberMe();
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                            .authorizeHttpRequests()
+                                                .antMatchers("/blog/**").permitAll()
+                                                .anyRequest().authenticated()
+                                                .and()
+                                            .formLogin()
+                                                .loginPage("/login")
+                                                .permitAll()
+                                                .and()
+                                            .rememberMe();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noArgAuthorizeRequestsOnSpringSecurity51() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-4",
-              "spring-context-4",
-              "spring-web-4",
-              "spring-core-4",
-              "spring-security-core-5.1",
-              "spring-security-config-5.1",
-              "spring-security-web-5.1")),
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-beans-4",
+                                "spring-context-4",
+                                "spring-web-4",
+                                "spring-core-4",
+                                "spring-security-core-5.1",
+                                "spring-security-config-5.1",
+                                "spring-security-web-5.1")),
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              class Config {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.authorizeRequests().anyRequest().authenticated();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                class Config {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeRequests().anyRequest().authenticated();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              class Config {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.authorizeHttpRequests().anyRequest().authenticated();
-                  }
-              }
-              """
-          )
+                                class Config {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeHttpRequests().anyRequest().authenticated();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void customizerWhenOriginalApiDoesNotDeclareReplacement() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
-            """
-              package org.springframework.security.config;
-              public interface Customizer<T> { void customize(T target); }
-              """,
-            """
-              package org.springframework.security.config.annotation.web.configurers;
-              public class ExpressionUrlAuthorizationConfigurer<H> {
-                  public class ExpressionInterceptUrlRegistry {
-                      public ExpressionInterceptUrlRegistry anyRequest() { return this; }
-                      public ExpressionInterceptUrlRegistry authenticated() { return this; }
-                  }
-              }
-              """,
-            """
-              package org.springframework.security.config.annotation.web.builders;
-              import org.springframework.security.config.Customizer;
-              import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer;
-              public class HttpSecurity {
-                  public HttpSecurity authorizeRequests(Customizer<ExpressionUrlAuthorizationConfigurer<HttpSecurity>.ExpressionInterceptUrlRegistry> customizer) throws Exception {
-                      return this;
-                  }
-              }
-              """
-          )),
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+                        """
+                                package org.springframework.security.config;
+                                public interface Customizer<T> { void customize(T target); }
+                                """,
+                        """
+                                package org.springframework.security.config.annotation.web.configurers;
+                                public class ExpressionUrlAuthorizationConfigurer<H> {
+                                    public class ExpressionInterceptUrlRegistry {
+                                        public ExpressionInterceptUrlRegistry anyRequest() { return this; }
+                                        public ExpressionInterceptUrlRegistry authenticated() { return this; }
+                                    }
+                                }
+                                """,
+                        """
+                                package org.springframework.security.config.annotation.web.builders;
+                                import org.springframework.security.config.Customizer;
+                                import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer;
+                                public class HttpSecurity {
+                                    public HttpSecurity authorizeRequests(Customizer<ExpressionUrlAuthorizationConfigurer<HttpSecurity>.ExpressionInterceptUrlRegistry> customizer) throws Exception {
+                                        return this;
+                                    }
+                                }
+                                """
+                )),
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              class Config {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.authorizeRequests(auth -> auth.anyRequest().authenticated());
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                class Config {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeRequests(auth -> auth.anyRequest().authenticated());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              class Config {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated());
-                  }
-              }
-              """
-          )
+                                class Config {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -203,42 +203,42 @@ class AuthorizeHttpRequestsTest implements RewriteTest {
     void noArgAuthorizeRequestsWithVars() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              public class JdbcSecurityConfiguration {
-                  @Bean
-                  SecurityFilterChain web(HttpSecurity http) throws Exception {
-                      ExpressionUrlAuthorizationConfigurer<HttpSecurity>.ExpressionInterceptUrlRegistry reqs = http.authorizeRequests();
-                      reqs.antMatchers("/ll").authenticated();
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
-              import org.springframework.security.web.SecurityFilterChain;
+                                @Configuration
+                                public class JdbcSecurityConfiguration {
+                                    @Bean
+                                    SecurityFilterChain web(HttpSecurity http) throws Exception {
+                                        ExpressionUrlAuthorizationConfigurer<HttpSecurity>.ExpressionInterceptUrlRegistry reqs = http.authorizeRequests();
+                                        reqs.antMatchers("/ll").authenticated();
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              public class JdbcSecurityConfiguration {
-                  @Bean
-                  SecurityFilterChain web(HttpSecurity http) throws Exception {
-                      AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry reqs = http.authorizeHttpRequests();
-                      reqs.antMatchers("/ll").authenticated();
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class JdbcSecurityConfiguration {
+                                    @Bean
+                                    SecurityFilterChain web(HttpSecurity http) throws Exception {
+                                        AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry reqs = http.authorizeHttpRequests();
+                                        reqs.antMatchers("/ll").authenticated();
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -246,64 +246,64 @@ class AuthorizeHttpRequestsTest implements RewriteTest {
     void lambdaAuthorizeRequests() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              import static org.springframework.security.config.Customizer.withDefaults;
+                                import static org.springframework.security.config.Customizer.withDefaults;
 
-              @EnableWebSecurity
-              public class SecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                          .authorizeRequests(authorizeRequests ->
-                              authorizeRequests
-                                  .antMatchers("/blog/**").permitAll()
-                                  .anyRequest().authenticated()
-                          )
-                          .formLogin(formLogin ->
-                              formLogin
-                                  .loginPage("/login")
-                                  .permitAll()
-                          )
-                          .rememberMe(withDefaults());
-                  }
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                            .authorizeRequests(authorizeRequests ->
+                                                authorizeRequests
+                                                    .antMatchers("/blog/**").permitAll()
+                                                    .anyRequest().authenticated()
+                                            )
+                                            .formLogin(formLogin ->
+                                                formLogin
+                                                    .loginPage("/login")
+                                                    .permitAll()
+                                            )
+                                            .rememberMe(withDefaults());
+                                    }
 
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              import static org.springframework.security.config.Customizer.withDefaults;
+                                import static org.springframework.security.config.Customizer.withDefaults;
 
-              @EnableWebSecurity
-              public class SecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                          .authorizeHttpRequests(authorizeRequests ->
-                              authorizeRequests
-                                  .antMatchers("/blog/**").permitAll()
-                                  .anyRequest().authenticated()
-                          )
-                          .formLogin(formLogin ->
-                              formLogin
-                                  .loginPage("/login")
-                                  .permitAll()
-                          )
-                          .rememberMe(withDefaults());
-                  }
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                            .authorizeHttpRequests(authorizeRequests ->
+                                                authorizeRequests
+                                                    .antMatchers("/blog/**").permitAll()
+                                                    .anyRequest().authenticated()
+                                            )
+                                            .formLogin(formLogin ->
+                                                formLogin
+                                                    .loginPage("/login")
+                                                    .permitAll()
+                                            )
+                                            .rememberMe(withDefaults());
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -311,33 +311,33 @@ class AuthorizeHttpRequestsTest implements RewriteTest {
     void accessExpressionToWebExpressionAuthorizationManager() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              class SecurityConfig {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.authorizeRequests()
-                          .antMatchers("/admin/**").access("hasRole('ADMIN') and hasIpAddress('10.0.0.0/8')")
-                          .antMatchers("/internal/**").hasIpAddress("192.168.1.0/24")
-                          .anyRequest().authenticated();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
+                                class SecurityConfig {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeRequests()
+                                            .antMatchers("/admin/**").access("hasRole('ADMIN') and hasIpAddress('10.0.0.0/8')")
+                                            .antMatchers("/internal/**").hasIpAddress("192.168.1.0/24")
+                                            .anyRequest().authenticated();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
 
-              class SecurityConfig {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.authorizeHttpRequests()
-                          .antMatchers("/admin/**").access(new WebExpressionAuthorizationManager("hasRole('ADMIN') and hasIpAddress('10.0.0.0/8')"))
-                          .antMatchers("/internal/**").access(new WebExpressionAuthorizationManager("hasIpAddress('192.168.1.0/24')"))
-                          .anyRequest().authenticated();
-                  }
-              }
-              """
-          )
+                                class SecurityConfig {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeHttpRequests()
+                                            .antMatchers("/admin/**").access(new WebExpressionAuthorizationManager("hasRole('ADMIN') and hasIpAddress('10.0.0.0/8')"))
+                                            .antMatchers("/internal/**").access(new WebExpressionAuthorizationManager("hasIpAddress('192.168.1.0/24')"))
+                                            .anyRequest().authenticated();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -345,65 +345,65 @@ class AuthorizeHttpRequestsTest implements RewriteTest {
     void accessExpressionInLambda() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              class SecurityConfig {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.authorizeRequests(requests -> requests
-                          .antMatchers("/admin/**").access("hasRole('ADMIN')")
-                          .anyRequest().authenticated());
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
+                                class SecurityConfig {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeRequests(requests -> requests
+                                            .antMatchers("/admin/**").access("hasRole('ADMIN')")
+                                            .anyRequest().authenticated());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
 
-              class SecurityConfig {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.authorizeHttpRequests(requests -> requests
-                          .antMatchers("/admin/**").access(new WebExpressionAuthorizationManager("hasRole('ADMIN')"))
-                          .anyRequest().authenticated());
-                  }
-              }
-              """
-          )
+                                class SecurityConfig {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeHttpRequests(requests -> requests
+                                            .antMatchers("/admin/**").access(new WebExpressionAuthorizationManager("hasRole('ADMIN')"))
+                                            .anyRequest().authenticated());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-      ".antMatchers(\"/admin/**\").access(\"@webSecurity.isAdmin(authentication)\")",
-      ".antMatchers(\"/admin/**\").access(ADMIN)",
-      ".antMatchers(\"/admin/**\").access(\"hasPermission(null, 'admin')\")",
-      ".antMatchers(\"/admin/**\").hasIpAddress(ADMIN)",
-      ".antMatchers(\"/admin/**\").not().hasRole(\"GUEST\")",
-      ".accessDecisionManager(null)",
-      ".expressionHandler(new DefaultWebSecurityExpressionHandler())",
-      ".filterSecurityInterceptorOncePerRequest(false)",
-      ".withObjectPostProcessor(null)"
+            ".antMatchers(\"/admin/**\").access(\"@webSecurity.isAdmin(authentication)\")",
+            ".antMatchers(\"/admin/**\").access(ADMIN)",
+            ".antMatchers(\"/admin/**\").access(\"hasPermission(null, 'admin')\")",
+            ".antMatchers(\"/admin/**\").hasIpAddress(ADMIN)",
+            ".antMatchers(\"/admin/**\").not().hasRole(\"GUEST\")",
+            ".accessDecisionManager(null)",
+            ".expressionHandler(new DefaultWebSecurityExpressionHandler())",
+            ".filterSecurityInterceptorOncePerRequest(false)",
+            ".withObjectPostProcessor(null)"
     })
     void keepExpressionBasedAuthorizationThatCannotBeConverted(String call) {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler;
 
-              class SecurityConfig {
-                  static final String ADMIN = "hasRole('ADMIN')";
+                                class SecurityConfig {
+                                    static final String ADMIN = "hasRole('ADMIN')";
 
-                  void configure(HttpSecurity http) throws Exception {
-                      http.authorizeRequests()
-                          %s
-                          .anyRequest().authenticated();
-                  }
-              }
-              """.formatted(call)
-          )
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.authorizeRequests()
+                                            %s
+                                            .anyRequest().authenticated();
+                                    }
+                                }
+                                """.formatted(call)
+                )
         );
     }
 
@@ -411,22 +411,22 @@ class AuthorizeHttpRequestsTest implements RewriteTest {
     void keepHelperMethodsConsistentWithUnconvertedChain() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configurers.ExpressionUrlAuthorizationConfigurer;
 
-              class SecurityConfig {
-                  void configure(HttpSecurity http) throws Exception {
-                      rules(http.authorizeRequests());
-                  }
+                                class SecurityConfig {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        rules(http.authorizeRequests());
+                                    }
 
-                  void rules(ExpressionUrlAuthorizationConfigurer<HttpSecurity>.ExpressionInterceptUrlRegistry registry) {
-                      registry.anyRequest().not().anonymous();
-                  }
-              }
-              """
-          )
+                                    void rules(ExpressionUrlAuthorizationConfigurer<HttpSecurity>.ExpressionInterceptUrlRegistry registry) {
+                                        registry.anyRequest().not().anonymous();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -436,158 +436,158 @@ class AuthorizeHttpRequestsTest implements RewriteTest {
         @Test
         void chainedAuthorizeRequests() {
             rewriteRun(
-              //language=kotlin
-              kotlin(
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                    //language=kotlin
+                    kotlin(
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
 
-                  class SecurityConfig {
-                      fun configure(http: HttpSecurity) {
-                          http.csrf().disable()
-                              .authorizeRequests()
-                              .antMatchers("/actuator/**").permitAll()
-                              .anyRequest().authenticated()
-                              .and().httpBasic()
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                                    class SecurityConfig {
+                                        fun configure(http: HttpSecurity) {
+                                            http.csrf().disable()
+                                                .authorizeRequests()
+                                                .antMatchers("/actuator/**").permitAll()
+                                                .anyRequest().authenticated()
+                                                .and().httpBasic()
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
 
-                  class SecurityConfig {
-                      fun configure(http: HttpSecurity) {
-                          http.csrf().disable()
-                              .authorizeHttpRequests()
-                              .antMatchers("/actuator/**").permitAll()
-                              .anyRequest().authenticated()
-                              .and().httpBasic()
-                      }
-                  }
-                  """
-              )
+                                    class SecurityConfig {
+                                        fun configure(http: HttpSecurity) {
+                                            http.csrf().disable()
+                                                .authorizeHttpRequests()
+                                                .antMatchers("/actuator/**").permitAll()
+                                                .anyRequest().authenticated()
+                                                .and().httpBasic()
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void trailingLambda() {
             rewriteRun(
-              //language=kotlin
-              kotlin(
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                    //language=kotlin
+                    kotlin(
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
 
-                  class SecurityConfig {
-                      fun configure(http: HttpSecurity) {
-                          http.authorizeRequests { requests ->
-                              requests.antMatchers("/public/**").permitAll()
-                                  .anyRequest().authenticated()
-                          }
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                                    class SecurityConfig {
+                                        fun configure(http: HttpSecurity) {
+                                            http.authorizeRequests { requests ->
+                                                requests.antMatchers("/public/**").permitAll()
+                                                    .anyRequest().authenticated()
+                                            }
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
 
-                  class SecurityConfig {
-                      fun configure(http: HttpSecurity) {
-                          http.authorizeHttpRequests { requests ->
-                              requests.antMatchers("/public/**").permitAll()
-                                  .anyRequest().authenticated()
-                          }
-                      }
-                  }
-                  """
-              )
+                                    class SecurityConfig {
+                                        fun configure(http: HttpSecurity) {
+                                            http.authorizeHttpRequests { requests ->
+                                                requests.antMatchers("/public/**").permitAll()
+                                                    .anyRequest().authenticated()
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void parenthesizedLambda() {
             rewriteRun(
-              //language=kotlin
-              kotlin(
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                    //language=kotlin
+                    kotlin(
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
 
-                  class SecurityConfig {
-                      fun configure(http: HttpSecurity) {
-                          http.authorizeRequests({ it.anyRequest().authenticated() })
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                                    class SecurityConfig {
+                                        fun configure(http: HttpSecurity) {
+                                            http.authorizeRequests({ it.anyRequest().authenticated() })
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
 
-                  class SecurityConfig {
-                      fun configure(http: HttpSecurity) {
-                          http.authorizeHttpRequests({ it.anyRequest().authenticated() })
-                      }
-                  }
-                  """
-              )
+                                    class SecurityConfig {
+                                        fun configure(http: HttpSecurity) {
+                                            http.authorizeHttpRequests({ it.anyRequest().authenticated() })
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void accessExpressionToWebExpressionAuthorizationManager() {
             rewriteRun(
-              //language=kotlin
-              kotlin(
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                    //language=kotlin
+                    kotlin(
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
 
-                  class SecurityConfig {
-                      fun configure(http: HttpSecurity) {
-                          http.authorizeRequests()
-                              .antMatchers("/admin/**").access("hasRole('ADMIN')")
-                              .antMatchers("/internal/**").hasIpAddress("192.168.1.0/24")
-                              .anyRequest().authenticated()
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
-                  import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager
+                                    class SecurityConfig {
+                                        fun configure(http: HttpSecurity) {
+                                            http.authorizeRequests()
+                                                .antMatchers("/admin/**").access("hasRole('ADMIN')")
+                                                .antMatchers("/internal/**").hasIpAddress("192.168.1.0/24")
+                                                .anyRequest().authenticated()
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                                    import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager
 
-                  class SecurityConfig {
-                      fun configure(http: HttpSecurity) {
-                          http.authorizeHttpRequests()
-                              .antMatchers("/admin/**").access(WebExpressionAuthorizationManager("hasRole('ADMIN')"))
-                              .antMatchers("/internal/**").access(WebExpressionAuthorizationManager("hasIpAddress('192.168.1.0/24')"))
-                              .anyRequest().authenticated()
-                      }
-                  }
-                  """
-              )
+                                    class SecurityConfig {
+                                        fun configure(http: HttpSecurity) {
+                                            http.authorizeHttpRequests()
+                                                .antMatchers("/admin/**").access(WebExpressionAuthorizationManager("hasRole('ADMIN')"))
+                                                .antMatchers("/internal/**").access(WebExpressionAuthorizationManager("hasIpAddress('192.168.1.0/24')"))
+                                                .anyRequest().authenticated()
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @ParameterizedTest
         @ValueSource(strings = {
-          ".antMatchers(\"/admin/**\").access(\"@webSecurity.isAdmin(authentication)\")",
-          ".antMatchers(\"/admin/**\").access(ADMIN)",
-          ".antMatchers(\"/admin/**\").not().hasRole(\"GUEST\")",
-          ".expressionHandler(DefaultWebSecurityExpressionHandler())"
+                ".antMatchers(\"/admin/**\").access(\"@webSecurity.isAdmin(authentication)\")",
+                ".antMatchers(\"/admin/**\").access(ADMIN)",
+                ".antMatchers(\"/admin/**\").not().hasRole(\"GUEST\")",
+                ".expressionHandler(DefaultWebSecurityExpressionHandler())"
         })
         void keepExpressionBasedAuthorizationThatCannotBeConverted(String call) {
             rewriteRun(
-              //language=kotlin
-              kotlin(
-                """
-                  import org.springframework.security.config.annotation.web.builders.HttpSecurity
-                  import org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler
+                    //language=kotlin
+                    kotlin(
+                            """
+                                    import org.springframework.security.config.annotation.web.builders.HttpSecurity
+                                    import org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler
 
-                  const val ADMIN = "hasRole('ADMIN')"
+                                    const val ADMIN = "hasRole('ADMIN')"
 
-                  class SecurityConfig {
-                      fun configure(http: HttpSecurity) {
-                          http.authorizeRequests()
-                              %s
-                              .anyRequest().authenticated()
-                      }
-                  }
-                  """.formatted(call)
-              )
+                                    class SecurityConfig {
+                                        fun configure(http: HttpSecurity) {
+                                            http.authorizeRequests()
+                                                %s
+                                                .anyRequest().authenticated()
+                                        }
+                                    }
+                                    """.formatted(call)
+                    )
             );
         }
     }

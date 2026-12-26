@@ -28,47 +28,47 @@ class UpgradeSpringData_3_0Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.data.UpgradeSpringData_3_0")
-          .parser(JavaParser.fromJavaVersion().dependsOn(
-            //language=java
-            """
-              package org.springframework.data.annotation;
-              @Deprecated
-              public @interface PersistenceConstructor {}
-              """
-          ));
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                        //language=java
+                        """
+                                package org.springframework.data.annotation;
+                                @Deprecated
+                                public @interface PersistenceConstructor {}
+                                """
+                ));
     }
 
     @DocumentExample
     @Test
     void persistenceConstructorToPersistenceCreator() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.data.annotation.PersistenceConstructor;
+                //language=java
+                java(
+                        """
+                                import org.springframework.data.annotation.PersistenceConstructor;
 
-              class Event {
-                  private final String summary;
+                                class Event {
+                                    private final String summary;
 
-                  @PersistenceConstructor
-                  Event(String summary) {
-                      this.summary = summary;
-                  }
-              }
-              """,
-            """
-              import org.springframework.data.annotation.PersistenceCreator;
+                                    @PersistenceConstructor
+                                    Event(String summary) {
+                                        this.summary = summary;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.data.annotation.PersistenceCreator;
 
-              class Event {
-                  private final String summary;
+                                class Event {
+                                    private final String summary;
 
-                  @PersistenceCreator
-                  Event(String summary) {
-                      this.summary = summary;
-                  }
-              }
-              """
-          )
+                                    @PersistenceCreator
+                                    Event(String summary) {
+                                        this.summary = summary;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

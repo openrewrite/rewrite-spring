@@ -75,10 +75,10 @@ public class GetErrorAttributes extends Recipe {
                                             "spring-boot-autoconfigure-2.7",
                                             "spring-web-5.3"))
                             .build().apply(
-                                    getCursor(),
-                                    mi.getCoordinates().replaceArguments(),
-                                    mi.getArguments().get(0)
-                            );
+                            getCursor(),
+                            mi.getCoordinates().replaceArguments(),
+                            mi.getArguments().get(0)
+                    );
                 } else if (isLiteralFalse(includeStackTraceArgument)) {
                     String template = "#{any(org.springframework.web.context.request.WebRequest)}, ErrorAttributeOptions.defaults()";
                     mi = JavaTemplate.builder(template)

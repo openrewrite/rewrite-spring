@@ -69,11 +69,11 @@ public class ChangeEmbeddedServletContainerCustomizer extends Recipe {
                             .classpathFromResources(ctx, "spring-boot-2.*")
                             .build();
                     J.CompilationUnit cu = parser.parse(
-                                    "import org.springframework.boot.web.server.WebServerFactoryCustomizer;\n" +
-                                            "import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;\n" +
-                                            "public abstract class Template implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {}"
-                            )
-                            .map(J.CompilationUnit.class::cast)
+                            "import org.springframework.boot.web.server.WebServerFactoryCustomizer;\n" +
+                                    "import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;\n" +
+                                    "public abstract class Template implements WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> {}"
+                    )
+                    .map(J.CompilationUnit.class::cast)
                             .findFirst()
                             .get();
 

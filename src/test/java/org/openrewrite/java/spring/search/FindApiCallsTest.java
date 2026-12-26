@@ -32,196 +32,196 @@ class FindApiCallsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new FindApiCalls())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-webflux-5.+",
-            "spring-web-5.3",
-            "spring-core-5.3",
-            "spring-boot-3.5"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-webflux-5.+",
+                        "spring-web-5.3",
+                        "spring-core-5.3",
+                        "spring-boot-3.5"));
     }
 
     @DocumentExample
     @Test
     void restTemplate() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.client.RestTemplate;
-              class Test {
-                  RestTemplate restTemplate;
-                  void test() {
-                      restTemplate.getForObject(base() + "/getThing", String.class);
-                      restTemplate.postForEntity(base() + "/postThing", null, String.class);
-                  }
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.client.RestTemplate;
+                                class Test {
+                                    RestTemplate restTemplate;
+                                    void test() {
+                                        restTemplate.getForObject(base() + "/getThing", String.class);
+                                        restTemplate.postForEntity(base() + "/postThing", null, String.class);
+                                    }
 
-                  String base() {
-                      return "https://base";
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.client.RestTemplate;
-              class Test {
-                  RestTemplate restTemplate;
-                  void test() {
-                      /*~~(GET base() + "/getThing")~~>*/restTemplate.getForObject(base() + "/getThing", String.class);
-                      /*~~(POST base() + "/postThing")~~>*/restTemplate.postForEntity(base() + "/postThing", null, String.class);
-                  }
+                                    String base() {
+                                        return "https://base";
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.client.RestTemplate;
+                                class Test {
+                                    RestTemplate restTemplate;
+                                    void test() {
+                                        /*~~(GET base() + "/getThing")~~>*/restTemplate.getForObject(base() + "/getThing", String.class);
+                                        /*~~(POST base() + "/postThing")~~>*/restTemplate.postForEntity(base() + "/postThing", null, String.class);
+                                    }
 
-                  String base() {
-                      return "https://base";
-                  }
-              }
-              """
-          )
+                                    String base() {
+                                        return "https://base";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void webClient() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.reactive.function.client.WebClient;
-              class Test {
-                  WebClient.Builder webClientBuilder;
-                  void test() {
-                      webClientBuilder.build()
-                        .get()
-                        .uri(base() + "/getThing");
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.reactive.function.client.WebClient;
+                                class Test {
+                                    WebClient.Builder webClientBuilder;
+                                    void test() {
+                                        webClientBuilder.build()
+                                          .get()
+                                          .uri(base() + "/getThing");
 
-                      webClientBuilder.build()
-                        .post()
-                        .uri(base() + "/postThing");
-                  }
+                                        webClientBuilder.build()
+                                          .post()
+                                          .uri(base() + "/postThing");
+                                    }
 
-                  String base() {
-                      return "https://base";
-                  }
-              }
-              """
-          )
+                                    String base() {
+                                        return "https://base";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void restTemplateExchange() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.http.HttpMethod;
-              import org.springframework.web.client.RestTemplate;
-              class Test {
-                  RestTemplate restTemplate;
-                  void test(HttpMethod in) {
-                      HttpMethod m = HttpMethod.GET;
-                      restTemplate.exchange("/getThing", HttpMethod.GET, null, String.class);
-                      restTemplate.exchange("/postThing", HttpMethod.POST, null, String.class);
-                      restTemplate.exchange("/getThing", m, null, String.class);
-                      restTemplate.exchange("/getThing", in, null, String.class);
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.HttpMethod;
-              import org.springframework.web.client.RestTemplate;
-              class Test {
-                  RestTemplate restTemplate;
-                  void test(HttpMethod in) {
-                      HttpMethod m = HttpMethod.GET;
-                      /*~~(GET /getThing)~~>*/restTemplate.exchange("/getThing", HttpMethod.GET, null, String.class);
-                      /*~~(POST /postThing)~~>*/restTemplate.exchange("/postThing", HttpMethod.POST, null, String.class);
-                      /*~~(UNKNOWN /getThing)~~>*/restTemplate.exchange("/getThing", m, null, String.class);
-                      /*~~(UNKNOWN /getThing)~~>*/restTemplate.exchange("/getThing", in, null, String.class);
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.springframework.http.HttpMethod;
+                                import org.springframework.web.client.RestTemplate;
+                                class Test {
+                                    RestTemplate restTemplate;
+                                    void test(HttpMethod in) {
+                                        HttpMethod m = HttpMethod.GET;
+                                        restTemplate.exchange("/getThing", HttpMethod.GET, null, String.class);
+                                        restTemplate.exchange("/postThing", HttpMethod.POST, null, String.class);
+                                        restTemplate.exchange("/getThing", m, null, String.class);
+                                        restTemplate.exchange("/getThing", in, null, String.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.HttpMethod;
+                                import org.springframework.web.client.RestTemplate;
+                                class Test {
+                                    RestTemplate restTemplate;
+                                    void test(HttpMethod in) {
+                                        HttpMethod m = HttpMethod.GET;
+                                        /*~~(GET /getThing)~~>*/restTemplate.exchange("/getThing", HttpMethod.GET, null, String.class);
+                                        /*~~(POST /postThing)~~>*/restTemplate.exchange("/postThing", HttpMethod.POST, null, String.class);
+                                        /*~~(UNKNOWN /getThing)~~>*/restTemplate.exchange("/getThing", m, null, String.class);
+                                        /*~~(UNKNOWN /getThing)~~>*/restTemplate.exchange("/getThing", in, null, String.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void staticallyImportedHttpMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.client.RestTemplate;
-              import static org.springframework.http.HttpMethod.DELETE;
-              class Test {
-                  RestTemplate restTemplate;
-                  void test() {
-                      restTemplate.exchange("/deleteThing", DELETE, null, Void.class);
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.client.RestTemplate;
-              import static org.springframework.http.HttpMethod.DELETE;
-              class Test {
-                  RestTemplate restTemplate;
-                  void test() {
-                      /*~~(DELETE /deleteThing)~~>*/restTemplate.exchange("/deleteThing", DELETE, null, Void.class);
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.client.RestTemplate;
+                                import static org.springframework.http.HttpMethod.DELETE;
+                                class Test {
+                                    RestTemplate restTemplate;
+                                    void test() {
+                                        restTemplate.exchange("/deleteThing", DELETE, null, Void.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.client.RestTemplate;
+                                import static org.springframework.http.HttpMethod.DELETE;
+                                class Test {
+                                    RestTemplate restTemplate;
+                                    void test() {
+                                        /*~~(DELETE /deleteThing)~~>*/restTemplate.exchange("/deleteThing", DELETE, null, Void.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doesNotMatchTestSources() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.client.RestTemplate;
-              class Test {
-                  RestTemplate restTemplate;
-                  void test() {
-                      restTemplate.getForObject("/getThing", String.class);
-                  }
-              }
-              """,
-            sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
-          )
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.client.RestTemplate;
+                                class Test {
+                                    RestTemplate restTemplate;
+                                    void test() {
+                                        restTemplate.getForObject("/getThing", String.class);
+                                    }
+                                }
+                                """,
+                        sourceSpecs -> sourceSpecs.markers(JavaSourceSet.build("test", List.of()))
+                )
         );
     }
 
     @Test
     void uri() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.http.HttpMethod;
-              import org.springframework.web.client.RestTemplate;
-              import java.net.URI;
-              class Test {
-                  RestTemplate restTemplate;
-                  void test(URI in) {
-                      restTemplate.exchange(URI.create("/getThing"), HttpMethod.GET, null, String.class);
-                      restTemplate.getForObject(URI.create("/getThing"), String.class);
-                      restTemplate.getForObject(in, String.class);
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.HttpMethod;
-              import org.springframework.web.client.RestTemplate;
-              import java.net.URI;
-              class Test {
-                  RestTemplate restTemplate;
-                  void test(URI in) {
-                      /*~~(GET /getThing)~~>*/restTemplate.exchange(URI.create("/getThing"), HttpMethod.GET, null, String.class);
-                      /*~~(GET /getThing)~~>*/restTemplate.getForObject(URI.create("/getThing"), String.class);
-                      /*~~(GET in)~~>*/restTemplate.getForObject(in, String.class);
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.springframework.http.HttpMethod;
+                                import org.springframework.web.client.RestTemplate;
+                                import java.net.URI;
+                                class Test {
+                                    RestTemplate restTemplate;
+                                    void test(URI in) {
+                                        restTemplate.exchange(URI.create("/getThing"), HttpMethod.GET, null, String.class);
+                                        restTemplate.getForObject(URI.create("/getThing"), String.class);
+                                        restTemplate.getForObject(in, String.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.HttpMethod;
+                                import org.springframework.web.client.RestTemplate;
+                                import java.net.URI;
+                                class Test {
+                                    RestTemplate restTemplate;
+                                    void test(URI in) {
+                                        /*~~(GET /getThing)~~>*/restTemplate.exchange(URI.create("/getThing"), HttpMethod.GET, null, String.class);
+                                        /*~~(GET /getThing)~~>*/restTemplate.getForObject(URI.create("/getThing"), String.class);
+                                        /*~~(GET in)~~>*/restTemplate.getForObject(in, String.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -29,222 +29,223 @@ class RelocateWebServerClassesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResource(
-          "/META-INF/rewrite/spring-boot-40-modular-starters.yml",
-          "org.openrewrite.java.spring.boot4.RelocateWebServerClasses"
+                "/META-INF/rewrite/spring-boot-40-modular-starters.yml",
+                "org.openrewrite.java.spring.boot4.RelocateWebServerClasses"
         ).parser(JavaParser.fromJavaVersion()
-          .classpathFromResources(new InMemoryExecutionContext(), "spring-boot-3.5"));
+                .classpathFromResources(new InMemoryExecutionContext(), "spring-boot-3.5"));
     }
 
     @DocumentExample
     @Test
     void movesEmbeddedTomcatClasses() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.embedded.tomcat.TomcatWebServer;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.embedded.tomcat.TomcatWebServer;
 
-              class A {
-                  Class<?> type = TomcatWebServer.class;
-              }
-              """,
-            """
-              import org.springframework.boot.tomcat.TomcatWebServer;
+                                class A {
+                                    Class<?> type = TomcatWebServer.class;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.tomcat.TomcatWebServer;
 
-              class A {
-                  Class<?> type = TomcatWebServer.class;
-              }
-              """
-          )
+                                class A {
+                                    Class<?> type = TomcatWebServer.class;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void movesEmbeddedJettyClasses() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.embedded.jetty.JettyWebServer;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.embedded.jetty.JettyWebServer;
 
-              class A {
-                  Class<?> type = JettyWebServer.class;
-              }
-              """,
-            """
-              import org.springframework.boot.jetty.JettyWebServer;
+                                class A {
+                                    Class<?> type = JettyWebServer.class;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.jetty.JettyWebServer;
 
-              class A {
-                  Class<?> type = JettyWebServer.class;
-              }
-              """
-          )
+                                class A {
+                                    Class<?> type = JettyWebServer.class;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void movesTomcatServletAndReactiveFactories() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.embedded.tomcat.TomcatReactiveWebServerFactory;
-              import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.embedded.tomcat.TomcatReactiveWebServerFactory;
+                                import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
 
-              class A {
-                  TomcatServletWebServerFactory servlet() {
-                      return new TomcatServletWebServerFactory();
-                  }
+                                class A {
+                                    TomcatServletWebServerFactory servlet() {
+                                        return new TomcatServletWebServerFactory();
+                                    }
 
-                  TomcatReactiveWebServerFactory reactive() {
-                      return new TomcatReactiveWebServerFactory();
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.tomcat.reactive.TomcatReactiveWebServerFactory;
-              import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
+                                    TomcatReactiveWebServerFactory reactive() {
+                                        return new TomcatReactiveWebServerFactory();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.tomcat.reactive.TomcatReactiveWebServerFactory;
+                                import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 
-              class A {
-                  TomcatServletWebServerFactory servlet() {
-                      return new TomcatServletWebServerFactory();
-                  }
+                                class A {
+                                    TomcatServletWebServerFactory servlet() {
+                                        return new TomcatServletWebServerFactory();
+                                    }
 
-                  TomcatReactiveWebServerFactory reactive() {
-                      return new TomcatReactiveWebServerFactory();
-                  }
-              }
-              """
-          )
+                                    TomcatReactiveWebServerFactory reactive() {
+                                        return new TomcatReactiveWebServerFactory();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void movesJettyServletAndReactiveFactories() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.embedded.jetty.JettyReactiveWebServerFactory;
-              import org.springframework.boot.web.embedded.jetty.JettyServletWebServerFactory;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.embedded.jetty.JettyReactiveWebServerFactory;
+                                import org.springframework.boot.web.embedded.jetty.JettyServletWebServerFactory;
 
-              class A {
-                  JettyServletWebServerFactory servlet() {
-                      return new JettyServletWebServerFactory();
-                  }
+                                class A {
+                                    JettyServletWebServerFactory servlet() {
+                                        return new JettyServletWebServerFactory();
+                                    }
 
-                  JettyReactiveWebServerFactory reactive() {
-                      return new JettyReactiveWebServerFactory();
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.jetty.reactive.JettyReactiveWebServerFactory;
-              import org.springframework.boot.jetty.servlet.JettyServletWebServerFactory;
+                                    JettyReactiveWebServerFactory reactive() {
+                                        return new JettyReactiveWebServerFactory();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.jetty.reactive.JettyReactiveWebServerFactory;
+                                import org.springframework.boot.jetty.servlet.JettyServletWebServerFactory;
 
-              class A {
-                  JettyServletWebServerFactory servlet() {
-                      return new JettyServletWebServerFactory();
-                  }
+                                class A {
+                                    JettyServletWebServerFactory servlet() {
+                                        return new JettyServletWebServerFactory();
+                                    }
 
-                  JettyReactiveWebServerFactory reactive() {
-                      return new JettyReactiveWebServerFactory();
-                  }
-              }
-              """
-          )
+                                    JettyReactiveWebServerFactory reactive() {
+                                        return new JettyReactiveWebServerFactory();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void extendedFactoryIsRelocated() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
 
-              class CustomFactory extends TomcatServletWebServerFactory {
-              }
-              """,
-            """
-              import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
+                                class CustomFactory extends TomcatServletWebServerFactory {
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 
-              class CustomFactory extends TomcatServletWebServerFactory {
-              }
-              """
-          )
+                                class CustomFactory extends TomcatServletWebServerFactory {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void movesServletWebServerApplicationContext() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
 
-              class A {
-                  Class<?> type = ServletWebServerApplicationContext.class;
-              }
-              """,
-            """
-              import org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext;
+                                class A {
+                                    Class<?> type = ServletWebServerApplicationContext.class;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext;
 
-              class A {
-                  Class<?> type = ServletWebServerApplicationContext.class;
-              }
-              """
-          )
+                                class A {
+                                    Class<?> type = ServletWebServerApplicationContext.class;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void movesReactiveWebServerApplicationContext() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.web.reactive.context.ReactiveWebServerApplicationContext;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.web.reactive.context.ReactiveWebServerApplicationContext;
 
-              class A {
-                  Class<?> type = ReactiveWebServerApplicationContext.class;
-              }
-              """,
-            """
-              import org.springframework.boot.web.server.reactive.context.ReactiveWebServerApplicationContext;
+                                class A {
+                                    Class<?> type = ReactiveWebServerApplicationContext.class;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.server.reactive.context.ReactiveWebServerApplicationContext;
 
-              class A {
-                  Class<?> type = ReactiveWebServerApplicationContext.class;
-              }
-              """
-          )
+                                class A {
+                                    Class<?> type = ReactiveWebServerApplicationContext.class;
+                                }
+                                """
+                )
         );
     }
+
     @Test
     void movesServletFactoryInterfaces() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
-              import org.springframework.boot.web.servlet.server.ServletWebServerFactory;
+                java(
+                        """
+                                import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
+                                import org.springframework.boot.web.servlet.server.ServletWebServerFactory;
 
-              class Customizer {
-                  ConfigurableServletWebServerFactory configurable;
-                  ServletWebServerFactory factory;
-              }
-              """,
-            """
-              import org.springframework.boot.web.server.servlet.ConfigurableServletWebServerFactory;
-              import org.springframework.boot.web.server.servlet.ServletWebServerFactory;
+                                class Customizer {
+                                    ConfigurableServletWebServerFactory configurable;
+                                    ServletWebServerFactory factory;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.server.servlet.ConfigurableServletWebServerFactory;
+                                import org.springframework.boot.web.server.servlet.ServletWebServerFactory;
 
-              class Customizer {
-                  ConfigurableServletWebServerFactory configurable;
-                  ServletWebServerFactory factory;
-              }
-              """
-          )
+                                class Customizer {
+                                    ConfigurableServletWebServerFactory configurable;
+                                    ServletWebServerFactory factory;
+                                }
+                                """
+                )
         );
     }
 }

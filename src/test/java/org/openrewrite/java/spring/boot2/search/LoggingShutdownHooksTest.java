@@ -31,179 +31,179 @@ class LoggingShutdownHooksTest implements RewriteTest {
 
     @Language("java")
     private final String app = """
-          import org.springframework.boot.autoconfigure.SpringBootApplication;
+                import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-          @SpringBootApplication
-          class Application {}
-      """;
+                @SpringBootApplication
+                class Application {}
+            """;
 
     //language=java
     private final SourceSpecs found = srcMainJava(
-      java(app, """
-            import org.springframework.boot.autoconfigure.SpringBootApplication;
+            java(app, """
+                        import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-            /*~~>*/@SpringBootApplication
-            class Application {}
-        """)
+                        /*~~>*/@SpringBootApplication
+                        class Application {}
+                    """)
     );
 
     private final SourceSpecs notFound = srcMainJava(
-      java(app)
+            java(app)
     );
 
 
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new LoggingShutdownHooks())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-beans-5", "spring-boot-autoconfigure-2.7"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-beans-5", "spring-boot-autoconfigure-2.7"));
     }
 
     @Test
     void noExplicitPackagingType() {
         rewriteRun(
-          found,
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <parent>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-parent</artifactId>
-                      <version>2.4.13</version>
-                      <relativePath/> <!-- lookup parent from repository -->
-                  </parent>
-                  <groupId>com.example</groupId>
-                  <artifactId>acme</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter</artifactId>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                found,
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <parent>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                        <version>2.4.13</version>
+                                        <relativePath/> <!-- lookup parent from repository -->
+                                    </parent>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>acme</artifactId>
+                                    <version>0.0.1-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter</artifactId>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void explicitJarPackagingType() {
         rewriteRun(
-          found,
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <parent>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-parent</artifactId>
-                      <version>2.4.13</version>
-                      <relativePath/> <!-- lookup parent from repository -->
-                  </parent>
-                  <groupId>com.example</groupId>
-                  <artifactId>acme</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <packaging>jar</packaging>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter</artifactId>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                found,
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <parent>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                        <version>2.4.13</version>
+                                        <relativePath/> <!-- lookup parent from repository -->
+                                    </parent>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>acme</artifactId>
+                                    <version>0.0.1-SNAPSHOT</version>
+                                    <packaging>jar</packaging>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter</artifactId>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void explicitWarPackagingType() {
         rewriteRun(
-          notFound,
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <parent>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-parent</artifactId>
-                      <version>2.4.13</version>
-                      <relativePath/> <!-- lookup parent from repository -->
-                  </parent>
-                  <groupId>com.example</groupId>
-                  <artifactId>acme</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <packaging>war</packaging>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter</artifactId>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                notFound,
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <parent>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                        <version>2.4.13</version>
+                                        <relativePath/> <!-- lookup parent from repository -->
+                                    </parent>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>acme</artifactId>
+                                    <version>0.0.1-SNAPSHOT</version>
+                                    <packaging>war</packaging>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter</artifactId>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void lowerBootProject() {
         rewriteRun(
-          notFound,
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <parent>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-parent</artifactId>
-                      <version>2.3.12.RELEASE</version>
-                      <relativePath/> <!-- lookup parent from repository -->
-                  </parent>
-                  <groupId>com.example</groupId>
-                  <artifactId>acme</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <packaging>war</packaging>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter</artifactId>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                notFound,
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <parent>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                        <version>2.3.12.RELEASE</version>
+                                        <relativePath/> <!-- lookup parent from repository -->
+                                    </parent>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>acme</artifactId>
+                                    <version>0.0.1-SNAPSHOT</version>
+                                    <packaging>war</packaging>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter</artifactId>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void higherBootProject() {
         rewriteRun(
-          notFound,
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <parent>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-parent</artifactId>
-                      <version>2.5.7</version>
-                      <relativePath/> <!-- lookup parent from repository -->
-                  </parent>
-                  <groupId>com.example</groupId>
-                  <artifactId>acme</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <packaging>war</packaging>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter</artifactId>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                notFound,
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <parent>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-parent</artifactId>
+                                        <version>2.5.7</version>
+                                        <relativePath/> <!-- lookup parent from repository -->
+                                    </parent>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>acme</artifactId>
+                                    <version>0.0.1-SNAPSHOT</version>
+                                    <packaging>war</packaging>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter</artifactId>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 }

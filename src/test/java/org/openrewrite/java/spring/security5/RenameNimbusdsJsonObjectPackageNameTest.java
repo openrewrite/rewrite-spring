@@ -32,96 +32,96 @@ class RenameNimbusdsJsonObjectPackageNameTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.security5.RenameNimbusdsJsonObjectPackageName")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "nimbus-jose-jwt-9.13"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "nimbus-jose-jwt-9.13"));
     }
 
     @DocumentExample
     @Test
     void renamePackage() {
         rewriteRun(
-          java(
-            """
-              import com.nimbusds.jose.shaded.json.JSONObject;
-              import com.nimbusds.jose.shaded.json.JSONValue;
+                java(
+                        """
+                                import com.nimbusds.jose.shaded.json.JSONObject;
+                                import com.nimbusds.jose.shaded.json.JSONValue;
 
-              public class TutorialService {
-                JSONObject dsl;
-                JSONValue value;
+                                public class TutorialService {
+                                  JSONObject dsl;
+                                  JSONValue value;
 
-                public JSONObject getDsl() {
-                  return dsl;
-                }
+                                  public JSONObject getDsl() {
+                                    return dsl;
+                                  }
 
-                public JSONValue getValue() {
-                  return value;
-                }
-              }
-              """
-            ,
-            """
-              import net.minidev.json.JSONObject;
-              import net.minidev.json.JSONValue;
+                                  public JSONValue getValue() {
+                                    return value;
+                                  }
+                                }
+                                """
+                ,
+                        """
+                                import net.minidev.json.JSONObject;
+                                import net.minidev.json.JSONValue;
 
-              public class TutorialService {
-                JSONObject dsl;
-                JSONValue value;
+                                public class TutorialService {
+                                  JSONObject dsl;
+                                  JSONValue value;
 
-                public JSONObject getDsl() {
-                  return dsl;
-                }
+                                  public JSONObject getDsl() {
+                                    return dsl;
+                                  }
 
-                public JSONValue getValue() {
-                  return value;
-                }
-              }
-              """
-          )
+                                  public JSONValue getValue() {
+                                    return value;
+                                  }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addJsonSmartDependency() {
         rewriteRun(
-          mavenProject("project",
-            srcMainJava(
-              java(
-                """
-                  import com.nimbusds.jose.shaded.json.JSONObject;
+                mavenProject("project",
+                        srcMainJava(
+                                java(
+                                        """
+                                                import com.nimbusds.jose.shaded.json.JSONObject;
 
-                  class A {
-                    JSONObject dsl;
-                  }
-                  """,
-                """
-                  import net.minidev.json.JSONObject;
+                                                class A {
+                                                  JSONObject dsl;
+                                                }
+                                                """,
+                                        """
+                                                import net.minidev.json.JSONObject;
 
-                  class A {
-                    JSONObject dsl;
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>com.nimbusds</groupId>
-                      <artifactId>nimbus-jose-jwt</artifactId>
-                      <version>9.13</version>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("<artifactId>json-smart</artifactId>")
-                .actual())
-            )
-          )
+                                                class A {
+                                                  JSONObject dsl;
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                          <groupId>com.example</groupId>
+                                          <artifactId>demo</artifactId>
+                                          <version>0.0.1-SNAPSHOT</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>com.nimbusds</groupId>
+                                              <artifactId>nimbus-jose-jwt</artifactId>
+                                              <version>9.13</version>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("<artifactId>json-smart</artifactId>")
+                                        .actual())
+                        )
+                )
         );
     }
 }

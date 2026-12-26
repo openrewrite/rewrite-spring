@@ -29,8 +29,8 @@ class MigrateDiskSpaceHealthIndicatorConstructorTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateDiskSpaceHealthIndicatorConstructor())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-boot-actuator-2.1", "spring-core-5"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-boot-actuator-2.1", "spring-core-5"));
     }
 
     @DocumentExample
@@ -38,39 +38,39 @@ class MigrateDiskSpaceHealthIndicatorConstructorTest implements RewriteTest {
     void changeDeprecatedConstructor() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.actuate.system.DiskSpaceHealthIndicator;
+                java(
+                        """
+                                import org.springframework.boot.actuate.system.DiskSpaceHealthIndicator;
 
-              class Test {
-                  void method() {
-                      DiskSpaceHealthIndicator literal = new DiskSpaceHealthIndicator(null, 1L);
-                      DiskSpaceHealthIndicator methodInvocation = new DiskSpaceHealthIndicator(null, value());
-                      Long arg = 10L;
-                      DiskSpaceHealthIndicator variable = new DiskSpaceHealthIndicator(null, arg);
-                  }
-                  long value() {
-                      return 10L;
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.actuate.system.DiskSpaceHealthIndicator;
-              import org.springframework.util.unit.DataSize;
+                                class Test {
+                                    void method() {
+                                        DiskSpaceHealthIndicator literal = new DiskSpaceHealthIndicator(null, 1L);
+                                        DiskSpaceHealthIndicator methodInvocation = new DiskSpaceHealthIndicator(null, value());
+                                        Long arg = 10L;
+                                        DiskSpaceHealthIndicator variable = new DiskSpaceHealthIndicator(null, arg);
+                                    }
+                                    long value() {
+                                        return 10L;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.actuate.system.DiskSpaceHealthIndicator;
+                                import org.springframework.util.unit.DataSize;
 
-              class Test {
-                  void method() {
-                      DiskSpaceHealthIndicator literal = new DiskSpaceHealthIndicator(null, DataSize.ofBytes(1L));
-                      DiskSpaceHealthIndicator methodInvocation = new DiskSpaceHealthIndicator(null, DataSize.ofBytes(value()));
-                      Long arg = 10L;
-                      DiskSpaceHealthIndicator variable = new DiskSpaceHealthIndicator(null, DataSize.ofBytes(arg));
-                  }
-                  long value() {
-                      return 10L;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        DiskSpaceHealthIndicator literal = new DiskSpaceHealthIndicator(null, DataSize.ofBytes(1L));
+                                        DiskSpaceHealthIndicator methodInvocation = new DiskSpaceHealthIndicator(null, DataSize.ofBytes(value()));
+                                        Long arg = 10L;
+                                        DiskSpaceHealthIndicator variable = new DiskSpaceHealthIndicator(null, DataSize.ofBytes(arg));
+                                    }
+                                    long value() {
+                                        return 10L;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -78,18 +78,18 @@ class MigrateDiskSpaceHealthIndicatorConstructorTest implements RewriteTest {
     void doNotChangeCurrentApi() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.actuate.system.DiskSpaceHealthIndicator;
-              import org.springframework.util.unit.DataSize;
+                java(
+                        """
+                                import org.springframework.boot.actuate.system.DiskSpaceHealthIndicator;
+                                import org.springframework.util.unit.DataSize;
 
-              class Test {
-                  void method() {
-                      DiskSpaceHealthIndicator indicator = new DiskSpaceHealthIndicator(null, DataSize.ofBytes(1));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        DiskSpaceHealthIndicator indicator = new DiskSpaceHealthIndicator(null, DataSize.ofBytes(1));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

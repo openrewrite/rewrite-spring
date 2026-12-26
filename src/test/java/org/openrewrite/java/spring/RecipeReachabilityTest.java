@@ -31,45 +31,45 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RecipeReachabilityTest {
 
     private static final Set<String> ENTRY_POINTS = Set.of(
-      "org.openrewrite.java.spring.boot3.SpringBoot33BestPractices",
-      "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0",
-      "org.openrewrite.java.spring.opentelemetry.MigrateToOpenTelemetry"
+            "org.openrewrite.java.spring.boot3.SpringBoot33BestPractices",
+            "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0",
+            "org.openrewrite.java.spring.opentelemetry.MigrateToOpenTelemetry"
     );
 
     private static final Set<String> STANDALONE_SEARCH_RECIPES = Set.of(
-      "org.openrewrite.java.spring.boot2.search.FindIntegrationSchedulerPool",
-      "org.openrewrite.java.spring.boot2.search.FindUpgradeRequirementsSpringBoot_2_5",
-      "org.openrewrite.java.spring.http.SpringWebDependency",
-      "org.openrewrite.java.spring.search.FindApiCalls",
-      "org.openrewrite.java.spring.search.FindApiEndpoints",
-      "org.openrewrite.java.spring.search.FindConfigurationProperties",
-      "org.openrewrite.java.spring.search.FindSpringComponents",
-      "org.openrewrite.java.spring.security5.search.FindEncryptorsQueryableTextUses"
+            "org.openrewrite.java.spring.boot2.search.FindIntegrationSchedulerPool",
+            "org.openrewrite.java.spring.boot2.search.FindUpgradeRequirementsSpringBoot_2_5",
+            "org.openrewrite.java.spring.http.SpringWebDependency",
+            "org.openrewrite.java.spring.search.FindApiCalls",
+            "org.openrewrite.java.spring.search.FindApiEndpoints",
+            "org.openrewrite.java.spring.search.FindConfigurationProperties",
+            "org.openrewrite.java.spring.search.FindSpringComponents",
+            "org.openrewrite.java.spring.security5.search.FindEncryptorsQueryableTextUses"
     );
 
     private static final Set<String> STANDALONE_RECIPES = Set.of(
-      "org.openrewrite.java.spring.ConvertAutoConfigurationExcludeToExcludeName",
-      "org.openrewrite.java.spring.ExpandProperties",
-      "org.openrewrite.java.spring.RenameBean",
-      "org.openrewrite.java.spring.UpdateApiManifest",
-      "org.openrewrite.java.spring.boot3.AddRouteTrailingSlash",
-      "org.openrewrite.java.spring.boot3.AddSetUseTrailingSlashMatch",
-      "org.openrewrite.java.spring.boot3.MaintainTrailingSlashURLMappings",
-      "org.openrewrite.java.spring.mvc.JaxrsToSpringMvcMediaType",
-      "org.openrewrite.java.spring.mvc.JaxrsToSpringMvcResponseEntity",
-      "org.openrewrite.maven.spring.UpgradeExplicitSpringBootDependencies"
+            "org.openrewrite.java.spring.ConvertAutoConfigurationExcludeToExcludeName",
+            "org.openrewrite.java.spring.ExpandProperties",
+            "org.openrewrite.java.spring.RenameBean",
+            "org.openrewrite.java.spring.UpdateApiManifest",
+            "org.openrewrite.java.spring.boot3.AddRouteTrailingSlash",
+            "org.openrewrite.java.spring.boot3.AddSetUseTrailingSlashMatch",
+            "org.openrewrite.java.spring.boot3.MaintainTrailingSlashURLMappings",
+            "org.openrewrite.java.spring.mvc.JaxrsToSpringMvcMediaType",
+            "org.openrewrite.java.spring.mvc.JaxrsToSpringMvcResponseEntity",
+            "org.openrewrite.maven.spring.UpgradeExplicitSpringBootDependencies"
     );
 
     private static final Set<String> DELIBERATELY_LEFT_OUT_OF_COMPOSITES = Set.of(
-      "org.openrewrite.gradle.spring.AddSpringDependencyManagementPlugin",
-      "org.openrewrite.java.spring.ImplicitWebAnnotationNames",
-      "org.openrewrite.java.spring.MarkAdditionalSpringConfigFiles",
-      "org.openrewrite.java.spring.security6.RemoveOauth2LoginConfig"
+            "org.openrewrite.gradle.spring.AddSpringDependencyManagementPlugin",
+            "org.openrewrite.java.spring.ImplicitWebAnnotationNames",
+            "org.openrewrite.java.spring.MarkAdditionalSpringConfigFiles",
+            "org.openrewrite.java.spring.security6.RemoveOauth2LoginConfig"
     );
 
     private static final Set<String> NOT_YET_IN_A_COMPOSITE = Set.of(
-      "org.openrewrite.java.spring.boot4.SpringBootProperties_4_1",
-      "org.openrewrite.java.spring.data.UpgradeSpringData_4_0"
+            "org.openrewrite.java.spring.boot4.SpringBootProperties_4_1",
+            "org.openrewrite.java.spring.data.UpgradeSpringData_4_0"
     );
 
     @Test
@@ -79,18 +79,18 @@ class RecipeReachabilityTest {
         descriptors.forEach(d -> collectChildren(d, referenced));
 
         Set<String> unreachable = descriptors.stream()
-          .filter(d -> declaredInThisModule(d.getSource()))
-          .map(RecipeDescriptor::getName)
-          .filter(name -> !referenced.contains(name))
-          .collect(toSet());
+                .filter(d -> declaredInThisModule(d.getSource()))
+                .map(RecipeDescriptor::getName)
+                .filter(name -> !referenced.contains(name))
+                .collect(toSet());
 
         assertThat(unreachable)
-          .as("Include new recipes in a composite such as an Upgrade* or *BestPractices recipe, " +
-              "so users find them without having to seek them out; " +
-              "drop recipes from the allowed sets in this test once they are included")
-          .containsExactlyInAnyOrderElementsOf(Stream.of(ENTRY_POINTS, STANDALONE_SEARCH_RECIPES, STANDALONE_RECIPES, DELIBERATELY_LEFT_OUT_OF_COMPOSITES, NOT_YET_IN_A_COMPOSITE)
-            .flatMap(Set::stream)
-            .toList());
+                .as("Include new recipes in a composite such as an Upgrade* or *BestPractices recipe, " +
+                        "so users find them without having to seek them out; " +
+                        "drop recipes from the allowed sets in this test once they are included")
+                .containsExactlyInAnyOrderElementsOf(Stream.of(ENTRY_POINTS, STANDALONE_SEARCH_RECIPES, STANDALONE_RECIPES, DELIBERATELY_LEFT_OUT_OF_COMPOSITES, NOT_YET_IN_A_COMPOSITE)
+                        .flatMap(Set::stream)
+                        .toList());
     }
 
     private static boolean declaredInThisModule(URI source) {
@@ -99,7 +99,7 @@ class RecipeReachabilityTest {
 
     private static void collectChildren(RecipeDescriptor descriptor, Set<String> referenced) {
         Stream.concat(descriptor.getPreconditions().stream(), descriptor.getRecipeList().stream())
-          .filter(child -> referenced.add(child.getName()))
-          .forEach(child -> collectChildren(child, referenced));
+                .filter(child -> referenced.add(child.getName()))
+                .forEach(child -> collectChildren(child, referenced));
     }
 }

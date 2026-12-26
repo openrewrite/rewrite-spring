@@ -30,7 +30,7 @@ class MigrateHsqlEmbeddedDatabaseConnectionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_4")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.2"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.2"));
     }
 
     @DocumentExample
@@ -38,26 +38,26 @@ class MigrateHsqlEmbeddedDatabaseConnectionTest implements RewriteTest {
     void updateFieldAccess() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
+                java(
+                        """
+                                import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
 
-              class A {
-                  void method() {
-                      EmbeddedDatabaseConnection edbc = EmbeddedDatabaseConnection.HSQL;
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
+                                class A {
+                                    void method() {
+                                        EmbeddedDatabaseConnection edbc = EmbeddedDatabaseConnection.HSQL;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
 
-              class A {
-                  void method() {
-                      EmbeddedDatabaseConnection edbc = EmbeddedDatabaseConnection.HSQLDB;
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void method() {
+                                        EmbeddedDatabaseConnection edbc = EmbeddedDatabaseConnection.HSQLDB;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -65,26 +65,26 @@ class MigrateHsqlEmbeddedDatabaseConnectionTest implements RewriteTest {
     void updateStaticConstant() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.springframework.boot.jdbc.EmbeddedDatabaseConnection.*;
+                java(
+                        """
+                                import static org.springframework.boot.jdbc.EmbeddedDatabaseConnection.*;
 
-              class A {
-                  void method() {
-                      Object valueA = HSQL;
-                  }
-              }
-              """,
-            """
-              import static org.springframework.boot.jdbc.EmbeddedDatabaseConnection.HSQLDB;
+                                class A {
+                                    void method() {
+                                        Object valueA = HSQL;
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.springframework.boot.jdbc.EmbeddedDatabaseConnection.HSQLDB;
 
-              class A {
-                  void method() {
-                      Object valueA = org.springframework.boot.jdbc.EmbeddedDatabaseConnection.HSQLDB;
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void method() {
+                                        Object valueA = org.springframework.boot.jdbc.EmbeddedDatabaseConnection.HSQLDB;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -92,24 +92,24 @@ class MigrateHsqlEmbeddedDatabaseConnectionTest implements RewriteTest {
     void updateFullyQualifiedTarget() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class A {
-                  void method() {
-                      Object valueA = org.springframework.boot.jdbc.EmbeddedDatabaseConnection.HSQL;
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
+                java(
+                        """
+                                class A {
+                                    void method() {
+                                        Object valueA = org.springframework.boot.jdbc.EmbeddedDatabaseConnection.HSQL;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.jdbc.EmbeddedDatabaseConnection;
 
-              class A {
-                  void method() {
-                      Object valueA = EmbeddedDatabaseConnection.HSQLDB;
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void method() {
+                                        Object valueA = EmbeddedDatabaseConnection.HSQLDB;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -117,26 +117,26 @@ class MigrateHsqlEmbeddedDatabaseConnectionTest implements RewriteTest {
     void updateExplicitStaticImport() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.springframework.boot.jdbc.EmbeddedDatabaseConnection.HSQL;
+                java(
+                        """
+                                import static org.springframework.boot.jdbc.EmbeddedDatabaseConnection.HSQL;
 
-              class A {
-                  void method() {
-                      Object valueA = HSQL;
-                  }
-              }
-              """,
-            """
-              import static org.springframework.boot.jdbc.EmbeddedDatabaseConnection.HSQLDB;
+                                class A {
+                                    void method() {
+                                        Object valueA = HSQL;
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.springframework.boot.jdbc.EmbeddedDatabaseConnection.HSQLDB;
 
-              class A {
-                  void method() {
-                      Object valueA = HSQLDB;
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void method() {
+                                        Object valueA = HSQLDB;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

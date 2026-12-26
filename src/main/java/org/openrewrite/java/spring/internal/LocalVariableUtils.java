@@ -39,7 +39,7 @@ public class LocalVariableUtils {
                 .map(Scope.Binding::getCursor)
                 .map(Cursor::getParentTreeCursor)
                 .filter(declaring -> declaring.getValue() instanceof J.VariableDeclarations.NamedVariable &&
-                                     declaring.getParentTreeCursor().<J.VariableDeclarations>getValue().hasModifier(J.Modifier.Type.Final))
+                        declaring.getParentTreeCursor().<J.VariableDeclarations>getValue().hasModifier(J.Modifier.Type.Final))
                 .map(declaring -> declaring.<J.VariableDeclarations.NamedVariable>getValue().getInitializer())
                 .orElse(expression);
     }

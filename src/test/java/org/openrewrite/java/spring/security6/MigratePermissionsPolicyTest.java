@@ -30,54 +30,54 @@ class MigratePermissionsPolicyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipes(new HeadersConfigurerLambdaDsl(), Environment.builder().scanRuntimeClasspath().build()
-            .activateRecipes("org.openrewrite.java.spring.security6.UpgradeSpringSecurity_6_4"))
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-beans-5",
-            "spring-context-5",
-            "spring-security-config-5.8.+",
-            "spring-security-web-5.8.+",
-            "spring-web-5.3",
-            "spring-core-5"));
+                .activateRecipes("org.openrewrite.java.spring.security6.UpgradeSpringSecurity_6_4"))
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-beans-5",
+                        "spring-context-5",
+                        "spring-security-config-5.8.+",
+                        "spring-security-web-5.8.+",
+                        "spring-web-5.3",
+                        "spring-core-5"));
     }
 
     @DocumentExample
     @Test
     void keepsFollowingHeaderConfigurationOnHeadersConfigurer() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              class Security {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.headers(headers -> headers
-                          .permissionsPolicy().policy("camera=()").and()
-                          .frameOptions().sameOrigin());
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              class Security {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.headers(headers -> headers
-                              .permissionsPolicyHeader(policy -> policy.policy("camera=()"))
-                              .frameOptions(options -> options.sameOrigin()));
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                class Security {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.headers(headers -> headers
+                                            .permissionsPolicy().policy("camera=()").and()
+                                            .frameOptions().sameOrigin());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                class Security {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.headers(headers -> headers
+                                                .permissionsPolicyHeader(policy -> policy.policy("camera=()"))
+                                                .frameOptions(options -> options.sameOrigin()));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void leavesUnrelatedMethodAlone() {
         rewriteRun(java(
-          """
-            class Other {
-                void permissionsPolicy(String value) {}
-                void configure() { permissionsPolicy("camera=()"); }
-            }
-            """
+                """
+                        class Other {
+                            void permissionsPolicy(String value) {}
+                            void configure() { permissionsPolicy("camera=()"); }
+                        }
+                        """
         ));
     }
 }

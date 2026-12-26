@@ -29,56 +29,56 @@ class SpringCloudVersionUpgradeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3");
+                .recipeFromResources("org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3");
     }
 
     @DocumentExample
     @Test
     void upgradeSpringCloudVersion() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>2.2.2.RELEASE</version>
-                        <relativePath/>
-                    </parent>
-                    <properties>
-                        <java.version>11</java.version>
-                        <spring-cloud.version>Hoxton.SR9</spring-cloud.version>
-                        <mockito.version>2.18.3</mockito.version>
-                    </properties>
-                    <dependencyManagement>
-                        <dependencies>
-                            <dependency>
-                                <groupId>org.springframework.cloud</groupId>
-                                <artifactId>spring-cloud-dependencies</artifactId>
-                                <version>${spring-cloud.version}</version>
-                                <type>pom</type>
-                                <scope>import</scope>
-                            </dependency>
-                        </dependencies>
-                    </dependencyManagement>
-                </project>
-                """,
-              spec -> spec.after(actual ->
-                assertThat(actual)
-                  .containsPattern("<version>3.3.\\d+</version>")
-                  .containsPattern("<spring-cloud.version>2023.0.\\d+</spring-cloud.version>")
-                  // A stale mockito.version predating mockito-bom makes the imported BOM
-                  // unresolvable under Spring Boot 3.x; it must be removed so Spring Boot manages it.
-                  .doesNotContain("<mockito.version>")
-                  .actual())
-            )
-          )
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>2.2.2.RELEASE</version>
+                                                <relativePath/>
+                                            </parent>
+                                            <properties>
+                                                <java.version>11</java.version>
+                                                <spring-cloud.version>Hoxton.SR9</spring-cloud.version>
+                                                <mockito.version>2.18.3</mockito.version>
+                                            </properties>
+                                            <dependencyManagement>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>org.springframework.cloud</groupId>
+                                                        <artifactId>spring-cloud-dependencies</artifactId>
+                                                        <version>${spring-cloud.version}</version>
+                                                        <type>pom</type>
+                                                        <scope>import</scope>
+                                                    </dependency>
+                                                </dependencies>
+                                            </dependencyManagement>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual ->
+                                        assertThat(actual)
+                                                .containsPattern("<version>3.3.\\d+</version>")
+                                                .containsPattern("<spring-cloud.version>2023.0.\\d+</spring-cloud.version>")
+                                                // A stale mockito.version predating mockito-bom makes the imported BOM
+                                                // unresolvable under Spring Boot 3.x; it must be removed so Spring Boot manages it.
+                                                .doesNotContain("<mockito.version>")
+                                                .actual())
+                        )
+                )
         );
     }
 }

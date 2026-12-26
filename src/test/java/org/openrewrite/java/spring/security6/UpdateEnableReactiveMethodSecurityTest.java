@@ -29,69 +29,69 @@ class UpdateEnableReactiveMethodSecurityTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UpdateEnableReactiveMethodSecurity())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-security-web-5.8",
-            "spring-security-config-5.8",
-            "spring-context-5.3"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-security-web-5.8",
+                        "spring-security-config-5.8",
+                        "spring-context-5.3"));
     }
 
     @DocumentExample
     @Test
     void removeUseAuthorizationManager() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
 
-              @EnableReactiveMethodSecurity(useAuthorizationManager = true)
-              class SecurityConfig {
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
+                                @EnableReactiveMethodSecurity(useAuthorizationManager = true)
+                                class SecurityConfig {
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
 
-              @EnableReactiveMethodSecurity
-              class SecurityConfig {
-              }
-              """
-          )
+                                @EnableReactiveMethodSecurity
+                                class SecurityConfig {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotRemoveIfUseAuthorizationManagerIsFalse() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
 
-              @EnableReactiveMethodSecurity(useAuthorizationManager = false)
-              class SecurityConfig {
-              }
-              """
-          )
+                                @EnableReactiveMethodSecurity(useAuthorizationManager = false)
+                                class SecurityConfig {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void multipleAttributes() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
 
-              @EnableReactiveMethodSecurity(useAuthorizationManager = true, order = 1)
-              class SecurityConfig {
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
+                                @EnableReactiveMethodSecurity(useAuthorizationManager = true, order = 1)
+                                class SecurityConfig {
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
 
-              @EnableReactiveMethodSecurity(order = 1)
-              class SecurityConfig {
-              }
-              """
-          )
+                                @EnableReactiveMethodSecurity(order = 1)
+                                class SecurityConfig {
+                                }
+                                """
+                )
         );
     }
 }

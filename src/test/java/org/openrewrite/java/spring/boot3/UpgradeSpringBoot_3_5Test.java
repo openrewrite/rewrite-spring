@@ -35,27 +35,27 @@ class UpgradeSpringBoot_3_5Test implements RewriteTest {
     @Test
     void upgradeVersion() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.4.9</version>
-                        <relativePath/>
-                    </parent>
-                </project>
-                """,
-              spec -> spec.after(actual ->
-                assertThat(actual).containsPattern("<version>3.5.\\d+</version>").actual())
-            )
-          )
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>3.4.9</version>
+                                                <relativePath/>
+                                            </parent>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual ->
+                                        assertThat(actual).containsPattern("<version>3.5.\\d+</version>").actual())
+                        )
+                )
         );
     }
 }

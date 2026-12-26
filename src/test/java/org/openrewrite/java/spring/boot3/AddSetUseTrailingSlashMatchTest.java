@@ -33,183 +33,183 @@ class AddSetUseTrailingSlashMatchTest implements RewriteTest {
                 "spring-webflux-5",
                 "spring-web-5.3",
                 "spring-context-5"))
-          .recipe(new AddSetUseTrailingSlashMatch());
+                .recipe(new AddSetUseTrailingSlashMatch());
     }
 
     @DocumentExample
     @Test
     void addConfigurePathMatchMethodForWebMvcConfigurer() {
         rewriteRun(
-          java(
-            """
-              package com.example.demo;
+                java(
+                        """
+                                package com.example.demo;
 
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              @Configuration
-              public class MyWebConfiguration implements WebMvcConfigurer {
-              }
-              """,
-            """
-              package com.example.demo;
+                                @Configuration
+                                public class MyWebConfiguration implements WebMvcConfigurer {
+                                }
+                                """,
+                        """
+                                package com.example.demo;
 
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              @Configuration
-              public class MyWebConfiguration implements WebMvcConfigurer {
-                  @Override
-                  public void configurePathMatch(PathMatchConfigurer configurer) {
-                      configurer.setUseTrailingSlashMatch(true);
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class MyWebConfiguration implements WebMvcConfigurer {
+                                    @Override
+                                    public void configurePathMatch(PathMatchConfigurer configurer) {
+                                        configurer.setUseTrailingSlashMatch(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noChangeIfExistWithWebMvcConfigurer() {
         rewriteRun(
-          java(
-            """
-              package com.example.demo;
+                java(
+                        """
+                                package com.example.demo;
 
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              @Configuration
-              public class MyWebConfiguration implements WebMvcConfigurer {
-                  @Override
-                  public void configurePathMatch(PathMatchConfigurer configurer) {
-                      configurer.setUseTrailingSlashMatch(true);
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class MyWebConfiguration implements WebMvcConfigurer {
+                                    @Override
+                                    public void configurePathMatch(PathMatchConfigurer configurer) {
+                                        configurer.setUseTrailingSlashMatch(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noChangeIfExistWithWebflux() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.reactive.config.PathMatchConfigurer;
-              import org.springframework.web.reactive.config.WebFluxConfigurer;
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.reactive.config.PathMatchConfigurer;
+                                import org.springframework.web.reactive.config.WebFluxConfigurer;
 
-              @Configuration
-              public class MyWebConfig implements WebFluxConfigurer {
-                  @Override
-                  public void configurePathMatching(PathMatchConfigurer configurer) {
-                      configurer.setUseTrailingSlashMatch(true);
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class MyWebConfig implements WebFluxConfigurer {
+                                    @Override
+                                    public void configurePathMatching(PathMatchConfigurer configurer) {
+                                        configurer.setUseTrailingSlashMatch(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addConfigurePathMatchMethodForWebFluxConfigurer() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.reactive.config.WebFluxConfigurer;
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.reactive.config.WebFluxConfigurer;
 
-              @Configuration
-              public class MyWebConfig implements WebFluxConfigurer {
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.reactive.config.PathMatchConfigurer;
-              import org.springframework.web.reactive.config.WebFluxConfigurer;
+                                @Configuration
+                                public class MyWebConfig implements WebFluxConfigurer {
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.reactive.config.PathMatchConfigurer;
+                                import org.springframework.web.reactive.config.WebFluxConfigurer;
 
-              @Configuration
-              public class MyWebConfig implements WebFluxConfigurer {
-                  @Override
-                  public void configurePathMatching(PathMatchConfigurer configurer) {
-                      configurer.setUseTrailingSlashMatch(true);
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class MyWebConfig implements WebFluxConfigurer {
+                                    @Override
+                                    public void configurePathMatching(PathMatchConfigurer configurer) {
+                                        configurer.setUseTrailingSlashMatch(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addSetUseTrailingSlashMatchCallForWebMvcConfigurer() {
         rewriteRun(
-          java(
-            """
-              package com.example.demo;
+                java(
+                        """
+                                package com.example.demo;
 
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              @Configuration
-              public class MyWebConfiguration implements WebMvcConfigurer {
-                  @Override
-                  public void configurePathMatch(PathMatchConfigurer configurer) {
-                  }
-              }
-              """,
-            """
-              package com.example.demo;
+                                @Configuration
+                                public class MyWebConfiguration implements WebMvcConfigurer {
+                                    @Override
+                                    public void configurePathMatch(PathMatchConfigurer configurer) {
+                                    }
+                                }
+                                """,
+                        """
+                                package com.example.demo;
 
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              @Configuration
-              public class MyWebConfiguration implements WebMvcConfigurer {
-                  @Override
-                  public void configurePathMatch(PathMatchConfigurer configurer) {
-                      configurer.setUseTrailingSlashMatch(true);
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class MyWebConfiguration implements WebMvcConfigurer {
+                                    @Override
+                                    public void configurePathMatch(PathMatchConfigurer configurer) {
+                                        configurer.setUseTrailingSlashMatch(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addSetUseTrailingSlashMatchForWebFluxConfigurer() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.reactive.config.PathMatchConfigurer;
-              import org.springframework.web.reactive.config.WebFluxConfigurer;
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.reactive.config.PathMatchConfigurer;
+                                import org.springframework.web.reactive.config.WebFluxConfigurer;
 
-              @Configuration
-              public class MyWebConfig implements WebFluxConfigurer {
-                  @Override
-                  public void configurePathMatching(PathMatchConfigurer configurer) {
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.web.reactive.config.PathMatchConfigurer;
-              import org.springframework.web.reactive.config.WebFluxConfigurer;
+                                @Configuration
+                                public class MyWebConfig implements WebFluxConfigurer {
+                                    @Override
+                                    public void configurePathMatching(PathMatchConfigurer configurer) {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.web.reactive.config.PathMatchConfigurer;
+                                import org.springframework.web.reactive.config.WebFluxConfigurer;
 
-              @Configuration
-              public class MyWebConfig implements WebFluxConfigurer {
-                  @Override
-                  public void configurePathMatching(PathMatchConfigurer configurer) {
-                      configurer.setUseTrailingSlashMatch(true);
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class MyWebConfig implements WebFluxConfigurer {
+                                    @Override
+                                    public void configurePathMatching(PathMatchConfigurer configurer) {
+                                        configurer.setUseTrailingSlashMatch(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

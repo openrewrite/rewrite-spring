@@ -29,7 +29,7 @@ class MigrateMultipartConfigFactoryTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateMultipartConfigFactory())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.1", "spring-core-5"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.1", "spring-core-5"));
     }
 
     @DocumentExample
@@ -37,39 +37,39 @@ class MigrateMultipartConfigFactoryTest implements RewriteTest {
     void changeDeprecatedMethods() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.web.servlet.MultipartConfigFactory;
+                java(
+                        """
+                                import org.springframework.boot.web.servlet.MultipartConfigFactory;
 
-              class Test {
-                  void method() {
-                      MultipartConfigFactory factory = new MultipartConfigFactory();
-                      factory.setMaxFileSize(1);
-                      factory.setMaxFileSize("1");
-                      factory.setMaxRequestSize(1);
-                      factory.setMaxRequestSize("1");
-                      factory.setFileSizeThreshold(1);
-                      factory.setFileSizeThreshold("1");
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.servlet.MultipartConfigFactory;
-              import org.springframework.util.unit.DataSize;
+                                class Test {
+                                    void method() {
+                                        MultipartConfigFactory factory = new MultipartConfigFactory();
+                                        factory.setMaxFileSize(1);
+                                        factory.setMaxFileSize("1");
+                                        factory.setMaxRequestSize(1);
+                                        factory.setMaxRequestSize("1");
+                                        factory.setFileSizeThreshold(1);
+                                        factory.setFileSizeThreshold("1");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.servlet.MultipartConfigFactory;
+                                import org.springframework.util.unit.DataSize;
 
-              class Test {
-                  void method() {
-                      MultipartConfigFactory factory = new MultipartConfigFactory();
-                      factory.setMaxFileSize(DataSize.ofBytes(1));
-                      factory.setMaxFileSize(DataSize.parse("1"));
-                      factory.setMaxRequestSize(DataSize.ofBytes(1));
-                      factory.setMaxRequestSize(DataSize.parse("1"));
-                      factory.setFileSizeThreshold(DataSize.ofBytes(1));
-                      factory.setFileSizeThreshold(DataSize.parse("1"));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        MultipartConfigFactory factory = new MultipartConfigFactory();
+                                        factory.setMaxFileSize(DataSize.ofBytes(1));
+                                        factory.setMaxFileSize(DataSize.parse("1"));
+                                        factory.setMaxRequestSize(DataSize.ofBytes(1));
+                                        factory.setMaxRequestSize(DataSize.parse("1"));
+                                        factory.setFileSizeThreshold(DataSize.ofBytes(1));
+                                        factory.setFileSizeThreshold(DataSize.parse("1"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -77,18 +77,18 @@ class MigrateMultipartConfigFactoryTest implements RewriteTest {
     void doNotChangeCurrentApi() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.web.servlet.MultipartConfigFactory;
+                java(
+                        """
+                                import org.springframework.boot.web.servlet.MultipartConfigFactory;
 
-              class Test {
-                  void method() {
-                      MultipartConfigFactory factory = new MultipartConfigFactory();
-                      factory.setLocation(null);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        MultipartConfigFactory factory = new MultipartConfigFactory();
+                                        factory.setLocation(null);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -354,7 +354,7 @@ public class ChangeSpringPropertyKey extends ScanningRecipe<SpringConfigFiles> {
                         return lambda.withBody(lambda.getBody() instanceof J.Block ?
                                 ((J.Block) lambda.getBody()).withStatements(ListUtils.map(((J.Block) lambda.getBody()).getStatements(), statement -> {
                                     if (statement instanceof K.ExpressionStatement &&
-                                        ((K.ExpressionStatement) statement).getExpression() instanceof J.Literal) {
+                                            ((K.ExpressionStatement) statement).getExpression() instanceof J.Literal) {
                                         J.Literal literal = (J.Literal) ((K.ExpressionStatement) statement).getExpression();
                                         J.Literal newLiteral = changePropertyInLiteral(literal);
                                         if (newLiteral != literal) {

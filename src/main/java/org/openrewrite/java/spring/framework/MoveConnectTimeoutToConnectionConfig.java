@@ -48,7 +48,7 @@ public class MoveConnectTimeoutToConnectionConfig extends Recipe {
 
     @Getter
     final String description = "Moves `setConnectTimeout(int)` to the Apache HttpClient `ConnectionConfig` when the local " +
-                               "`PoolingHttpClientConnectionManager` is used by the `HttpComponentsClientHttpRequestFactory`.";
+            "`PoolingHttpClientConnectionManager` is used by the `HttpComponentsClientHttpRequestFactory`.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -72,7 +72,7 @@ public class MoveConnectTimeoutToConnectionConfig extends Recipe {
                                     String name = variable.getName().getSimpleName();
                                     // Only a locally constructed manager is known to not carry a `ConnectionConfig` yet
                                     if (TypeUtils.isAssignableTo(POOLING_CONNECTION_MANAGER, type) &&
-                                        variable.getInitializer() instanceof J.NewClass) {
+                                            variable.getInitializer() instanceof J.NewClass) {
                                         managerVariables.put(name, variable);
                                         managerDeclarations.put(name, declaration);
                                     } else if (TypeUtils.isAssignableTo(CLOSEABLE_HTTP_CLIENT, type)) {
@@ -81,7 +81,7 @@ public class MoveConnectTimeoutToConnectionConfig extends Recipe {
                                             clientToManager.put(name, managerName);
                                         }
                                     } else if (TypeUtils.isAssignableTo(REQUEST_FACTORY, type) &&
-                                               variable.getInitializer() instanceof J.NewClass) {
+                                            variable.getInitializer() instanceof J.NewClass) {
                                         List<Expression> arguments = ((J.NewClass) variable.getInitializer()).getArguments();
                                         if (arguments.size() == 1) {
                                             Expression arg = arguments.get(0);
@@ -126,8 +126,8 @@ public class MoveConnectTimeoutToConnectionConfig extends Recipe {
                             List<J.MethodInvocation> timeouts = entry.getValue();
                             String managerName = factoryToManager.get(factoryName);
                             if (managerName == null || !managerVariables.containsKey(managerName) ||
-                                configuredManagers.contains(managerName) || reassigned.contains(managerName) ||
-                                migrations.containsKey(managerName)) {
+                                    configuredManagers.contains(managerName) || reassigned.contains(managerName) ||
+                                    migrations.containsKey(managerName)) {
                                 continue;
                             }
                             // Keeping an earlier call would override the connection config we are about to add
@@ -152,7 +152,7 @@ public class MoveConnectTimeoutToConnectionConfig extends Recipe {
                         maybeAddImport(TIMEOUT);
                         JavaTemplate template = JavaTemplate
                                 .builder("#{any(" + POOLING_CONNECTION_MANAGER + ")}.setDefaultConnectionConfig(" +
-                                         "ConnectionConfig.custom().setConnectTimeout(Timeout.ofMilliseconds(#{any(int)})).build());")
+                                        "ConnectionConfig.custom().setConnectTimeout(Timeout.ofMilliseconds(#{any(int)})).build());")
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "httpclient5", "httpcore5"))
                                 .imports(CONNECTION_CONFIG, TIMEOUT)
                                 .build();
@@ -230,7 +230,7 @@ public class MoveConnectTimeoutToConnectionConfig extends Recipe {
                             @Override
                             public J.Unary visitUnary(J.Unary unary, AtomicBoolean unsafe) {
                                 if (unary.getOperator() != J.Unary.Type.Positive && unary.getOperator() != J.Unary.Type.Negative &&
-                                    unary.getOperator() != J.Unary.Type.Complement && unary.getOperator() != J.Unary.Type.Not) {
+                                        unary.getOperator() != J.Unary.Type.Complement && unary.getOperator() != J.Unary.Type.Not) {
                                     unsafe.set(true);
                                 }
                                 return super.visitUnary(unary, unsafe);
@@ -239,8 +239,8 @@ public class MoveConnectTimeoutToConnectionConfig extends Recipe {
                     }
 
                     private boolean safeToDropEarlier(J.Block block, List<J.MethodInvocation> timeouts,
-                                                     String factoryName, String managerName,
-                                                     Map<String, String> clientToManager) {
+                                                      String factoryName, String managerName,
+                                                      Map<String, String> clientToManager) {
                         Set<String> observers = new HashSet<>();
                         observers.add(factoryName);
                         observers.add(managerName);

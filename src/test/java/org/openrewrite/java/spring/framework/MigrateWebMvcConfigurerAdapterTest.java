@@ -29,41 +29,41 @@ class MigrateWebMvcConfigurerAdapterTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-webmvc-5",
-            "spring-core-5",
-            "spring-web-5.3",
-            "spring-context-5"))
-          .recipe(new MigrateWebMvcConfigurerAdapter());
+                "spring-webmvc-5",
+                "spring-core-5",
+                "spring-web-5.3",
+                "spring-context-5"))
+                .recipe(new MigrateWebMvcConfigurerAdapter());
     }
 
     @DocumentExample
     @Test
     void transformSimple() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
 
-              public class CustomMvcConfigurer extends WebMvcConfigurerAdapter {
-                  private final String someArg;
-                  public CustomMvcConfigurer(String someArg) {
-                      super();
-                      this.someArg = someArg;
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                public class CustomMvcConfigurer extends WebMvcConfigurerAdapter {
+                                    private final String someArg;
+                                    public CustomMvcConfigurer(String someArg) {
+                                        super();
+                                        this.someArg = someArg;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              public class CustomMvcConfigurer implements WebMvcConfigurer {
-                  private final String someArg;
-                  public CustomMvcConfigurer(String someArg) {
-                      this.someArg = someArg;
-                  }
-              }
-              """
-          )
+                                public class CustomMvcConfigurer implements WebMvcConfigurer {
+                                    private final String someArg;
+                                    public CustomMvcConfigurer(String someArg) {
+                                        this.someArg = someArg;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -71,28 +71,28 @@ class MigrateWebMvcConfigurerAdapterTest implements RewriteTest {
     void transformBean() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+                java(
+                        """
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
 
-              class WebConfig {
-                  WebMvcConfigurerAdapter forwardToIndex() {
-                      return new WebMvcConfigurerAdapter() {
-                      };
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                class WebConfig {
+                                    WebMvcConfigurerAdapter forwardToIndex() {
+                                        return new WebMvcConfigurerAdapter() {
+                                        };
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              class WebConfig {
-                  WebMvcConfigurer forwardToIndex() {
-                      return new WebMvcConfigurer() {
-                      };
-                  }
-              }
-              """
-          )
+                                class WebConfig {
+                                    WebMvcConfigurer forwardToIndex() {
+                                        return new WebMvcConfigurer() {
+                                        };
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -100,30 +100,30 @@ class MigrateWebMvcConfigurerAdapterTest implements RewriteTest {
     void superCallInExpressionCallsInterfaceDefaultMethod() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.validation.Validator;
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+                java(
+                        """
+                                import org.springframework.validation.Validator;
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
 
-              class CustomMvcConfigurer extends WebMvcConfigurerAdapter {
-                  @Override
-                  public Validator getValidator() {
-                      return super.getValidator();
-                  }
-              }
-              """,
-            """
-              import org.springframework.validation.Validator;
-              import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+                                class CustomMvcConfigurer extends WebMvcConfigurerAdapter {
+                                    @Override
+                                    public Validator getValidator() {
+                                        return super.getValidator();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.validation.Validator;
+                                import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-              class CustomMvcConfigurer implements WebMvcConfigurer {
-                  @Override
-                  public Validator getValidator() {
-                      return WebMvcConfigurer.super.getValidator();
-                  }
-              }
-              """
-          )
+                                class CustomMvcConfigurer implements WebMvcConfigurer {
+                                    @Override
+                                    public Validator getValidator() {
+                                        return WebMvcConfigurer.super.getValidator();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

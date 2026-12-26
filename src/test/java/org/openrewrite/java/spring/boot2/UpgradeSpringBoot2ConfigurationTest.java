@@ -36,79 +36,79 @@ class UpgradeSpringBoot2ConfigurationTest implements RewriteTest {
     @Test
     void activateOnProfileDoNotMoveActivate() {
         rewriteRun(
-          mavenProject("test",
-            srcMainResources(
-              properties(
-                """
-                  # application.properties
-                  spring.profiles.active=production
-                  spring.profiles=dev
-                  """,
-                """
-                  # application.properties
-                  spring.profiles.active=production
-                  spring.config.activate.on-profile=dev
-                  """
-              ),
-              yaml(
-                """
-                  ---
-                  spring:
-                    profiles:
-                      active: dev
-                  ---
-                  spring:
-                    profiles: prod
-                  """,
-                """
-                  ---
-                  spring:
-                    profiles:
-                      active: dev
-                  ---
-                  spring:
-                    config:
-                      activate:
-                        on-profile: prod
-                  """
-              )
-            )
-          )
+                mavenProject("test",
+                        srcMainResources(
+                                properties(
+                                        """
+                                                # application.properties
+                                                spring.profiles.active=production
+                                                spring.profiles=dev
+                                                """,
+                                        """
+                                                # application.properties
+                                                spring.profiles.active=production
+                                                spring.config.activate.on-profile=dev
+                                                """
+                                ),
+                                yaml(
+                                        """
+                                                ---
+                                                spring:
+                                                  profiles:
+                                                    active: dev
+                                                ---
+                                                spring:
+                                                  profiles: prod
+                                                """,
+                                        """
+                                                ---
+                                                spring:
+                                                  profiles:
+                                                    active: dev
+                                                ---
+                                                spring:
+                                                  config:
+                                                    activate:
+                                                      on-profile: prod
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void neo4jCredentials() {
         rewriteRun(
-          mavenProject("test",
-            srcMainResources(
-              properties(
-                """
-                  spring.data.neo4j.username=neo4j
-                  spring.data.neo4j.password=secret
-                  """,
-                """
-                  spring.neo4j.authentication.username=neo4j
-                  spring.neo4j.authentication.password=secret
-                  """
-              )
-            )
-          )
+                mavenProject("test",
+                        srcMainResources(
+                                properties(
+                                        """
+                                                spring.data.neo4j.username=neo4j
+                                                spring.data.neo4j.password=secret
+                                                """,
+                                        """
+                                                spring.neo4j.authentication.username=neo4j
+                                                spring.neo4j.authentication.password=secret
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void jodaDateTimeFormat() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot2.SpringBootProperties_2_2"),
-          mavenProject("test",
-            srcMainResources(
-              properties(
-                "spring.jackson.joda-date-time-format=yyyy-MM-dd HH:mm:ss",
-                "spring.jackson.date-format=yyyy-MM-dd HH:mm:ss"
-              )
-            )
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot2.SpringBootProperties_2_2"),
+                mavenProject("test",
+                        srcMainResources(
+                                properties(
+                                        "spring.jackson.joda-date-time-format=yyyy-MM-dd HH:mm:ss",
+                                        "spring.jackson.date-format=yyyy-MM-dd HH:mm:ss"
+                                )
+                        )
+                )
         );
     }
 }

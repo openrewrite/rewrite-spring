@@ -32,155 +32,155 @@ class AddSpringPropertyTest implements RewriteTest {
     @Test
     void addNestedIntoExisting() {
         rewriteRun(
-          spec -> spec.recipe(new AddSpringProperty("server.servlet.path", "/tmp/my-server-path", null, List.of("*"))),
-          //language=properties
-          properties(
-            """
-              server.port=8080
-              """,
-            """
-              server.port=8080
-              server.servlet.path=/tmp/my-server-path
-              """
-          ),
-          //language=yaml
-          yaml(
-            """
-              server:
-                port: 8080
-              """,
-            """
-              server:
-                port: 8080
-                servlet:
-                  path: /tmp/my-server-path
-              """
-          )
+                spec -> spec.recipe(new AddSpringProperty("server.servlet.path", "/tmp/my-server-path", null, List.of("*"))),
+                //language=properties
+                properties(
+                        """
+                                server.port=8080
+                                """,
+                        """
+                                server.port=8080
+                                server.servlet.path=/tmp/my-server-path
+                                """
+                ),
+                //language=yaml
+                yaml(
+                        """
+                                server:
+                                  port: 8080
+                                """,
+                        """
+                                server:
+                                  port: 8080
+                                  servlet:
+                                    path: /tmp/my-server-path
+                                """
+                )
         );
     }
 
     @Test
     void addPropertyToRoot() {
         rewriteRun(
-          spec -> spec.recipe(new AddSpringProperty("fred", "fred", null, List.of("*"))),
-          //language=properties
-          properties(
-            """
-              servlet.session.cookie.path=/cookie-monster
-              """,
-            """
-              fred=fred
-              servlet.session.cookie.path=/cookie-monster
-              """
-          ),
-          //language=yaml
-          yaml(
-            """
-              server:
-                port: 8888
-              """,
-            """
-              server:
-                port: 8888
-              fred: fred
-              """
-          )
+                spec -> spec.recipe(new AddSpringProperty("fred", "fred", null, List.of("*"))),
+                //language=properties
+                properties(
+                        """
+                                servlet.session.cookie.path=/cookie-monster
+                                """,
+                        """
+                                fred=fred
+                                servlet.session.cookie.path=/cookie-monster
+                                """
+                ),
+                //language=yaml
+                yaml(
+                        """
+                                server:
+                                  port: 8888
+                                """,
+                        """
+                                server:
+                                  port: 8888
+                                fred: fred
+                                """
+                )
         );
     }
 
     @Test
     void addPropertyWithComment() {
         rewriteRun(
-          spec -> spec.recipe(new AddSpringProperty("server.servlet.path", "/tmp/my-server-path", "This property was added", List.of("*"))),
-          //language=properties
-          properties(
-            """
-              server.port=8080
-              """,
-            """
-              server.port=8080
-              # This property was added
-              server.servlet.path=/tmp/my-server-path
-              """
-          ),
-          //language=yaml
-          yaml(
-            """
-              server:
-                port: 8080
-              """,
-            """
-              server:
-                port: 8080
-                servlet:
-                  # This property was added
-                  path: /tmp/my-server-path
-              """
-          )
+                spec -> spec.recipe(new AddSpringProperty("server.servlet.path", "/tmp/my-server-path", "This property was added", List.of("*"))),
+                //language=properties
+                properties(
+                        """
+                                server.port=8080
+                                """,
+                        """
+                                server.port=8080
+                                # This property was added
+                                server.servlet.path=/tmp/my-server-path
+                                """
+                ),
+                //language=yaml
+                yaml(
+                        """
+                                server:
+                                  port: 8080
+                                """,
+                        """
+                                server:
+                                  port: 8080
+                                  servlet:
+                                    # This property was added
+                                    path: /tmp/my-server-path
+                                """
+                )
         );
     }
 
     @Test
     void makeChangeToMatchingFiles() {
         rewriteRun(
-          spec -> spec.recipe(new AddSpringProperty("server.servlet.path", "/tmp/my-server-path", null, List.of("**/application.properties", "**/application.yml"))),
-          properties(
-            //language=properties
-            """
-              server.port=8080
-              """,
-            //language=properties
-            """
-              server.port=8080
-              server.servlet.path=/tmp/my-server-path
-              """,
-            s -> s.path("src/main/resources/application.properties")
-          ),
-          yaml(
-            //language=yaml
-            """
-              server:
-                port: 8080
-              """,
-            //language=yaml
-            """
-              server:
-                port: 8080
-                servlet:
-                  path: /tmp/my-server-path
-              """,
-            s -> s.path("src/main/resources/application.yml")
-          )
+                spec -> spec.recipe(new AddSpringProperty("server.servlet.path", "/tmp/my-server-path", null, List.of("**/application.properties", "**/application.yml"))),
+                properties(
+                        //language=properties
+                        """
+                                server.port=8080
+                                """,
+                        //language=properties
+                        """
+                                server.port=8080
+                                server.servlet.path=/tmp/my-server-path
+                                """,
+                        s -> s.path("src/main/resources/application.properties")
+                ),
+                yaml(
+                        //language=yaml
+                        """
+                                server:
+                                  port: 8080
+                                """,
+                        //language=yaml
+                        """
+                                server:
+                                  port: 8080
+                                  servlet:
+                                    path: /tmp/my-server-path
+                                """,
+                        s -> s.path("src/main/resources/application.yml")
+                )
         );
     }
 
     @Test
     void quoteValueContainingColon() {
         rewriteRun(
-          spec -> spec.recipe(new AddSpringProperty("my.property", "TODO: Follow this link https://example.com/page", null, List.of("*"))),
-          //language=properties
-          properties(
-            """
-              server.port=8080
-              """,
-            """
-              my.property=TODO: Follow this link https://example.com/page
-              server.port=8080
-              """
-          ),
-          //language=yaml
-          yaml(
-            """
-              server:
-                port: 8080
-              """,
-            """
-              server:
-                port: 8080
-              my:
-                property: 'TODO: Follow this link https://example.com/page'
-              """
-          )
+                spec -> spec.recipe(new AddSpringProperty("my.property", "TODO: Follow this link https://example.com/page", null, List.of("*"))),
+                //language=properties
+                properties(
+                        """
+                                server.port=8080
+                                """,
+                        """
+                                my.property=TODO: Follow this link https://example.com/page
+                                server.port=8080
+                                """
+                ),
+                //language=yaml
+                yaml(
+                        """
+                                server:
+                                  port: 8080
+                                """,
+                        """
+                                server:
+                                  port: 8080
+                                my:
+                                  property: 'TODO: Follow this link https://example.com/page'
+                                """
+                )
         );
     }
 
@@ -190,71 +190,71 @@ class AddSpringPropertyTest implements RewriteTest {
         @Test
         void propertyAlreadyExists() {
             rewriteRun(
-              spec -> spec.recipe(new AddSpringProperty("fred", "fred", null, List.of("*"))),
-              //language=properties
-              properties(
-                """
-                  servlet.session.cookie.path=/cookie-monster
-                  fred=doNotChangeThis
-                  """
-              ),
-              //language=yaml
-              yaml(
-                """
-                  server:
-                    port: 8888
-                  fred: doNotChangeThis
-                  """
-              )
+                    spec -> spec.recipe(new AddSpringProperty("fred", "fred", null, List.of("*"))),
+                    //language=properties
+                    properties(
+                            """
+                                    servlet.session.cookie.path=/cookie-monster
+                                    fred=doNotChangeThis
+                                    """
+                    ),
+                    //language=yaml
+                    yaml(
+                            """
+                                    server:
+                                      port: 8888
+                                    fred: doNotChangeThis
+                                    """
+                    )
             );
         }
 
         @Test
         void propertyAlreadyExistsAsFlattenedYamlKey() {
             rewriteRun(
-              spec -> spec.recipe(new AddSpringProperty("some.property", "true", null, List.of("*"))),
-              //language=yaml
-              yaml(
-                """
-                  some.property: true
-                  """
-              )
+                    spec -> spec.recipe(new AddSpringProperty("some.property", "true", null, List.of("*"))),
+                    //language=yaml
+                    yaml(
+                            """
+                                    some.property: true
+                                    """
+                    )
             );
         }
 
         @Test
         void propertyAlreadyExistsAsPartiallyFlattenedYamlKey() {
             rewriteRun(
-              spec -> spec.recipe(new AddSpringProperty("some.nested.property", "true", null, List.of("*"))),
-              //language=yaml
-              yaml(
-                """
-                  some:
-                    nested.property: true
-                  """
-              )
+                    spec -> spec.recipe(new AddSpringProperty("some.nested.property", "true", null, List.of("*"))),
+                    //language=yaml
+                    yaml(
+                            """
+                                    some:
+                                      nested.property: true
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotChangeToFilesThatDoNotMatch() {
             rewriteRun(
-              spec -> spec.recipe(new AddSpringProperty("server.servlet.path", "/tmp/my-server-path", null, List.of("**/application.properties", "**/application.yml"))),
-              properties(
-                //language=properties
-                """
-                  server.port=8080
-                  """,
-                s -> s.path("src/main/resources/application-test.properties")
-              ),
-              yaml(
-                //language=yaml
-                """
-                  server:
-                    port: 8080
-                  """,
-                s -> s.path("src/main/resources/application-dev.yml")
-              )
+                    spec -> spec.recipe(new AddSpringProperty("server.servlet.path", "/tmp/my-server-path", null, List.of("**/application.properties", "**/application.yml"))),
+                    properties(
+                            //language=properties
+                            """
+                                    server.port=8080
+                                    """,
+                            s -> s.path("src/main/resources/application-test.properties")
+                    ),
+                    yaml(
+                            //language=yaml
+                            """
+                                    server:
+                                      port: 8080
+                                    """,
+                            s -> s.path("src/main/resources/application-dev.yml")
+                    )
             );
         }
     }

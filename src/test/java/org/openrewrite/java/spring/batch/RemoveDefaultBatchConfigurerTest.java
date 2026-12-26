@@ -30,9 +30,9 @@ class RemoveDefaultBatchConfigurerTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RemoveDefaultBatchConfigurer())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-batch-core-4.3.+"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-batch-core-4.3.+"));
     }
 
     @DocumentExample
@@ -40,21 +40,21 @@ class RemoveDefaultBatchConfigurerTest implements RewriteTest {
     void removeSetDataSourceWithCommentOnly() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
-              class Foo extends DefaultBatchConfigurer {
-                  @Override
-                  public void setDataSource(javax.sql.DataSource dataSource) {
-                      // Datasource ignored; this method and comment should be removed
-                  }
-              }
-              """,
-            """
-              class Foo {
-              }
-              """
-          )
+                java(
+                        """
+                                import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
+                                class Foo extends DefaultBatchConfigurer {
+                                    @Override
+                                    public void setDataSource(javax.sql.DataSource dataSource) {
+                                        // Datasource ignored; this method and comment should be removed
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                }
+                                """
+                )
         );
     }
 
@@ -62,25 +62,25 @@ class RemoveDefaultBatchConfigurerTest implements RewriteTest {
     void removeSetDatasourceWithSuperCallOnly() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
-              class Foo extends DefaultBatchConfigurer {
-                  Foo() {
-                      super();
-                  }
+                java(
+                        """
+                                import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
+                                class Foo extends DefaultBatchConfigurer {
+                                    Foo() {
+                                        super();
+                                    }
 
-                  @Override
-                  public void setDataSource(javax.sql.DataSource dataSource) {
-                      super.setDataSource(dataSource);
-                  }
-              }
-              """,
-            """
-              class Foo {
-              }
-              """
-          )
+                                    @Override
+                                    public void setDataSource(javax.sql.DataSource dataSource) {
+                                        super.setDataSource(dataSource);
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                }
+                                """
+                )
         );
     }
 
@@ -88,26 +88,26 @@ class RemoveDefaultBatchConfigurerTest implements RewriteTest {
     void retainSetDataSourceWithAdditionalStatements() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
-              class Foo extends DefaultBatchConfigurer {
-                  @Override
-                  public void setDataSource(javax.sql.DataSource dataSource) {
-                      super.setDataSource(dataSource);
-                      System.out.println("Additional statements should ensure method is not removed");
-                  }
-              }
-              """,
-            """
-              class Foo {
-                  /*~~(TODO Used to override a DefaultBatchConfigurer method; reconsider if still needed)~~>*/
-                  public void setDataSource(javax.sql.DataSource dataSource) {
-                      System.out.println("Additional statements should ensure method is not removed");
-                  }
-              }
-              """
-          )
+                java(
+                        """
+                                import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
+                                class Foo extends DefaultBatchConfigurer {
+                                    @Override
+                                    public void setDataSource(javax.sql.DataSource dataSource) {
+                                        super.setDataSource(dataSource);
+                                        System.out.println("Additional statements should ensure method is not removed");
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo {
+                                    /*~~(TODO Used to override a DefaultBatchConfigurer method; reconsider if still needed)~~>*/
+                                    public void setDataSource(javax.sql.DataSource dataSource) {
+                                        System.out.println("Additional statements should ensure method is not removed");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -115,39 +115,39 @@ class RemoveDefaultBatchConfigurerTest implements RewriteTest {
     void retainInterfaceOverrides() {
         // language=java
         rewriteRun(
-          java(
-            """
-              package bar;
-              public interface Bar {
-                  void baz();
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
-              class Foo extends DefaultBatchConfigurer implements bar.Bar {
-                  @Override
-                  public void setDataSource(javax.sql.DataSource dataSource) {
-                      // Datasource ignored; this method and comment should be removed
-                  }
+                java(
+                        """
+                                package bar;
+                                public interface Bar {
+                                    void baz();
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
+                                class Foo extends DefaultBatchConfigurer implements bar.Bar {
+                                    @Override
+                                    public void setDataSource(javax.sql.DataSource dataSource) {
+                                        // Datasource ignored; this method and comment should be removed
+                                    }
 
-                  @Override
-                  public void baz() {
-                      // Comment only, still retained
-                  }
-              }
-              """,
-            """
-              class Foo implements bar.Bar {
+                                    @Override
+                                    public void baz() {
+                                        // Comment only, still retained
+                                    }
+                                }
+                                """,
+                        """
+                                class Foo implements bar.Bar {
 
-                  @Override
-                  public void baz() {
-                      // Comment only, still retained
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public void baz() {
+                                        // Comment only, still retained
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -155,19 +155,19 @@ class RemoveDefaultBatchConfigurerTest implements RewriteTest {
     void abstractMethod() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
-              abstract class Foo extends DefaultBatchConfigurer {
-                  abstract void customize();
-              }
-              """,
-            """
-              abstract class Foo {
-                  abstract void customize();
-              }
-              """
-          )
+                java(
+                        """
+                                import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
+                                abstract class Foo extends DefaultBatchConfigurer {
+                                    abstract void customize();
+                                }
+                                """,
+                        """
+                                abstract class Foo {
+                                    abstract void customize();
+                                }
+                                """
+                )
         );
     }
 
@@ -175,35 +175,35 @@ class RemoveDefaultBatchConfigurerTest implements RewriteTest {
     void retainSubclassOfOwnConfigurer() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
-              class Base extends DefaultBatchConfigurer {
-                  void customize() {
-                  }
-              }
-              """,
-            """
-              class Base {
-                  void customize() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              class Sub extends Base {
-                  Sub() {
-                      super();
-                  }
+                java(
+                        """
+                                import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
+                                class Base extends DefaultBatchConfigurer {
+                                    void customize() {
+                                    }
+                                }
+                                """,
+                        """
+                                class Base {
+                                    void customize() {
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                class Sub extends Base {
+                                    Sub() {
+                                        super();
+                                    }
 
-                  @Override
-                  void customize() {
-                      super.customize();
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    void customize() {
+                                        super.customize();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -211,21 +211,21 @@ class RemoveDefaultBatchConfigurerTest implements RewriteTest {
     void removeBeanUsage() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.configuration.annotation.BatchConfigurer;
-              import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
-              class FooConfig {
-                  public BatchConfigurer bean(javax.sql.DataSource dataSource) {
-                      return new DefaultBatchConfigurer(dataSource);
-                  }
-              }
-              """,
-            """
-              class FooConfig {
-              }
-              """
-          )
+                java(
+                        """
+                                import org.springframework.batch.core.configuration.annotation.BatchConfigurer;
+                                import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
+                                class FooConfig {
+                                    public BatchConfigurer bean(javax.sql.DataSource dataSource) {
+                                        return new DefaultBatchConfigurer(dataSource);
+                                    }
+                                }
+                                """,
+                        """
+                                class FooConfig {
+                                }
+                                """
+                )
         );
     }
 }

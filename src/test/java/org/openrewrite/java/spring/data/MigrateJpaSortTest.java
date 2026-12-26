@@ -29,10 +29,10 @@ class MigrateJpaSortTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateJpaSort())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "javax.persistence-api-2.+",
-            "spring-data-jpa-2.7",
-            "spring-data-commons-2.7.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "javax.persistence-api-2.+",
+                        "spring-data-jpa-2.7",
+                        "spring-data-commons-2.7.+"));
     }
 
     @DocumentExample
@@ -40,58 +40,58 @@ class MigrateJpaSortTest implements RewriteTest {
     void constructorWithAttribute() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.data.jpa.domain.JpaSort;
-              import javax.persistence.metamodel.Attribute;
+                java(
+                        """
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import javax.persistence.metamodel.Attribute;
 
-              class Test {
-                  Attribute<?, ?> attr;
-                  void test() {
-                      JpaSort onlyAttr = new JpaSort(attr);
-                  }
-              }
-              """,
-            """
-              import org.springframework.data.jpa.domain.JpaSort;
-              import javax.persistence.metamodel.Attribute;
+                                class Test {
+                                    Attribute<?, ?> attr;
+                                    void test() {
+                                        JpaSort onlyAttr = new JpaSort(attr);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import javax.persistence.metamodel.Attribute;
 
-              class Test {
-                  Attribute<?, ?> attr;
-                  void test() {
-                      JpaSort onlyAttr = JpaSort.of(attr);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Attribute<?, ?> attr;
+                                    void test() {
+                                        JpaSort onlyAttr = JpaSort.of(attr);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void constructorWithAttributeArray() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.data.jpa.domain.JpaSort;
-              import javax.persistence.metamodel.Attribute;
+                java(
+                        """
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import javax.persistence.metamodel.Attribute;
 
-              class Test {
-                  void test(Attribute<?, ?>... attributes) {
-                      JpaSort onlyAttr = new JpaSort(attributes);
-                  }
-              }
-              """,
-            """
-              import org.springframework.data.jpa.domain.JpaSort;
-              import javax.persistence.metamodel.Attribute;
+                                class Test {
+                                    void test(Attribute<?, ?>... attributes) {
+                                        JpaSort onlyAttr = new JpaSort(attributes);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import javax.persistence.metamodel.Attribute;
 
-              class Test {
-                  void test(Attribute<?, ?>... attributes) {
-                      JpaSort onlyAttr = JpaSort.of(attributes);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Attribute<?, ?>... attributes) {
+                                        JpaSort onlyAttr = JpaSort.of(attributes);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -99,32 +99,32 @@ class MigrateJpaSortTest implements RewriteTest {
     void constructorWithDirectionAndAttribute() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.data.jpa.domain.JpaSort;
-              import org.springframework.data.domain.Sort.Direction;
-              import javax.persistence.metamodel.Attribute;
+                java(
+                        """
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import org.springframework.data.domain.Sort.Direction;
+                                import javax.persistence.metamodel.Attribute;
 
-              class Test {
-                  Attribute<?, ?> attr;
-                  void test() {
-                      JpaSort onlyAttr = new JpaSort(Direction.DESC, attr);
-                  }
-              }
-              """,
-            """
-              import org.springframework.data.jpa.domain.JpaSort;
-              import org.springframework.data.domain.Sort.Direction;
-              import javax.persistence.metamodel.Attribute;
+                                class Test {
+                                    Attribute<?, ?> attr;
+                                    void test() {
+                                        JpaSort onlyAttr = new JpaSort(Direction.DESC, attr);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import org.springframework.data.domain.Sort.Direction;
+                                import javax.persistence.metamodel.Attribute;
 
-              class Test {
-                  Attribute<?, ?> attr;
-                  void test() {
-                      JpaSort onlyAttr = JpaSort.of(Direction.DESC, attr);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Attribute<?, ?> attr;
+                                    void test() {
+                                        JpaSort onlyAttr = JpaSort.of(Direction.DESC, attr);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -132,30 +132,30 @@ class MigrateJpaSortTest implements RewriteTest {
     void constructorWithPath() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.data.jpa.domain.JpaSort;
-              import org.springframework.data.jpa.domain.JpaSort.Path;
+                java(
+                        """
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import org.springframework.data.jpa.domain.JpaSort.Path;
 
-              class Test {
-                  Path<?, ?> path;
-                  void test() {
-                      JpaSort onlyAttr = new JpaSort(path);
-                  }
-              }
-              """,
-            """
-              import org.springframework.data.jpa.domain.JpaSort;
-              import org.springframework.data.jpa.domain.JpaSort.Path;
+                                class Test {
+                                    Path<?, ?> path;
+                                    void test() {
+                                        JpaSort onlyAttr = new JpaSort(path);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import org.springframework.data.jpa.domain.JpaSort.Path;
 
-              class Test {
-                  Path<?, ?> path;
-                  void test() {
-                      JpaSort onlyAttr = JpaSort.of(path);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Path<?, ?> path;
+                                    void test() {
+                                        JpaSort onlyAttr = JpaSort.of(path);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -163,52 +163,52 @@ class MigrateJpaSortTest implements RewriteTest {
     void constructorWithDirectionAndPath() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.data.jpa.domain.JpaSort;
-              import org.springframework.data.jpa.domain.JpaSort.Path;
-              import org.springframework.data.domain.Sort.Direction;
+                java(
+                        """
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import org.springframework.data.jpa.domain.JpaSort.Path;
+                                import org.springframework.data.domain.Sort.Direction;
 
-              class Test {
-                  Path<?, ?> path;
-                  void test() {
-                      JpaSort onlyAttr = new JpaSort(Direction.DESC, path);
-                  }
-              }
-              """,
-            """
-              import org.springframework.data.jpa.domain.JpaSort;
-              import org.springframework.data.jpa.domain.JpaSort.Path;
-              import org.springframework.data.domain.Sort.Direction;
+                                class Test {
+                                    Path<?, ?> path;
+                                    void test() {
+                                        JpaSort onlyAttr = new JpaSort(Direction.DESC, path);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import org.springframework.data.jpa.domain.JpaSort.Path;
+                                import org.springframework.data.domain.Sort.Direction;
 
-              class Test {
-                  Path<?, ?> path;
-                  void test() {
-                      JpaSort onlyAttr = JpaSort.of(Direction.DESC, path);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    Path<?, ?> path;
+                                    void test() {
+                                        JpaSort onlyAttr = JpaSort.of(Direction.DESC, path);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotRewriteJpaPackageItself() {
         rewriteRun(
-          java(
-            """
-              package org.springframework.data.jpa.domain;
+                java(
+                        """
+                                package org.springframework.data.jpa.domain;
 
-              import org.springframework.data.jpa.domain.JpaSort;
-              import javax.persistence.metamodel.Attribute;
+                                import org.springframework.data.jpa.domain.JpaSort;
+                                import javax.persistence.metamodel.Attribute;
 
-              public class A {
-                  public static JpaSort test(Attribute<?, ?>... attributes) {
-                      return new JpaSort(attributes);
-                  }
-              }
-              """
-          )
+                                public class A {
+                                    public static JpaSort test(Attribute<?, ?>... attributes) {
+                                        return new JpaSort(attributes);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -29,37 +29,37 @@ class MigrateHibernateConstraintsToJavaxTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot2.MigrateHibernateConstraintsToJavax")
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "hibernate-validator-6.0.23.Final", "validation-api-2.0.1.Final"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "hibernate-validator-6.0.23.Final", "validation-api-2.0.1.Final"));
     }
 
     @DocumentExample
     @Test
     void migrateEmail() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.hibernate.validator.constraints.Email;
-              import org.hibernate.validator.constraints.NotEmpty;
+                //language=java
+                java(
+                        """
+                                import org.hibernate.validator.constraints.Email;
+                                import org.hibernate.validator.constraints.NotEmpty;
 
-              class CreateEventForm {
-                  @Email
-                  @NotEmpty
-                  private String attendeeEmail;
-              }
-              """,
-            """
-              import javax.validation.constraints.Email;
-              import javax.validation.constraints.NotEmpty;
+                                class CreateEventForm {
+                                    @Email
+                                    @NotEmpty
+                                    private String attendeeEmail;
+                                }
+                                """,
+                        """
+                                import javax.validation.constraints.Email;
+                                import javax.validation.constraints.NotEmpty;
 
-              class CreateEventForm {
-                  @Email
-                  @NotEmpty
-                  private String attendeeEmail;
-              }
-              """
-          )
+                                class CreateEventForm {
+                                    @Email
+                                    @NotEmpty
+                                    private String attendeeEmail;
+                                }
+                                """
+                )
         );
     }
 }

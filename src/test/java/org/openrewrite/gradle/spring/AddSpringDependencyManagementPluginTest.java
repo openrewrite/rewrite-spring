@@ -32,37 +32,37 @@ class AddSpringDependencyManagementPluginTest implements RewriteTest {
     void addIfPresent() {
         GradleProject gp = gradleProject(springBootPlugin(), springDependencyManagementPlugin());
         rewriteRun(
-          spec -> spec.allSources(source -> source.markers(gp))
-            .recipe(new AddSpringDependencyManagementPlugin()),
-          buildGradle(
-            """
-              plugins {
-                  id "java"
-                  id "org.springframework.boot" version "1.5.22.RELEASE"
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencyManagement { }
-              dependencies {
-                  compile "org.springframework.boot:spring-boot-starter-web"
-              }
-              """,
-            """
-              plugins {
-                  id "java"
-                  id "org.springframework.boot" version "1.5.22.RELEASE"
-                  id "io.spring.dependency-management" version "1.0.6.RELEASE"
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencyManagement { }
-              dependencies {
-                  compile "org.springframework.boot:spring-boot-starter-web"
-              }
-              """
-          )
+                spec -> spec.allSources(source -> source.markers(gp))
+                        .recipe(new AddSpringDependencyManagementPlugin()),
+                buildGradle(
+                        """
+                                plugins {
+                                    id "java"
+                                    id "org.springframework.boot" version "1.5.22.RELEASE"
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencyManagement { }
+                                dependencies {
+                                    compile "org.springframework.boot:spring-boot-starter-web"
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id "java"
+                                    id "org.springframework.boot" version "1.5.22.RELEASE"
+                                    id "io.spring.dependency-management" version "1.0.6.RELEASE"
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencyManagement { }
+                                dependencies {
+                                    compile "org.springframework.boot:spring-boot-starter-web"
+                                }
+                                """
+                )
         );
     }
 
@@ -70,41 +70,41 @@ class AddSpringDependencyManagementPluginTest implements RewriteTest {
     void dontAddIfNotUsing() {
         GradleProject gp = gradleProject(springBootPlugin());
         rewriteRun(
-          spec -> spec.allSources(source -> source.markers(gp))
-            .recipe(new AddSpringDependencyManagementPlugin()),
-          buildGradle(
-            """
-              plugins {
-                  id "java"
-                  id "org.springframework.boot" version "2.6.15"
-              }
+                spec -> spec.allSources(source -> source.markers(gp))
+                        .recipe(new AddSpringDependencyManagementPlugin()),
+                buildGradle(
+                        """
+                                plugins {
+                                    id "java"
+                                    id "org.springframework.boot" version "2.6.15"
+                                }
 
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  implementation platform("org.springframework.boot:spring-boot-starter-dependencies:2.6.15")
-                  implementation "org.springframework.boot:spring-boot-starter-web"
-              }
-              """
-          )
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    implementation platform("org.springframework.boot:spring-boot-starter-dependencies:2.6.15")
+                                    implementation "org.springframework.boot:spring-boot-starter-web"
+                                }
+                                """
+                )
         );
     }
 
     private static GradleProject gradleProject(GradlePluginDescriptor... gradlePlugins) {
         return GradleProject.builder()
-          .group("group")
-          .name("example")
-          .version("version")
-          .path(":")
-          .plugins(List.of(gradlePlugins))
-          .mavenRepositories(List.of(MavenRepository.builder()
-            .id("Gradle Central Plugin Repository")
-            .uri("https://plugins.gradle.org/m2")
-            .releases(true)
-            .snapshots(true)
-            .build()))
-          .build();
+                .group("group")
+                .name("example")
+                .version("version")
+                .path(":")
+                .plugins(List.of(gradlePlugins))
+                .mavenRepositories(List.of(MavenRepository.builder()
+                        .id("Gradle Central Plugin Repository")
+                        .uri("https://plugins.gradle.org/m2")
+                        .releases(true)
+                        .snapshots(true)
+                        .build()))
+                .build();
     }
 
     private static GradlePluginDescriptor springBootPlugin() {

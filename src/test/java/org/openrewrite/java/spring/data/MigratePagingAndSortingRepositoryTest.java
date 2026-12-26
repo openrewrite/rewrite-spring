@@ -30,8 +30,8 @@ class MigratePagingAndSortingRepositoryTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigratePagingAndSortingRepository())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-data-commons-2.*", "spring-data-jpa-2.7"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-data-commons-2.*", "spring-data-jpa-2.7"));
     }
 
     @DocumentExample
@@ -39,29 +39,29 @@ class MigratePagingAndSortingRepositoryTest implements RewriteTest {
     void addsCrudRepositoryWhenOnlyPagingAndSorting() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.data.repository.PagingAndSortingRepository;
+                java(
+                        """
+                                import org.springframework.data.repository.PagingAndSortingRepository;
 
-              public interface UserRepository extends PagingAndSortingRepository<User, Long> {
-              }
-              """,
-            """
-              import org.springframework.data.repository.CrudRepository;
-              import org.springframework.data.repository.PagingAndSortingRepository;
+                                public interface UserRepository extends PagingAndSortingRepository<User, Long> {
+                                }
+                                """,
+                        """
+                                import org.springframework.data.repository.CrudRepository;
+                                import org.springframework.data.repository.PagingAndSortingRepository;
 
-              public interface UserRepository extends PagingAndSortingRepository<User, Long>, CrudRepository<User, Long> {
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              public class User {
-                  private Long id;
-              }
-              """
-          )
+                                public interface UserRepository extends PagingAndSortingRepository<User, Long>, CrudRepository<User, Long> {
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                public class User {
+                                    private Long id;
+                                }
+                                """
+                )
         );
     }
 
@@ -69,36 +69,36 @@ class MigratePagingAndSortingRepositoryTest implements RewriteTest {
     void addsCrudRepositoryWithCustomInterface() {
         //language=java
         rewriteRun(
-          java(
-            """
-              public interface CustomRepository<T> {
-                  T findByName(String name);
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.data.repository.PagingAndSortingRepository;
+                java(
+                        """
+                                public interface CustomRepository<T> {
+                                    T findByName(String name);
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.data.repository.PagingAndSortingRepository;
 
-              public interface UserRepository extends PagingAndSortingRepository<User, Long>, CustomRepository<User> {
-              }
-              """,
-            """
-              import org.springframework.data.repository.CrudRepository;
-              import org.springframework.data.repository.PagingAndSortingRepository;
+                                public interface UserRepository extends PagingAndSortingRepository<User, Long>, CustomRepository<User> {
+                                }
+                                """,
+                        """
+                                import org.springframework.data.repository.CrudRepository;
+                                import org.springframework.data.repository.PagingAndSortingRepository;
 
-              public interface UserRepository extends PagingAndSortingRepository<User, Long>, CustomRepository<User>, CrudRepository<User, Long> {
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              public class User {
-                  private Long id;
-              }
-              """
-          )
+                                public interface UserRepository extends PagingAndSortingRepository<User, Long>, CustomRepository<User>, CrudRepository<User, Long> {
+                                }
+                                """
+                ),
+                //language=java
+                java(
+                        """
+                                public class User {
+                                    private Long id;
+                                }
+                                """
+                )
         );
     }
 
@@ -109,23 +109,23 @@ class MigratePagingAndSortingRepositoryTest implements RewriteTest {
         void noChangeWhenAlreadyExtendsCrudRepository() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.data.repository.CrudRepository;
-                  import org.springframework.data.repository.PagingAndSortingRepository;
+                    java(
+                            """
+                                    import org.springframework.data.repository.CrudRepository;
+                                    import org.springframework.data.repository.PagingAndSortingRepository;
 
-                  public interface UserRepository extends PagingAndSortingRepository<User, Long>, CrudRepository<User, Long> {
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  public class User {
-                      private Long id;
-                  }
-                  """
-              )
+                                    public interface UserRepository extends PagingAndSortingRepository<User, Long>, CrudRepository<User, Long> {
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    public class User {
+                                        private Long id;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -133,22 +133,22 @@ class MigratePagingAndSortingRepositoryTest implements RewriteTest {
         void noChangeWhenExtendsJpaRepository() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.data.jpa.repository.JpaRepository;
+                    java(
+                            """
+                                    import org.springframework.data.jpa.repository.JpaRepository;
 
-                  public interface UserRepository extends JpaRepository<User, Long> {
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  public class User {
-                      private Long id;
-                  }
-                  """
-              )
+                                    public interface UserRepository extends JpaRepository<User, Long> {
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    public class User {
+                                        private Long id;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -156,30 +156,30 @@ class MigratePagingAndSortingRepositoryTest implements RewriteTest {
         void noChangeWhenTransitivelyExtendsCrudRepository() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.data.jpa.repository.JpaRepository;
+                    java(
+                            """
+                                    import org.springframework.data.jpa.repository.JpaRepository;
 
-                  public interface BaseRepository extends JpaRepository<User, Long> {
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.springframework.data.repository.PagingAndSortingRepository;
+                                    public interface BaseRepository extends JpaRepository<User, Long> {
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.springframework.data.repository.PagingAndSortingRepository;
 
-                  public interface UserRepository extends PagingAndSortingRepository<User, Long>, BaseRepository {
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  public class User {
-                      private Long id;
-                  }
-                  """
-              )
+                                    public interface UserRepository extends PagingAndSortingRepository<User, Long>, BaseRepository {
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    public class User {
+                                        private Long id;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -187,37 +187,37 @@ class MigratePagingAndSortingRepositoryTest implements RewriteTest {
         void noChangeForClass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  public class NotAnInterface {
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    public class NotAnInterface {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenAlreadyOnSpringData3() {
             rewriteRun(
-              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-                "spring-data-commons-3.*")),
-              //language=java
-              java(
-                """
-                  import org.springframework.data.repository.PagingAndSortingRepository;
+                    spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                            "spring-data-commons-3.*")),
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.data.repository.PagingAndSortingRepository;
 
-                  public interface UserRepository extends PagingAndSortingRepository<User, Long> {
-                  }
-                  """
-              ),
-              //language=java
-              java(
-                """
-                  public class User {
-                      private Long id;
-                  }
-                  """
-              )
+                                    public interface UserRepository extends PagingAndSortingRepository<User, Long> {
+                                    }
+                                    """
+                    ),
+                    //language=java
+                    java(
+                            """
+                                    public class User {
+                                        private Long id;
+                                    }
+                                    """
+                    )
             );
         }
     }

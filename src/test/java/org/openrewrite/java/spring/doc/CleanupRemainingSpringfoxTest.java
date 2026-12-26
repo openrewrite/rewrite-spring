@@ -28,79 +28,79 @@ class CleanupRemainingSpringfoxTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.springdoc.CleanupRemainingSpringfox")
-          .parser(JavaParser.fromJavaVersion()
-            //language=java
-            .dependsOn(
-              """
-                package springfox.documentation.service;
-                public class ApiInfo {
-                    public ApiInfo(String title, String description, String version,
-                                   String termsOfServiceUrl, String contact, String license, String licenseUrl) {}
-                }
-                """,
-              """
-                package springfox.documentation.spring.web.plugins;
-                public class Docket {
-                    public Docket(Object type) {}
-                    public Docket apiInfo(Object apiInfo) { return this; }
-                    public Docket select() { return this; }
-                    public Docket build() { return this; }
-                }
-                """
-            ));
+                .parser(JavaParser.fromJavaVersion()
+                        //language=java
+                        .dependsOn(
+                                """
+                                        package springfox.documentation.service;
+                                        public class ApiInfo {
+                                            public ApiInfo(String title, String description, String version,
+                                                           String termsOfServiceUrl, String contact, String license, String licenseUrl) {}
+                                        }
+                                        """,
+                                """
+                                        package springfox.documentation.spring.web.plugins;
+                                        public class Docket {
+                                            public Docket(Object type) {}
+                                            public Docket apiInfo(Object apiInfo) { return this; }
+                                            public Docket select() { return this; }
+                                            public Docket build() { return this; }
+                                        }
+                                        """
+                        ));
     }
 
     @DocumentExample
     @Test
     void removeOrphanedPrivateMethodsWithSpringfoxTypes() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import springfox.documentation.service.ApiInfo;
+                //language=java
+                java(
+                        """
+                                import springfox.documentation.service.ApiInfo;
 
-              class SwaggerConfig {
+                                class SwaggerConfig {
 
-                  public void publicMethod() {
-                  }
+                                    public void publicMethod() {
+                                    }
 
-                  private ApiInfo appInfo() {
-                      return new ApiInfo("My API", "Description", "1.0", "", "", "", "");
-                  }
-              }
-              """,
-            """
-              class SwaggerConfig {
+                                    private ApiInfo appInfo() {
+                                        return new ApiInfo("My API", "Description", "1.0", "", "", "", "");
+                                    }
+                                }
+                                """,
+                        """
+                                class SwaggerConfig {
 
-                  public void publicMethod() {
-                  }
-              }
-              """
-          )
+                                    public void publicMethod() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noChangeWhenPrivateMethodIsUsed() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import springfox.documentation.service.ApiInfo;
-              import springfox.documentation.spring.web.plugins.Docket;
+                //language=java
+                java(
+                        """
+                                import springfox.documentation.service.ApiInfo;
+                                import springfox.documentation.spring.web.plugins.Docket;
 
-              class SwaggerConfig {
+                                class SwaggerConfig {
 
-                  public Docket api() {
-                      return new Docket(null).apiInfo(appInfo()).select().build();
-                  }
+                                    public Docket api() {
+                                        return new Docket(null).apiInfo(appInfo()).select().build();
+                                    }
 
-                  private ApiInfo appInfo() {
-                      return new ApiInfo("My API", "Description", "1.0", "", "", "", "");
-                  }
-              }
-              """
-          )
+                                    private ApiInfo appInfo() {
+                                        return new ApiInfo("My API", "Description", "1.0", "", "", "", "");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -33,9 +33,9 @@ class ChangeSpringPropertyKeyDeclarationsTest {
     @BeforeAll
     static void collectNewPropertyKeys() {
         Environment.builder().scanRuntimeClasspath().build().listRecipeDescriptors().stream()
-          .filter(recipe -> recipe.getName().startsWith("org.openrewrite.java.spring."))
-          .flatMap(recipe -> recipe.getRecipeList().stream())
-          .forEach(ChangeSpringPropertyKeyDeclarationsTest::collect);
+                .filter(recipe -> recipe.getName().startsWith("org.openrewrite.java.spring."))
+                .flatMap(recipe -> recipe.getRecipeList().stream())
+                .forEach(ChangeSpringPropertyKeyDeclarationsTest::collect);
         assertThat(NEW_PROPERTY_KEYS).isNotEmpty();
     }
 
@@ -58,8 +58,8 @@ class ChangeSpringPropertyKeyDeclarationsTest {
     @Test
     void newPropertyKeysAreKebabCase() {
         assertThat(NEW_PROPERTY_KEYS)
-          .filteredOn(key -> !key.matches("[a-z0-9.\\-\\[\\]*]+"))
-          // As listed in the Spring Boot 3.4 metadata; relaxed binding still maps it to `max-delay`
-          .containsExactly("spring.kafka.retry.topic.backoff.maxDelay");
+                .filteredOn(key -> !key.matches("[a-z0-9.\\-\\[\\]*]+"))
+                // As listed in the Spring Boot 3.4 metadata; relaxed binding still maps it to `max-delay`
+                .containsExactly("spring.kafka.retry.topic.backoff.maxDelay");
     }
 }

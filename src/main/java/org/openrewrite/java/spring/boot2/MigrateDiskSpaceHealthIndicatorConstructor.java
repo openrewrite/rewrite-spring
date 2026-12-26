@@ -57,10 +57,10 @@ public class MigrateDiskSpaceHealthIndicatorConstructor extends Recipe {
                             .javaParser(JavaParser.fromJavaVersion()
                                     .classpathFromResources(ctx, "spring-boot-actuator-2", "spring-core-5"))
                             .build().apply(
-                                    getCursor(),
-                                    newClass.getCoordinates().replace(),
-                                    newClass.getArguments().get(0),
-                                    newClass.getArguments().get(1));
+                            getCursor(),
+                            newClass.getCoordinates().replace(),
+                            newClass.getArguments().get(0),
+                            newClass.getArguments().get(1));
                 }
 
                 return super.visitNewClass(newClass, ctx);

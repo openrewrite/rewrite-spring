@@ -29,57 +29,57 @@ class MigrateResponseStatusExceptionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.framework.MigrateResponseStatusException")
-          //language=java
-          .parser(JavaParser.fromJavaVersion().dependsOn(
-              """
-                package org.springframework.web.server;
+                //language=java
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                        """
+                                package org.springframework.web.server;
 
-                import org.springframework.http.HttpStatus;
+                                import org.springframework.http.HttpStatus;
 
-                public class ResponseStatusException extends RuntimeException {
-                	private int status;
-                	public HttpStatus getStatus() {
-                		return HttpStatus.valueOf(this.status);
-                	}
-                	public int getRawStatusCode() {
-                		return this.status;
-                	}
-                }
-                """,
-              """
-                package org.springframework.http;
-                public enum HttpStatus { OK }
-                """,
-              """
-                package org.springframework.web.client;
+                                public class ResponseStatusException extends RuntimeException {
+                                	private int status;
+                                	public HttpStatus getStatus() {
+                                		return HttpStatus.valueOf(this.status);
+                                	}
+                                	public int getRawStatusCode() {
+                                		return this.status;
+                                	}
+                                }
+                                """,
+                        """
+                                package org.springframework.http;
+                                public enum HttpStatus { OK }
+                                """,
+                        """
+                                package org.springframework.web.client;
 
-                public class RestClientResponseException extends RuntimeException {
-                    private int rawStatusCode;
-                    public int getRawStatusCode() {
-                        return this.rawStatusCode;
-                    }
-                }
-                """,
-              """
-                package org.springframework.web.client;
+                                public class RestClientResponseException extends RuntimeException {
+                                    private int rawStatusCode;
+                                    public int getRawStatusCode() {
+                                        return this.rawStatusCode;
+                                    }
+                                }
+                                """,
+                        """
+                                package org.springframework.web.client;
 
-                public class HttpServerErrorException extends HttpStatusCodeException {
-                }
-                """,
-              """
-                package org.springframework.web.client;
+                                public class HttpServerErrorException extends HttpStatusCodeException {
+                                }
+                                """,
+                        """
+                                package org.springframework.web.client;
 
-                public class HttpStatusCodeException extends RestClientResponseException {
-                }
-                """,
-              """
-                package org.springframework.web.client;
+                                public class HttpStatusCodeException extends RestClientResponseException {
+                                }
+                                """,
+                        """
+                                package org.springframework.web.client;
 
-                public class HttpClientErrorException extends HttpStatusCodeException {
-                }
-                """
-            )
-          );
+                                public class HttpClientErrorException extends HttpStatusCodeException {
+                                }
+                                """
+                )
+                );
     }
 
     @DocumentExample
@@ -87,29 +87,29 @@ class MigrateResponseStatusExceptionTest implements RewriteTest {
     @Test
     void migrateResponseStatusExceptionGetStatusMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.http.HttpStatus;
-              import org.springframework.web.server.ResponseStatusException;
+                //language=java
+                java(
+                        """
+                                import org.springframework.http.HttpStatus;
+                                import org.springframework.web.server.ResponseStatusException;
 
-              class A {
-                  void foo(ResponseStatusException e) {
-                      HttpStatus i = e.getStatus();
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.HttpStatusCode;
-              import org.springframework.web.server.ResponseStatusException;
+                                class A {
+                                    void foo(ResponseStatusException e) {
+                                        HttpStatus i = e.getStatus();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.HttpStatusCode;
+                                import org.springframework.web.server.ResponseStatusException;
 
-              class A {
-                  void foo(ResponseStatusException e) {
-                      HttpStatusCode i = e.getStatusCode();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(ResponseStatusException e) {
+                                        HttpStatusCode i = e.getStatusCode();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -117,25 +117,25 @@ class MigrateResponseStatusExceptionTest implements RewriteTest {
     @Test
     void migrateResponseStatusExceptionGetRawStatusCodeMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.server.ResponseStatusException;
-              class A {
-                  void foo(ResponseStatusException e) {
-                      int i = e.getRawStatusCode();
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.server.ResponseStatusException;
-              class A {
-                  void foo(ResponseStatusException e) {
-                      int i = e.getStatusCode().value();
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.server.ResponseStatusException;
+                                class A {
+                                    void foo(ResponseStatusException e) {
+                                        int i = e.getRawStatusCode();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.server.ResponseStatusException;
+                                class A {
+                                    void foo(ResponseStatusException e) {
+                                        int i = e.getStatusCode().value();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -143,25 +143,25 @@ class MigrateResponseStatusExceptionTest implements RewriteTest {
     @Test
     void migrateRestClientResponseExceptionGetRawStatusCodeMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.client.RestClientResponseException;
-              class A {
-                  void foo(RestClientResponseException e) {
-                      int i = e.getRawStatusCode();
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.client.RestClientResponseException;
-              class A {
-                  void foo(RestClientResponseException e) {
-                      int i = e.getStatusCode().value();
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.client.RestClientResponseException;
+                                class A {
+                                    void foo(RestClientResponseException e) {
+                                        int i = e.getRawStatusCode();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.client.RestClientResponseException;
+                                class A {
+                                    void foo(RestClientResponseException e) {
+                                        int i = e.getStatusCode().value();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -169,25 +169,25 @@ class MigrateResponseStatusExceptionTest implements RewriteTest {
     @Test
     void migrateHttpServerErrorExceptionGetRawStatusCodeMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.client.HttpServerErrorException;
-              class A {
-                  void foo(HttpServerErrorException e) {
-                      int i = e.getRawStatusCode();
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.client.HttpServerErrorException;
-              class A {
-                  void foo(HttpServerErrorException e) {
-                      int i = e.getStatusCode().value();
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.client.HttpServerErrorException;
+                                class A {
+                                    void foo(HttpServerErrorException e) {
+                                        int i = e.getRawStatusCode();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.client.HttpServerErrorException;
+                                class A {
+                                    void foo(HttpServerErrorException e) {
+                                        int i = e.getStatusCode().value();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -195,25 +195,25 @@ class MigrateResponseStatusExceptionTest implements RewriteTest {
     @Test
     void migrateHttpClientErrorExceptionGetRawStatusCodeMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.web.client.HttpClientErrorException;
-              class A {
-                  void foo(HttpClientErrorException e) {
-                      int i = e.getRawStatusCode();
-                  }
-              }
-              """,
-            """
-              import org.springframework.web.client.HttpClientErrorException;
-              class A {
-                  void foo(HttpClientErrorException e) {
-                      int i = e.getStatusCode().value();
-                  }
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.springframework.web.client.HttpClientErrorException;
+                                class A {
+                                    void foo(HttpClientErrorException e) {
+                                        int i = e.getRawStatusCode();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.web.client.HttpClientErrorException;
+                                class A {
+                                    void foo(HttpClientErrorException e) {
+                                        int i = e.getStatusCode().value();
+                                    }
+                                }
+                                """
+                )
         );
     }
 

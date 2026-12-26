@@ -87,7 +87,7 @@ public class ReplaceGlobalMethodSecurityWithMethodSecurity extends Recipe {
 
                     private boolean mayExtendGlobalMethodSecurityConfiguration(J.ClassDeclaration classDecl) {
                         return classDecl.getExtends() != null && classDecl.getExtends().getType() instanceof JavaType.Unknown ||
-                               TypeUtils.isAssignableTo(GLOBAL_METHOD_SECURITY_CONFIGURATION_FQN, classDecl.getType());
+                                TypeUtils.isAssignableTo(GLOBAL_METHOD_SECURITY_CONFIGURATION_FQN, classDecl.getType());
                     }
 
                     private boolean isPrePostEnabled(Expression arg) {

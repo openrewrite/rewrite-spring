@@ -29,97 +29,97 @@ class MigrateMethodArgumentNotValidExceptionErrorMethodTest implements RewriteTe
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new MigrateMethodArgumentNotValidExceptionErrorMethod())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-context-6.2", "spring-web-6.1.+"));
+                .recipe(new MigrateMethodArgumentNotValidExceptionErrorMethod())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-context-6.2", "spring-web-6.1.+"));
     }
 
     @DocumentExample
     @Test
     void migrateResourceHttpMessageWriterAddHeadersMethod() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.springframework.context.MessageSource;
-              import java.util.Locale;
-              import org.springframework.web.bind.MethodArgumentNotValidException;
-              import java.util.List;
-              import java.util.Map;
-              import org.springframework.validation.BindException;
-              import org.springframework.validation.ObjectError;
+                // language=java
+                java(
+                        """
+                                import org.springframework.context.MessageSource;
+                                import java.util.Locale;
+                                import org.springframework.web.bind.MethodArgumentNotValidException;
+                                import java.util.List;
+                                import java.util.Map;
+                                import org.springframework.validation.BindException;
+                                import org.springframework.validation.ObjectError;
 
-              class A {
-                  public void handleValidationError(BindException bindException, MethodArgumentNotValidException methodArgumentNotValidException, MessageSource messageSource, Locale locale) {
-                      List<ObjectError> errors = bindException.getAllErrors();
-                      List<String> errorMessages = MethodArgumentNotValidException.errorsToStringList(errors, null, Locale.CANADA);
-                      Map<ObjectError, String> errorMessages = methodArgumentNotValidException.resolveErrorMessages(messageSource, locale);
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.MessageSource;
-              import java.util.Locale;
-              import org.springframework.web.bind.MethodArgumentNotValidException;
-              import org.springframework.web.util.BindErrorUtils;
+                                class A {
+                                    public void handleValidationError(BindException bindException, MethodArgumentNotValidException methodArgumentNotValidException, MessageSource messageSource, Locale locale) {
+                                        List<ObjectError> errors = bindException.getAllErrors();
+                                        List<String> errorMessages = MethodArgumentNotValidException.errorsToStringList(errors, null, Locale.CANADA);
+                                        Map<ObjectError, String> errorMessages = methodArgumentNotValidException.resolveErrorMessages(messageSource, locale);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.MessageSource;
+                                import java.util.Locale;
+                                import org.springframework.web.bind.MethodArgumentNotValidException;
+                                import org.springframework.web.util.BindErrorUtils;
 
-              import java.util.List;
-              import java.util.Map;
-              import org.springframework.validation.BindException;
-              import org.springframework.validation.ObjectError;
+                                import java.util.List;
+                                import java.util.Map;
+                                import org.springframework.validation.BindException;
+                                import org.springframework.validation.ObjectError;
 
-              class A {
-                  public void handleValidationError(BindException bindException, MethodArgumentNotValidException methodArgumentNotValidException, MessageSource messageSource, Locale locale) {
-                      List<ObjectError> errors = bindException.getAllErrors();
-                      List<String> errorMessages = BindErrorUtils.resolve(errors).values().stream().toList();
-                      Map<ObjectError, String> errorMessages = BindErrorUtils.resolve(methodArgumentNotValidException.getAllErrors(), messageSource, locale);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public void handleValidationError(BindException bindException, MethodArgumentNotValidException methodArgumentNotValidException, MessageSource messageSource, Locale locale) {
+                                        List<ObjectError> errors = bindException.getAllErrors();
+                                        List<String> errorMessages = BindErrorUtils.resolve(errors).values().stream().toList();
+                                        Map<ObjectError, String> errorMessages = BindErrorUtils.resolve(methodArgumentNotValidException.getAllErrors(), messageSource, locale);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateResourceHttpMessageWriterAddHeadersMethodWithLocale() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.springframework.context.MessageSource;
-              import java.util.Locale;
-              import org.springframework.web.bind.MethodArgumentNotValidException;
-              import java.util.List;
-              import java.util.Map;
-              import org.springframework.validation.BindException;
-              import org.springframework.validation.ObjectError;
+                // language=java
+                java(
+                        """
+                                import org.springframework.context.MessageSource;
+                                import java.util.Locale;
+                                import org.springframework.web.bind.MethodArgumentNotValidException;
+                                import java.util.List;
+                                import java.util.Map;
+                                import org.springframework.validation.BindException;
+                                import org.springframework.validation.ObjectError;
 
-              class A {
-                  public void handleValidationError(BindException bindException, MethodArgumentNotValidException methodArgumentNotValidException, MessageSource messageSource, Locale locale) {
-                      List<ObjectError> errors = bindException.getAllErrors();
-                      List<String> errorMessages = MethodArgumentNotValidException.errorsToStringList(errors, messageSource, Locale.CANADA);
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.MessageSource;
-              import java.util.Locale;
-              import org.springframework.web.bind.MethodArgumentNotValidException;
-              import org.springframework.web.util.BindErrorUtils;
+                                class A {
+                                    public void handleValidationError(BindException bindException, MethodArgumentNotValidException methodArgumentNotValidException, MessageSource messageSource, Locale locale) {
+                                        List<ObjectError> errors = bindException.getAllErrors();
+                                        List<String> errorMessages = MethodArgumentNotValidException.errorsToStringList(errors, messageSource, Locale.CANADA);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.MessageSource;
+                                import java.util.Locale;
+                                import org.springframework.web.bind.MethodArgumentNotValidException;
+                                import org.springframework.web.util.BindErrorUtils;
 
-              import java.util.List;
-              import java.util.Map;
-              import org.springframework.validation.BindException;
-              import org.springframework.validation.ObjectError;
+                                import java.util.List;
+                                import java.util.Map;
+                                import org.springframework.validation.BindException;
+                                import org.springframework.validation.ObjectError;
 
-              class A {
-                  public void handleValidationError(BindException bindException, MethodArgumentNotValidException methodArgumentNotValidException, MessageSource messageSource, Locale locale) {
-                      List<ObjectError> errors = bindException.getAllErrors();
-                      List<String> errorMessages = BindErrorUtils.resolve(errors, messageSource, Locale.CANADA).values().stream().toList();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public void handleValidationError(BindException bindException, MethodArgumentNotValidException methodArgumentNotValidException, MessageSource messageSource, Locale locale) {
+                                        List<ObjectError> errors = bindException.getAllErrors();
+                                        List<String> errorMessages = BindErrorUtils.resolve(errors, messageSource, Locale.CANADA).values().stream().toList();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

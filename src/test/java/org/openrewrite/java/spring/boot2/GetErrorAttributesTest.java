@@ -29,8 +29,8 @@ class GetErrorAttributesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new GetErrorAttributes())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.2", "spring-web-5.3"));
+                .recipe(new GetErrorAttributes())
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.2", "spring-web-5.3"));
     }
 
     @DocumentExample
@@ -38,45 +38,45 @@ class GetErrorAttributesTest implements RewriteTest {
     void whenLiteralTrueUseDefaultsIncludingStacktraceEnum() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.web.servlet.error.ErrorAttributes;
-              import org.springframework.web.context.request.WebRequest;
+                java(
+                        """
+                                import org.springframework.boot.web.servlet.error.ErrorAttributes;
+                                import org.springframework.web.context.request.WebRequest;
 
-              import java.util.Map;
+                                import java.util.Map;
 
-              class Test {
-                  private final ErrorAttributes errorAttributes;
+                                class Test {
+                                    private final ErrorAttributes errorAttributes;
 
-                  Test(ErrorAttributes errorAttributes) {
-                      this.errorAttributes = errorAttributes;
-                  }
+                                    Test(ErrorAttributes errorAttributes) {
+                                        this.errorAttributes = errorAttributes;
+                                    }
 
-                  private Map<String, Object> getErrorAttributes(WebRequest webRequest) {
-                      return this.errorAttributes.getErrorAttributes(webRequest, true);
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.error.ErrorAttributeOptions;
-              import org.springframework.boot.web.servlet.error.ErrorAttributes;
-              import org.springframework.web.context.request.WebRequest;
+                                    private Map<String, Object> getErrorAttributes(WebRequest webRequest) {
+                                        return this.errorAttributes.getErrorAttributes(webRequest, true);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.error.ErrorAttributeOptions;
+                                import org.springframework.boot.web.servlet.error.ErrorAttributes;
+                                import org.springframework.web.context.request.WebRequest;
 
-              import java.util.Map;
+                                import java.util.Map;
 
-              class Test {
-                  private final ErrorAttributes errorAttributes;
+                                class Test {
+                                    private final ErrorAttributes errorAttributes;
 
-                  Test(ErrorAttributes errorAttributes) {
-                      this.errorAttributes = errorAttributes;
-                  }
+                                    Test(ErrorAttributes errorAttributes) {
+                                        this.errorAttributes = errorAttributes;
+                                    }
 
-                  private Map<String, Object> getErrorAttributes(WebRequest webRequest) {
-                      return this.errorAttributes.getErrorAttributes(webRequest, ErrorAttributeOptions.defaults().including(ErrorAttributeOptions.Include.STACK_TRACE));
-                  }
-              }
-              """
-          )
+                                    private Map<String, Object> getErrorAttributes(WebRequest webRequest) {
+                                        return this.errorAttributes.getErrorAttributes(webRequest, ErrorAttributeOptions.defaults().including(ErrorAttributeOptions.Include.STACK_TRACE));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -84,45 +84,45 @@ class GetErrorAttributesTest implements RewriteTest {
     void whenLiteralFalseUseDefaults() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.web.servlet.error.ErrorAttributes;
-              import org.springframework.web.context.request.WebRequest;
+                java(
+                        """
+                                import org.springframework.boot.web.servlet.error.ErrorAttributes;
+                                import org.springframework.web.context.request.WebRequest;
 
-              import java.util.Map;
+                                import java.util.Map;
 
-              class Test {
-                  private final ErrorAttributes errorAttributes;
+                                class Test {
+                                    private final ErrorAttributes errorAttributes;
 
-                  Test(ErrorAttributes errorAttributes) {
-                      this.errorAttributes = errorAttributes;
-                  }
+                                    Test(ErrorAttributes errorAttributes) {
+                                        this.errorAttributes = errorAttributes;
+                                    }
 
-                  private Map<String, Object> getErrorAttributes(WebRequest webRequest) {
-                      return this.errorAttributes.getErrorAttributes(webRequest, false);
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.error.ErrorAttributeOptions;
-              import org.springframework.boot.web.servlet.error.ErrorAttributes;
-              import org.springframework.web.context.request.WebRequest;
+                                    private Map<String, Object> getErrorAttributes(WebRequest webRequest) {
+                                        return this.errorAttributes.getErrorAttributes(webRequest, false);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.error.ErrorAttributeOptions;
+                                import org.springframework.boot.web.servlet.error.ErrorAttributes;
+                                import org.springframework.web.context.request.WebRequest;
 
-              import java.util.Map;
+                                import java.util.Map;
 
-              class Test {
-                  private final ErrorAttributes errorAttributes;
+                                class Test {
+                                    private final ErrorAttributes errorAttributes;
 
-                  Test(ErrorAttributes errorAttributes) {
-                      this.errorAttributes = errorAttributes;
-                  }
+                                    Test(ErrorAttributes errorAttributes) {
+                                        this.errorAttributes = errorAttributes;
+                                    }
 
-                  private Map<String, Object> getErrorAttributes(WebRequest webRequest) {
-                      return this.errorAttributes.getErrorAttributes(webRequest, ErrorAttributeOptions.defaults());
-                  }
-              }
-              """
-          )
+                                    private Map<String, Object> getErrorAttributes(WebRequest webRequest) {
+                                        return this.errorAttributes.getErrorAttributes(webRequest, ErrorAttributeOptions.defaults());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -130,45 +130,45 @@ class GetErrorAttributesTest implements RewriteTest {
     void whenArgumentIsVariableUseTernary() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.boot.web.servlet.error.ErrorAttributes;
-              import org.springframework.web.context.request.WebRequest;
+                java(
+                        """
+                                import org.springframework.boot.web.servlet.error.ErrorAttributes;
+                                import org.springframework.web.context.request.WebRequest;
 
-              import java.util.Map;
+                                import java.util.Map;
 
-              class Test {
-                  private final ErrorAttributes errorAttributes;
+                                class Test {
+                                    private final ErrorAttributes errorAttributes;
 
-                  Test(ErrorAttributes errorAttributes) {
-                      this.errorAttributes = errorAttributes;
-                  }
+                                    Test(ErrorAttributes errorAttributes) {
+                                        this.errorAttributes = errorAttributes;
+                                    }
 
-                  private Map<String, Object> getErrorAttributes(WebRequest webRequest, boolean includeStackTrace) {
-                      return this.errorAttributes.getErrorAttributes(webRequest, includeStackTrace);
-                  }
-              }
-              """,
-            """
-              import org.springframework.boot.web.error.ErrorAttributeOptions;
-              import org.springframework.boot.web.servlet.error.ErrorAttributes;
-              import org.springframework.web.context.request.WebRequest;
+                                    private Map<String, Object> getErrorAttributes(WebRequest webRequest, boolean includeStackTrace) {
+                                        return this.errorAttributes.getErrorAttributes(webRequest, includeStackTrace);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.web.error.ErrorAttributeOptions;
+                                import org.springframework.boot.web.servlet.error.ErrorAttributes;
+                                import org.springframework.web.context.request.WebRequest;
 
-              import java.util.Map;
+                                import java.util.Map;
 
-              class Test {
-                  private final ErrorAttributes errorAttributes;
+                                class Test {
+                                    private final ErrorAttributes errorAttributes;
 
-                  Test(ErrorAttributes errorAttributes) {
-                      this.errorAttributes = errorAttributes;
-                  }
+                                    Test(ErrorAttributes errorAttributes) {
+                                        this.errorAttributes = errorAttributes;
+                                    }
 
-                  private Map<String, Object> getErrorAttributes(WebRequest webRequest, boolean includeStackTrace) {
-                      return this.errorAttributes.getErrorAttributes(webRequest, includeStackTrace ? ErrorAttributeOptions.defaults().including(ErrorAttributeOptions.Include.STACK_TRACE) : ErrorAttributeOptions.defaults());
-                  }
-              }
-              """
-          )
+                                    private Map<String, Object> getErrorAttributes(WebRequest webRequest, boolean includeStackTrace) {
+                                        return this.errorAttributes.getErrorAttributes(webRequest, includeStackTrace ? ErrorAttributeOptions.defaults().including(ErrorAttributeOptions.Include.STACK_TRACE) : ErrorAttributeOptions.defaults());
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

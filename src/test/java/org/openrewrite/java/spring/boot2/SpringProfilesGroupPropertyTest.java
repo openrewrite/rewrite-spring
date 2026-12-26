@@ -32,23 +32,23 @@ class SpringProfilesGroupPropertyTest implements RewriteTest {
     @Test
     void doesNotCorruptSpringProfilesGroupConfigInYamlWithIndentation() {
         rewriteRun(
-          //language=yaml
-          yaml(
-            """
-              spring:
-                profiles:
-                  group:
-                    local: local-db, local-auth
-              """
-          )
+                //language=yaml
+                yaml(
+                        """
+                                spring:
+                                  profiles:
+                                    group:
+                                      local: local-db, local-auth
+                                """
+                )
         );
     }
 
     @Test
     void doesNotCorruptSpringProfilesGroupConfigInYamlWithDotSeparation() {
         rewriteRun(
-          //language=yaml
-          yaml("spring.profiles.group.local: local-db, local-auth")
+                //language=yaml
+                yaml("spring.profiles.group.local: local-db, local-auth")
         );
     }
 }

@@ -28,33 +28,33 @@ class UpgradeSpringCloud_2022Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.cloud2022.UpgradeSpringCloud_2022")
-          .parser(JavaParser.fromJavaVersion().dependsOn(
-            //language=java
-            """
-              package org.springframework.cloud.netflix.eureka;
-              public @interface EnableEurekaClient {}
-              """
-          ));
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                        //language=java
+                        """
+                                package org.springframework.cloud.netflix.eureka;
+                                public @interface EnableEurekaClient {}
+                                """
+                ));
     }
 
     @DocumentExample
     @Test
     void removeEnableEurekaClient() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.netflix.eureka.EnableEurekaClient;
+                //language=java
+                java(
+                        """
+                                import org.springframework.cloud.netflix.eureka.EnableEurekaClient;
 
-              @EnableEurekaClient
-              class Application {
-              }
-              """,
-            """
-              class Application {
-              }
-              """
-          )
+                                @EnableEurekaClient
+                                class Application {
+                                }
+                                """,
+                        """
+                                class Application {
+                                }
+                                """
+                )
         );
     }
 }

@@ -105,8 +105,8 @@ public class AddSetUseTrailingSlashMatch extends Recipe {
                 }
                 // add a `configurePathMatch` or `configurePathMatching` method to this class
                 JavaTemplate webMvcConfigurePathMatchTemplate = JavaTemplate.builder(
-                                "@Override public void configurePathMatch(PathMatchConfigurer configurer) { configurer" +
-                                        ".setUseTrailingSlashMatch(true); }")
+                        "@Override public void configurePathMatch(PathMatchConfigurer configurer) { configurer" +
+                                ".setUseTrailingSlashMatch(true); }")
                         .contextSensitive()
                         .javaParser(JavaParser.fromJavaVersion()
                                 .classpathFromResources(ctx,
@@ -120,8 +120,8 @@ public class AddSetUseTrailingSlashMatch extends Recipe {
 
                 JavaTemplate webFluxConfigurePathMatchingTemplate =
                         JavaTemplate.builder(
-                                        "@Override public void configurePathMatching(PathMatchConfigurer configurer) { configurer" +
-                                                ".setUseTrailingSlashMatch(true); }")
+                                "@Override public void configurePathMatching(PathMatchConfigurer configurer) { configurer" +
+                                        ".setUseTrailingSlashMatch(true); }")
                                 .contextSensitive()
                                 .javaParser(JavaParser.fromJavaVersion()
                                         .classpathFromResources(ctx,

@@ -29,12 +29,12 @@ class UseSha256InRememberMeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UseSha256InRememberMe())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-beans-6.+",
-            "spring-context-6.2",
-            "spring-security-core-6.+",
-            "spring-security-config-6.2",
-            "spring-security-web-6.2"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-beans-6.+",
+                        "spring-context-6.2",
+                        "spring-security-core-6.+",
+                        "spring-security-config-6.2",
+                        "spring-security-web-6.2"));
     }
 
     @DocumentExample
@@ -42,68 +42,68 @@ class UseSha256InRememberMeTest implements RewriteTest {
     void removeExplicitEncodingAlgorithmOnly() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.core.userdetails.UserDetailsService;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
+                java(
+                        """
+                                import org.springframework.security.core.userdetails.UserDetailsService;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
 
-              import static org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm.SHA256;
+                                import static org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm.SHA256;
 
-              class T {
-                  void qualifiedFieldAccess(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, RememberMeTokenAlgorithm.SHA256);
-                  }
-                  void staticImport(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, SHA256);
-                  }
-                  void localVariable(UserDetailsService userDetailsService) {
-                      final RememberMeTokenAlgorithm encodingAlgorithm = RememberMeTokenAlgorithm.SHA256;
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, encodingAlgorithm);
-                  }
-                  void classField(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, encodingAlgorithm);
-                  }
-                  void constantInOtherClass(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, X.ALGORITHM);
-                  }
-                  final RememberMeTokenAlgorithm encodingAlgorithm = RememberMeTokenAlgorithm.SHA256;
-              }
-              class X {
-                  static final RememberMeTokenAlgorithm ALGORITHM = RememberMeTokenAlgorithm.SHA256;
-              }
-              """,
-            """
-              import org.springframework.security.core.userdetails.UserDetailsService;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
+                                class T {
+                                    void qualifiedFieldAccess(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, RememberMeTokenAlgorithm.SHA256);
+                                    }
+                                    void staticImport(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, SHA256);
+                                    }
+                                    void localVariable(UserDetailsService userDetailsService) {
+                                        final RememberMeTokenAlgorithm encodingAlgorithm = RememberMeTokenAlgorithm.SHA256;
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, encodingAlgorithm);
+                                    }
+                                    void classField(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, encodingAlgorithm);
+                                    }
+                                    void constantInOtherClass(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, X.ALGORITHM);
+                                    }
+                                    final RememberMeTokenAlgorithm encodingAlgorithm = RememberMeTokenAlgorithm.SHA256;
+                                }
+                                class X {
+                                    static final RememberMeTokenAlgorithm ALGORITHM = RememberMeTokenAlgorithm.SHA256;
+                                }
+                                """,
+                        """
+                                import org.springframework.security.core.userdetails.UserDetailsService;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
 
-              import static org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm.SHA256;
+                                import static org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm.SHA256;
 
-              class T {
-                  void qualifiedFieldAccess(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
-                  }
-                  void staticImport(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
-                  }
-                  void localVariable(UserDetailsService userDetailsService) {
-                      final RememberMeTokenAlgorithm encodingAlgorithm = RememberMeTokenAlgorithm.SHA256;
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
-                  }
-                  void classField(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
-                  }
-                  void constantInOtherClass(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, X.ALGORITHM);
-                  }
-                  final RememberMeTokenAlgorithm encodingAlgorithm = RememberMeTokenAlgorithm.SHA256;
-              }
-              class X {
-                  static final RememberMeTokenAlgorithm ALGORITHM = RememberMeTokenAlgorithm.SHA256;
-              }
-              """
-          )
+                                class T {
+                                    void qualifiedFieldAccess(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
+                                    }
+                                    void staticImport(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
+                                    }
+                                    void localVariable(UserDetailsService userDetailsService) {
+                                        final RememberMeTokenAlgorithm encodingAlgorithm = RememberMeTokenAlgorithm.SHA256;
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
+                                    }
+                                    void classField(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
+                                    }
+                                    void constantInOtherClass(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, X.ALGORITHM);
+                                    }
+                                    final RememberMeTokenAlgorithm encodingAlgorithm = RememberMeTokenAlgorithm.SHA256;
+                                }
+                                class X {
+                                    static final RememberMeTokenAlgorithm ALGORITHM = RememberMeTokenAlgorithm.SHA256;
+                                }
+                                """
+                )
         );
     }
 
@@ -111,30 +111,30 @@ class UseSha256InRememberMeTest implements RewriteTest {
     void removeExplicitMatchingAlgorithmOnly() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.core.userdetails.UserDetailsService;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
+                java(
+                        """
+                                import org.springframework.security.core.userdetails.UserDetailsService;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
 
-              class T {
-                  void qualifiedFieldAccess(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
-                      rememberMe.setMatchingAlgorithm(RememberMeTokenAlgorithm.SHA256);
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.core.userdetails.UserDetailsService;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
+                                class T {
+                                    void qualifiedFieldAccess(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
+                                        rememberMe.setMatchingAlgorithm(RememberMeTokenAlgorithm.SHA256);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.core.userdetails.UserDetailsService;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 
-              class T {
-                  void qualifiedFieldAccess(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void qualifiedFieldAccess(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -142,30 +142,30 @@ class UseSha256InRememberMeTest implements RewriteTest {
     void removeBoth() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.core.userdetails.UserDetailsService;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
+                java(
+                        """
+                                import org.springframework.security.core.userdetails.UserDetailsService;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
 
-              class T {
-                  void qualifiedFieldAccess(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, RememberMeTokenAlgorithm.SHA256);
-                      rememberMe.setMatchingAlgorithm(RememberMeTokenAlgorithm.SHA256);
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.core.userdetails.UserDetailsService;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
+                                class T {
+                                    void qualifiedFieldAccess(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService, RememberMeTokenAlgorithm.SHA256);
+                                        rememberMe.setMatchingAlgorithm(RememberMeTokenAlgorithm.SHA256);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.core.userdetails.UserDetailsService;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
 
-              class T {
-                  void qualifiedFieldAccess(UserDetailsService userDetailsService) {
-                      TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void qualifiedFieldAccess(UserDetailsService userDetailsService) {
+                                        TokenBasedRememberMeServices rememberMe = new TokenBasedRememberMeServices("key", userDetailsService);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -173,18 +173,18 @@ class UseSha256InRememberMeTest implements RewriteTest {
     void keepMatchingAlgorithmAsExpressionLambdaBody() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
-              import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
+                java(
+                        """
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices;
+                                import org.springframework.security.web.authentication.rememberme.TokenBasedRememberMeServices.RememberMeTokenAlgorithm;
 
-              import java.util.function.Consumer;
+                                import java.util.function.Consumer;
 
-              class T {
-                  Consumer<TokenBasedRememberMeServices> c = s -> s.setMatchingAlgorithm(RememberMeTokenAlgorithm.SHA256);
-              }
-              """
-          )
+                                class T {
+                                    Consumer<TokenBasedRememberMeServices> c = s -> s.setMatchingAlgorithm(RememberMeTokenAlgorithm.SHA256);
+                                }
+                                """
+                )
         );
     }
 }

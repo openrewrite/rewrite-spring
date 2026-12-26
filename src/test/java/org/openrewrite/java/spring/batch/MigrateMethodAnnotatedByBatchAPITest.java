@@ -32,7 +32,7 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
                 "spring-batch-core-4.3.+",
                 "spring-batch-infrastructure-4.3.10",
                 "spring-beans-4.3.+"))
-          .recipe(new MigrateMethodAnnotatedByBatchAPI());
+                .recipe(new MigrateMethodAnnotatedByBatchAPI());
     }
 
     @DocumentExample
@@ -40,74 +40,74 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
     void migrateAllWriteAnnotatedMethods() {
         //language=java
         rewriteRun(
-          java(
-            """
-             import java.util.List;
-             import org.springframework.batch.core.annotation.BeforeWrite;
-             import org.springframework.batch.core.annotation.AfterWrite;
-             import org.springframework.batch.core.annotation.OnWriteError;
+                java(
+                        """
+                                import java.util.List;
+                                import org.springframework.batch.core.annotation.BeforeWrite;
+                                import org.springframework.batch.core.annotation.AfterWrite;
+                                import org.springframework.batch.core.annotation.OnWriteError;
 
-             public class ProfileUpdateWriter {
+                                public class ProfileUpdateWriter {
 
-                 @BeforeWrite
-                 public void beforeWrite(List<? extends List<String>> items) throws Exception {
-                     for (List<String> subList : items) {
-                         System.out.println(subList);
-                     }
-                 }
+                                    @BeforeWrite
+                                    public void beforeWrite(List<? extends List<String>> items) throws Exception {
+                                        for (List<String> subList : items) {
+                                            System.out.println(subList);
+                                        }
+                                    }
 
-                 @AfterWrite
-                 public void afterWrite(List<? extends List<String>> items) throws Exception {
-                     for (List<String> subList : items) {
-                         System.out.println(subList);
-                     }
-                 }
+                                    @AfterWrite
+                                    public void afterWrite(List<? extends List<String>> items) throws Exception {
+                                        for (List<String> subList : items) {
+                                            System.out.println(subList);
+                                        }
+                                    }
 
-                 @OnWriteError
-                 public void onWriteError(Exception e, List<?  extends List<String>> items) throws Exception {
-                   System.out.println("ItemWriteListener - onWriteError: " + e);
-                   for (List<String> subList : items) {
-                 	  System.out.println(subList);
-                   }
-                 }
-             }
-             """,
-            """
-             import java.util.List;
-             import org.springframework.batch.core.annotation.BeforeWrite;
-             import org.springframework.batch.core.annotation.AfterWrite;
-             import org.springframework.batch.core.annotation.OnWriteError;
-             import org.springframework.batch.item.Chunk;
+                                    @OnWriteError
+                                    public void onWriteError(Exception e, List<?  extends List<String>> items) throws Exception {
+                                      System.out.println("ItemWriteListener - onWriteError: " + e);
+                                      for (List<String> subList : items) {
+                                    	  System.out.println(subList);
+                                      }
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import org.springframework.batch.core.annotation.BeforeWrite;
+                                import org.springframework.batch.core.annotation.AfterWrite;
+                                import org.springframework.batch.core.annotation.OnWriteError;
+                                import org.springframework.batch.item.Chunk;
 
-             public class ProfileUpdateWriter {
+                                public class ProfileUpdateWriter {
 
-                 @BeforeWrite
-                 public void beforeWrite(Chunk<? extends List<String>> chunk) throws Exception {
-                     List<? extends List<String>> items = chunk.getItems();
-                     for (List<String> subList : items) {
-                         System.out.println(subList);
-                     }
-                 }
+                                    @BeforeWrite
+                                    public void beforeWrite(Chunk<? extends List<String>> chunk) throws Exception {
+                                        List<? extends List<String>> items = chunk.getItems();
+                                        for (List<String> subList : items) {
+                                            System.out.println(subList);
+                                        }
+                                    }
 
-                 @AfterWrite
-                 public void afterWrite(Chunk<? extends List<String>> chunk) throws Exception {
-                     List<? extends List<String>> items = chunk.getItems();
-                     for (List<String> subList : items) {
-                         System.out.println(subList);
-                     }
-                 }
+                                    @AfterWrite
+                                    public void afterWrite(Chunk<? extends List<String>> chunk) throws Exception {
+                                        List<? extends List<String>> items = chunk.getItems();
+                                        for (List<String> subList : items) {
+                                            System.out.println(subList);
+                                        }
+                                    }
 
-                 @OnWriteError
-                 public void onWriteError(Exception e, Chunk<? extends List<String>> chunk) throws Exception {
-                     List<? extends List<String>> items = chunk.getItems();
-                     System.out.println("ItemWriteListener - onWriteError: " + e);
-                     for (List<String> subList : items) {
-                         System.out.println(subList);
-                     }
-                 }
-             }
-             """
-          )
+                                    @OnWriteError
+                                    public void onWriteError(Exception e, Chunk<? extends List<String>> chunk) throws Exception {
+                                        List<? extends List<String>> items = chunk.getItems();
+                                        System.out.println("ItemWriteListener - onWriteError: " + e);
+                                        for (List<String> subList : items) {
+                                            System.out.println(subList);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -115,36 +115,36 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
     void migrateOnWriteErrorAnnotatedMethod() {
         //language=java
         rewriteRun(
-          java(
-            """
-             import java.util.List;
-             import org.springframework.batch.core.annotation.OnWriteError;
+                java(
+                        """
+                                import java.util.List;
+                                import org.springframework.batch.core.annotation.OnWriteError;
 
-             public class ProfileUpdateWriter {
+                                public class ProfileUpdateWriter {
 
-                 @OnWriteError
-                 public void onWriteError(Exception e, List<?  extends List<String>> items) throws Exception {
-                     System.out.println("ItemWriteListener - onWriteError items size: " + items.size());
-                     System.out.println("ItemWriteListener - onWriteError: " + e);
-                 }
-             }
-             """,
-             """
-             import java.util.List;
-             import org.springframework.batch.core.annotation.OnWriteError;
-             import org.springframework.batch.item.Chunk;
+                                    @OnWriteError
+                                    public void onWriteError(Exception e, List<?  extends List<String>> items) throws Exception {
+                                        System.out.println("ItemWriteListener - onWriteError items size: " + items.size());
+                                        System.out.println("ItemWriteListener - onWriteError: " + e);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import org.springframework.batch.core.annotation.OnWriteError;
+                                import org.springframework.batch.item.Chunk;
 
-             public class ProfileUpdateWriter {
+                                public class ProfileUpdateWriter {
 
-                 @OnWriteError
-                 public void onWriteError(Exception e, Chunk<? extends List<String>> chunk) throws Exception {
-                     List<? extends List<String>> items = chunk.getItems();
-                     System.out.println("ItemWriteListener - onWriteError items size: " + items.size());
-                     System.out.println("ItemWriteListener - onWriteError: " + e);
-                 }
-             }
-             """
-          )
+                                    @OnWriteError
+                                    public void onWriteError(Exception e, Chunk<? extends List<String>> chunk) throws Exception {
+                                        List<? extends List<String>> items = chunk.getItems();
+                                        System.out.println("ItemWriteListener - onWriteError items size: " + items.size());
+                                        System.out.println("ItemWriteListener - onWriteError: " + e);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -152,36 +152,36 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
     void avoidChunkNameClash() {
         //language=java
         rewriteRun(
-          java(
-            """
-             import java.util.List;
-             import org.springframework.batch.core.annotation.BeforeWrite;
+                java(
+                        """
+                                import java.util.List;
+                                import org.springframework.batch.core.annotation.BeforeWrite;
 
-             public class ProfileUpdateWriter {
+                                public class ProfileUpdateWriter {
 
-                 @BeforeWrite
-                 public void beforeWrite(List<String> items) {
-                     String chunk = "size: " + items.size();
-                     System.out.println(chunk);
-                 }
-             }
-             """,
-             """
-             import java.util.List;
-             import org.springframework.batch.core.annotation.BeforeWrite;
-             import org.springframework.batch.item.Chunk;
+                                    @BeforeWrite
+                                    public void beforeWrite(List<String> items) {
+                                        String chunk = "size: " + items.size();
+                                        System.out.println(chunk);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import org.springframework.batch.core.annotation.BeforeWrite;
+                                import org.springframework.batch.item.Chunk;
 
-             public class ProfileUpdateWriter {
+                                public class ProfileUpdateWriter {
 
-                 @BeforeWrite
-                 public void beforeWrite(Chunk<String> chunk1) {
-                     List<String> items = chunk1.getItems();
-                     String chunk = "size: " + items.size();
-                     System.out.println(chunk);
-                 }
-             }
-             """
-          )
+                                    @BeforeWrite
+                                    public void beforeWrite(Chunk<String> chunk1) {
+                                        List<String> items = chunk1.getItems();
+                                        String chunk = "size: " + items.size();
+                                        System.out.println(chunk);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -189,81 +189,81 @@ class MigrateMethodAnnotatedByBatchAPITest implements RewriteTest {
     void migrateNoBodyAnnotatedMethods() {
         //language=java
         rewriteRun(
-          java(
-             """
-             import java.util.List;
-             import org.springframework.batch.core.annotation.BeforeWrite;
-             import org.springframework.batch.core.annotation.AfterWrite;
-             import org.springframework.batch.core.annotation.OnWriteError;
+                java(
+                        """
+                                import java.util.List;
+                                import org.springframework.batch.core.annotation.BeforeWrite;
+                                import org.springframework.batch.core.annotation.AfterWrite;
+                                import org.springframework.batch.core.annotation.OnWriteError;
 
-             public class ProfileUpdateWriter {
+                                public class ProfileUpdateWriter {
 
-                 @BeforeWrite
-                 public void beforeWrite(List<? extends List<String>> items);
+                                    @BeforeWrite
+                                    public void beforeWrite(List<? extends List<String>> items);
 
-                 @AfterWrite
-                 public void afterWrite(List<? extends List<String>> items);
+                                    @AfterWrite
+                                    public void afterWrite(List<? extends List<String>> items);
 
-                 @OnWriteError
-                 public void onWriteError(Exception e, List<?  extends List<String>> items);
-             }
-             """,
-              """
-             import java.util.List;
-             import org.springframework.batch.core.annotation.BeforeWrite;
-             import org.springframework.batch.core.annotation.AfterWrite;
-             import org.springframework.batch.core.annotation.OnWriteError;
-             import org.springframework.batch.item.Chunk;
+                                    @OnWriteError
+                                    public void onWriteError(Exception e, List<?  extends List<String>> items);
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import org.springframework.batch.core.annotation.BeforeWrite;
+                                import org.springframework.batch.core.annotation.AfterWrite;
+                                import org.springframework.batch.core.annotation.OnWriteError;
+                                import org.springframework.batch.item.Chunk;
 
-             public class ProfileUpdateWriter {
+                                public class ProfileUpdateWriter {
 
-                 @BeforeWrite
-                 public void beforeWrite(Chunk<? extends List<String>> chunk);
+                                    @BeforeWrite
+                                    public void beforeWrite(Chunk<? extends List<String>> chunk);
 
-                 @AfterWrite
-                 public void afterWrite(Chunk<? extends List<String>> chunk);
+                                    @AfterWrite
+                                    public void afterWrite(Chunk<? extends List<String>> chunk);
 
-                 @OnWriteError
-                 public void onWriteError(Exception e, Chunk<? extends List<String>> chunk);
-             }
-             """
-          )
+                                    @OnWriteError
+                                    public void onWriteError(Exception e, Chunk<? extends List<String>> chunk);
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void alreadyMigratedMethodsIgnored() {
         rewriteRun(spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-          "spring-batch-core-5.1.+",
-                    "spring-batch-infrastructure-5.1.+")),
-          //language=java
-          java(
-            """
-             import java.util.List;
-             import org.springframework.batch.core.annotation.BeforeWrite;
-             import org.springframework.batch.core.annotation.AfterWrite;
-             import org.springframework.batch.item.Chunk;
+                        "spring-batch-core-5.1.+",
+                        "spring-batch-infrastructure-5.1.+")),
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import org.springframework.batch.core.annotation.BeforeWrite;
+                                import org.springframework.batch.core.annotation.AfterWrite;
+                                import org.springframework.batch.item.Chunk;
 
-             public class ProfileUpdateWriter {
+                                public class ProfileUpdateWriter {
 
-                 @BeforeWrite
-                 public void beforeWrite(Chunk<? extends List<String>> chunk) throws Exception {
-                     List<? extends List<String>> items = chunk.getItems();
-                     for (List<String> subList : items) {
-                         System.out.println(subList);
-                     }
-                 }
+                                    @BeforeWrite
+                                    public void beforeWrite(Chunk<? extends List<String>> chunk) throws Exception {
+                                        List<? extends List<String>> items = chunk.getItems();
+                                        for (List<String> subList : items) {
+                                            System.out.println(subList);
+                                        }
+                                    }
 
-                 @AfterWrite
-                 public void afterWrite(Chunk<? extends List<String>> chunk) throws Exception {
-                     List<? extends List<String>> items = chunk.getItems();
-                     for (List<String> subList : items) {
-                         System.out.println(subList);
-                     }
-                 }
-             }
-             """
-          )
+                                    @AfterWrite
+                                    public void afterWrite(Chunk<? extends List<String>> chunk) throws Exception {
+                                        List<? extends List<String>> items = chunk.getItems();
+                                        for (List<String> subList : items) {
+                                            System.out.println(subList);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

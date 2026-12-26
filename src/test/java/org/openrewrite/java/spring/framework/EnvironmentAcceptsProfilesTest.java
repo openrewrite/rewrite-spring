@@ -30,7 +30,7 @@ class EnvironmentAcceptsProfilesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new EnvironmentAcceptsProfiles())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-core-5.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-core-5.+"));
     }
 
     @DocumentExample
@@ -38,27 +38,27 @@ class EnvironmentAcceptsProfilesTest implements RewriteTest {
     void acceptsSingleProfile() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.core.env.Environment;
+                java(
+                        """
+                                import org.springframework.core.env.Environment;
 
-              class Test {
-                  static boolean method(Environment env) {
-                      return env.acceptsProfiles("production");
-                  }
-              }
-              """,
-            """
-              import org.springframework.core.env.Environment;
-              import org.springframework.core.env.Profiles;
+                                class Test {
+                                    static boolean method(Environment env) {
+                                        return env.acceptsProfiles("production");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.core.env.Environment;
+                                import org.springframework.core.env.Profiles;
 
-              class Test {
-                  static boolean method(Environment env) {
-                      return env.acceptsProfiles(Profiles.of("production"));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    static boolean method(Environment env) {
+                                        return env.acceptsProfiles(Profiles.of("production"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -66,27 +66,27 @@ class EnvironmentAcceptsProfilesTest implements RewriteTest {
     void acceptsMultipleProfiles() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.core.env.Environment;
+                java(
+                        """
+                                import org.springframework.core.env.Environment;
 
-              class Test {
-                  static boolean method(Environment env) {
-                      return env.acceptsProfiles("test", "integration");
-                  }
-              }
-              """,
-            """
-              import org.springframework.core.env.Environment;
-              import org.springframework.core.env.Profiles;
+                                class Test {
+                                    static boolean method(Environment env) {
+                                        return env.acceptsProfiles("test", "integration");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.core.env.Environment;
+                                import org.springframework.core.env.Profiles;
 
-              class Test {
-                  static boolean method(Environment env) {
-                      return env.acceptsProfiles(Profiles.of("test", "integration"));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    static boolean method(Environment env) {
+                                        return env.acceptsProfiles(Profiles.of("test", "integration"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

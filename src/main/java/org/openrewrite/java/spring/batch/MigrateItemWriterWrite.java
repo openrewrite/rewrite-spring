@@ -56,114 +56,114 @@ public class MigrateItemWriterWrite extends Recipe {
                 Preconditions.or(new DeclaresMethod<>(ITEM_WRITER_MATCHER), new UsesMethod<>(ITEM_WRITER_MATCHER)),
                 new JavaIsoVisitor<ExecutionContext>() {
 
-            @Override
-            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
-                if (!ITEM_WRITER_MATCHER.matches(mi) || mi.getSelect() == null) {
-                    return mi;
-                }
-                Expression arg = mi.getArguments().get(0);
-                if (TypeUtils.isAssignableTo(CHUNK_FQN, arg.getType())) {
-                    return mi;
-                }
-                // Skip if the argument is the parameter of the enclosing ItemWriter.write(List) declaration —
-                // that case is handled by the parameter type migration below; wrapping here would force the
-                // body to round-trip through .getItems() instead of just passing the migrated Chunk through.
-                if (arg instanceof J.Identifier && isEnclosingWriteParameter((J.Identifier) arg)) {
-                    return mi;
-                }
-                maybeAddImport(CHUNK_FQN);
-                return JavaTemplate.builder("#{any(org.springframework.batch.item.ItemWriter)}.write(new Chunk<>(#{any(java.util.List)}))")
-                        .imports(CHUNK_FQN)
-                        .javaParser(JavaParser.fromJavaVersion()
-                                .classpathFromResources(ctx, "spring-batch-core-5.1.+", "spring-batch-infrastructure-5.1.+"))
-                        .build()
-                        .apply(getCursor(), mi.getCoordinates().replace(), mi.getSelect(), arg);
-            }
+                    @Override
+                    public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                        J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
+                        if (!ITEM_WRITER_MATCHER.matches(mi) || mi.getSelect() == null) {
+                            return mi;
+                        }
+                        Expression arg = mi.getArguments().get(0);
+                        if (TypeUtils.isAssignableTo(CHUNK_FQN, arg.getType())) {
+                            return mi;
+                        }
+                        // Skip if the argument is the parameter of the enclosing ItemWriter.write(List) declaration —
+                        // that case is handled by the parameter type migration below; wrapping here would force the
+                        // body to round-trip through .getItems() instead of just passing the migrated Chunk through.
+                        if (arg instanceof J.Identifier && isEnclosingWriteParameter((J.Identifier) arg)) {
+                            return mi;
+                        }
+                        maybeAddImport(CHUNK_FQN);
+                        return JavaTemplate.builder("#{any(org.springframework.batch.item.ItemWriter)}.write(new Chunk<>(#{any(java.util.List)}))")
+                                .imports(CHUNK_FQN)
+                                .javaParser(JavaParser.fromJavaVersion()
+                                        .classpathFromResources(ctx, "spring-batch-core-5.1.+", "spring-batch-infrastructure-5.1.+"))
+                                .build()
+                                .apply(getCursor(), mi.getCoordinates().replace(), mi.getSelect(), arg);
+                    }
 
-            private boolean isEnclosingWriteParameter(J.Identifier ident) {
-                if (ident.getFieldType() == null) {
-                    return false;
-                }
-                Cursor c = getCursor();
-                while (c != null) {
-                    if (c.getValue() instanceof J.MethodDeclaration) {
-                        J.MethodDeclaration md = c.getValue();
-                        if (!ITEM_WRITER_MATCHER.matches(md.getMethodType())) {
+                    private boolean isEnclosingWriteParameter(J.Identifier ident) {
+                        if (ident.getFieldType() == null) {
                             return false;
                         }
-                        J.VariableDeclarations param = (J.VariableDeclarations) md.getParameters().get(0);
-                        return SemanticallyEqual.areEqual(ident, param.getVariables().get(0).getName());
+                        Cursor c = getCursor();
+                        while (c != null) {
+                            if (c.getValue() instanceof J.MethodDeclaration) {
+                                J.MethodDeclaration md = c.getValue();
+                                if (!ITEM_WRITER_MATCHER.matches(md.getMethodType())) {
+                                    return false;
+                                }
+                                J.VariableDeclarations param = (J.VariableDeclarations) md.getParameters().get(0);
+                                return SemanticallyEqual.areEqual(ident, param.getVariables().get(0).getName());
+                            }
+                            c = c.getParent();
+                        }
+                        return false;
                     }
-                    c = c.getParent();
-                }
-                return false;
-            }
 
-            @Override
-            public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
-                J.MethodDeclaration m = super.visitMethodDeclaration(method, ctx);
+                    @Override
+                    public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
+                        J.MethodDeclaration m = super.visitMethodDeclaration(method, ctx);
 
-                if (!ITEM_WRITER_MATCHER.matches(method.getMethodType())) {
-                    return m;
-                }
+                        if (!ITEM_WRITER_MATCHER.matches(method.getMethodType())) {
+                            return m;
+                        }
 
-                J.VariableDeclarations parameter = (J.VariableDeclarations) m.getParameters().get(0);
-                if (!(parameter.getTypeExpression() instanceof J.ParameterizedType) ||
-                        ((J.ParameterizedType) parameter.getTypeExpression()).getTypeParameters() == null) {
-                    return m;
-                }
-                String chunkTypeParameter = ((J.ParameterizedType) parameter.getTypeExpression()).getTypeParameters().get(0).toString();
-                String paramName = parameter.getVariables().get(0).getSimpleName();
+                        J.VariableDeclarations parameter = (J.VariableDeclarations) m.getParameters().get(0);
+                        if (!(parameter.getTypeExpression() instanceof J.ParameterizedType) ||
+                                ((J.ParameterizedType) parameter.getTypeExpression()).getTypeParameters() == null) {
+                            return m;
+                        }
+                        String chunkTypeParameter = ((J.ParameterizedType) parameter.getTypeExpression()).getTypeParameters().get(0).toString();
+                        String paramName = parameter.getVariables().get(0).getSimpleName();
 
-                // @Override may or may not already be present
+                        // @Override may or may not already be present
 
-                String annotationsWithOverride = Stream.concat(
+                        String annotationsWithOverride = Stream.concat(
                                 service(AnnotationService.class)
                                         .getAllAnnotations(getCursor()).stream()
                                         .map(it -> it.print(getCursor())),
                                 Stream.of("@Override"))
-                        .distinct()
-                        .collect(joining("\n"));
+                                .distinct()
+                                .collect(joining("\n"));
 
-                m = (J.MethodDeclaration) new UpdateListMethodInvocations(parameter.getVariables().get(0).getName()).visit(m, ctx, getCursor().getParentTreeCursor());
-                updateCursor(m);
+                        m = (J.MethodDeclaration) new UpdateListMethodInvocations(parameter.getVariables().get(0).getName()).visit(m, ctx, getCursor().getParentTreeCursor());
+                        updateCursor(m);
 
-                JContainer<NameTree> declaredThrows = m.getPadding().getThrows();
+                        JContainer<NameTree> declaredThrows = m.getPadding().getThrows();
 
-                // Should be able to replace just the parameters and have usages of those parameters get their types
-                // updated automatically. Since parameters usages do not have their type updated, must replace the whole
-                // method to ensure that type info is accurate / List import can potentially be removed
-                // See: https://github.com/openrewrite/rewrite/issues/2819
+                        // Should be able to replace just the parameters and have usages of those parameters get their types
+                        // updated automatically. Since parameters usages do not have their type updated, must replace the whole
+                        // method to ensure that type info is accurate / List import can potentially be removed
+                        // See: https://github.com/openrewrite/rewrite/issues/2819
 
-                m = JavaTemplate.builder("#{}\n #{} void write(#{} Chunk<#{}> #{}) #{}")
-                        .contextSensitive()
-                        .javaParser(JavaParser.fromJavaVersion()
-                                .classpathFromResources(ctx, "spring-batch-core-5.1.+", "spring-batch-infrastructure-5.1.+"))
-                        .imports("org.springframework.batch.item.Chunk")
-                        // the method's own annotations, parameter and body are printed into the template
-                        .imports(NamedTypes.in(m))
-                        .build()
-                        .apply(
-                                getCursor(),
-                                m.getCoordinates().replace(),
-                                annotationsWithOverride,
-                                m.getModifiers().stream()
-                                        .map(J.Modifier::toString)
-                                        .collect(joining(" ")),
-                                Stream.concat(parameter.getLeadingAnnotations().stream(), parameter.getModifiers().stream())
-                                        .map(it -> it.printTrimmed(getCursor()))
-                                        .collect(joining(" ")),
-                                chunkTypeParameter,
-                                paramName,
-                                m.getBody() == null ? ";" : m.getBody().print(getCursor()));
+                        m = JavaTemplate.builder("#{}\n #{} void write(#{} Chunk<#{}> #{}) #{}")
+                                .contextSensitive()
+                                .javaParser(JavaParser.fromJavaVersion()
+                                        .classpathFromResources(ctx, "spring-batch-core-5.1.+", "spring-batch-infrastructure-5.1.+"))
+                                .imports("org.springframework.batch.item.Chunk")
+                                // the method's own annotations, parameter and body are printed into the template
+                                .imports(NamedTypes.in(m))
+                                .build()
+                                .apply(
+                                        getCursor(),
+                                        m.getCoordinates().replace(),
+                                        annotationsWithOverride,
+                                        m.getModifiers().stream()
+                                                .map(J.Modifier::toString)
+                                                .collect(joining(" ")),
+                                        Stream.concat(parameter.getLeadingAnnotations().stream(), parameter.getModifiers().stream())
+                                                .map(it -> it.printTrimmed(getCursor()))
+                                                .collect(joining(" ")),
+                                        chunkTypeParameter,
+                                        paramName,
+                                        m.getBody() == null ? ";" : m.getBody().print(getCursor()));
 
-                maybeRemoveImport("java.util.List");
-                maybeAddImport("org.springframework.batch.item.Chunk");
+                        maybeRemoveImport("java.util.List");
+                        maybeAddImport("org.springframework.batch.item.Chunk");
 
-                return m.getPadding().withThrows(declaredThrows);
-            }
-        });
+                        return m.getPadding().withThrows(declaredThrows);
+                    }
+                });
     }
 
     @RequiredArgsConstructor

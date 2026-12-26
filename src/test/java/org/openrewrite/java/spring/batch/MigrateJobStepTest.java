@@ -29,12 +29,12 @@ class MigrateJobStepTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.batch.SpringBatch5To6Migration")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-4.3.10",
-            "spring-batch-infrastructure-4.3.10",
-            "spring-beans-4.3.30.RELEASE",
-            "spring-context-4.3.30.RELEASE"
-          ));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-batch-core-4.3.10",
+                        "spring-batch-infrastructure-4.3.10",
+                        "spring-beans-4.3.30.RELEASE",
+                        "spring-context-4.3.30.RELEASE"
+                ));
     }
 
     @DocumentExample
@@ -42,42 +42,42 @@ class MigrateJobStepTest implements RewriteTest {
     void jobLauncherInjectedWithBeanAnnotation() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.launch.JobLauncher;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.Step;
-              import org.springframework.batch.core.step.job.JobStep;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.batch.core.launch.JobLauncher;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.Step;
+                                import org.springframework.batch.core.step.job.JobStep;
+                                import org.springframework.context.annotation.Bean;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Bean
-                  JobStep myStep(JobRepository jobRepository, JobLauncher jobLauncher) {
-                      JobStep jobStep = new JobStep(jobRepository);
-                      jobStep.setJobLauncher(jobLauncher);
-                      return jobStep;
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.launch.JobOperator;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.Step;
-              import org.springframework.batch.core.step.job.JobStep;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    JobStep myStep(JobRepository jobRepository, JobLauncher jobLauncher) {
+                                        JobStep jobStep = new JobStep(jobRepository);
+                                        jobStep.setJobLauncher(jobLauncher);
+                                        return jobStep;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.launch.JobOperator;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.Step;
+                                import org.springframework.batch.core.step.job.JobStep;
+                                import org.springframework.context.annotation.Bean;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Bean
-                  JobStep myStep(JobRepository jobRepository, JobOperator jobLauncher) {
-                      JobStep jobStep = new JobStep(jobRepository);
-                      jobStep.setJobOperator(jobLauncher);
-                      return jobStep;
-                  }
-              }
-              """
-          )
+                                    @Bean
+                                    JobStep myStep(JobRepository jobRepository, JobOperator jobLauncher) {
+                                        JobStep jobStep = new JobStep(jobRepository);
+                                        jobStep.setJobOperator(jobLauncher);
+                                        return jobStep;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -85,50 +85,50 @@ class MigrateJobStepTest implements RewriteTest {
     void jobLauncherInjectedWithAutowiredAnnotation() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.launch.JobLauncher;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.Step;
-              import org.springframework.batch.core.step.job.JobStep;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.batch.core.launch.JobLauncher;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.Step;
+                                import org.springframework.batch.core.step.job.JobStep;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Autowired
-                  private JobLauncher jobLauncher;
+                                    @Autowired
+                                    private JobLauncher jobLauncher;
 
-                  @Bean
-                  JobStep myStep(JobRepository jobRepository) {
-                      JobStep jobStep = new JobStep(jobRepository);
-                      jobStep.setJobLauncher(jobLauncher);
-                      return jobStep;
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.launch.JobOperator;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.Step;
-              import org.springframework.batch.core.step.job.JobStep;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    JobStep myStep(JobRepository jobRepository) {
+                                        JobStep jobStep = new JobStep(jobRepository);
+                                        jobStep.setJobLauncher(jobLauncher);
+                                        return jobStep;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.launch.JobOperator;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.Step;
+                                import org.springframework.batch.core.step.job.JobStep;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  @Autowired
-                  private JobOperator jobLauncher;
+                                    @Autowired
+                                    private JobOperator jobLauncher;
 
-                  @Bean
-                  JobStep myStep(JobRepository jobRepository) {
-                      JobStep jobStep = new JobStep(jobRepository);
-                      jobStep.setJobOperator(jobLauncher);
-                      return jobStep;
-                  }
-              }
-              """
-          )
+                                    @Bean
+                                    JobStep myStep(JobRepository jobRepository) {
+                                        JobStep jobStep = new JobStep(jobRepository);
+                                        jobStep.setJobOperator(jobLauncher);
+                                        return jobStep;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -136,56 +136,56 @@ class MigrateJobStepTest implements RewriteTest {
     void jobLauncherInjectedWithConfigurationConstructor() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.launch.JobLauncher;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.Step;
-              import org.springframework.batch.core.step.job.JobStep;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.batch.core.launch.JobLauncher;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.Step;
+                                import org.springframework.batch.core.step.job.JobStep;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  private final JobLauncher jobLauncher;
+                                    private final JobLauncher jobLauncher;
 
-                  public MyJobConfig(JobLauncher jobLauncher) {
-                      this.jobLauncher = jobLauncher;
-                  }
+                                    public MyJobConfig(JobLauncher jobLauncher) {
+                                        this.jobLauncher = jobLauncher;
+                                    }
 
-                  @Bean
-                  JobStep myStep(JobRepository jobRepository) {
-                      JobStep jobStep = new JobStep(jobRepository);
-                      jobStep.setJobLauncher(jobLauncher);
-                      return jobStep;
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.launch.JobOperator;
-              import org.springframework.batch.core.repository.JobRepository;
-              import org.springframework.batch.core.step.Step;
-              import org.springframework.batch.core.step.job.JobStep;
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.context.annotation.Bean;
+                                    @Bean
+                                    JobStep myStep(JobRepository jobRepository) {
+                                        JobStep jobStep = new JobStep(jobRepository);
+                                        jobStep.setJobLauncher(jobLauncher);
+                                        return jobStep;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.launch.JobOperator;
+                                import org.springframework.batch.core.repository.JobRepository;
+                                import org.springframework.batch.core.step.Step;
+                                import org.springframework.batch.core.step.job.JobStep;
+                                import org.springframework.beans.factory.annotation.Autowired;
+                                import org.springframework.context.annotation.Bean;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  private final JobOperator jobLauncher;
+                                    private final JobOperator jobLauncher;
 
-                  public MyJobConfig(JobOperator jobLauncher) {
-                      this.jobLauncher = jobLauncher;
-                  }
+                                    public MyJobConfig(JobOperator jobLauncher) {
+                                        this.jobLauncher = jobLauncher;
+                                    }
 
-                  @Bean
-                  JobStep myStep(JobRepository jobRepository) {
-                      JobStep jobStep = new JobStep(jobRepository);
-                      jobStep.setJobOperator(jobLauncher);
-                      return jobStep;
-                  }
-              }
-              """
-          )
+                                    @Bean
+                                    JobStep myStep(JobRepository jobRepository) {
+                                        JobStep jobStep = new JobStep(jobRepository);
+                                        jobStep.setJobOperator(jobLauncher);
+                                        return jobStep;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -193,38 +193,38 @@ class MigrateJobStepTest implements RewriteTest {
     void jobStepBuilderLauncherRenamedToOperator() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Job;
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.launch.JobLauncher;
-              import org.springframework.batch.core.step.builder.StepBuilder;
+                java(
+                        """
+                                import org.springframework.batch.core.Job;
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.launch.JobLauncher;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  Step jobStep(StepBuilder stepBuilder, Job job, JobLauncher jobLauncher) {
-                      return stepBuilder.job(job)
-                              .launcher(jobLauncher)
-                              .build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.job.Job;
-              import org.springframework.batch.core.launch.JobOperator;
-              import org.springframework.batch.core.step.Step;
-              import org.springframework.batch.core.step.builder.StepBuilder;
+                                    Step jobStep(StepBuilder stepBuilder, Job job, JobLauncher jobLauncher) {
+                                        return stepBuilder.job(job)
+                                                .launcher(jobLauncher)
+                                                .build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.job.Job;
+                                import org.springframework.batch.core.launch.JobOperator;
+                                import org.springframework.batch.core.step.Step;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  Step jobStep(StepBuilder stepBuilder, Job job, JobOperator jobLauncher) {
-                      return stepBuilder.job(job)
-                              .operator(jobLauncher)
-                              .build();
-                  }
-              }
-              """
-          )
+                                    Step jobStep(StepBuilder stepBuilder, Job job, JobOperator jobLauncher) {
+                                        return stepBuilder.job(job)
+                                                .operator(jobLauncher)
+                                                .build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -232,40 +232,40 @@ class MigrateJobStepTest implements RewriteTest {
     void jobStepBuilderLauncherOnLocalVariable() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.Job;
-              import org.springframework.batch.core.Step;
-              import org.springframework.batch.core.launch.JobLauncher;
-              import org.springframework.batch.core.step.builder.JobStepBuilder;
-              import org.springframework.batch.core.step.builder.StepBuilder;
+                java(
+                        """
+                                import org.springframework.batch.core.Job;
+                                import org.springframework.batch.core.Step;
+                                import org.springframework.batch.core.launch.JobLauncher;
+                                import org.springframework.batch.core.step.builder.JobStepBuilder;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  Step jobStep(StepBuilder stepBuilder, Job job, JobLauncher jobLauncher) {
-                      JobStepBuilder jobStepBuilder = stepBuilder.job(job);
-                      jobStepBuilder.launcher(jobLauncher);
-                      return jobStepBuilder.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.job.Job;
-              import org.springframework.batch.core.launch.JobOperator;
-              import org.springframework.batch.core.step.Step;
-              import org.springframework.batch.core.step.builder.JobStepBuilder;
-              import org.springframework.batch.core.step.builder.StepBuilder;
+                                    Step jobStep(StepBuilder stepBuilder, Job job, JobLauncher jobLauncher) {
+                                        JobStepBuilder jobStepBuilder = stepBuilder.job(job);
+                                        jobStepBuilder.launcher(jobLauncher);
+                                        return jobStepBuilder.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.job.Job;
+                                import org.springframework.batch.core.launch.JobOperator;
+                                import org.springframework.batch.core.step.Step;
+                                import org.springframework.batch.core.step.builder.JobStepBuilder;
+                                import org.springframework.batch.core.step.builder.StepBuilder;
 
-              class MyJobConfig {
+                                class MyJobConfig {
 
-                  Step jobStep(StepBuilder stepBuilder, Job job, JobOperator jobLauncher) {
-                      JobStepBuilder jobStepBuilder = stepBuilder.job(job);
-                      jobStepBuilder.operator(jobLauncher);
-                      return jobStepBuilder.build();
-                  }
-              }
-              """
-          )
+                                    Step jobStep(StepBuilder stepBuilder, Job job, JobOperator jobLauncher) {
+                                        JobStepBuilder jobStepBuilder = stepBuilder.job(job);
+                                        jobStepBuilder.operator(jobLauncher);
+                                        return jobStepBuilder.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

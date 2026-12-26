@@ -28,17 +28,17 @@ class HeadersConfigurerLambdaDslTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new HeadersConfigurerLambdaDsl())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-5",
-              "spring-context-5",
-              "spring-boot-2.7",
-              "spring-security-config-5.8.+",
-              "spring-security-web-5.8.+",
-              "spring-web-5.3",
-              "tomcat-embed",
-              "spring-core-5"
-            ));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-beans-5",
+                                "spring-context-5",
+                                "spring-boot-2.7",
+                                "spring-security-config-5.8.+",
+                                "spring-security-web-5.8.+",
+                                "spring-web-5.3",
+                                "tomcat-embed",
+                                "spring-core-5"
+                        ));
     }
 
     @DocumentExample
@@ -46,41 +46,41 @@ class HeadersConfigurerLambdaDslTest implements RewriteTest {
     void simpleContentSecurityPolicy() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers(headers -> headers
-                                       .contentSecurityPolicy("foobar"));
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers(headers -> headers
+                                                         .contentSecurityPolicy("foobar"));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers(headers -> headers
-                                      .contentSecurityPolicy(policy -> policy
-                                              .policyDirectives("foobar")));
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers(headers -> headers
+                                                        .contentSecurityPolicy(policy -> policy
+                                                                .policyDirectives("foobar")));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -88,38 +88,38 @@ class HeadersConfigurerLambdaDslTest implements RewriteTest {
     void xssProtectionEnable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              @Configuration
-              public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                        .headers()
-                        .xssProtection().xssProtectionEnabled(true);
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                @Configuration
+                                public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                          .headers()
+                                          .xssProtection().xssProtectionEnabled(true);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              @Configuration
-              public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers()
-                              .xssProtection(protection -> protection.and());
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers()
+                                                .xssProtection(protection -> protection.and());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -127,38 +127,38 @@ class HeadersConfigurerLambdaDslTest implements RewriteTest {
     void xssProtectionDisable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              @Configuration
-              public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                        .headers()
-                        .xssProtection().xssProtectionEnabled(false);
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                @Configuration
+                                public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                          .headers()
+                                          .xssProtection().xssProtectionEnabled(false);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              @Configuration
-              public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers()
-                              .xssProtection(protection -> protection.disable());
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers()
+                                                .xssProtection(protection -> protection.disable());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -166,40 +166,40 @@ class HeadersConfigurerLambdaDslTest implements RewriteTest {
     void xssProtectionHeaderValue() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter;
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter;
 
-              @Configuration
-              public class WebSecurityConfig {
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                          .headers()
-                          .xssProtection()
-                          .xssProtectionEnabled(true)
-                          .headerValue(XXssProtectionHeaderWriter.HeaderValue.DISABLED);
-                  }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter;
+                                @Configuration
+                                public class WebSecurityConfig {
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                            .headers()
+                                            .xssProtection()
+                                            .xssProtectionEnabled(true)
+                                            .headerValue(XXssProtectionHeaderWriter.HeaderValue.DISABLED);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter;
 
-              @Configuration
-              public class WebSecurityConfig {
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers()
-                              .xssProtection(protection -> protection
-                                      .and()
-                                      .headerValue(XXssProtectionHeaderWriter.HeaderValue.DISABLED));
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                public class WebSecurityConfig {
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers()
+                                                .xssProtection(protection -> protection
+                                                        .and()
+                                                        .headerValue(XXssProtectionHeaderWriter.HeaderValue.DISABLED));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -207,41 +207,41 @@ class HeadersConfigurerLambdaDslTest implements RewriteTest {
     void complexContentSecurityPolicy() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers(headers -> headers
-                                      .contentSecurityPolicy("foobar").reportOnly());
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers(headers -> headers
+                                                        .contentSecurityPolicy("foobar").reportOnly());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers(headers -> headers
-                                      .contentSecurityPolicy(policy -> policy
-                                              .policyDirectives("foobar").reportOnly()));
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers(headers -> headers
+                                                        .contentSecurityPolicy(policy -> policy
+                                                                .policyDirectives("foobar").reportOnly()));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -249,43 +249,43 @@ class HeadersConfigurerLambdaDslTest implements RewriteTest {
     void referrerPolicy() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers(headers -> headers
-                                       .referrerPolicy(ReferrerPolicy.ORIGIN));
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers(headers -> headers
+                                                         .referrerPolicy(ReferrerPolicy.ORIGIN));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers(headers -> headers
-                                      .referrerPolicy(policy -> policy
-                                              .policy(ReferrerPolicy.ORIGIN)));
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers(headers -> headers
+                                                        .referrerPolicy(policy -> policy
+                                                                .policy(ReferrerPolicy.ORIGIN)));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -293,80 +293,80 @@ class HeadersConfigurerLambdaDslTest implements RewriteTest {
     void mix() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers(headers -> headers
-                                       .contentSecurityPolicy("foobar").reportOnly().and()
-                                       .cacheControl().and()
-                                       .referrerPolicy(ReferrerPolicy.ORIGIN));
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers(headers -> headers
+                                                         .contentSecurityPolicy("foobar").reportOnly().and()
+                                                         .cacheControl().and()
+                                                         .referrerPolicy(ReferrerPolicy.ORIGIN));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                                import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
-              import static org.springframework.security.config.Customizer.withDefaults;
+                                import static org.springframework.security.config.Customizer.withDefaults;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                              .headers(headers -> headers
-                                      .contentSecurityPolicy(policy -> policy
-                                              .policyDirectives("foobar").reportOnly())
-                                      .cacheControl(withDefaults())
-                                      .referrerPolicy(policy -> policy
-                                              .policy(ReferrerPolicy.ORIGIN)));
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                                .headers(headers -> headers
+                                                        .contentSecurityPolicy(policy -> policy
+                                                                .policyDirectives("foobar").reportOnly())
+                                                        .cacheControl(withDefaults())
+                                                        .referrerPolicy(policy -> policy
+                                                                .policy(ReferrerPolicy.ORIGIN)));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noArgConfigurerInLambdaCreatedByHttpSecurityLambdaDsl() {
         rewriteRun(
-          spec -> spec.recipes(new HttpSecurityLambdaDsl(), new HeadersConfigurerLambdaDsl()),
-          //language=java
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                spec -> spec.recipes(new HttpSecurityLambdaDsl(), new HeadersConfigurerLambdaDsl()),
+                //language=java
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              class SecurityConfiguration {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.headers().httpStrictTransportSecurity();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                class SecurityConfiguration {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.headers().httpStrictTransportSecurity();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-              import static org.springframework.security.config.Customizer.withDefaults;
+                                import static org.springframework.security.config.Customizer.withDefaults;
 
-              class SecurityConfiguration {
-                  void configure(HttpSecurity http) throws Exception {
-                      http.headers(headers -> headers.httpStrictTransportSecurity(withDefaults()));
-                  }
-              }
-              """
-          )
+                                class SecurityConfiguration {
+                                    void configure(HttpSecurity http) throws Exception {
+                                        http.headers(headers -> headers.httpStrictTransportSecurity(withDefaults()));
+                                    }
+                                }
+                                """
+                )
         );
     }
 

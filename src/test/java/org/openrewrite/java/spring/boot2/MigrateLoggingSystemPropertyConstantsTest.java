@@ -31,7 +31,7 @@ class MigrateLoggingSystemPropertyConstantsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_4")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.4"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.4"));
     }
 
     @DocumentExample
@@ -39,38 +39,38 @@ class MigrateLoggingSystemPropertyConstantsTest implements RewriteTest {
     void updateFieldAccess() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.test;
+                java(
+                        """
+                                package org.test;
 
-              import org.springframework.boot.logging.LoggingSystemProperties;
+                                import org.springframework.boot.logging.LoggingSystemProperties;
 
-              class Test {
-                  void method() {
-                      String valueA = LoggingSystemProperties.FILE_CLEAN_HISTORY_ON_START;
-                      String valueB = LoggingSystemProperties.FILE_MAX_HISTORY;
-                      String valueC = LoggingSystemProperties.FILE_MAX_SIZE;
-                      String valueD = LoggingSystemProperties.FILE_TOTAL_SIZE_CAP;
-                      String valueE = LoggingSystemProperties.ROLLING_FILE_NAME_PATTERN;
-                  }
-              }
-              """,
-            """
-              package org.test;
+                                class Test {
+                                    void method() {
+                                        String valueA = LoggingSystemProperties.FILE_CLEAN_HISTORY_ON_START;
+                                        String valueB = LoggingSystemProperties.FILE_MAX_HISTORY;
+                                        String valueC = LoggingSystemProperties.FILE_MAX_SIZE;
+                                        String valueD = LoggingSystemProperties.FILE_TOTAL_SIZE_CAP;
+                                        String valueE = LoggingSystemProperties.ROLLING_FILE_NAME_PATTERN;
+                                    }
+                                }
+                                """,
+                        """
+                                package org.test;
 
-              import org.springframework.boot.logging.logback.LogbackLoggingSystemProperties;
+                                import org.springframework.boot.logging.logback.LogbackLoggingSystemProperties;
 
-              class Test {
-                  void method() {
-                      String valueA = LogbackLoggingSystemProperties.ROLLINGPOLICY_CLEAN_HISTORY_ON_START;
-                      String valueB = LogbackLoggingSystemProperties.ROLLINGPOLICY_MAX_HISTORY;
-                      String valueC = LogbackLoggingSystemProperties.ROLLINGPOLICY_MAX_FILE_SIZE;
-                      String valueD = LogbackLoggingSystemProperties.ROLLINGPOLICY_TOTAL_SIZE_CAP;
-                      String valueE = LogbackLoggingSystemProperties.ROLLINGPOLICY_FILE_NAME_PATTERN;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        String valueA = LogbackLoggingSystemProperties.ROLLINGPOLICY_CLEAN_HISTORY_ON_START;
+                                        String valueB = LogbackLoggingSystemProperties.ROLLINGPOLICY_MAX_HISTORY;
+                                        String valueC = LogbackLoggingSystemProperties.ROLLINGPOLICY_MAX_FILE_SIZE;
+                                        String valueD = LogbackLoggingSystemProperties.ROLLINGPOLICY_TOTAL_SIZE_CAP;
+                                        String valueE = LogbackLoggingSystemProperties.ROLLINGPOLICY_FILE_NAME_PATTERN;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -78,22 +78,22 @@ class MigrateLoggingSystemPropertyConstantsTest implements RewriteTest {
     void doNotUpdateCurrentAPIs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.test;
+                java(
+                        """
+                                package org.test;
 
-              import org.springframework.boot.logging.LoggingSystemProperties;
+                                import org.springframework.boot.logging.LoggingSystemProperties;
 
-              import static org.springframework.boot.logging.LoggingSystemProperties.CONSOLE_LOG_PATTERN;
+                                import static org.springframework.boot.logging.LoggingSystemProperties.CONSOLE_LOG_PATTERN;
 
-              class Test {
-                  void method() {
-                      String valueA = LoggingSystemProperties.EXCEPTION_CONVERSION_WORD;
-                      String valueB = CONSOLE_LOG_PATTERN;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        String valueA = LoggingSystemProperties.EXCEPTION_CONVERSION_WORD;
+                                        String valueB = CONSOLE_LOG_PATTERN;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -101,38 +101,38 @@ class MigrateLoggingSystemPropertyConstantsTest implements RewriteTest {
     void updateStaticConstant() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.test;
+                java(
+                        """
+                                package org.test;
 
-              import static org.springframework.boot.logging.LoggingSystemProperties.*;
+                                import static org.springframework.boot.logging.LoggingSystemProperties.*;
 
-              class Test {
-                  void method() {
-                      String valueA = FILE_CLEAN_HISTORY_ON_START;
-                      String valueB = FILE_MAX_HISTORY;
-                      String valueC = FILE_MAX_SIZE;
-                      String valueD = FILE_TOTAL_SIZE_CAP;
-                      String valueE = ROLLING_FILE_NAME_PATTERN;
-                  }
-              }
-              """,
-            """
-              package org.test;
+                                class Test {
+                                    void method() {
+                                        String valueA = FILE_CLEAN_HISTORY_ON_START;
+                                        String valueB = FILE_MAX_HISTORY;
+                                        String valueC = FILE_MAX_SIZE;
+                                        String valueD = FILE_TOTAL_SIZE_CAP;
+                                        String valueE = ROLLING_FILE_NAME_PATTERN;
+                                    }
+                                }
+                                """,
+                        """
+                                package org.test;
 
-              import static org.springframework.boot.logging.logback.LogbackLoggingSystemProperties.*;
+                                import static org.springframework.boot.logging.logback.LogbackLoggingSystemProperties.*;
 
-              class Test {
-                  void method() {
-                      String valueA = ROLLINGPOLICY_CLEAN_HISTORY_ON_START;
-                      String valueB = ROLLINGPOLICY_MAX_HISTORY;
-                      String valueC = ROLLINGPOLICY_MAX_FILE_SIZE;
-                      String valueD = ROLLINGPOLICY_TOTAL_SIZE_CAP;
-                      String valueE = ROLLINGPOLICY_FILE_NAME_PATTERN;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        String valueA = ROLLINGPOLICY_CLEAN_HISTORY_ON_START;
+                                        String valueB = ROLLINGPOLICY_MAX_HISTORY;
+                                        String valueC = ROLLINGPOLICY_MAX_FILE_SIZE;
+                                        String valueD = ROLLINGPOLICY_TOTAL_SIZE_CAP;
+                                        String valueE = ROLLINGPOLICY_FILE_NAME_PATTERN;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -141,36 +141,36 @@ class MigrateLoggingSystemPropertyConstantsTest implements RewriteTest {
     void updateFullyQualifiedTarget() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.test;
+                java(
+                        """
+                                package org.test;
 
-              class Test {
-                  void method() {
-                      String valueA = org.springframework.boot.logging.LoggingSystemProperties.FILE_CLEAN_HISTORY_ON_START;
-                      String valueB = org.springframework.boot.logging.LoggingSystemProperties.FILE_MAX_HISTORY;
-                      String valueC = org.springframework.boot.logging.LoggingSystemProperties.FILE_MAX_SIZE;
-                      String valueD = org.springframework.boot.logging.LoggingSystemProperties.FILE_TOTAL_SIZE_CAP;
-                      String valueE = org.springframework.boot.logging.LoggingSystemProperties.ROLLING_FILE_NAME_PATTERN;
-                  }
-              }
-              """,
-            """
-              package org.test;
+                                class Test {
+                                    void method() {
+                                        String valueA = org.springframework.boot.logging.LoggingSystemProperties.FILE_CLEAN_HISTORY_ON_START;
+                                        String valueB = org.springframework.boot.logging.LoggingSystemProperties.FILE_MAX_HISTORY;
+                                        String valueC = org.springframework.boot.logging.LoggingSystemProperties.FILE_MAX_SIZE;
+                                        String valueD = org.springframework.boot.logging.LoggingSystemProperties.FILE_TOTAL_SIZE_CAP;
+                                        String valueE = org.springframework.boot.logging.LoggingSystemProperties.ROLLING_FILE_NAME_PATTERN;
+                                    }
+                                }
+                                """,
+                        """
+                                package org.test;
 
-              import org.springframework.boot.logging.logback.LogbackLoggingSystemProperties;
+                                import org.springframework.boot.logging.logback.LogbackLoggingSystemProperties;
 
-              class Test {
-                  void method() {
-                      String valueA = LogbackLoggingSystemProperties.ROLLINGPOLICY_CLEAN_HISTORY_ON_START;
-                      String valueB = LogbackLoggingSystemProperties.ROLLINGPOLICY_MAX_HISTORY;
-                      String valueC = LogbackLoggingSystemProperties.ROLLINGPOLICY_MAX_FILE_SIZE;
-                      String valueD = LogbackLoggingSystemProperties.ROLLINGPOLICY_TOTAL_SIZE_CAP;
-                      String valueE = LogbackLoggingSystemProperties.ROLLINGPOLICY_FILE_NAME_PATTERN;
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        String valueA = LogbackLoggingSystemProperties.ROLLINGPOLICY_CLEAN_HISTORY_ON_START;
+                                        String valueB = LogbackLoggingSystemProperties.ROLLINGPOLICY_MAX_HISTORY;
+                                        String valueC = LogbackLoggingSystemProperties.ROLLINGPOLICY_MAX_FILE_SIZE;
+                                        String valueD = LogbackLoggingSystemProperties.ROLLINGPOLICY_TOTAL_SIZE_CAP;
+                                        String valueE = LogbackLoggingSystemProperties.ROLLINGPOLICY_FILE_NAME_PATTERN;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

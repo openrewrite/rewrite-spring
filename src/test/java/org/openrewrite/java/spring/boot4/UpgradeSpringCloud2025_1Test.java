@@ -39,176 +39,177 @@ class UpgradeSpringCloud2025_1Test implements RewriteTest {
     @Test
     void upgradeSpringCloudBomFrom2025_0To2025_1() {
         rewriteRun(
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencyManagement>
-                        <dependencies>
-                            <dependency>
-                                <groupId>org.springframework.cloud</groupId>
-                                <artifactId>spring-cloud-dependencies</artifactId>
-                                <version>2025.0.1</version>
-                                <type>pom</type>
-                                <scope>import</scope>
-                            </dependency>
-                        </dependencies>
-                    </dependencyManagement>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.cloud</groupId>
-                            <artifactId>spring-cloud-starter-config</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(actual ->
-                assertThat(actual)
-                  .containsPattern("<version>2025\\.1\\.\\d+</version>")
-                  .actual())
-            )
-          )
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencyManagement>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>org.springframework.cloud</groupId>
+                                                        <artifactId>spring-cloud-dependencies</artifactId>
+                                                        <version>2025.0.1</version>
+                                                        <type>pom</type>
+                                                        <scope>import</scope>
+                                                    </dependency>
+                                                </dependencies>
+                                            </dependencyManagement>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.cloud</groupId>
+                                                    <artifactId>spring-cloud-starter-config</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual ->
+                                        assertThat(actual)
+                                                .containsPattern("<version>2025\\.1\\.\\d+</version>")
+                                                .actual())
+                        )
+                )
         );
     }
 
     @Test
     void migrateSpringCloudStarterParentToBootParentWithBom() {
         rewriteRun(
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.cloud</groupId>
-                        <artifactId>spring-cloud-starter-parent</artifactId>
-                        <version>2025.0.0</version>
-                        <relativePath/>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.cloud</groupId>
-                            <artifactId>spring-cloud-starter-config</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(actual -> assertThat(actual)
-                    .containsPattern("<groupId>org.springframework.boot</groupId>\\s*<artifactId>spring-boot-starter-parent</artifactId>\\s*<version>4\\.0\\.\\d+</version>")
-                    .containsPattern("<groupId>org.springframework.cloud</groupId>\\s*<artifactId>spring-cloud-dependencies</artifactId>\\s*<version>2025\\.1\\.\\d+</version>")
-                    .doesNotContain("spring-cloud-starter-parent").actual())
-            )
-          )
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.cloud</groupId>
+                                                <artifactId>spring-cloud-starter-parent</artifactId>
+                                                <version>2025.0.0</version>
+                                                <relativePath/>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.cloud</groupId>
+                                                    <artifactId>spring-cloud-starter-config</artifactId>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual -> assertThat(actual)
+                                        .containsPattern("<groupId>org.springframework.boot</groupId>\\s*<artifactId>spring-boot-starter-parent</artifactId>\\s*<version>4\\.0\\.\\d+</version>")
+                                        .containsPattern("<groupId>org.springframework.cloud</groupId>\\s*<artifactId>spring-cloud-dependencies</artifactId>\\s*<version>2025\\.1\\.\\d+</version>")
+                                        .doesNotContain("spring-cloud-starter-parent").actual())
+                        )
+                )
         );
     }
 
     @Test
     void noChangeWhenNoSpringCloudDependency() {
         rewriteRun(
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-web</artifactId>
-                            <version>3.4.0</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-starter-web</artifactId>
+                                                    <version>3.4.0</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void upgradeStandaloneCloudDependencyTo5() {
         rewriteRun(
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>fooservice</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.cloud</groupId>
-                            <artifactId>spring-cloud-gateway-server-webflux</artifactId>
-                            <version>4.3.0</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(actual ->
-                assertThat(actual)
-                  .containsPattern("5\\.0\\.\\d+")
-                  .actual())
-            )
-          )
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>fooservice</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.cloud</groupId>
+                                                    <artifactId>spring-cloud-gateway-server-webflux</artifactId>
+                                                    <version>4.3.0</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual ->
+                                        assertThat(actual)
+                                                .containsPattern("5\\.0\\.\\d+")
+                                                .actual())
+                        )
+                )
         );
     }
+
     @CsvSource({"2024,2024.0", "2025,2025.0", "2025_1,2025.1"})
     @ParameterizedTest
     void retainsRemovedRsaVersionInMaven(String cloudVersion, String releaseVersion) {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.cloud" + cloudVersion.substring(0, 4) + ".UpgradeSpringCloud_" + cloudVersion),
-          mavenProject("project",
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>example</artifactId>
-                    <version>1.0</version>
-                    <dependencyManagement>
-                        <dependencies>
-                            <dependency>
-                                <groupId>org.springframework.cloud</groupId>
-                                <artifactId>spring-cloud-dependencies</artifactId>
-                                <version>2023.0.2</version>
-                                <type>pom</type>
-                                <scope>import</scope>
-                            </dependency>
-                        </dependencies>
-                    </dependencyManagement>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.cloud</groupId>
-                            <artifactId>spring-cloud-context</artifactId>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.security</groupId>
-                            <artifactId>spring-security-rsa</artifactId>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(actual -> assertThat(actual)
-                .containsPattern("<artifactId>spring-cloud-dependencies</artifactId>\\s*<version>" + releaseVersion.replace(".", "\\.") + "\\.\\d+</version>")
-                .containsPattern("<artifactId>spring-security-rsa</artifactId>\\s*(?:<scope>test</scope>\\s*)?<version>1\\.1\\.3</version>")
-                .actual())
-            )
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.spring.cloud" + cloudVersion.substring(0, 4) + ".UpgradeSpringCloud_" + cloudVersion),
+                mavenProject("project",
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>example</artifactId>
+                                            <version>1.0</version>
+                                            <dependencyManagement>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>org.springframework.cloud</groupId>
+                                                        <artifactId>spring-cloud-dependencies</artifactId>
+                                                        <version>2023.0.2</version>
+                                                        <type>pom</type>
+                                                        <scope>import</scope>
+                                                    </dependency>
+                                                </dependencies>
+                                            </dependencyManagement>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.cloud</groupId>
+                                                    <artifactId>spring-cloud-context</artifactId>
+                                                </dependency>
+                                                <dependency>
+                                                    <groupId>org.springframework.security</groupId>
+                                                    <artifactId>spring-security-rsa</artifactId>
+                                                    <scope>test</scope>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual -> assertThat(actual)
+                                        .containsPattern("<artifactId>spring-cloud-dependencies</artifactId>\\s*<version>" + releaseVersion.replace(".", "\\.") + "\\.\\d+</version>")
+                                        .containsPattern("<artifactId>spring-security-rsa</artifactId>\\s*(?:<scope>test</scope>\\s*)?<version>1\\.1\\.3</version>")
+                                        .actual())
+                        )
+                )
         );
     }
 
@@ -216,26 +217,26 @@ class UpgradeSpringCloud2025_1Test implements RewriteTest {
     @ParameterizedTest
     void retainsRemovedRsaVersionInGradle(String cloudVersion, String releaseVersion) {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.cloud" + cloudVersion.substring(0, 4) + ".UpgradeSpringCloud_" + cloudVersion)
-            .beforeRecipe(withToolingApi()),
-          buildGradle(
-            """
-              plugins {
-                  id 'java-library'
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  implementation platform('org.springframework.cloud:spring-cloud-dependencies:2023.0.2')
-                  implementation 'org.springframework.security:spring-security-rsa'
-              }
-              """,
-            spec -> spec.after(actual -> assertThat(actual)
-              .containsPattern("spring-cloud-dependencies:" + releaseVersion.replace(".", "\\.") + "\\.\\d+")
-              .contains("org.springframework.security:spring-security-rsa:1.1.3")
-              .actual())
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.spring.cloud" + cloudVersion.substring(0, 4) + ".UpgradeSpringCloud_" + cloudVersion)
+                        .beforeRecipe(withToolingApi()),
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java-library'
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    implementation platform('org.springframework.cloud:spring-cloud-dependencies:2023.0.2')
+                                    implementation 'org.springframework.security:spring-security-rsa'
+                                }
+                                """,
+                        spec -> spec.after(actual -> assertThat(actual)
+                                .containsPattern("spring-cloud-dependencies:" + releaseVersion.replace(".", "\\.") + "\\.\\d+")
+                                .contains("org.springframework.security:spring-security-rsa:1.1.3")
+                                .actual())
+                )
         );
     }
 

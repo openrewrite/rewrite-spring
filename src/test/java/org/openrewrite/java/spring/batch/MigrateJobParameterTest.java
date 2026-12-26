@@ -30,10 +30,10 @@ class MigrateJobParameterTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-4.3.+",
-            "spring-batch-infrastructure-4.3.10",
-            "spring-beans-4.3.+"))
-          .recipe(new MigrateJobParameter());
+                "spring-batch-core-4.3.+",
+                "spring-batch-infrastructure-4.3.10",
+                "spring-beans-4.3.+"))
+                .recipe(new MigrateJobParameter());
     }
 
     @DocumentExample
@@ -41,46 +41,46 @@ class MigrateJobParameterTest implements RewriteTest {
     void addClassArguments() {
         //language=java
         rewriteRun(
-          // The input's `new JobParameter(new Integer[]{1})` has no constructor type
-          spec -> spec.typeValidationOptions(TypeValidation.all().constructorInvocations(false)),
-          java(
-            """
-              import org.springframework.batch.core.JobParameter;
-              import org.springframework.batch.core.JobParameters;
-              import java.util.Date;
-              import java.util.Map;
+                // The input's `new JobParameter(new Integer[]{1})` has no constructor type
+                spec -> spec.typeValidationOptions(TypeValidation.all().constructorInvocations(false)),
+                java(
+                        """
+                                import org.springframework.batch.core.JobParameter;
+                                import org.springframework.batch.core.JobParameters;
+                                import java.util.Date;
+                                import java.util.Map;
 
-              public class Foo {
+                                public class Foo {
 
-                  public void foo1() throws Exception {
-                      JobParameters jobParameters = new JobParameters(Map.of(
-                              "inputFile", new JobParameter("TEST_INPUT_FILE"),
-                              "emailId", new JobParameter(new Date()),
-                              "pgpKey", new JobParameter(new Integer[]{1})
-                      ));
-                  }
+                                    public void foo1() throws Exception {
+                                        JobParameters jobParameters = new JobParameters(Map.of(
+                                                "inputFile", new JobParameter("TEST_INPUT_FILE"),
+                                                "emailId", new JobParameter(new Date()),
+                                                "pgpKey", new JobParameter(new Integer[]{1})
+                                        ));
+                                    }
 
-              }
-              """,
-            """
-              import org.springframework.batch.core.JobParameter;
-              import org.springframework.batch.core.JobParameters;
-              import java.util.Date;
-              import java.util.Map;
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.JobParameter;
+                                import org.springframework.batch.core.JobParameters;
+                                import java.util.Date;
+                                import java.util.Map;
 
-              public class Foo {
+                                public class Foo {
 
-                  public void foo1() throws Exception {
-                      JobParameters jobParameters = new JobParameters(Map.of(
-                              "inputFile", new JobParameter<>("TEST_INPUT_FILE", String.class),
-                              "emailId", new JobParameter<>(new Date(), Date.class),
-                              "pgpKey", new JobParameter<>(new Integer[]{1}, java.lang.Integer[].class)
-                      ));
-                  }
+                                    public void foo1() throws Exception {
+                                        JobParameters jobParameters = new JobParameters(Map.of(
+                                                "inputFile", new JobParameter<>("TEST_INPUT_FILE", String.class),
+                                                "emailId", new JobParameter<>(new Date(), Date.class),
+                                                "pgpKey", new JobParameter<>(new Integer[]{1}, java.lang.Integer[].class)
+                                        ));
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -88,48 +88,48 @@ class MigrateJobParameterTest implements RewriteTest {
     void addStringClassArguments() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.JobParameter;
-              import org.springframework.batch.core.JobParameters;
-              import java.util.Date;
-              import java.util.Map;
-              import java.util.HashMap;
-              import java.util.UUID;
-              public class Foo {
+                java(
+                        """
+                                import org.springframework.batch.core.JobParameter;
+                                import org.springframework.batch.core.JobParameters;
+                                import java.util.Date;
+                                import java.util.Map;
+                                import java.util.HashMap;
+                                import java.util.UUID;
+                                public class Foo {
 
-                  public void foo1() throws Exception {
-                      String from = UUID.randomUUID().toString();
-                      Map<String, JobParameter> parameters = new HashMap<>();
-                      parameters.put("sellerId", new JobParameter(from));
-                      parameters.put("smtpHost", new JobParameter("localhost"));
+                                    public void foo1() throws Exception {
+                                        String from = UUID.randomUUID().toString();
+                                        Map<String, JobParameter> parameters = new HashMap<>();
+                                        parameters.put("sellerId", new JobParameter(from));
+                                        parameters.put("smtpHost", new JobParameter("localhost"));
 
-                      JobParameters jobParameters = new JobParameters(parameters);
-                  }
+                                        JobParameters jobParameters = new JobParameters(parameters);
+                                    }
 
-              }
-              """,
-            """
-              import org.springframework.batch.core.JobParameter;
-              import org.springframework.batch.core.JobParameters;
-              import java.util.Date;
-              import java.util.Map;
-              import java.util.HashMap;
-              import java.util.UUID;
-              public class Foo {
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.JobParameter;
+                                import org.springframework.batch.core.JobParameters;
+                                import java.util.Date;
+                                import java.util.Map;
+                                import java.util.HashMap;
+                                import java.util.UUID;
+                                public class Foo {
 
-                  public void foo1() throws Exception {
-                      String from = UUID.randomUUID().toString();
-                      Map<String, JobParameter<?>> parameters = new HashMap<>();
-                      parameters.put("sellerId", new JobParameter<>(from, String.class));
-                      parameters.put("smtpHost", new JobParameter<>("localhost", String.class));
+                                    public void foo1() throws Exception {
+                                        String from = UUID.randomUUID().toString();
+                                        Map<String, JobParameter<?>> parameters = new HashMap<>();
+                                        parameters.put("sellerId", new JobParameter<>(from, String.class));
+                                        parameters.put("smtpHost", new JobParameter<>("localhost", String.class));
 
-                      JobParameters jobParameters = new JobParameters(parameters);
-                  }
+                                        JobParameters jobParameters = new JobParameters(parameters);
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -137,42 +137,42 @@ class MigrateJobParameterTest implements RewriteTest {
     void addGenericTypeToVariable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.JobParameter;
-              import org.springframework.batch.core.JobParameters;
-              import java.util.Date;
-              import java.util.HashMap;
-              import java.util.Map;
-              import java.util.UUID;
-              public class Foo {
+                java(
+                        """
+                                import org.springframework.batch.core.JobParameter;
+                                import org.springframework.batch.core.JobParameters;
+                                import java.util.Date;
+                                import java.util.HashMap;
+                                import java.util.Map;
+                                import java.util.UUID;
+                                public class Foo {
 
-                  public void foo1() throws Exception {
-                      final HashMap<String, JobParameter> paramMap = new HashMap<String, JobParameter>() {{
-                                  put("Target", new JobParameter("JOB_NAME"));
-                      }};
-                  }
+                                    public void foo1() throws Exception {
+                                        final HashMap<String, JobParameter> paramMap = new HashMap<String, JobParameter>() {{
+                                                    put("Target", new JobParameter("JOB_NAME"));
+                                        }};
+                                    }
 
-              }
-              """,
-            """
-              import org.springframework.batch.core.JobParameter;
-              import org.springframework.batch.core.JobParameters;
-              import java.util.Date;
-              import java.util.HashMap;
-              import java.util.Map;
-              import java.util.UUID;
-              public class Foo {
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.JobParameter;
+                                import org.springframework.batch.core.JobParameters;
+                                import java.util.Date;
+                                import java.util.HashMap;
+                                import java.util.Map;
+                                import java.util.UUID;
+                                public class Foo {
 
-                  public void foo1() throws Exception {
-                      final Map<String, JobParameter<?>> paramMap = new HashMap<>() {{
-                                  put("Target", new JobParameter<>("JOB_NAME", String.class));
-                      }};
-                  }
+                                    public void foo1() throws Exception {
+                                        final Map<String, JobParameter<?>> paramMap = new HashMap<>() {{
+                                                    put("Target", new JobParameter<>("JOB_NAME", String.class));
+                                        }};
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -180,44 +180,44 @@ class MigrateJobParameterTest implements RewriteTest {
     void addTypeToReturn() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.JobParameter;
-              import org.springframework.batch.core.JobParameters;
-              import java.util.Date;
-              import java.util.Map;
-              import java.util.HashMap;
-              import java.util.UUID;
-              public class Foo {
+                java(
+                        """
+                                import org.springframework.batch.core.JobParameter;
+                                import org.springframework.batch.core.JobParameters;
+                                import java.util.Date;
+                                import java.util.Map;
+                                import java.util.HashMap;
+                                import java.util.UUID;
+                                public class Foo {
 
-                  public Map<String, JobParameter> foo1(String carrier, String dirLocation) {
-                      Map<String, JobParameter> parameters = new HashMap<>();
-                      parameters.put("ARG_CARRIER", new JobParameter(carrier));
-                      parameters.put("ARG_DIRECTORY_LOCATION", new JobParameter(dirLocation));
-                      return parameters;
-                  }
+                                    public Map<String, JobParameter> foo1(String carrier, String dirLocation) {
+                                        Map<String, JobParameter> parameters = new HashMap<>();
+                                        parameters.put("ARG_CARRIER", new JobParameter(carrier));
+                                        parameters.put("ARG_DIRECTORY_LOCATION", new JobParameter(dirLocation));
+                                        return parameters;
+                                    }
 
-              }
-              """,
-            """
-              import org.springframework.batch.core.JobParameter;
-              import org.springframework.batch.core.JobParameters;
-              import java.util.Date;
-              import java.util.Map;
-              import java.util.HashMap;
-              import java.util.UUID;
-              public class Foo {
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.JobParameter;
+                                import org.springframework.batch.core.JobParameters;
+                                import java.util.Date;
+                                import java.util.Map;
+                                import java.util.HashMap;
+                                import java.util.UUID;
+                                public class Foo {
 
-                  public Map<String, JobParameter<?>> foo1(String carrier, String dirLocation) {
-                      Map<String, JobParameter<?>> parameters = new HashMap<>();
-                      parameters.put("ARG_CARRIER", new JobParameter<>(carrier, String.class));
-                      parameters.put("ARG_DIRECTORY_LOCATION", new JobParameter<>(dirLocation, String.class));
-                      return parameters;
-                  }
+                                    public Map<String, JobParameter<?>> foo1(String carrier, String dirLocation) {
+                                        Map<String, JobParameter<?>> parameters = new HashMap<>();
+                                        parameters.put("ARG_CARRIER", new JobParameter<>(carrier, String.class));
+                                        parameters.put("ARG_DIRECTORY_LOCATION", new JobParameter<>(dirLocation, String.class));
+                                        return parameters;
+                                    }
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -225,28 +225,28 @@ class MigrateJobParameterTest implements RewriteTest {
     void importClassOfFullyQualifiedArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.batch.core.JobParameter;
+                java(
+                        """
+                                import org.springframework.batch.core.JobParameter;
 
-              class Foo {
-                  JobParameter foo() {
-                      return new JobParameter(new java.util.Date());
-                  }
-              }
-              """,
-            """
-              import org.springframework.batch.core.JobParameter;
+                                class Foo {
+                                    JobParameter foo() {
+                                        return new JobParameter(new java.util.Date());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.JobParameter;
 
-              import java.util.Date;
+                                import java.util.Date;
 
-              class Foo {
-                  JobParameter foo() {
-                      return new JobParameter<>(new Date(), Date.class);
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    JobParameter foo() {
+                                        return new JobParameter<>(new Date(), Date.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -254,28 +254,28 @@ class MigrateJobParameterTest implements RewriteTest {
     void removesExplicitTypeArgumentsFromMapOf() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Map;
-              import org.springframework.batch.core.JobParameter;
+                java(
+                        """
+                                import java.util.Map;
+                                import org.springframework.batch.core.JobParameter;
 
-              class Foo {
-                  void foo() {
-                      Map<String, JobParameter> parameters = Map.<String, JobParameter>of("a", new JobParameter("x"));
-                  }
-              }
-              """,
-            """
-              import java.util.Map;
-              import org.springframework.batch.core.JobParameter;
+                                class Foo {
+                                    void foo() {
+                                        Map<String, JobParameter> parameters = Map.<String, JobParameter>of("a", new JobParameter("x"));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Map;
+                                import org.springframework.batch.core.JobParameter;
 
-              class Foo {
-                  void foo() {
-                      Map<String, JobParameter<?>> parameters = Map.of("a", new JobParameter<>("x", String.class));
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void foo() {
+                                        Map<String, JobParameter<?>> parameters = Map.of("a", new JobParameter<>("x", String.class));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -283,19 +283,19 @@ class MigrateJobParameterTest implements RewriteTest {
     void doNotTouchUnrelatedMock() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Map;
-              import org.springframework.batch.core.JobParameter;
+                java(
+                        """
+                                import java.util.Map;
+                                import org.springframework.batch.core.JobParameter;
 
-              class Foo {
-                  void foo() {
-                      Map<String, String> labels = Map.<String, String>of("a", "b");
-                      JobParameter unused = null;
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void foo() {
+                                        Map<String, String> labels = Map.<String, String>of("a", "b");
+                                        JobParameter unused = null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -303,38 +303,38 @@ class MigrateJobParameterTest implements RewriteTest {
     void doNotChangeUnrelatedNestedMapConstruction() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.HashMap;
-              import java.util.Map;
-              import org.springframework.batch.core.JobParameter;
+                java(
+                        """
+                                import java.util.HashMap;
+                                import java.util.Map;
+                                import org.springframework.batch.core.JobParameter;
 
-              class Foo {
-                  <T> T pick(Map<String, String> source) {
-                      return null;
-                  }
+                                class Foo {
+                                    <T> T pick(Map<String, String> source) {
+                                        return null;
+                                    }
 
-                  void foo() {
-                      Map<String, JobParameter> parameters = pick(new HashMap<String, String>());
-                  }
-              }
-              """,
-            """
-              import java.util.HashMap;
-              import java.util.Map;
-              import org.springframework.batch.core.JobParameter;
+                                    void foo() {
+                                        Map<String, JobParameter> parameters = pick(new HashMap<String, String>());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.HashMap;
+                                import java.util.Map;
+                                import org.springframework.batch.core.JobParameter;
 
-              class Foo {
-                  <T> T pick(Map<String, String> source) {
-                      return null;
-                  }
+                                class Foo {
+                                    <T> T pick(Map<String, String> source) {
+                                        return null;
+                                    }
 
-                  void foo() {
-                      Map<String, JobParameter<?>> parameters = pick(new HashMap<String, String>());
-                  }
-              }
-              """
-          )
+                                    void foo() {
+                                        Map<String, JobParameter<?>> parameters = pick(new HashMap<String, String>());
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -29,60 +29,60 @@ class SpringBatch5To6MigrationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.spring.batch.SpringBatch5To6Migration")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-batch-core-5.2",
-            "spring-batch-infrastructure-5.2"
-          ));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-batch-core-5.2",
+                        "spring-batch-infrastructure-5.2"
+                ));
     }
 
     @DocumentExample
     @Test
     void moveIncrementersToJobParametersPackage() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.batch.core.launch.support.DataFieldMaxValueJobParametersIncrementer;
-              import org.springframework.batch.core.launch.support.RunIdIncrementer;
+                //language=java
+                java(
+                        """
+                                import org.springframework.batch.core.launch.support.DataFieldMaxValueJobParametersIncrementer;
+                                import org.springframework.batch.core.launch.support.RunIdIncrementer;
 
-              class MyJobConfig {
-                  RunIdIncrementer runIdIncrementer;
-                  DataFieldMaxValueJobParametersIncrementer dataFieldMaxValueIncrementer;
-              }
-              """,
-            """
-              import org.springframework.batch.core.job.parameters.DataFieldMaxValueJobParametersIncrementer;
-              import org.springframework.batch.core.job.parameters.RunIdIncrementer;
+                                class MyJobConfig {
+                                    RunIdIncrementer runIdIncrementer;
+                                    DataFieldMaxValueJobParametersIncrementer dataFieldMaxValueIncrementer;
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.job.parameters.DataFieldMaxValueJobParametersIncrementer;
+                                import org.springframework.batch.core.job.parameters.RunIdIncrementer;
 
-              class MyJobConfig {
-                  RunIdIncrementer runIdIncrementer;
-                  DataFieldMaxValueJobParametersIncrementer dataFieldMaxValueIncrementer;
-              }
-              """
-          )
+                                class MyJobConfig {
+                                    RunIdIncrementer runIdIncrementer;
+                                    DataFieldMaxValueJobParametersIncrementer dataFieldMaxValueIncrementer;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void renameJobRegistryBeanPostProcessor() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor;
+                //language=java
+                java(
+                        """
+                                import org.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor;
 
-              class MyJobConfig {
-                  JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor;
-              }
-              """,
-            """
-              import org.springframework.batch.core.configuration.support.JobRegistrySmartInitializingSingleton;
+                                class MyJobConfig {
+                                    JobRegistryBeanPostProcessor jobRegistryBeanPostProcessor;
+                                }
+                                """,
+                        """
+                                import org.springframework.batch.core.configuration.support.JobRegistrySmartInitializingSingleton;
 
-              class MyJobConfig {
-                  JobRegistrySmartInitializingSingleton jobRegistryBeanPostProcessor;
-              }
-              """
-          )
+                                class MyJobConfig {
+                                    JobRegistrySmartInitializingSingleton jobRegistryBeanPostProcessor;
+                                }
+                                """
+                )
         );
     }
 }

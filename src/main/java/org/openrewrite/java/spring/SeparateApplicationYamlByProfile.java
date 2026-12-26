@@ -155,10 +155,10 @@ public class SeparateApplicationYamlByProfile extends ScanningRecipe<SeparateApp
                         Yaml.Document profileDoc = (Yaml.Document) new DeleteProperty("spring.config.activate.on-profile", null, true, null)
                                 .getVisitor().visitNonNull(doc, ctx, new Cursor(null, yaml));
                         profileNames.forEach(profileName ->
-                            profiles.add(yaml
-                                    .withId(Tree.randomId())
-                                    .withDocuments(singletonList(profileDoc.withExplicit(false)))
-                                    .withSourcePath(yaml.getSourcePath().resolveSibling("application-" + profileName + ".yml"))));
+                                profiles.add(yaml
+                                        .withId(Tree.randomId())
+                                        .withDocuments(singletonList(profileDoc.withExplicit(false)))
+                                        .withSourcePath(yaml.getSourcePath().resolveSibling("application-" + profileName + ".yml"))));
                         return null;
                     }
 

@@ -31,7 +31,7 @@ class BeanMethodsNotPublicTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new BeanMethodsNotPublic())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+"));
     }
 
     @DocumentExample
@@ -39,66 +39,66 @@ class BeanMethodsNotPublicTest implements RewriteTest {
     void removePublicModifierFromBeanMethods() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package a.b.c;
-              public class DataSource {}
-              """
-          ),
-          java(
-            """
-              import a.b.c.DataSource;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Primary;
+                java(
+                        """
+                                package a.b.c;
+                                public class DataSource {}
+                                """
+                ),
+                java(
+                        """
+                                import a.b.c.DataSource;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Primary;
 
-              public class DatabaseConfiguration {
+                                public class DatabaseConfiguration {
 
-                  // primary comments
-                  @Primary
-                  @Bean
-                  public DataSource dataSource() {
-                      return new DataSource();
-                  }
+                                    // primary comments
+                                    @Primary
+                                    @Bean
+                                    public DataSource dataSource() {
+                                        return new DataSource();
+                                    }
 
-                  @Bean // comments
-                  public final DataSource dataSource2() {
-                      return new DataSource();
-                  }
+                                    @Bean // comments
+                                    public final DataSource dataSource2() {
+                                        return new DataSource();
+                                    }
 
-                  @Bean
-                  // comments
-                  public static DataSource dataSource3() {
-                      return new DataSource();
-                  }
-              }
-              """,
-            """
-              import a.b.c.DataSource;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Primary;
+                                    @Bean
+                                    // comments
+                                    public static DataSource dataSource3() {
+                                        return new DataSource();
+                                    }
+                                }
+                                """,
+                        """
+                                import a.b.c.DataSource;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Primary;
 
-              public class DatabaseConfiguration {
+                                public class DatabaseConfiguration {
 
-                  // primary comments
-                  @Primary
-                  @Bean
-                  DataSource dataSource() {
-                      return new DataSource();
-                  }
+                                    // primary comments
+                                    @Primary
+                                    @Bean
+                                    DataSource dataSource() {
+                                        return new DataSource();
+                                    }
 
-                  @Bean // comments
-                  final DataSource dataSource2() {
-                      return new DataSource();
-                  }
+                                    @Bean // comments
+                                    final DataSource dataSource2() {
+                                        return new DataSource();
+                                    }
 
-                  @Bean
-                  // comments
-                  static DataSource dataSource3() {
-                      return new DataSource();
-                  }
-              }
-              """
-          )
+                                    @Bean
+                                    // comments
+                                    static DataSource dataSource3() {
+                                        return new DataSource();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -107,33 +107,33 @@ class BeanMethodsNotPublicTest implements RewriteTest {
     void leaveOverridesUnchanged() {
         //language=java
         rewriteRun(
-          java(
-            """
-              interface A {
-                  void a();
-              }
-              """
-          ),
-          java(
-            """
-              class B {
-                  public void b() {}
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                interface A {
+                                    void a();
+                                }
+                                """
+                ),
+                java(
+                        """
+                                class B {
+                                    public void b() {}
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
 
-              public class PublicBeans extends B implements A {
-                  @Bean
-                  public void a() {}
+                                public class PublicBeans extends B implements A {
+                                    @Bean
+                                    public void a() {}
 
-                  @Bean
-                  public void b() {}
-              }
-              """
-          )
+                                    @Bean
+                                    public void b() {}
+                                }
+                                """
+                )
         );
     }
 }

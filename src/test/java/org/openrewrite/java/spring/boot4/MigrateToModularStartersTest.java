@@ -43,165 +43,165 @@ class MigrateToModularStartersTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResource(
-          "/META-INF/rewrite/spring-boot-40-modular-starters.yml",
-          "org.openrewrite.java.spring.boot4.MigrateToModularStarters"
+                "/META-INF/rewrite/spring-boot-40-modular-starters.yml",
+                "org.openrewrite.java.spring.boot4.MigrateToModularStarters"
         ).parser(JavaParser.fromJavaVersion()
-          .classpathFromResources(new InMemoryExecutionContext(),
-            "spring-boot-autoconfigure-3",
-            "spring-boot-3.5",
-            "spring-boot-test-3.2",
-            "spring-boot-test-autoconfigure-3",
-            "spring-beans-6",
-            "spring-context-6.2",
-            "spring-web-6.2",
-            "spring-core-6"));
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-boot-autoconfigure-3",
+                        "spring-boot-3.5",
+                        "spring-boot-test-3.2",
+                        "spring-boot-test-autoconfigure-3",
+                        "spring-beans-6",
+                        "spring-context-6.2",
+                        "spring-web-6.2",
+                        "spring-core-6"));
     }
 
     @DocumentExample
     @Test
     void migrateLiquibaseToStarterInMaven() {
         rewriteRun(
-          pomXml(
-            //language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.example</groupId>
-                  <artifactId>example</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.liquibase</groupId>
-                          <artifactId>liquibase-core</artifactId>
-                          <version>4.24.0</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .doesNotContain("<artifactId>liquibase-core</artifactId>")
-              .contains("<artifactId>spring-boot-starter-liquibase</artifactId>")
-              .containsPattern("<version>4\\.0\\.\\d+</version>")
-              .actual())
-          )
+                pomXml(
+                        //language=xml
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>example</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.liquibase</groupId>
+                                            <artifactId>liquibase-core</artifactId>
+                                            <version>4.24.0</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .doesNotContain("<artifactId>liquibase-core</artifactId>")
+                                .contains("<artifactId>spring-boot-starter-liquibase</artifactId>")
+                                .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                .actual())
+                )
         );
     }
 
     @Test
     void leavePluginDependenciesWhenDisabled() {
         rewriteRun(
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.example</groupId>
-                  <artifactId>example</artifactId>
-                  <version>1.0</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.liquibase</groupId>
-                              <artifactId>liquibase-maven-plugin</artifactId>
-                              <version>4.24.0</version>
-                              <dependencies>
-                                  <dependency>
-                                      <groupId>org.liquibase</groupId>
-                                      <artifactId>liquibase-core</artifactId>
-                                      <version>4.24.0</version>
-                                  </dependency>
-                              </dependencies>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>example</artifactId>
+                                    <version>1.0</version>
+                                    <build>
+                                        <plugins>
+                                            <plugin>
+                                                <groupId>org.liquibase</groupId>
+                                                <artifactId>liquibase-maven-plugin</artifactId>
+                                                <version>4.24.0</version>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>org.liquibase</groupId>
+                                                        <artifactId>liquibase-core</artifactId>
+                                                        <version>4.24.0</version>
+                                                    </dependency>
+                                                </dependencies>
+                                            </plugin>
+                                        </plugins>
+                                    </build>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void migrateSpringSecurityTestToStarterInMaven() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.example</groupId>
-                  <artifactId>example</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.security</groupId>
-                          <artifactId>spring-security-test</artifactId>
-                          <version>6.0.0</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .doesNotContain("<artifactId>spring-security-test</artifactId>")
-              .contains("<artifactId>spring-boot-starter-security-test</artifactId>")
-              .containsPattern("<version>4\\.0\\.\\d+</version>")
-              .actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>example</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.security</groupId>
+                                            <artifactId>spring-security-test</artifactId>
+                                            <version>6.0.0</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .doesNotContain("<artifactId>spring-security-test</artifactId>")
+                                .contains("<artifactId>spring-boot-starter-security-test</artifactId>")
+                                .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                .actual())
+                )
         );
     }
 
     @Test
     void migrateSpringKakfaToStarterInMaven() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.example</groupId>
-                  <artifactId>example</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.springframework.kafka</groupId>
-                          <artifactId>spring-kafka</artifactId>
-                          <version>3.3.0</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .doesNotContain("<artifactId>spring-kafka</artifactId>")
-              .contains("<artifactId>spring-boot-starter-kafka</artifactId>")
-              .containsPattern("<version>4\\.0\\.\\d+</version>")
-              .actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>example</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.springframework.kafka</groupId>
+                                            <artifactId>spring-kafka</artifactId>
+                                            <version>3.3.0</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .doesNotContain("<artifactId>spring-kafka</artifactId>")
+                                .contains("<artifactId>spring-boot-starter-kafka</artifactId>")
+                                .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                .actual())
+                )
         );
     }
 
     @Test
     void migrateSpringBootPersistencePackages() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.boot.autoconfigure.domain.EntityScan;
+                //language=java
+                java(
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.boot.autoconfigure.domain.EntityScan;
 
-              @Configuration
-              @EntityScan("x.y.z")
-              class PersistenceConfig {
-              }
-              """
-            ,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.boot.persistence.autoconfigure.EntityScan;
+                                @Configuration
+                                @EntityScan("x.y.z")
+                                class PersistenceConfig {
+                                }
+                                """
+                ,
+                        """
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.boot.persistence.autoconfigure.EntityScan;
 
-              @Configuration
-              @EntityScan("x.y.z")
-              class PersistenceConfig {
-              }
-              """
-          )
+                                @Configuration
+                                @EntityScan("x.y.z")
+                                class PersistenceConfig {
+                                }
+                                """
+                )
         );
     }
 
@@ -211,118 +211,118 @@ class MigrateToModularStartersTest implements RewriteTest {
         @Test
         void addRestClientStarterIfRestTemplateIsUsed() {
             rewriteRun(
-              mavenProject("project",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <groupId>org.example</groupId>
-                        <artifactId>example</artifactId>
-                        <version>1.0-SNAPSHOT</version>
-                        <dependencies>
-                        </dependencies>
-                    </project>
-                    """,
-                  spec -> spec.after(pom -> assertThat(pom)
-                    .contains("<artifactId>spring-boot-starter-restclient</artifactId>")
-                    .containsPattern("<version>4\\.0\\.\\d+</version>")
-                    .actual())
-                ),
-                srcMainJava(
-                  //language=java
-                  java(
-                    """
-                      import org.springframework.web.client.RestTemplate;
+                    mavenProject("project",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                                <modelVersion>4.0.0</modelVersion>
+                                                <groupId>org.example</groupId>
+                                                <artifactId>example</artifactId>
+                                                <version>1.0-SNAPSHOT</version>
+                                                <dependencies>
+                                                </dependencies>
+                                            </project>
+                                            """,
+                                    spec -> spec.after(pom -> assertThat(pom)
+                                            .contains("<artifactId>spring-boot-starter-restclient</artifactId>")
+                                            .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                            .actual())
+                            ),
+                            srcMainJava(
+                                    //language=java
+                                    java(
+                                            """
+                                                    import org.springframework.web.client.RestTemplate;
 
-                      class A {
-                          private RestTemplate rest;
-                      }
-                      """
-                  )
-                )
-              )
+                                                    class A {
+                                                        private RestTemplate rest;
+                                                    }
+                                                    """
+                                    )
+                            )
+                    )
             );
         }
 
         @Test
         void addRestClientStarterIfRestClientIsUsed() {
             rewriteRun(
-              mavenProject("project",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <groupId>org.example</groupId>
-                        <artifactId>example</artifactId>
-                        <version>1.0-SNAPSHOT</version>
-                        <dependencies>
-                        </dependencies>
-                    </project>
-                    """,
-                  spec -> spec.after(pom -> assertThat(pom)
-                    .contains("<artifactId>spring-boot-starter-restclient</artifactId>")
-                    .containsPattern("<version>4\\.0\\.\\d+</version>")
-                    .actual())
-                ),
-                srcMainJava(
-                  //language=java
-                  java(
-                    """
-                      import org.springframework.web.client.RestClient;
+                    mavenProject("project",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                                <modelVersion>4.0.0</modelVersion>
+                                                <groupId>org.example</groupId>
+                                                <artifactId>example</artifactId>
+                                                <version>1.0-SNAPSHOT</version>
+                                                <dependencies>
+                                                </dependencies>
+                                            </project>
+                                            """,
+                                    spec -> spec.after(pom -> assertThat(pom)
+                                            .contains("<artifactId>spring-boot-starter-restclient</artifactId>")
+                                            .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                            .actual())
+                            ),
+                            srcMainJava(
+                                    //language=java
+                                    java(
+                                            """
+                                                    import org.springframework.web.client.RestClient;
 
-                      class A {
-                          private RestClient rest;
-                      }
-                      """
-                  )
-                )
-              )
+                                                    class A {
+                                                        private RestClient rest;
+                                                    }
+                                                    """
+                                    )
+                            )
+                    )
             );
         }
 
         @Test
         void addRestClientStarterIfRestTemplateBuilderIsUsed() {
             rewriteRun(
-              mavenProject("project",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <groupId>org.example</groupId>
-                        <artifactId>example</artifactId>
-                        <version>1.0-SNAPSHOT</version>
-                        <dependencies>
-                        </dependencies>
-                    </project>
-                    """,
-                  spec -> spec.after(pom -> assertThat(pom)
-                    .contains("<artifactId>spring-boot-starter-restclient</artifactId>")
-                    .containsPattern("<version>4\\.0\\.\\d+</version>")
-                    .actual())
-                ),
-                srcMainJava(
-                  //language=java
-                  java(
-                    """
-                      import org.springframework.boot.web.client.RestTemplateBuilder;
+                    mavenProject("project",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                                <modelVersion>4.0.0</modelVersion>
+                                                <groupId>org.example</groupId>
+                                                <artifactId>example</artifactId>
+                                                <version>1.0-SNAPSHOT</version>
+                                                <dependencies>
+                                                </dependencies>
+                                            </project>
+                                            """,
+                                    spec -> spec.after(pom -> assertThat(pom)
+                                            .contains("<artifactId>spring-boot-starter-restclient</artifactId>")
+                                            .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                            .actual())
+                            ),
+                            srcMainJava(
+                                    //language=java
+                                    java(
+                                            """
+                                                    import org.springframework.boot.web.client.RestTemplateBuilder;
 
-                      class A {
-                          private RestTemplateBuilder restBuilder;
-                      }
-                      """,
-                    """
-                      import org.springframework.boot.restclient.RestTemplateBuilder;
+                                                    class A {
+                                                        private RestTemplateBuilder restBuilder;
+                                                    }
+                                                    """,
+                                            """
+                                                    import org.springframework.boot.restclient.RestTemplateBuilder;
 
-                      class A {
-                          private RestTemplateBuilder restBuilder;
-                      }
-                      """
-                  )
-                )
-              )
+                                                    class A {
+                                                        private RestTemplateBuilder restBuilder;
+                                                    }
+                                                    """
+                                    )
+                            )
+                    )
             );
         }
     }
@@ -330,45 +330,45 @@ class MigrateToModularStartersTest implements RewriteTest {
     @Test
     void addRestTestClientTestDependencyIfTestRestTemplateIsUsedForTest() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>example</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("<artifactId>spring-boot-resttestclient</artifactId>")
-                .contains("<scope>test</scope>")
-                .containsPattern("<version>4\\.0\\.\\d+</version>")
-                .actual())
-            ),
-            srcTestJava(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.test.web.client.TestRestTemplate;
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>org.example</groupId>
+                                            <artifactId>example</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("<artifactId>spring-boot-resttestclient</artifactId>")
+                                        .contains("<scope>test</scope>")
+                                        .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                        .actual())
+                        ),
+                        srcTestJava(
+                                //language=java
+                                java(
+                                        """
+                                                import org.springframework.boot.test.web.client.TestRestTemplate;
 
-                  class A {
-                      private TestRestTemplate rest;
-                  }
-                  """,
-                """
-                  import org.springframework.boot.resttestclient.TestRestTemplate;
+                                                class A {
+                                                    private TestRestTemplate rest;
+                                                }
+                                                """,
+                                        """
+                                                import org.springframework.boot.resttestclient.TestRestTemplate;
 
-                  class A {
-                      private TestRestTemplate rest;
-                  }
-                  """
-              )
-            )
-          )
+                                                class A {
+                                                    private TestRestTemplate rest;
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 
@@ -378,157 +378,157 @@ class MigrateToModularStartersTest implements RewriteTest {
         @Test
         void addWebFluxTestStarterIfWebFluxTestIsUsedForTest() {
             rewriteRun(
-              mavenProject("project",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <groupId>org.example</groupId>
-                        <artifactId>example</artifactId>
-                        <version>1.0-SNAPSHOT</version>
-                        <dependencies>
-                        </dependencies>
-                    </project>
-                    """,
-                  spec -> spec.after(pom -> assertThat(pom)
-                    .contains("<artifactId>spring-boot-starter-webflux-test</artifactId>")
-                    .contains("<scope>test</scope>")
-                    .containsPattern("<version>4\\.0\\.\\d+</version>")
-                    .actual())
-                ),
-                srcTestJava(
-                  //language=java
-                  java(
-                    """
-                      import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+                    mavenProject("project",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                                <modelVersion>4.0.0</modelVersion>
+                                                <groupId>org.example</groupId>
+                                                <artifactId>example</artifactId>
+                                                <version>1.0-SNAPSHOT</version>
+                                                <dependencies>
+                                                </dependencies>
+                                            </project>
+                                            """,
+                                    spec -> spec.after(pom -> assertThat(pom)
+                                            .contains("<artifactId>spring-boot-starter-webflux-test</artifactId>")
+                                            .contains("<scope>test</scope>")
+                                            .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                            .actual())
+                            ),
+                            srcTestJava(
+                                    //language=java
+                                    java(
+                                            """
+                                                    import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 
-                      @WebFluxTest
-                      class GreetingControllerTest {
-                      }
-                      """,
-                    """
-                      import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
+                                                    @WebFluxTest
+                                                    class GreetingControllerTest {
+                                                    }
+                                                    """,
+                                            """
+                                                    import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
 
-                      @WebFluxTest
-                      class GreetingControllerTest {
-                      }
-                      """
-                  )
-                )
-              )
+                                                    @WebFluxTest
+                                                    class GreetingControllerTest {
+                                                    }
+                                                    """
+                                    )
+                            )
+                    )
             );
         }
 
         @Test
         void addWebFluxTestStarterIfAutoConfigureWebFluxIsUsedForTest() {
             rewriteRun(
-              mavenProject("project",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <groupId>org.example</groupId>
-                        <artifactId>example</artifactId>
-                        <version>1.0-SNAPSHOT</version>
-                        <dependencies>
-                        </dependencies>
-                    </project>
-                    """,
-                  spec -> spec.after(pom -> assertThat(pom)
-                    .contains("<artifactId>spring-boot-starter-webflux-test</artifactId>")
-                    .contains("<scope>test</scope>")
-                    .containsPattern("<version>4\\.0\\.\\d+</version>")
-                    .actual())
-                ),
-                srcTestJava(
-                  //language=java
-                  java(
-                    """
-                      import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebFlux;
+                    mavenProject("project",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                                <modelVersion>4.0.0</modelVersion>
+                                                <groupId>org.example</groupId>
+                                                <artifactId>example</artifactId>
+                                                <version>1.0-SNAPSHOT</version>
+                                                <dependencies>
+                                                </dependencies>
+                                            </project>
+                                            """,
+                                    spec -> spec.after(pom -> assertThat(pom)
+                                            .contains("<artifactId>spring-boot-starter-webflux-test</artifactId>")
+                                            .contains("<scope>test</scope>")
+                                            .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                            .actual())
+                            ),
+                            srcTestJava(
+                                    //language=java
+                                    java(
+                                            """
+                                                    import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebFlux;
 
-                      @AutoConfigureWebFlux
-                      class GreetingIntegrationTest {
-                      }
-                      """,
-                    """
-                      import org.springframework.boot.webflux.test.autoconfigure.AutoConfigureWebFlux;
+                                                    @AutoConfigureWebFlux
+                                                    class GreetingIntegrationTest {
+                                                    }
+                                                    """,
+                                            """
+                                                    import org.springframework.boot.webflux.test.autoconfigure.AutoConfigureWebFlux;
 
-                      @AutoConfigureWebFlux
-                      class GreetingIntegrationTest {
-                      }
-                      """
-                  )
-                )
-              )
+                                                    @AutoConfigureWebFlux
+                                                    class GreetingIntegrationTest {
+                                                    }
+                                                    """
+                                    )
+                            )
+                    )
             );
         }
 
         @Test
         void doesNotAddWebFluxTestStarterForAutoConfigureWebTestClientUsage() {
             rewriteRun(
-              mavenProject("project",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <groupId>org.example</groupId>
-                        <artifactId>example</artifactId>
-                        <version>1.0-SNAPSHOT</version>
-                        <dependencies>
-                        </dependencies>
-                    </project>
-                    """
-                ),
-                srcTestJava(
-                  //language=java
-                  java(
-                    """
-                      import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
+                    mavenProject("project",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                                <modelVersion>4.0.0</modelVersion>
+                                                <groupId>org.example</groupId>
+                                                <artifactId>example</artifactId>
+                                                <version>1.0-SNAPSHOT</version>
+                                                <dependencies>
+                                                </dependencies>
+                                            </project>
+                                            """
+                            ),
+                            srcTestJava(
+                                    //language=java
+                                    java(
+                                            """
+                                                    import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
 
-                      @AutoConfigureWebTestClient
-                      class ApiIntegrationTest {
-                      }
-                      """,
-                    """
-                      import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+                                                    @AutoConfigureWebTestClient
+                                                    class ApiIntegrationTest {
+                                                    }
+                                                    """,
+                                            """
+                                                    import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 
-                      @AutoConfigureWebTestClient
-                      class ApiIntegrationTest {
-                      }
-                      """
-                  )
-                )
-              )
+                                                    @AutoConfigureWebTestClient
+                                                    class ApiIntegrationTest {
+                                                    }
+                                                    """
+                                    )
+                            )
+                    )
             );
         }
 
         @Test
         void migrateWebFluxTestSliceTypes() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebFlux;
-                  import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTypeExcludeFilter;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebFlux;
+                                    import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTypeExcludeFilter;
 
-                  @AutoConfigureWebFlux
-                  class GreetingIntegrationTest {
-                      WebFluxTypeExcludeFilter filter;
-                  }
-                  """,
-                """
-                  import org.springframework.boot.webflux.test.autoconfigure.AutoConfigureWebFlux;
-                  import org.springframework.boot.webflux.test.autoconfigure.WebFluxTypeExcludeFilter;
+                                    @AutoConfigureWebFlux
+                                    class GreetingIntegrationTest {
+                                        WebFluxTypeExcludeFilter filter;
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.boot.webflux.test.autoconfigure.AutoConfigureWebFlux;
+                                    import org.springframework.boot.webflux.test.autoconfigure.WebFluxTypeExcludeFilter;
 
-                  @AutoConfigureWebFlux
-                  class GreetingIntegrationTest {
-                      WebFluxTypeExcludeFilter filter;
-                  }
-                  """
-              )
+                                    @AutoConfigureWebFlux
+                                    class GreetingIntegrationTest {
+                                        WebFluxTypeExcludeFilter filter;
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -538,229 +538,229 @@ class MigrateToModularStartersTest implements RewriteTest {
         @Override
         public void defaults(RecipeSpec spec) {
             spec.recipeFromResource(
-              "/META-INF/rewrite/spring-boot-40-modular-starters.yml",
-              "org.openrewrite.java.spring.boot4.MigrateToModularStarters"
+                    "/META-INF/rewrite/spring-boot-40-modular-starters.yml",
+                    "org.openrewrite.java.spring.boot4.MigrateToModularStarters"
             ).parser(JavaParser.fromJavaVersion()
-              .classpathFromResources(new InMemoryExecutionContext(),
-                "spring-boot-actuator-3.4",
-                "spring-boot-actuator-autoconfigure-3.4"));
+                    .classpathFromResources(new InMemoryExecutionContext(),
+                            "spring-boot-actuator-3.4",
+                            "spring-boot-actuator-autoconfigure-3.4"));
         }
 
         @Test
         void migrateActuateHealthToHealthContributor() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.actuate.health.AbstractHealthIndicator;
-                  import org.springframework.boot.actuate.health.Health;
-                  import org.springframework.boot.actuate.health.HealthIndicator;
-                  import org.springframework.boot.actuate.health.HealthEndpoint;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.actuate.health.AbstractHealthIndicator;
+                                    import org.springframework.boot.actuate.health.Health;
+                                    import org.springframework.boot.actuate.health.HealthIndicator;
+                                    import org.springframework.boot.actuate.health.HealthEndpoint;
 
-                  class MyHealthIndicator extends AbstractHealthIndicator {
-                      @Override
-                      protected void doHealthCheck(Health.Builder builder) {
-                          builder.up().build();
-                      }
+                                    class MyHealthIndicator extends AbstractHealthIndicator {
+                                        @Override
+                                        protected void doHealthCheck(Health.Builder builder) {
+                                            builder.up().build();
+                                        }
 
-                      HealthEndpoint healthEndpoint;
-                  }
-                  """,
-                """
-                  import org.springframework.boot.health.contributor.AbstractHealthIndicator;
-                  import org.springframework.boot.health.contributor.Health;
-                  import org.springframework.boot.health.contributor.HealthIndicator;
-                  import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
+                                        HealthEndpoint healthEndpoint;
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.boot.health.contributor.AbstractHealthIndicator;
+                                    import org.springframework.boot.health.contributor.Health;
+                                    import org.springframework.boot.health.contributor.HealthIndicator;
+                                    import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
 
-                  class MyHealthIndicator extends AbstractHealthIndicator {
-                      @Override
-                      protected void doHealthCheck(Health.Builder builder) {
-                          builder.up().build();
-                      }
+                                    class MyHealthIndicator extends AbstractHealthIndicator {
+                                        @Override
+                                        protected void doHealthCheck(Health.Builder builder) {
+                                            builder.up().build();
+                                        }
 
-                      HealthEndpoint healthEndpoint;
-                  }
-                  """
-              )
+                                        HealthEndpoint healthEndpoint;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void migrateHealthRegistryTypes() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.actuate.health.HealthContributorRegistry;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.actuate.health.HealthContributorRegistry;
 
-                  class MyRegistry {
-                      HealthContributorRegistry registry;
-                  }
-                  """,
-                """
-                  import org.springframework.boot.health.registry.HealthContributorRegistry;
+                                    class MyRegistry {
+                                        HealthContributorRegistry registry;
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.boot.health.registry.HealthContributorRegistry;
 
-                  class MyRegistry {
-                      HealthContributorRegistry registry;
-                  }
-                  """
-              )
+                                    class MyRegistry {
+                                        HealthContributorRegistry registry;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void migrateHealthEndpointTypes() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.actuate.health.HealthEndpointGroups;
-                  import org.springframework.boot.actuate.health.StatusAggregator;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.actuate.health.HealthEndpointGroups;
+                                    import org.springframework.boot.actuate.health.StatusAggregator;
 
-                  class MyEndpoint {
-                      HealthEndpointGroups groups;
-                      StatusAggregator aggregator;
-                  }
-                  """,
-                """
-                  import org.springframework.boot.health.actuate.endpoint.HealthEndpointGroups;
-                  import org.springframework.boot.health.actuate.endpoint.StatusAggregator;
+                                    class MyEndpoint {
+                                        HealthEndpointGroups groups;
+                                        StatusAggregator aggregator;
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.boot.health.actuate.endpoint.HealthEndpointGroups;
+                                    import org.springframework.boot.health.actuate.endpoint.StatusAggregator;
 
-                  class MyEndpoint {
-                      HealthEndpointGroups groups;
-                      StatusAggregator aggregator;
-                  }
-                  """
-              )
+                                    class MyEndpoint {
+                                        HealthEndpointGroups groups;
+                                        StatusAggregator aggregator;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void migrateCompositeHealthAndHealthComponentToDescriptors() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.actuate.health.CompositeHealth;
-                  import org.springframework.boot.actuate.health.HealthComponent;
-                  import org.springframework.boot.actuate.health.HealthEndpoint;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.actuate.health.CompositeHealth;
+                                    import org.springframework.boot.actuate.health.HealthComponent;
+                                    import org.springframework.boot.actuate.health.HealthEndpoint;
 
-                  import java.util.HashMap;
-                  import java.util.Map;
+                                    import java.util.HashMap;
+                                    import java.util.Map;
 
-                  class HealthController {
-                      HealthEndpoint endpoint;
+                                    class HealthController {
+                                        HealthEndpoint endpoint;
 
-                      Map<String, Object> health() {
-                          HealthComponent health = endpoint.health();
-                          Map<String, Object> body = new HashMap<>();
-                          if (health instanceof CompositeHealth composite) {
-                              body.put("components", composite.getComponents());
-                          }
-                          return body;
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.boot.health.actuate.endpoint.CompositeHealthDescriptor;
-                  import org.springframework.boot.health.actuate.endpoint.HealthDescriptor;
-                  import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
+                                        Map<String, Object> health() {
+                                            HealthComponent health = endpoint.health();
+                                            Map<String, Object> body = new HashMap<>();
+                                            if (health instanceof CompositeHealth composite) {
+                                                body.put("components", composite.getComponents());
+                                            }
+                                            return body;
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.boot.health.actuate.endpoint.CompositeHealthDescriptor;
+                                    import org.springframework.boot.health.actuate.endpoint.HealthDescriptor;
+                                    import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
 
-                  import java.util.HashMap;
-                  import java.util.Map;
+                                    import java.util.HashMap;
+                                    import java.util.Map;
 
-                  class HealthController {
-                      HealthEndpoint endpoint;
+                                    class HealthController {
+                                        HealthEndpoint endpoint;
 
-                      Map<String, Object> health() {
-                          HealthDescriptor health = endpoint.health();
-                          Map<String, Object> body = new HashMap<>();
-                          if (health instanceof CompositeHealthDescriptor composite) {
-                              body.put("components", composite.getComponents());
-                          }
-                          return body;
-                      }
-                  }
-                  """
-              )
+                                        Map<String, Object> health() {
+                                            HealthDescriptor health = endpoint.health();
+                                            Map<String, Object> body = new HashMap<>();
+                                            if (health instanceof CompositeHealthDescriptor composite) {
+                                                body.put("components", composite.getComponents());
+                                            }
+                                            return body;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void migrateEndpointRequest() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
 
-                  class A {
-                      void m() {
-                          Object o = EndpointRequest.toAnyEndpoint();
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
+                                    class A {
+                                        void m() {
+                                            Object o = EndpointRequest.toAnyEndpoint();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 
-                  class A {
-                      void m() {
-                          Object o = EndpointRequest.toAnyEndpoint();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void m() {
+                                            Object o = EndpointRequest.toAnyEndpoint();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void migrateGetHealthMethodRenaming() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.actuate.health.Health;
-                  import org.springframework.boot.actuate.health.HealthIndicator;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.actuate.health.Health;
+                                    import org.springframework.boot.actuate.health.HealthIndicator;
 
-                  class MyHealthIndicator implements HealthIndicator {
-                      @Override
-                      public Health health() {
-                          return Health.up().build();
-                      }
+                                    class MyHealthIndicator implements HealthIndicator {
+                                        @Override
+                                        public Health health() {
+                                            return Health.up().build();
+                                        }
 
-                      @Override
-                      public Health getHealth(boolean includeDetails) {
-                          return health();
-                      }
+                                        @Override
+                                        public Health getHealth(boolean includeDetails) {
+                                            return health();
+                                        }
 
-                      Health check(MyHealthIndicator mine, HealthIndicator any) {
-                          mine.getHealth(true);
-                          return any.getHealth(false);
-                      }
-                  }
-                  """,
-                """
-                  import org.springframework.boot.health.contributor.Health;
-                  import org.springframework.boot.health.contributor.HealthIndicator;
+                                        Health check(MyHealthIndicator mine, HealthIndicator any) {
+                                            mine.getHealth(true);
+                                            return any.getHealth(false);
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.boot.health.contributor.Health;
+                                    import org.springframework.boot.health.contributor.HealthIndicator;
 
-                  class MyHealthIndicator implements HealthIndicator {
-                      @Override
-                      public Health health() {
-                          return Health.up().build();
-                      }
+                                    class MyHealthIndicator implements HealthIndicator {
+                                        @Override
+                                        public Health health() {
+                                            return Health.up().build();
+                                        }
 
-                      @Override
-                      public Health health(boolean includeDetails) {
-                          return health();
-                      }
+                                        @Override
+                                        public Health health(boolean includeDetails) {
+                                            return health();
+                                        }
 
-                      Health check(MyHealthIndicator mine, HealthIndicator any) {
-                          mine.health(true);
-                          return any.health(false);
-                      }
-                  }
-                  """
-              )
+                                        Health check(MyHealthIndicator mine, HealthIndicator any) {
+                                            mine.health(true);
+                                            return any.health(false);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -771,86 +771,86 @@ class MigrateToModularStartersTest implements RewriteTest {
         @Test
         void migrateSecurityPropertiesConstants() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.autoconfigure.security.SecurityProperties;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.autoconfigure.security.SecurityProperties;
 
-                  class A {
-                      private final int basicOrder = SecurityProperties.BASIC_AUTH_ORDER;
-                      private final int defaultOrder = SecurityProperties.DEFAULT_FILTER_ORDER;
-                  }
-                  """,
-                """
-                  import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterProperties;
+                                    class A {
+                                        private final int basicOrder = SecurityProperties.BASIC_AUTH_ORDER;
+                                        private final int defaultOrder = SecurityProperties.DEFAULT_FILTER_ORDER;
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.boot.security.autoconfigure.web.servlet.SecurityFilterProperties;
 
-                  class A {
-                      private final int basicOrder = SecurityFilterProperties.BASIC_AUTH_ORDER;
-                      private final int defaultOrder = SecurityFilterProperties.DEFAULT_FILTER_ORDER;
-                  }
-                  """
-              )
+                                    class A {
+                                        private final int basicOrder = SecurityFilterProperties.BASIC_AUTH_ORDER;
+                                        private final int defaultOrder = SecurityFilterProperties.DEFAULT_FILTER_ORDER;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void migrateSecurityAutoConfiguration() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
+                    //language=java
+                    java(
+                            """
+                                    import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 
-                  class A {
-                      Class<?> c = SecurityAutoConfiguration.class;
-                  }
-                  """,
-                """
-                  import org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration;
+                                    class A {
+                                        Class<?> c = SecurityAutoConfiguration.class;
+                                    }
+                                    """,
+                            """
+                                    import org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration;
 
-                  class A {
-                      Class<?> c = SecurityAutoConfiguration.class;
-                  }
-                  """
-              )
+                                    class A {
+                                        Class<?> c = SecurityAutoConfiguration.class;
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void migrateSpringBootWebtestclient() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.Collections;
-                  import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
-                  import org.springframework.boot.test.autoconfigure.web.reactive.SpringBootWebTestClientBuilderCustomizer;
-                  import org.springframework.boot.test.autoconfigure.web.reactive.WebTestClientAutoConfiguration;
-                  import org.springframework.boot.test.web.reactive.server.WebTestClientBuilderCustomizer;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.Collections;
+                                    import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
+                                    import org.springframework.boot.test.autoconfigure.web.reactive.SpringBootWebTestClientBuilderCustomizer;
+                                    import org.springframework.boot.test.autoconfigure.web.reactive.WebTestClientAutoConfiguration;
+                                    import org.springframework.boot.test.web.reactive.server.WebTestClientBuilderCustomizer;
 
-                  @AutoConfigureWebTestClient
-                  class WebClientTest {
-                      private final WebTestClientAutoConfiguration webTestClientAutoConfiguration = new WebTestClientAutoConfiguration();
-                      private final SpringBootWebTestClientBuilderCustomizer springBootWebTestClientBuilderCustomizer = new SpringBootWebTestClientBuilderCustomizer(Collections.emptyList());
-                      private final WebTestClientBuilderCustomizer webTestClientBuilderCustomizer = builder -> {};
-                  }
-                  """
-                ,
-                """
-                  import java.util.Collections;
-                  import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
-                  import org.springframework.boot.webtestclient.autoconfigure.SpringBootWebTestClientBuilderCustomizer;
-                  import org.springframework.boot.webtestclient.autoconfigure.WebTestClientAutoConfiguration;
-                  import org.springframework.boot.webtestclient.autoconfigure.WebTestClientBuilderCustomizer;
+                                    @AutoConfigureWebTestClient
+                                    class WebClientTest {
+                                        private final WebTestClientAutoConfiguration webTestClientAutoConfiguration = new WebTestClientAutoConfiguration();
+                                        private final SpringBootWebTestClientBuilderCustomizer springBootWebTestClientBuilderCustomizer = new SpringBootWebTestClientBuilderCustomizer(Collections.emptyList());
+                                        private final WebTestClientBuilderCustomizer webTestClientBuilderCustomizer = builder -> {};
+                                    }
+                                    """
+                    ,
+                            """
+                                    import java.util.Collections;
+                                    import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
+                                    import org.springframework.boot.webtestclient.autoconfigure.SpringBootWebTestClientBuilderCustomizer;
+                                    import org.springframework.boot.webtestclient.autoconfigure.WebTestClientAutoConfiguration;
+                                    import org.springframework.boot.webtestclient.autoconfigure.WebTestClientBuilderCustomizer;
 
-                  @AutoConfigureWebTestClient
-                  class WebClientTest {
-                      private final WebTestClientAutoConfiguration webTestClientAutoConfiguration = new WebTestClientAutoConfiguration();
-                      private final SpringBootWebTestClientBuilderCustomizer springBootWebTestClientBuilderCustomizer = new SpringBootWebTestClientBuilderCustomizer(Collections.emptyList());
-                      private final WebTestClientBuilderCustomizer webTestClientBuilderCustomizer = builder -> {};
-                  }
-                  """
-              )
+                                    @AutoConfigureWebTestClient
+                                    class WebClientTest {
+                                        private final WebTestClientAutoConfiguration webTestClientAutoConfiguration = new WebTestClientAutoConfiguration();
+                                        private final SpringBootWebTestClientBuilderCustomizer springBootWebTestClientBuilderCustomizer = new SpringBootWebTestClientBuilderCustomizer(Collections.emptyList());
+                                        private final WebTestClientBuilderCustomizer webTestClientBuilderCustomizer = builder -> {};
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -858,73 +858,73 @@ class MigrateToModularStartersTest implements RewriteTest {
     @Test
     void flywayStarterOmitsVersionWhenManagedByParent() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0"),
-          mavenProject("parent",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.5.13</version>
-                        <relativePath/>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>parent</artifactId>
-                    <version>${revision}</version>
-                    <packaging>pom</packaging>
-                    <properties>
-                        <revision>1.0.0-SNAPSHOT</revision>
-                    </properties>
-                    <modules>
-                        <module>app</module>
-                    </modules>
-                </project>
-                """,
-              spec -> spec.after(pom ->
-                assertThat(pom).containsPattern("<version>4\\.0\\.\\d+</version>").actual())
-            ),
-            mavenProject("app",
-              srcMainJava(
-                //language=java
-                java(
-                  """
-                    package com.example;
-                    class App {
-                        String s = "";
-                    }
-                    """
+                spec -> spec.recipeFromResources("org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0"),
+                mavenProject("parent",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <parent>
+                                                <groupId>org.springframework.boot</groupId>
+                                                <artifactId>spring-boot-starter-parent</artifactId>
+                                                <version>3.5.13</version>
+                                                <relativePath/>
+                                            </parent>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>parent</artifactId>
+                                            <version>${revision}</version>
+                                            <packaging>pom</packaging>
+                                            <properties>
+                                                <revision>1.0.0-SNAPSHOT</revision>
+                                            </properties>
+                                            <modules>
+                                                <module>app</module>
+                                            </modules>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom ->
+                                        assertThat(pom).containsPattern("<version>4\\.0\\.\\d+</version>").actual())
+                        ),
+                        mavenProject("app",
+                                srcMainJava(
+                                        //language=java
+                                        java(
+                                                """
+                                                        package com.example;
+                                                        class App {
+                                                            String s = "";
+                                                        }
+                                                        """
+                                        )
+                                ),
+                                //language=xml
+                                pomXml(
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>com.example</groupId>
+                                                        <artifactId>parent</artifactId>
+                                                        <version>${revision}</version>
+                                                    </parent>
+                                                    <artifactId>app</artifactId>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>org.flywaydb</groupId>
+                                                            <artifactId>flyway-database-postgresql</artifactId>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """,
+                                        spec -> spec.after(pom ->
+                                                assertThat(pom)
+                                                        .contains("<artifactId>spring-boot-starter-flyway</artifactId>")
+                                                        .doesNotContainPattern("spring-boot-starter-flyway</artifactId>\\s*<version>")
+                                                        .actual())
+                                )
+                        )
                 )
-              ),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>com.example</groupId>
-                          <artifactId>parent</artifactId>
-                          <version>${revision}</version>
-                      </parent>
-                      <artifactId>app</artifactId>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.flywaydb</groupId>
-                              <artifactId>flyway-database-postgresql</artifactId>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                spec -> spec.after(pom ->
-                  assertThat(pom)
-                    .contains("<artifactId>spring-boot-starter-flyway</artifactId>")
-                    .doesNotContainPattern("spring-boot-starter-flyway</artifactId>\\s*<version>")
-                    .actual())
-              )
-            )
-          )
         );
     }
 
@@ -932,59 +932,59 @@ class MigrateToModularStartersTest implements RewriteTest {
     @ValueSource(strings = {"flyway-database-postgresql", "flyway-mysql"})
     void addFlywayStarterWhenDependencyPresent(String artifactId) {
         rewriteRun(
-          mavenProject("sample",
-            pomXml(
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0.0</version>
-                  <packaging>pom</packaging>
-                  <modules>
-                    <module>sample-module</module>
-                  </modules>
-                </project>
-                """
-            ),
-            mavenProject("sample-module",
-              srcMainJava(
-                java(
-                  """
-                    class AnyClass {
-                        String s = "";
-                    }
-                    """
+                mavenProject("sample",
+                        pomXml(
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>org.sample</groupId>
+                                          <artifactId>sample</artifactId>
+                                          <version>1.0.0</version>
+                                          <packaging>pom</packaging>
+                                          <modules>
+                                            <module>sample-module</module>
+                                          </modules>
+                                        </project>
+                                        """
+                        ),
+                        mavenProject("sample-module",
+                                srcMainJava(
+                                        java(
+                                                """
+                                                        class AnyClass {
+                                                            String s = "";
+                                                        }
+                                                        """
+                                        )
+                                ),
+                                pomXml(
+                                        """
+                                                <project>
+                                                  <modelVersion>4.0.0</modelVersion>
+                                                  <parent>
+                                                      <groupId>org.sample</groupId>
+                                                      <artifactId>sample</artifactId>
+                                                      <version>1.0.0</version>
+                                                  </parent>
+                                                  <artifactId>sample-module</artifactId>
+                                                  <dependencies>
+                                                    <dependency>
+                                                      <groupId>org.flywaydb</groupId>
+                                                      <artifactId>%s</artifactId>
+                                                      <version>10.0.0</version>
+                                                    </dependency>
+                                                  </dependencies>
+                                                </project>
+                                                """.formatted(artifactId),
+                                        spec -> spec.after(pom -> assertThat(pom)
+                                                .contains("<groupId>org.flywaydb</groupId>")
+                                                .contains("<artifactId>%s</artifactId>".formatted(artifactId))
+                                                .contains("<artifactId>spring-boot-starter-flyway</artifactId>")
+                                                .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                                .actual())
+                                )
+                        )
                 )
-              ),
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.sample</groupId>
-                        <artifactId>sample</artifactId>
-                        <version>1.0.0</version>
-                    </parent>
-                    <artifactId>sample-module</artifactId>
-                    <dependencies>
-                      <dependency>
-                        <groupId>org.flywaydb</groupId>
-                        <artifactId>%s</artifactId>
-                        <version>10.0.0</version>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """.formatted(artifactId),
-                spec -> spec.after(pom -> assertThat(pom)
-                  .contains("<groupId>org.flywaydb</groupId>")
-                  .contains("<artifactId>%s</artifactId>".formatted(artifactId))
-                  .contains("<artifactId>spring-boot-starter-flyway</artifactId>")
-                  .containsPattern("<version>4\\.0\\.\\d+</version>")
-                  .actual())
-              )
-            )
-          )
         );
     }
 
@@ -992,171 +992,171 @@ class MigrateToModularStartersTest implements RewriteTest {
     @ValueSource(strings = {"flyway-database-postgresql", "flyway-mysql"})
     void addFlywayStarterWhenGradleDependencyPresent(String artifactId) {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()),
-          mavenProject("sample",
-            srcMainJava(
-              java(
-                """
-                  class AnyClass {
-                      String s = "";
-                  }
-                  """
-              )
-            ),
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java'
-                    id 'org.springframework.boot' version '3.4.1'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation('org.flywaydb:%s:10.0.0')
-                }
-                """.formatted(artifactId),
-              spec -> spec.after(gradle -> assertThat(gradle)
-                .contains("implementation('org.flywaydb:%s:10.0.0')".formatted(artifactId))
-                .contains("org.springframework.boot:spring-boot-starter-flyway")
-                .containsPattern("4\\.0\\.\\d+")
-                .actual())
-            )
-          )
+                spec -> spec.beforeRecipe(withToolingApi()),
+                mavenProject("sample",
+                        srcMainJava(
+                                java(
+                                        """
+                                                class AnyClass {
+                                                    String s = "";
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id 'java'
+                                            id 'org.springframework.boot' version '3.4.1'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation('org.flywaydb:%s:10.0.0')
+                                        }
+                                        """.formatted(artifactId),
+                                spec -> spec.after(gradle -> assertThat(gradle)
+                                        .contains("implementation('org.flywaydb:%s:10.0.0')".formatted(artifactId))
+                                        .contains("org.springframework.boot:spring-boot-starter-flyway")
+                                        .containsPattern("4\\.0\\.\\d+")
+                                        .actual())
+                        )
+                )
         );
     }
 
     @Test
     void addJdbcStarterWhenSb3JdbcAutoconfigurePackageIsUsed() {
         rewriteRun(
-          mavenProject("app",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>example</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-autoconfigure</artifactId>
-                            <version>3.3.0</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("<artifactId>spring-boot-starter-jdbc</artifactId>")
-                .containsPattern("<version>4\\.0\\.\\d+</version>")
-                .actual())
-            ),
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+                mavenProject("app",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>org.example</groupId>
+                                            <artifactId>example</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-autoconfigure</artifactId>
+                                                    <version>3.3.0</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("<artifactId>spring-boot-starter-jdbc</artifactId>")
+                                        .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                        .actual())
+                        ),
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 
-                  class Config {
-                      Class<?> cfg = DataSourceAutoConfiguration.class;
-                  }
-                  """,
-                """
-                  import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
+                                                class Config {
+                                                    Class<?> cfg = DataSourceAutoConfiguration.class;
+                                                }
+                                                """,
+                                        """
+                                                import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 
-                  class Config {
-                      Class<?> cfg = DataSourceAutoConfiguration.class;
-                  }
-                  """
-              )
-            )
-          )
+                                                class Config {
+                                                    Class<?> cfg = DataSourceAutoConfiguration.class;
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void addHibernateModuleWhenSb3OrmJpaAutoconfigurePackageIsUsed() {
         rewriteRun(
-          mavenProject("app",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>example</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-autoconfigure</artifactId>
-                            <version>3.3.0</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .contains("<artifactId>spring-boot-hibernate</artifactId>")
-                .containsPattern("<version>4\\.0\\.\\d+</version>")
-                .actual())
-            ),
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
+                mavenProject("app",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>org.example</groupId>
+                                            <artifactId>example</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.springframework.boot</groupId>
+                                                    <artifactId>spring-boot-autoconfigure</artifactId>
+                                                    <version>3.3.0</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .contains("<artifactId>spring-boot-hibernate</artifactId>")
+                                        .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                        .actual())
+                        ),
+                        srcMainJava(
+                                //language=java
+                                java(
+                                        """
+                                                import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
 
-                  class Config {
-                      Class<?> cfg = HibernateJpaAutoConfiguration.class;
-                  }
-                  """,
-                """
-                  import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
+                                                class Config {
+                                                    Class<?> cfg = HibernateJpaAutoConfiguration.class;
+                                                }
+                                                """,
+                                        """
+                                                import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
 
-                  class Config {
-                      Class<?> cfg = HibernateJpaAutoConfiguration.class;
-                  }
-                  """
-              )
-            )
-          )
+                                                class Config {
+                                                    Class<?> cfg = HibernateJpaAutoConfiguration.class;
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void migrateOrmJpaTestPackageSplit() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureTestEntityManager;
-              import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
-              import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-              import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureDataJpa;
+                //language=java
+                java(
+                        """
+                                import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureTestEntityManager;
+                                import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+                                import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+                                import org.springframework.boot.test.autoconfigure.orm.jpa.AutoConfigureDataJpa;
 
-              @DataJpaTest
-              @AutoConfigureDataJpa
-              @AutoConfigureTestEntityManager
-              class A {
-                  TestEntityManager entityManager;
-              }
-              """,
-            """
-              import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-              import org.springframework.boot.jpa.test.autoconfigure.AutoConfigureTestEntityManager;
-              import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
-              import org.springframework.boot.data.jpa.test.autoconfigure.AutoConfigureDataJpa;
+                                @DataJpaTest
+                                @AutoConfigureDataJpa
+                                @AutoConfigureTestEntityManager
+                                class A {
+                                    TestEntityManager entityManager;
+                                }
+                                """,
+                        """
+                                import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+                                import org.springframework.boot.jpa.test.autoconfigure.AutoConfigureTestEntityManager;
+                                import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+                                import org.springframework.boot.data.jpa.test.autoconfigure.AutoConfigureDataJpa;
 
-              @DataJpaTest
-              @AutoConfigureDataJpa
-              @AutoConfigureTestEntityManager
-              class A {
-                  TestEntityManager entityManager;
-              }
-              """
-          )
+                                @DataJpaTest
+                                @AutoConfigureDataJpa
+                                @AutoConfigureTestEntityManager
+                                class A {
+                                    TestEntityManager entityManager;
+                                }
+                                """
+                )
         );
     }
 
@@ -1165,59 +1165,59 @@ class MigrateToModularStartersTest implements RewriteTest {
         @Override
         public void defaults(RecipeSpec spec) {
             spec.recipeFromResource(
-              "/META-INF/rewrite/spring-boot-40-modular-starters.yml",
-              "org.openrewrite.java.spring.boot4.AddModularStarterDependencies"
+                    "/META-INF/rewrite/spring-boot-40-modular-starters.yml",
+                    "org.openrewrite.java.spring.boot4.AddModularStarterDependencies"
             ).parser(JavaParser.fromJavaVersion()
-              .classpathFromResources(new InMemoryExecutionContext(),
-                "spring-boot-autoconfigure-3",
-                "spring-boot-3.5",
-                "spring-boot-test-3.2",
-                "spring-boot-test-autoconfigure-3",
-                "spring-beans-6",
-                "spring-context-6.2",
-                "spring-web-6.2",
-                "spring-core-6"));
+                    .classpathFromResources(new InMemoryExecutionContext(),
+                            "spring-boot-autoconfigure-3",
+                            "spring-boot-3.5",
+                            "spring-boot-test-3.2",
+                            "spring-boot-test-autoconfigure-3",
+                            "spring-beans-6",
+                            "spring-context-6.2",
+                            "spring-web-6.2",
+                            "spring-core-6"));
         }
 
         @Test
         void addsStarterWithoutRelocatingPackages() {
             rewriteRun(
-              mavenProject("app",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                        <modelVersion>4.0.0</modelVersion>
-                        <groupId>org.example</groupId>
-                        <artifactId>example</artifactId>
-                        <version>1.0-SNAPSHOT</version>
-                        <dependencies>
-                            <dependency>
-                                <groupId>org.springframework.boot</groupId>
-                                <artifactId>spring-boot-autoconfigure</artifactId>
-                                <version>3.3.0</version>
-                            </dependency>
-                        </dependencies>
-                    </project>
-                    """,
-                  spec -> spec.after(pom -> assertThat(pom)
-                    .contains("<artifactId>spring-boot-starter-jdbc</artifactId>")
-                    .containsPattern("<version>4\\.0\\.\\d+</version>")
-                    .actual())
-                ),
-                srcMainJava(
-                  //language=java
-                  java(
-                    """
-                      import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+                    mavenProject("app",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                                <modelVersion>4.0.0</modelVersion>
+                                                <groupId>org.example</groupId>
+                                                <artifactId>example</artifactId>
+                                                <version>1.0-SNAPSHOT</version>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>org.springframework.boot</groupId>
+                                                        <artifactId>spring-boot-autoconfigure</artifactId>
+                                                        <version>3.3.0</version>
+                                                    </dependency>
+                                                </dependencies>
+                                            </project>
+                                            """,
+                                    spec -> spec.after(pom -> assertThat(pom)
+                                            .contains("<artifactId>spring-boot-starter-jdbc</artifactId>")
+                                            .containsPattern("<version>4\\.0\\.\\d+</version>")
+                                            .actual())
+                            ),
+                            srcMainJava(
+                                    //language=java
+                                    java(
+                                            """
+                                                    import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 
-                      class Config {
-                          Class<?> cfg = DataSourceAutoConfiguration.class;
-                      }
-                      """
-                  )
-                )
-              )
+                                                    class Config {
+                                                        Class<?> cfg = DataSourceAutoConfiguration.class;
+                                                    }
+                                                    """
+                                    )
+                            )
+                    )
             );
         }
     }
@@ -1225,7 +1225,7 @@ class MigrateToModularStartersTest implements RewriteTest {
     @Test
     void everyGateNamesAPreRenameNamespace() throws Exception {
         var yaml = new String(requireNonNull(getClass().getResourceAsStream(
-          "/META-INF/rewrite/spring-boot-40-modular-starters.yml")).readAllBytes(), StandardCharsets.UTF_8);
+                "/META-INF/rewrite/spring-boot-40-modular-starters.yml")).readAllBytes(), StandardCharsets.UTF_8);
 
         var postRenameNamespaces = new ArrayList<String>();
         Matcher relocations = Pattern.compile("^\\s+(?:newPackageName|newFullyQualifiedTypeName): (\\S+)$", MULTILINE).matcher(yaml);
@@ -1235,9 +1235,9 @@ class MigrateToModularStartersTest implements RewriteTest {
         assertThat(postRenameNamespaces).isNotEmpty();
 
         String addDependencies = Arrays.stream(yaml.split("(?m)^---$"))
-          .filter(doc -> doc.contains("name: org.openrewrite.java.spring.boot4.AddModularStarterDependencies\n"))
-          .findFirst()
-          .orElseThrow();
+                .filter(doc -> doc.contains("name: org.openrewrite.java.spring.boot4.AddModularStarterDependencies\n"))
+                .findFirst()
+                .orElseThrow();
 
         Matcher gates = Pattern.compile("^\\s+onlyIfUsing: (\\S+)$", MULTILINE).matcher(addDependencies);
         var gateCount = 0;
@@ -1245,9 +1245,9 @@ class MigrateToModularStartersTest implements RewriteTest {
             gateCount++;
             String gate = gates.group(1).replaceAll("\\.\\*$", "");
             assertThat(postRenameNamespaces)
-              .as("`onlyIfUsing: %s` is gated on a post-rename namespace, so it can never match: " +
-                  "AddDependency's scan sees the LST as it was before MigrateAutoconfigurePackages ran", gate)
-              .noneMatch(relocated -> gate.equals(relocated) || gate.startsWith(relocated + "."));
+                    .as("`onlyIfUsing: %s` is gated on a post-rename namespace, so it can never match: " +
+                            "AddDependency's scan sees the LST as it was before MigrateAutoconfigurePackages ran", gate)
+                    .noneMatch(relocated -> gate.equals(relocated) || gate.startsWith(relocated + "."));
         }
         assertThat(gateCount).isNotZero();
     }

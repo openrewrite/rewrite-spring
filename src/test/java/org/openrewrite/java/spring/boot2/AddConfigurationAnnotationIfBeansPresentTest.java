@@ -30,102 +30,102 @@ class AddConfigurationAnnotationIfBeansPresentTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new AddConfigurationAnnotationIfBeansPresent())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-boot-autoconfigure-3",
-              "spring-boot-3.5",
-              "spring-beans-6",
-              "spring-context-6.2",
-              "spring-web-6.2",
-              "spring-core-6",
-              "spring-security-core-6",
-              "spring-security-config-6.2",
-              "spring-cloud-openfeign-core"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-boot-autoconfigure-3",
+                                "spring-boot-3.5",
+                                "spring-beans-6",
+                                "spring-context-6.2",
+                                "spring-web-6.2",
+                                "spring-core-6",
+                                "spring-security-core-6",
+                                "spring-security-config-6.2",
+                                "spring-cloud-openfeign-core"));
     }
 
     @DocumentExample
     @Test
     void enableWebSecurityWithBeans() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
-              @EnableWebSecurity
-              class A {
-                @Bean String hello() { return "hello"; }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                @EnableWebSecurity
+                                class A {
+                                  @Bean String hello() { return "hello"; }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
-              @Configuration
-              @EnableWebSecurity
-              class A {
-                @Bean String hello() { return "hello"; }
-              }
-              """
-          )
+                                @Configuration
+                                @EnableWebSecurity
+                                class A {
+                                  @Bean String hello() { return "hello"; }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noAnnotationsWithBean() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
 
-              class A {
-                @Bean String hello() { return "hello"; }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
+                                class A {
+                                  @Bean String hello() { return "hello"; }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              class A {
-                @Bean String hello() { return "hello"; }
-              }
-              """
-          )
+                                @Configuration
+                                class A {
+                                  @Bean String hello() { return "hello"; }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void beansClassNotReferencedStillGetsConfiguration() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
+                java(
+                        """
+                                import org.springframework.context.annotation.Bean;
 
-              public class UsedElsewhereConfig {
-                  @Bean String bean() { return "bean"; }
-              }
-              """,
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
+                                public class UsedElsewhereConfig {
+                                    @Bean String bean() { return "bean"; }
+                                }
+                                """,
+                        """
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
 
-              @Configuration
-              public class UsedElsewhereConfig {
-                  @Bean String bean() { return "bean"; }
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
+                                @Configuration
+                                public class UsedElsewhereConfig {
+                                    @Bean String bean() { return "bean"; }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.springframework.cloud.openfeign.FeignClient;
 
-              @FeignClient(name = "unrelated")
-              public interface UnrelatedClient {
-              }
-              """
-          )
+                                @FeignClient(name = "unrelated")
+                                public interface UnrelatedClient {
+                                }
+                                """
+                )
         );
     }
 
@@ -135,193 +135,193 @@ class AddConfigurationAnnotationIfBeansPresentTest implements RewriteTest {
         @Test
         void privateBeanMethod() {
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  class Utility {
-                      @Bean private Object bean() { return new Object(); }
-                  }
-                  """
-              )
+                                    class Utility {
+                                        @Bean private Object bean() { return new Object(); }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void finalBeanMethod() {
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  class Utility {
-                      @Bean final Object bean() { return new Object(); }
-                  }
-                  """
-              )
+                                    class Utility {
+                                        @Bean final Object bean() { return new Object(); }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void privateBeanAfterOverridableBean() {
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  class Utility {
-                      @Bean Object first() { return new Object(); }
-                      @Bean private Object second() { return new Object(); }
-                  }
-                  """
-              )
+                                    class Utility {
+                                        @Bean Object first() { return new Object(); }
+                                        @Bean private Object second() { return new Object(); }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void finalClassWithBean() {
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  final class Utility {
-                      @Bean Object bean() { return new Object(); }
-                  }
-                  """
-              )
+                                    final class Utility {
+                                        @Bean Object bean() { return new Object(); }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void enableWebSecurityNoBeans() {
             rewriteRun(
-              java(
-                """
-                  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                    java(
+                            """
+                                    import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
-                  @EnableWebSecurity
-                  class A {}
-                  """
-              )
+                                    @EnableWebSecurity
+                                    class A {}
+                                    """
+                    )
             );
         }
 
         @Test
         void configurationMetaAnnotation() {
             rewriteRun(
-              java(
-                """
-                  import org.springframework.boot.autoconfigure.SpringBootApplication;
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.boot.autoconfigure.SpringBootApplication;
+                                    import org.springframework.context.annotation.Bean;
 
-                  @SpringBootApplication
-                  class A {
-                    @Bean String hello() { return "hello"; }
-                  }
-                  """
-              )
+                                    @SpringBootApplication
+                                    class A {
+                                      @Bean String hello() { return "hello"; }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void abstractClassWithBeans() {
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  abstract class A {
-                    @Bean String hello() { return "hello"; }
-                  }
-                  """
-              )
+                                    abstract class A {
+                                      @Bean String hello() { return "hello"; }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void feignClientScopedConfiguration() {
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  public class MyFeignConfiguration {
-                      @Bean
-                      public String authInterceptor() {
-                          return "interceptor";
-                      }
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.springframework.cloud.openfeign.FeignClient;
+                                    public class MyFeignConfiguration {
+                                        @Bean
+                                        public String authInterceptor() {
+                                            return "interceptor";
+                                        }
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.springframework.cloud.openfeign.FeignClient;
 
-                  @FeignClient(name = "my-service", configuration = MyFeignConfiguration.class)
-                  public interface MyFeignClient {
-                  }
-                  """
-              )
+                                    @FeignClient(name = "my-service", configuration = MyFeignConfiguration.class)
+                                    public interface MyFeignClient {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void feignClientScopedConfigurationArray() {
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  public class FeignConfigA {
-                      @Bean String a() { return "a"; }
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                                    public class FeignConfigA {
+                                        @Bean String a() { return "a"; }
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  public class FeignConfigB {
-                      @Bean String b() { return "b"; }
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.springframework.cloud.openfeign.FeignClient;
+                                    public class FeignConfigB {
+                                        @Bean String b() { return "b"; }
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.springframework.cloud.openfeign.FeignClient;
 
-                  @FeignClient(name = "svc", configuration = {FeignConfigA.class, FeignConfigB.class})
-                  public interface SvcClient {
-                  }
-                  """
-              )
+                                    @FeignClient(name = "svc", configuration = {FeignConfigA.class, FeignConfigB.class})
+                                    public interface SvcClient {
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void enableFeignClientsDefaultConfiguration() {
             rewriteRun(
-              java(
-                """
-                  import org.springframework.context.annotation.Bean;
+                    java(
+                            """
+                                    import org.springframework.context.annotation.Bean;
 
-                  public class DefaultFeignConfig {
-                      @Bean String defaultBean() { return "default"; }
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.springframework.cloud.openfeign.EnableFeignClients;
-                  import org.springframework.context.annotation.Configuration;
+                                    public class DefaultFeignConfig {
+                                        @Bean String defaultBean() { return "default"; }
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.springframework.cloud.openfeign.EnableFeignClients;
+                                    import org.springframework.context.annotation.Configuration;
 
-                  @Configuration
-                  @EnableFeignClients(defaultConfiguration = DefaultFeignConfig.class)
-                  public class App {
-                  }
-                  """
-              )
+                                    @Configuration
+                                    @EnableFeignClients(defaultConfiguration = DefaultFeignConfig.class)
+                                    public class App {
+                                    }
+                                    """
+                    )
             );
         }
     }

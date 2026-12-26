@@ -32,18 +32,18 @@ class AddParametersCompilerFlagToGradleTest implements RewriteTest {
 
     private static GradleProject gradleProject(GradlePluginDescriptor... plugins) {
         return GradleProject.builder()
-          .group("com.example")
-          .name("demo")
-          .version("1.0")
-          .path(":")
-          .plugins(List.of(plugins))
-          .mavenRepositories(List.of(MavenRepository.builder()
-            .id("Central")
-            .uri("https://repo.maven.apache.org/maven2")
-            .releases(true)
-            .snapshots(false)
-            .build()))
-          .build();
+                .group("com.example")
+                .name("demo")
+                .version("1.0")
+                .path(":")
+                .plugins(List.of(plugins))
+                .mavenRepositories(List.of(MavenRepository.builder()
+                        .id("Central")
+                        .uri("https://repo.maven.apache.org/maven2")
+                        .releases(true)
+                        .snapshots(false)
+                        .build()))
+                .build();
     }
 
     private static GradlePluginDescriptor javaPlugin() {
@@ -52,94 +52,94 @@ class AddParametersCompilerFlagToGradleTest implements RewriteTest {
 
     private static GradlePluginDescriptor kotlinJvmPlugin() {
         return new GradlePluginDescriptor(
-          "org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper",
-          "org.jetbrains.kotlin.jvm");
+                "org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper",
+                "org.jetbrains.kotlin.jvm");
     }
 
     private static GradlePluginDescriptor springBootPlugin() {
         return new GradlePluginDescriptor(
-          "org.springframework.boot.gradle.plugin.SpringBootPlugin",
-          "org.springframework.boot");
+                "org.springframework.boot.gradle.plugin.SpringBootPlugin",
+                "org.springframework.boot");
     }
 
     @DocumentExample
     @Test
     void addsJavaCompileBlockGroovy() {
         rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin()))),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
+                spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                        .allSources(source -> source.markers(gradleProject(javaPlugin()))),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
 
-              tasks.withType(JavaCompile).configureEach {
-                  options.compilerArgs.add('-parameters')
-              }
-              """
-          )
+                                tasks.withType(JavaCompile).configureEach {
+                                    options.compilerArgs.add('-parameters')
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addsJavaCompileBlockWhenPluginIsRuntimeDecoratedWithNoId() {
         rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(
-              new GradlePluginDescriptor("org.gradle.api.plugins.JavaPlugin_Decorated", null)))),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
+                spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                        .allSources(source -> source.markers(gradleProject(
+                                new GradlePluginDescriptor("org.gradle.api.plugins.JavaPlugin_Decorated", null)))),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
 
-              tasks.withType(JavaCompile).configureEach {
-                  options.compilerArgs.add('-parameters')
-              }
-              """
-          )
+                                tasks.withType(JavaCompile).configureEach {
+                                    options.compilerArgs.add('-parameters')
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addsJavaAndKotlinCompileBlockGroovy() {
         rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'org.jetbrains.kotlin.jvm' version '1.9.25'
-              }
-              """,
-            """
-              plugins {
-                  id 'org.jetbrains.kotlin.jvm' version '1.9.25'
-              }
+                spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                        .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'org.jetbrains.kotlin.jvm' version '1.9.25'
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'org.jetbrains.kotlin.jvm' version '1.9.25'
+                                }
 
-              tasks.withType(JavaCompile).configureEach {
-                  options.compilerArgs.add('-parameters')
-              }
+                                tasks.withType(JavaCompile).configureEach {
+                                    options.compilerArgs.add('-parameters')
+                                }
 
-              tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                  compilerOptions.javaParameters = true
-              }
-              """
-          )
+                                tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                                    compilerOptions.javaParameters = true
+                                }
+                                """
+                )
         );
     }
 
@@ -147,58 +147,58 @@ class AddParametersCompilerFlagToGradleTest implements RewriteTest {
     void usesLegacyKotlinOptionsFormBelowKgp18Groovy() {
         // compilerOptions.javaParameters requires Kotlin Gradle Plugin 1.8+; older plugins only understand kotlinOptions
         rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'org.jetbrains.kotlin.jvm' version '1.7.20'
-              }
-              """,
-            """
-              plugins {
-                  id 'org.jetbrains.kotlin.jvm' version '1.7.20'
-              }
+                spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                        .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'org.jetbrains.kotlin.jvm' version '1.7.20'
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'org.jetbrains.kotlin.jvm' version '1.7.20'
+                                }
 
-              tasks.withType(JavaCompile).configureEach {
-                  options.compilerArgs.add('-parameters')
-              }
+                                tasks.withType(JavaCompile).configureEach {
+                                    options.compilerArgs.add('-parameters')
+                                }
 
-              tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                  kotlinOptions.javaParameters = true
-              }
-              """
-          )
+                                tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                                    kotlinOptions.javaParameters = true
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void usesLegacyKotlinOptionsFormBelowKgp18KotlinDsl() {
         rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
-          //language=kotlin
-          buildGradleKts(
-            """
-              plugins {
-                  kotlin("jvm") version "1.6.21"
-              }
-              """,
-            """
-              plugins {
-                  kotlin("jvm") version "1.6.21"
-              }
+                spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                        .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
+                //language=kotlin
+                buildGradleKts(
+                        """
+                                plugins {
+                                    kotlin("jvm") version "1.6.21"
+                                }
+                                """,
+                        """
+                                plugins {
+                                    kotlin("jvm") version "1.6.21"
+                                }
 
-              tasks.withType<JavaCompile>().configureEach {
-                  options.compilerArgs.add("-parameters")
-              }
+                                tasks.withType<JavaCompile>().configureEach {
+                                    options.compilerArgs.add("-parameters")
+                                }
 
-              tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-                  kotlinOptions.javaParameters = true
-              }
-              """
-          )
+                                tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+                                    kotlinOptions.javaParameters = true
+                                }
+                                """
+                )
         );
     }
 
@@ -208,142 +208,142 @@ class AddParametersCompilerFlagToGradleTest implements RewriteTest {
         // version literal appears in this file, so we can't tell whether compilerOptions (KGP 1.8+) or
         // kotlinOptions (older) is safe to emit. Skip the Kotlin block rather than guess wrong.
         rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin(),
-              new GradlePluginDescriptor("org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper", null)))),
-          //language=groovy
-          buildGradle(
-            """
-              apply plugin: org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper
-              """,
-            """
-              apply plugin: org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper
+                spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                        .allSources(source -> source.markers(gradleProject(javaPlugin(),
+                                new GradlePluginDescriptor("org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper", null)))),
+                //language=groovy
+                buildGradle(
+                        """
+                                apply plugin: org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper
+                                """,
+                        """
+                                apply plugin: org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper
 
-              tasks.withType(JavaCompile).configureEach {
-                  options.compilerArgs.add('-parameters')
-              }
-              """
-          )
+                                tasks.withType(JavaCompile).configureEach {
+                                    options.compilerArgs.add('-parameters')
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addsJavaFlagWhenOnlyKotlinFlagAlreadyPresent() {
         rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'org.jetbrains.kotlin.jvm' version '1.9.25'
-              }
+                spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                        .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'org.jetbrains.kotlin.jvm' version '1.9.25'
+                                }
 
-              tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                  kotlinOptions.freeCompilerArgs += ['-java-parameters']
-              }
-              """,
-            """
-              plugins {
-                  id 'org.jetbrains.kotlin.jvm' version '1.9.25'
-              }
+                                tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                                    kotlinOptions.freeCompilerArgs += ['-java-parameters']
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'org.jetbrains.kotlin.jvm' version '1.9.25'
+                                }
 
-              tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                  kotlinOptions.freeCompilerArgs += ['-java-parameters']
-              }
+                                tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                                    kotlinOptions.freeCompilerArgs += ['-java-parameters']
+                                }
 
-              tasks.withType(JavaCompile).configureEach {
-                  options.compilerArgs.add('-parameters')
-              }
-              """
-          )
+                                tasks.withType(JavaCompile).configureEach {
+                                    options.compilerArgs.add('-parameters')
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addsKotlinFlagWhenOnlyJavaFlagAlreadyPresent() {
         rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'org.jetbrains.kotlin.jvm' version '1.9.25'
-              }
+                spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                        .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'org.jetbrains.kotlin.jvm' version '1.9.25'
+                                }
 
-              tasks.withType(JavaCompile).configureEach {
-                  options.compilerArgs.add('-parameters')
-              }
-              """,
-            """
-              plugins {
-                  id 'org.jetbrains.kotlin.jvm' version '1.9.25'
-              }
+                                tasks.withType(JavaCompile).configureEach {
+                                    options.compilerArgs.add('-parameters')
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'org.jetbrains.kotlin.jvm' version '1.9.25'
+                                }
 
-              tasks.withType(JavaCompile).configureEach {
-                  options.compilerArgs.add('-parameters')
-              }
+                                tasks.withType(JavaCompile).configureEach {
+                                    options.compilerArgs.add('-parameters')
+                                }
 
-              tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                  compilerOptions.javaParameters = true
-              }
-              """
-          )
+                                tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                                    compilerOptions.javaParameters = true
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addsJavaCompileBlockKotlinDsl() {
         rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin()))),
-          //language=kotlin
-          buildGradleKts(
-            """
-              plugins {
-                  java
-              }
-              """,
-            """
-              plugins {
-                  java
-              }
+                spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                        .allSources(source -> source.markers(gradleProject(javaPlugin()))),
+                //language=kotlin
+                buildGradleKts(
+                        """
+                                plugins {
+                                    java
+                                }
+                                """,
+                        """
+                                plugins {
+                                    java
+                                }
 
-              tasks.withType<JavaCompile>().configureEach {
-                  options.compilerArgs.add("-parameters")
-              }
-              """
-          )
+                                tasks.withType<JavaCompile>().configureEach {
+                                    options.compilerArgs.add("-parameters")
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addsJavaAndKotlinCompileBlockKotlinDsl() {
         rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
-          //language=kotlin
-          buildGradleKts(
-            """
-              plugins {
-                  kotlin("jvm") version "1.9.25"
-              }
-              """,
-            """
-              plugins {
-                  kotlin("jvm") version "1.9.25"
-              }
+                spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                        .allSources(source -> source.markers(gradleProject(javaPlugin(), kotlinJvmPlugin()))),
+                //language=kotlin
+                buildGradleKts(
+                        """
+                                plugins {
+                                    kotlin("jvm") version "1.9.25"
+                                }
+                                """,
+                        """
+                                plugins {
+                                    kotlin("jvm") version "1.9.25"
+                                }
 
-              tasks.withType<JavaCompile>().configureEach {
-                  options.compilerArgs.add("-parameters")
-              }
+                                tasks.withType<JavaCompile>().configureEach {
+                                    options.compilerArgs.add("-parameters")
+                                }
 
-              tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-                  compilerOptions.javaParameters.set(true)
-              }
-              """
-          )
+                                tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+                                    compilerOptions.javaParameters.set(true)
+                                }
+                                """
+                )
         );
     }
 
@@ -353,20 +353,20 @@ class AddParametersCompilerFlagToGradleTest implements RewriteTest {
         @Test
         void noChangeWhenParametersFlagAlreadyPresentGroovy() {
             rewriteRun(
-              spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-                .allSources(source -> source.markers(gradleProject(javaPlugin()))),
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                  }
+                    spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                            .allSources(source -> source.markers(gradleProject(javaPlugin()))),
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java'
+                                    }
 
-                  tasks.withType(JavaCompile).configureEach {
-                      options.compilerArgs.add('-parameters')
-                  }
-                  """
-              )
+                                    tasks.withType(JavaCompile).configureEach {
+                                        options.compilerArgs.add('-parameters')
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -374,70 +374,70 @@ class AddParametersCompilerFlagToGradleTest implements RewriteTest {
         void noChangeWhenSpringBootPluginApplied() {
             // The Spring Boot Gradle plugin already configures -parameters on JavaCompile tasks
             rewriteRun(
-              spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-                .allSources(source -> source.markers(gradleProject(javaPlugin(), springBootPlugin()))),
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                      id 'org.springframework.boot' version '3.3.0'
-                  }
-                  """
-              )
+                    spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                            .allSources(source -> source.markers(gradleProject(javaPlugin(), springBootPlugin()))),
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java'
+                                        id 'org.springframework.boot' version '3.3.0'
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenJavaPluginNotApplied() {
             rewriteRun(
-              spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-                .allSources(source -> source.markers(gradleProject())),
-              //language=groovy
-              buildGradle(
-                """
-                  subprojects {
-                      repositories {
-                          mavenCentral()
-                      }
-                  }
-                  """
-              )
+                    spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                            .allSources(source -> source.markers(gradleProject())),
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    subprojects {
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWithoutGradleProjectMarker() {
             rewriteRun(
-              spec -> spec.recipe(new AddParametersCompilerFlagToGradle()),
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                  }
-                  """
-              )
+                    spec -> spec.recipe(new AddParametersCompilerFlagToGradle()),
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java'
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenParametersFlagAlreadyPresentKotlinDsl() {
             rewriteRun(
-              spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-                .allSources(source -> source.markers(gradleProject(javaPlugin()))),
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
+                    spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                            .allSources(source -> source.markers(gradleProject(javaPlugin()))),
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
 
-                  tasks.withType<JavaCompile>().configureEach {
-                      options.compilerArgs.add("-parameters")
-                  }
-                  """
-              )
+                                    tasks.withType<JavaCompile>().configureEach {
+                                        options.compilerArgs.add("-parameters")
+                                    }
+                                    """
+                    )
             );
         }
     }

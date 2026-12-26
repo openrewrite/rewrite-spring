@@ -35,293 +35,293 @@ class JaxRsRequestMappingTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(toRecipe(() -> new JavaIsoVisitor<>() {
-              @Override
-              public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
-                  J.MethodDeclaration m = super.visitMethodDeclaration(method, ctx);
-                  var matcher = new JaxRsRequestMapping.Matcher();
-                  for (J.Annotation annotation : service(AnnotationService.class).getAllAnnotations(getCursor())) {
-                      m = matcher.get(annotation, getCursor())
-                        .map(requestMapping -> SearchResult.found(method,
-                          requestMapping.getHttpMethod() + " " + requestMapping.getPath()))
-                        .orElse(m);
-                  }
-                  return m;
-              }
-          }))
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "jakarta.ws.rs-api-2"));
+            @Override
+            public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
+                J.MethodDeclaration m = super.visitMethodDeclaration(method, ctx);
+                var matcher = new JaxRsRequestMapping.Matcher();
+                for (J.Annotation annotation : service(AnnotationService.class).getAllAnnotations(getCursor())) {
+                    m = matcher.get(annotation, getCursor())
+                            .map(requestMapping -> SearchResult.found(method,
+                                    requestMapping.getHttpMethod() + " " + requestMapping.getPath()))
+                            .orElse(m);
+                }
+                return m;
+            }
+        }))
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "jakarta.ws.rs-api-2"));
     }
 
     @DocumentExample
     @Test
     void javaxGetMapping() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.ws.rs.GET;
-              import javax.ws.rs.Path;
+                //language=java
+                java(
+                        """
+                                import javax.ws.rs.GET;
+                                import javax.ws.rs.Path;
 
-              @Path("/person")
-              class PersonController {
-                  @GET
-                  @Path("/count")
-                  int count() {
-                    return 42;
-                  }
-              }
-              """,
-            """
-              import javax.ws.rs.GET;
-              import javax.ws.rs.Path;
+                                @Path("/person")
+                                class PersonController {
+                                    @GET
+                                    @Path("/count")
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.ws.rs.GET;
+                                import javax.ws.rs.Path;
 
-              @Path("/person")
-              class PersonController {
-                  /*~~(GET /person/count)~~>*/@GET
-                  @Path("/count")
-                  int count() {
-                    return 42;
-                  }
-              }
-              """
-          )
+                                @Path("/person")
+                                class PersonController {
+                                    /*~~(GET /person/count)~~>*/@GET
+                                    @Path("/count")
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void javaxPostMapping() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.ws.rs.POST;
-              import javax.ws.rs.Path;
+                //language=java
+                java(
+                        """
+                                import javax.ws.rs.POST;
+                                import javax.ws.rs.Path;
 
-              @Path("/person")
-              class PersonController {
-                  @POST
-                  @Path("/create")
-                  void create() {
-                  }
-              }
-              """,
-            """
-              import javax.ws.rs.POST;
-              import javax.ws.rs.Path;
+                                @Path("/person")
+                                class PersonController {
+                                    @POST
+                                    @Path("/create")
+                                    void create() {
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.ws.rs.POST;
+                                import javax.ws.rs.Path;
 
-              @Path("/person")
-              class PersonController {
-                  /*~~(POST /person/create)~~>*/@POST
-                  @Path("/create")
-                  void create() {
-                  }
-              }
-              """
-          )
+                                @Path("/person")
+                                class PersonController {
+                                    /*~~(POST /person/create)~~>*/@POST
+                                    @Path("/create")
+                                    void create() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void javaxDeleteMapping() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.ws.rs.DELETE;
-              import javax.ws.rs.Path;
+                //language=java
+                java(
+                        """
+                                import javax.ws.rs.DELETE;
+                                import javax.ws.rs.Path;
 
-              @Path("/person")
-              class PersonController {
-                  @DELETE
-                  @Path("/{id}")
-                  void delete() {
-                  }
-              }
-              """,
-            """
-              import javax.ws.rs.DELETE;
-              import javax.ws.rs.Path;
+                                @Path("/person")
+                                class PersonController {
+                                    @DELETE
+                                    @Path("/{id}")
+                                    void delete() {
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.ws.rs.DELETE;
+                                import javax.ws.rs.Path;
 
-              @Path("/person")
-              class PersonController {
-                  /*~~(DELETE /person/{id})~~>*/@DELETE
-                  @Path("/{id}")
-                  void delete() {
-                  }
-              }
-              """
-          )
+                                @Path("/person")
+                                class PersonController {
+                                    /*~~(DELETE /person/{id})~~>*/@DELETE
+                                    @Path("/{id}")
+                                    void delete() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void pathOnlyOnClass() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.ws.rs.GET;
-              import javax.ws.rs.Path;
+                //language=java
+                java(
+                        """
+                                import javax.ws.rs.GET;
+                                import javax.ws.rs.Path;
 
-              @Path("/person")
-              class PersonController {
-                  @GET
-                  int count() {
-                    return 42;
-                  }
-              }
-              """,
-            """
-              import javax.ws.rs.GET;
-              import javax.ws.rs.Path;
+                                @Path("/person")
+                                class PersonController {
+                                    @GET
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.ws.rs.GET;
+                                import javax.ws.rs.Path;
 
-              @Path("/person")
-              class PersonController {
-                  /*~~(GET /person)~~>*/@GET
-                  int count() {
-                    return 42;
-                  }
-              }
-              """
-          )
+                                @Path("/person")
+                                class PersonController {
+                                    /*~~(GET /person)~~>*/@GET
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void pathOnlyOnMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.ws.rs.GET;
-              import javax.ws.rs.Path;
+                //language=java
+                java(
+                        """
+                                import javax.ws.rs.GET;
+                                import javax.ws.rs.Path;
 
-              class PersonController {
-                  @GET
-                  @Path("/count")
-                  int count() {
-                    return 42;
-                  }
-              }
-              """,
-            """
-              import javax.ws.rs.GET;
-              import javax.ws.rs.Path;
+                                class PersonController {
+                                    @GET
+                                    @Path("/count")
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.ws.rs.GET;
+                                import javax.ws.rs.Path;
 
-              class PersonController {
-                  /*~~(GET /count)~~>*/@GET
-                  @Path("/count")
-                  int count() {
-                    return 42;
-                  }
-              }
-              """
-          )
+                                class PersonController {
+                                    /*~~(GET /count)~~>*/@GET
+                                    @Path("/count")
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noPathAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.ws.rs.GET;
+                //language=java
+                java(
+                        """
+                                import javax.ws.rs.GET;
 
-              class PersonController {
-                  @GET
-                  int count() {
-                    return 42;
-                  }
-              }
-              """,
-            """
-              import javax.ws.rs.GET;
+                                class PersonController {
+                                    @GET
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """,
+                        """
+                                import javax.ws.rs.GET;
 
-              class PersonController {
-                  /*~~(GET /)~~>*/@GET
-                  int count() {
-                    return 42;
-                  }
-              }
-              """
-          )
+                                class PersonController {
+                                    /*~~(GET /)~~>*/@GET
+                                    int count() {
+                                      return 42;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void allHttpMethods() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import javax.ws.rs.*;
+                //language=java
+                java(
+                        """
+                                import javax.ws.rs.*;
 
-              @Path("/api")
-              class ApiController {
-                  @GET
-                  @Path("/get")
-                  void get() {}
+                                @Path("/api")
+                                class ApiController {
+                                    @GET
+                                    @Path("/get")
+                                    void get() {}
 
-                  @POST
-                  @Path("/post")
-                  void post() {}
+                                    @POST
+                                    @Path("/post")
+                                    void post() {}
 
-                  @PUT
-                  @Path("/put")
-                  void put() {}
+                                    @PUT
+                                    @Path("/put")
+                                    void put() {}
 
-                  @DELETE
-                  @Path("/delete")
-                  void delete() {}
+                                    @DELETE
+                                    @Path("/delete")
+                                    void delete() {}
 
-                  @PATCH
-                  @Path("/patch")
-                  void patch() {}
+                                    @PATCH
+                                    @Path("/patch")
+                                    void patch() {}
 
-                  @HEAD
-                  @Path("/head")
-                  void head() {}
+                                    @HEAD
+                                    @Path("/head")
+                                    void head() {}
 
-                  @OPTIONS
-                  @Path("/options")
-                  void options() {}
-              }
-              """,
-            """
-              import javax.ws.rs.*;
+                                    @OPTIONS
+                                    @Path("/options")
+                                    void options() {}
+                                }
+                                """,
+                        """
+                                import javax.ws.rs.*;
 
-              @Path("/api")
-              class ApiController {
-                  /*~~(GET /api/get)~~>*/@GET
-                  @Path("/get")
-                  void get() {}
+                                @Path("/api")
+                                class ApiController {
+                                    /*~~(GET /api/get)~~>*/@GET
+                                    @Path("/get")
+                                    void get() {}
 
-                  /*~~(POST /api/post)~~>*/@POST
-                  @Path("/post")
-                  void post() {}
+                                    /*~~(POST /api/post)~~>*/@POST
+                                    @Path("/post")
+                                    void post() {}
 
-                  /*~~(PUT /api/put)~~>*/@PUT
-                  @Path("/put")
-                  void put() {}
+                                    /*~~(PUT /api/put)~~>*/@PUT
+                                    @Path("/put")
+                                    void put() {}
 
-                  /*~~(DELETE /api/delete)~~>*/@DELETE
-                  @Path("/delete")
-                  void delete() {}
+                                    /*~~(DELETE /api/delete)~~>*/@DELETE
+                                    @Path("/delete")
+                                    void delete() {}
 
-                  /*~~(PATCH /api/patch)~~>*/@PATCH
-                  @Path("/patch")
-                  void patch() {}
+                                    /*~~(PATCH /api/patch)~~>*/@PATCH
+                                    @Path("/patch")
+                                    void patch() {}
 
-                  /*~~(HEAD /api/head)~~>*/@HEAD
-                  @Path("/head")
-                  void head() {}
+                                    /*~~(HEAD /api/head)~~>*/@HEAD
+                                    @Path("/head")
+                                    void head() {}
 
-                  /*~~(OPTIONS /api/options)~~>*/@OPTIONS
-                  @Path("/options")
-                  void options() {}
-              }
-              """
-          )
+                                    /*~~(OPTIONS /api/options)~~>*/@OPTIONS
+                                    @Path("/options")
+                                    void options() {}
+                                }
+                                """
+                )
         );
     }
 }

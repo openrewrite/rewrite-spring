@@ -35,51 +35,51 @@ class SpringBoot30PropertiesTest implements RewriteTest {
     @Test
     void renameRedisPoolProperties() {
         rewriteRun(
-          srcMainResources(
-            properties(
-              """
-                spring.redis.host=localhost
-                spring.redis.lettuce.pool.max-active=8
-                spring.redis.lettuce.pool.max-wait=-1ms
-                spring.redis.jedis.pool.min-idle=0
-                """,
-              """
-                spring.data.redis.host=localhost
-                spring.data.redis.lettuce.pool.max-active=8
-                spring.data.redis.lettuce.pool.max-wait=-1ms
-                spring.data.redis.jedis.pool.min-idle=0
-                """,
-              spec -> spec.path("application.properties")
-            )
-          )
+                srcMainResources(
+                        properties(
+                                """
+                                        spring.redis.host=localhost
+                                        spring.redis.lettuce.pool.max-active=8
+                                        spring.redis.lettuce.pool.max-wait=-1ms
+                                        spring.redis.jedis.pool.min-idle=0
+                                        """,
+                                """
+                                        spring.data.redis.host=localhost
+                                        spring.data.redis.lettuce.pool.max-active=8
+                                        spring.data.redis.lettuce.pool.max-wait=-1ms
+                                        spring.data.redis.jedis.pool.min-idle=0
+                                        """,
+                                spec -> spec.path("application.properties")
+                        )
+                )
         );
     }
 
     @Test
     void renameRedisPoolPropertiesInYaml() {
         rewriteRun(
-          srcMainResources(
-            yaml(
-              """
-                spring:
-                  redis:
-                    lettuce:
-                      pool:
-                        max-idle: 8
-                        min-idle: 0
-                """,
-              """
-                spring:
-                  data:
-                    redis:
-                      lettuce:
-                        pool:
-                          max-idle: 8
-                          min-idle: 0
-                """,
-              spec -> spec.path("application.yml")
-            )
-          )
+                srcMainResources(
+                        yaml(
+                                """
+                                        spring:
+                                          redis:
+                                            lettuce:
+                                              pool:
+                                                max-idle: 8
+                                                min-idle: 0
+                                        """,
+                                """
+                                        spring:
+                                          data:
+                                            redis:
+                                              lettuce:
+                                                pool:
+                                                  max-idle: 8
+                                                  min-idle: 0
+                                        """,
+                                spec -> spec.path("application.yml")
+                        )
+                )
         );
     }
 }

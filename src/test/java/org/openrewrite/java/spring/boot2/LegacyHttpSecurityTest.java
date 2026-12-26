@@ -28,42 +28,42 @@ class LegacyHttpSecurityTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new HttpSecurityLambdaDsl())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "spring-beans-5",
-              "spring-context-5",
-              "spring-boot-2.7",
-              "spring-security-config-5.8",
-              "spring-security-core-5.8",
-              "spring-security-web-5.8",
-              "spring-web-5.3",
-              "spring-core-5"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "spring-beans-5",
+                                "spring-context-5",
+                                "spring-boot-2.7",
+                                "spring-security-config-5.8",
+                                "spring-security-core-5.8",
+                                "spring-security-web-5.8",
+                                "spring-web-5.3",
+                                "spring-core-5"));
     }
 
     @Test
     void dontUseUnavailableMethods() {
         //language=java
         rewriteRun(
-          // The methods the test calls on `http` are unavailable on the classpath, so the `http` identifier has no type.
-          spec -> spec.typeValidationOptions(TypeValidation.all().identifiers(false)),
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+                // The methods the test calls on `http` are unavailable on the classpath, so the `http` identifier has no type.
+                spec -> spec.typeValidationOptions(TypeValidation.all().identifiers(false)),
+                java(
+                        """
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-              @EnableWebSecurity
-              public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
-                  @Override
-                  protected void configure(HttpSecurity http) throws Exception {
-                      http
-                          .authorizeRequests()
-                              .antMatchers("/blog/**").permitAll()
-                              .anyRequest().authenticated();
-                  }
-              }
-              """
-          )
+                                @EnableWebSecurity
+                                public class ConventionalSecurityConfig extends WebSecurityConfigurerAdapter {
+                                    @Override
+                                    protected void configure(HttpSecurity http) throws Exception {
+                                        http
+                                            .authorizeRequests()
+                                                .antMatchers("/blog/**").permitAll()
+                                                .anyRequest().authenticated();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

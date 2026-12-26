@@ -115,7 +115,7 @@ public class AddTransactionManagerToTaskletAndChunk extends Recipe {
                                 .withParameterTypes(ListUtils.concat(methodType.getParameterTypes(), parameter.getType()))
                                 .withParameterNames(ListUtils.concat(methodType.getParameterNames(), name));
                         return md.withParameters(ListUtils.concat(parameters,
-                                        parameter.withPrefix(parameters.isEmpty() ? Space.EMPTY : Space.SINGLE_SPACE)))
+                                parameter.withPrefix(parameters.isEmpty() ? Space.EMPTY : Space.SINGLE_SPACE)))
                                 .withMethodType(newMethodType)
                                 .withName(md.getName().withType(newMethodType));
                     }
@@ -175,10 +175,10 @@ public class AddTransactionManagerToTaskletAndChunk extends Recipe {
                             return true;
                         case LOCAL:
                             return declaring.<J.VariableDeclarations.NamedVariable>getValue().getInitializer() != null &&
-                                   binding.isEffectivelyFinal();
+                                    binding.isEffectivelyFinal();
                         default:
                             return binding.getScope().getTree() == stepClass &&
-                                   (!staticMethod || declarations.hasModifier(J.Modifier.Type.Static));
+                                    (!staticMethod || declarations.hasModifier(J.Modifier.Type.Static));
                     }
                 })
                 .map(binding -> (J.Identifier) binding.getTree())

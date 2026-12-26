@@ -29,7 +29,7 @@ class UpdateSCryptPasswordEncoderTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UpdateSCryptPasswordEncoder())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-security-crypto-5.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "spring-security-crypto-5.+"));
     }
 
     @DocumentExample
@@ -37,26 +37,26 @@ class UpdateSCryptPasswordEncoderTest implements RewriteTest {
     void replaceDefaultConstructorCall() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      SCryptPasswordEncoder encoder = new SCryptPasswordEncoder();
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
+                                class T {
+                                    void encoderWithDefaults() {
+                                        SCryptPasswordEncoder encoder = new SCryptPasswordEncoder();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      SCryptPasswordEncoder encoder = SCryptPasswordEncoder.defaultsForSpringSecurity_v4_1();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void encoderWithDefaults() {
+                                        SCryptPasswordEncoder encoder = SCryptPasswordEncoder.defaultsForSpringSecurity_v4_1();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -64,34 +64,34 @@ class UpdateSCryptPasswordEncoderTest implements RewriteTest {
     void replaceFullConstructorCallMatchingV41Defaults() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
 
-              class T {
-                  final int saltLength = 64;
-                  void encoderWithDefaults() {
-                      SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, 64);
-                  }
-                  void encoderWithDefaultsUsingSomeConstant() {
-                      SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, saltLength);
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
+                                class T {
+                                    final int saltLength = 64;
+                                    void encoderWithDefaults() {
+                                        SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, 64);
+                                    }
+                                    void encoderWithDefaultsUsingSomeConstant() {
+                                        SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, saltLength);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
 
-              class T {
-                  final int saltLength = 64;
-                  void encoderWithDefaults() {
-                      SCryptPasswordEncoder encoder = SCryptPasswordEncoder.defaultsForSpringSecurity_v4_1();
-                  }
-                  void encoderWithDefaultsUsingSomeConstant() {
-                      SCryptPasswordEncoder encoder = SCryptPasswordEncoder.defaultsForSpringSecurity_v4_1();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    final int saltLength = 64;
+                                    void encoderWithDefaults() {
+                                        SCryptPasswordEncoder encoder = SCryptPasswordEncoder.defaultsForSpringSecurity_v4_1();
+                                    }
+                                    void encoderWithDefaultsUsingSomeConstant() {
+                                        SCryptPasswordEncoder encoder = SCryptPasswordEncoder.defaultsForSpringSecurity_v4_1();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -99,26 +99,26 @@ class UpdateSCryptPasswordEncoderTest implements RewriteTest {
     void replaceFullConstructorCallMatchingV58Defaults() {
         // language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
+                java(
+                        """
+                                import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(65536, 8, 1, 32, 16);
-                  }
-              }
-              """,
-            """
-              import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
+                                class T {
+                                    void encoderWithDefaults() {
+                                        SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(65536, 8, 1, 32, 16);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
 
-              class T {
-                  void encoderWithDefaults() {
-                      SCryptPasswordEncoder encoder = SCryptPasswordEncoder.defaultsForSpringSecurity_v5_8();
-                  }
-              }
-              """
-          )
+                                class T {
+                                    void encoderWithDefaults() {
+                                        SCryptPasswordEncoder encoder = SCryptPasswordEncoder.defaultsForSpringSecurity_v5_8();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -129,22 +129,22 @@ class UpdateSCryptPasswordEncoderTest implements RewriteTest {
         void noChangeInsideTargetClass() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  package org.springframework.security.crypto.scrypt;
+                    java(
+                            """
+                                    package org.springframework.security.crypto.scrypt;
 
-                  public class SCryptPasswordEncoder {
-                      public static SCryptPasswordEncoder defaultsForSpringSecurity_v4_1() {
-                          return new SCryptPasswordEncoder(16384, 8, 1, 32, 64);
-                      }
-                      public static SCryptPasswordEncoder defaultsForSpringSecurity_v5_8() {
-                          return new SCryptPasswordEncoder(65536, 8, 1, 32, 16);
-                      }
-                      public SCryptPasswordEncoder() {}
-                      public SCryptPasswordEncoder(int cpuCost, int memoryCost, int parallelization, int keyLength, int saltLength) {}
-                  }
-                  """
-              )
+                                    public class SCryptPasswordEncoder {
+                                        public static SCryptPasswordEncoder defaultsForSpringSecurity_v4_1() {
+                                            return new SCryptPasswordEncoder(16384, 8, 1, 32, 64);
+                                        }
+                                        public static SCryptPasswordEncoder defaultsForSpringSecurity_v5_8() {
+                                            return new SCryptPasswordEncoder(65536, 8, 1, 32, 16);
+                                        }
+                                        public SCryptPasswordEncoder() {}
+                                        public SCryptPasswordEncoder(int cpuCost, int memoryCost, int parallelization, int keyLength, int saltLength) {}
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -152,18 +152,18 @@ class UpdateSCryptPasswordEncoderTest implements RewriteTest {
         void leaveFullConstructorCallUsingNonFinalConstant() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
+                    java(
+                            """
+                                    import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
 
-                  class T {
-                      int saltLength = 64;
-                      void encoderWithDefaultsNotAsConstant() {
-                          SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, saltLength);
-                      }
-                  }
-                  """
-              )
+                                    class T {
+                                        int saltLength = 64;
+                                        void encoderWithDefaultsNotAsConstant() {
+                                            SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, saltLength);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -171,21 +171,21 @@ class UpdateSCryptPasswordEncoderTest implements RewriteTest {
         void leaveConstructorCallWhoseArgumentALoopVariableShadows() {
             // language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
 
-                  class T {
-                      final int saltLength = 64;
-                      void m(List<Integer> lengths) {
-                          for (int saltLength : lengths) {
-                              SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, saltLength);
-                          }
-                      }
-                  }
-                  """
-              )
+                                    class T {
+                                        final int saltLength = 64;
+                                        void m(List<Integer> lengths) {
+                                            for (int saltLength : lengths) {
+                                                SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, saltLength);
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

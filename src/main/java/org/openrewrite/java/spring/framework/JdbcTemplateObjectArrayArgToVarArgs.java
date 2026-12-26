@@ -84,9 +84,9 @@ public class JdbcTemplateObjectArrayArgToVarArgs extends Recipe {
             for (JavaType.Method candidate : type.getDeclaringType().getMethods()) {
                 List<JavaType> params = candidate.getParameterTypes();
                 if (!candidate.getName().equals(type.getName()) || params.size() != 3 ||
-                    !(params.get(2) instanceof JavaType.Array) ||
-                    !TypeUtils.isOfClassType(((JavaType.Array) params.get(2)).getElemType(), "java.lang.Object") ||
-                    !isAssignable(params.get(0), newArgs.get(0)) || !isAssignable(params.get(1), newArgs.get(1))) {
+                        !(params.get(2) instanceof JavaType.Array) ||
+                        !TypeUtils.isOfClassType(((JavaType.Array) params.get(2)).getElemType(), "java.lang.Object") ||
+                        !isAssignable(params.get(0), newArgs.get(0)) || !isAssignable(params.get(1), newArgs.get(1))) {
                     continue;
                 }
                 if (found != null) {

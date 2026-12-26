@@ -29,96 +29,96 @@ class RemoveFilterSecurityInterceptorOncePerRequestTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RemoveFilterSecurityInterceptorOncePerRequest())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-context-5.3.+",
-            "spring-beans-5.3.+",
-            "spring-web-5.3.+",
-            "spring-security-web-5.8.+",
-            "spring-security-config-5.8.+"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "spring-context-5.3.+",
+                        "spring-beans-5.3.+",
+                        "spring-web-5.3.+",
+                        "spring-security-web-5.8.+",
+                        "spring-security-config-5.8.+"));
     }
 
     @DocumentExample
     @Test
     void removeFilterSecurityInterceptorOncePerRequestWithFalse() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.HttpMethod;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.http.HttpMethod;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              @EnableWebSecurity
-              public class SecurityConfig {
-                  @Bean
-                  SecurityFilterChain web(HttpSecurity http) throws Exception {
-                      http
-                          .authorizeRequests((authorize) -> authorize
-                              .filterSecurityInterceptorOncePerRequest(false)
-                              .requestMatchers(HttpMethod.GET, "/static/**")
-                              .permitAll()
-                          );
-                      return http.build();
-                  }
-              }
-              """,
-            """
-              import org.springframework.http.HttpMethod;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                                @Configuration
+                                @EnableWebSecurity
+                                public class SecurityConfig {
+                                    @Bean
+                                    SecurityFilterChain web(HttpSecurity http) throws Exception {
+                                        http
+                                            .authorizeRequests((authorize) -> authorize
+                                                .filterSecurityInterceptorOncePerRequest(false)
+                                                .requestMatchers(HttpMethod.GET, "/static/**")
+                                                .permitAll()
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.http.HttpMethod;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              @EnableWebSecurity
-              public class SecurityConfig {
-                  @Bean
-                  SecurityFilterChain web(HttpSecurity http) throws Exception {
-                      http
-                          .authorizeRequests((authorize) -> authorize
-                              .requestMatchers(HttpMethod.GET, "/static/**")
-                              .permitAll()
-                          );
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                @EnableWebSecurity
+                                public class SecurityConfig {
+                                    @Bean
+                                    SecurityFilterChain web(HttpSecurity http) throws Exception {
+                                        http
+                                            .authorizeRequests((authorize) -> authorize
+                                                .requestMatchers(HttpMethod.GET, "/static/**")
+                                                .permitAll()
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotRemoveFilterSecurityInterceptorOncePerRequestWithTrue() {
         rewriteRun(
-          java(
-            """
-              import org.springframework.http.HttpMethod;
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+                java(
+                        """
+                                import org.springframework.http.HttpMethod;
+                                import org.springframework.context.annotation.Bean;
+                                import org.springframework.context.annotation.Configuration;
+                                import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                                import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                                import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              @EnableWebSecurity
-              public class SecurityConfig {
-                  @Bean
-                  SecurityFilterChain web(HttpSecurity http) throws Exception {
-                      http
-                          .authorizeRequests((authorize) -> authorize
-                              .filterSecurityInterceptorOncePerRequest(true)
-                              .requestMatchers(HttpMethod.GET, "/static/**")
-                              .permitAll()
-                          );
-                      return http.build();
-                  }
-              }
-              """
-          )
+                                @Configuration
+                                @EnableWebSecurity
+                                public class SecurityConfig {
+                                    @Bean
+                                    SecurityFilterChain web(HttpSecurity http) throws Exception {
+                                        http
+                                            .authorizeRequests((authorize) -> authorize
+                                                .filterSecurityInterceptorOncePerRequest(true)
+                                                .requestMatchers(HttpMethod.GET, "/static/**")
+                                                .permitAll()
+                                            );
+                                        return http.build();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }
