@@ -52,7 +52,9 @@ public class AddConfigurationAnnotationIfBeansPresent extends ScanningRecipe<Set
 
     @Getter
     final String description = "Class having `@Bean` annotation over any methods but missing `@Configuration` annotation over the declaring class would have `@Configuration` annotation added. " +
-            "Classes referenced as scoped configuration via `.class` (e.g. `@FeignClient(configuration = X.class)`) are skipped to preserve their intended per-client scope.";
+            "Classes referenced as scoped configuration via `.class` (e.g. `@FeignClient(configuration = X.class)`) are skipped to preserve their intended per-client scope. " +
+            "Classes that another class extends, or that a `@Bean` method returns or instantiates, are skipped as well, " +
+            "since their `@Bean` methods are already registered through that class or bean, and component scanning would register them a second time.";
 
     @Override
     public Set<String> getInitialValue(ExecutionContext ctx) {
@@ -60,17 +62,49 @@ public class AddConfigurationAnnotationIfBeansPresent extends ScanningRecipe<Set
     }
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getScanner(Set<String> scopedConfigurationClasses) {
+    public TreeVisitor<?, ExecutionContext> getScanner(Set<String> skippedClasses) {
         return new JavaIsoVisitor<ExecutionContext>() {
+            @Override
+            public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
+                // A subclass that is a `@Configuration` class, or becomes one, already registers the inherited `@Bean` methods
+                if (classDecl.getType() != null && classDecl.getType().getSupertype() != null) {
+                    skippedClasses.add(classDecl.getType().getSupertype().getFullyQualifiedName());
+                }
+                return super.visitClassDeclaration(classDecl, ctx);
+            }
+
+            @Override
+            public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
+                // A class that is already a bean would be registered a second time by component scanning
+                if (isBeanMethod(method)) {
+                    JavaType.FullyQualified returnType = method.getMethodType() == null ? null :
+                            TypeUtils.asFullyQualified(method.getMethodType().getReturnType());
+                    if (returnType != null) {
+                        skippedClasses.add(returnType.getFullyQualifiedName());
+                    }
+                    new JavaIsoVisitor<Set<String>>() {
+                        @Override
+                        public J.NewClass visitNewClass(J.NewClass newClass, Set<String> acc) {
+                            JavaType.FullyQualified type = TypeUtils.asFullyQualified(newClass.getType());
+                            if (type != null) {
+                                acc.add(type.getFullyQualifiedName());
+                            }
+                            return super.visitNewClass(newClass, acc);
+                        }
+                    }.visit(method.getBody(), skippedClasses);
+                }
+                return super.visitMethodDeclaration(method, ctx);
+            }
+
             @Override
             public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
                 JavaType.FullyQualified annoType = TypeUtils.asFullyQualified(annotation.getType());
                 if (annoType != null) {
                     String fqn = annoType.getFullyQualifiedName();
                     if (FQN_FEIGN_CLIENT.equals(fqn) || FQN_LOAD_BALANCER_CLIENT.equals(fqn) || FQN_RIBBON_CLIENT.equals(fqn)) {
-                        collectClassLiterals(annotation, "configuration", scopedConfigurationClasses);
+                        collectClassLiterals(annotation, "configuration", skippedClasses);
                     } else if (FQN_ENABLE_FEIGN_CLIENTS.equals(fqn) || FQN_LOAD_BALANCER_CLIENTS.equals(fqn) || FQN_RIBBON_CLIENTS.equals(fqn)) {
-                        collectClassLiterals(annotation, "defaultConfiguration", scopedConfigurationClasses);
+                        collectClassLiterals(annotation, "defaultConfiguration", skippedClasses);
                     }
                 }
                 return super.visitAnnotation(annotation, ctx);
@@ -113,12 +147,12 @@ public class AddConfigurationAnnotationIfBeansPresent extends ScanningRecipe<Set
     }
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor(Set<String> scopedConfigurationClasses) {
+    public TreeVisitor<?, ExecutionContext> getVisitor(Set<String> skippedClasses) {
         return Preconditions.check(new UsesType<>(FQN_BEAN, false), new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                 J.ClassDeclaration c = super.visitClassDeclaration(classDecl, ctx);
-                if (isApplicableClass(c, getCursor()) && !isScopedConfiguration(c, scopedConfigurationClasses)) {
+                if (isApplicableClass(c, getCursor()) && !isSkipped(c, skippedClasses)) {
                     c = addConfigurationAnnotation(c);
                 }
                 return c;
@@ -183,9 +217,9 @@ public class AddConfigurationAnnotationIfBeansPresent extends ScanningRecipe<Set
         });
     }
 
-    private static boolean isScopedConfiguration(J.ClassDeclaration classDecl, Set<String> scopedConfigurationClasses) {
+    private static boolean isSkipped(J.ClassDeclaration classDecl, Set<String> skippedClasses) {
         JavaType.FullyQualified type = TypeUtils.asFullyQualified(classDecl.getType());
-        return type != null && scopedConfigurationClasses.contains(type.getFullyQualifiedName());
+        return type != null && skippedClasses.contains(type.getFullyQualifiedName());
     }
 
     private static boolean isBeanMethod(J.MethodDeclaration methodDecl) {

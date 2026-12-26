@@ -129,8 +129,136 @@ class AddConfigurationAnnotationIfBeansPresentTest implements RewriteTest {
         );
     }
 
+    @Test
+    void onlySubclassWhenBothDeclareBeans() {
+        rewriteRun(
+          java(
+            """
+              package com.example;
+
+              import org.springframework.context.annotation.Bean;
+
+              public class BaseConfig {
+                  @Bean String base() { return "base"; }
+              }
+              """
+          ),
+          java(
+            """
+              package com.example;
+
+              import org.springframework.context.annotation.Bean;
+
+              public class AppConfig extends BaseConfig {
+                  @Bean String app() { return "app"; }
+              }
+              """,
+            """
+              package com.example;
+
+              import org.springframework.context.annotation.Bean;
+              import org.springframework.context.annotation.Configuration;
+
+              @Configuration
+              public class AppConfig extends BaseConfig {
+                  @Bean String app() { return "app"; }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
+
+        @Test
+        void superclassOfConfiguration() {
+            rewriteRun(
+              java(
+                """
+                  package com.example;
+
+                  import org.springframework.context.annotation.Bean;
+
+                  public class BaseRedisConfig {
+                      @Bean String redisTemplate() { return "redisTemplate"; }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package com.example;
+
+                  import org.springframework.context.annotation.Configuration;
+
+                  @Configuration
+                  public class RedisConfig extends BaseRedisConfig {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void returnedByBeanMethod() {
+            rewriteRun(
+              java(
+                """
+                  package com.example;
+
+                  import org.springframework.context.annotation.Bean;
+
+                  public class Helper {
+                      @Bean String helped() { return "helped"; }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package com.example;
+
+                  import org.springframework.context.annotation.Bean;
+                  import org.springframework.context.annotation.Configuration;
+
+                  @Configuration
+                  public class AppConfig {
+                      @Bean Helper helper() { return new Helper(); }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void instantiatedByBeanMethod() {
+            rewriteRun(
+              java(
+                """
+                  package com.example;
+
+                  import org.springframework.context.annotation.Bean;
+
+                  public class HelperImpl implements Runnable {
+                      @Bean String helped() { return "helped"; }
+                      @Override public void run() {}
+                  }
+                  """
+              ),
+              java(
+                """
+                  package com.example;
+
+                  import org.springframework.context.annotation.Bean;
+                  import org.springframework.context.annotation.Configuration;
+
+                  @Configuration
+                  public class AppConfig {
+                      @Bean Runnable helper() { return new HelperImpl(); }
+                  }
+                  """
+              )
+            );
+        }
 
         @Test
         void privateBeanMethod() {
