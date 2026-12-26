@@ -226,12 +226,6 @@ recipeList:
   - org.openrewrite.java.spring.ChangeSpringPropertyKey:
       oldPropertyKey: spring.http.reactiveclient.ssl.bundle
       newPropertyKey: spring.http.clients.ssl.bundle
-  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
-      oldPropertyKey: spring.jackson.read
-      newPropertyKey: spring.jackson.json.read
-  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
-      oldPropertyKey: spring.jackson.write
-      newPropertyKey: spring.jackson.json.write
 
   # Jackson serialization/deserialization features moved to DateTimeFeature in Jackson 3
   - org.openrewrite.java.spring.ChangeSpringPropertyKey:
