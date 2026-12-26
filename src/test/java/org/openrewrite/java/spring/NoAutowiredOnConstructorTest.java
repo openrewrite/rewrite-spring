@@ -17,6 +17,8 @@ package org.openrewrite.java.spring;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
@@ -501,6 +503,61 @@ class NoAutowiredOnConstructorTest implements RewriteTest {
                   public MyAppResourceService(Resource someResource, PrintStream printStream) {
                       this.someResource = someResource;
                       this.printStream = printStream;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"@Autowired()", "@Autowired(required = true)"})
+    void removeAutowiredWithDefaultArguments(String annotation) {
+        rewriteRun(
+          java(
+            """
+              import org.springframework.beans.factory.annotation.Autowired;
+              import javax.sql.DataSource;
+
+              public class DatabaseConfiguration {
+                  private final DataSource dataSource;
+
+                  %s
+                  public DatabaseConfiguration(DataSource dataSource) {
+                      this.dataSource = dataSource;
+                  }
+              }
+              """.formatted(annotation),
+            """
+              import javax.sql.DataSource;
+
+              public class DatabaseConfiguration {
+                  private final DataSource dataSource;
+
+                  public DatabaseConfiguration(DataSource dataSource) {
+                      this.dataSource = dataSource;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepOptionalAutowiredOnConstructor() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.beans.factory.annotation.Autowired;
+              import javax.sql.DataSource;
+
+              public class DatabaseConfiguration {
+                  private final DataSource dataSource;
+
+                  @Autowired(required = false)
+                  public DatabaseConfiguration(DataSource dataSource) {
+                      this.dataSource = dataSource;
                   }
               }
               """
