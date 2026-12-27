@@ -72,7 +72,7 @@ public class RemoveDefaultBatchConfigurer extends Recipe {
                 // Strip @Override
                 md = md.withLeadingAnnotations(ListUtils.filter(md.getLeadingAnnotations(),
                         a -> !TypeUtils.isAssignableTo("java.lang.Override", a.getType())));
-                md = Markup.info(md, "TODO Used to override a DefaultBatchConfigurer method; reconsider if still needed");
+                md = Markup.info(md, "This was written for `DefaultBatchConfigurer`, which this class no longer extends. Check whether you still need it.");
 
                 // Strip calls to super()
                 md = md.withBody(md.getBody().withStatements(ListUtils.filter(md.getBody().getStatements(),
