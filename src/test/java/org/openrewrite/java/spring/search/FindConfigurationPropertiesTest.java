@@ -78,7 +78,7 @@ class FindConfigurationPropertiesTest implements RewriteTest {
               package test;
               import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties("my.service"))~~>*/@ConfigurationProperties("my.service")
+              /*~~(This class reads the properties under `my.service`.)~~>*/@ConfigurationProperties("my.service")
               public class MyProperties {
                   private boolean enabled;
                   private String url;
@@ -136,7 +136,7 @@ class FindConfigurationPropertiesTest implements RewriteTest {
               package test;
               import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties("app.server"))~~>*/@ConfigurationProperties(value = "app.server")
+              /*~~(This class reads the properties under `app.server`.)~~>*/@ConfigurationProperties(value = "app.server")
               public class ServerProperties {
                   private int port;
 
@@ -185,7 +185,7 @@ class FindConfigurationPropertiesTest implements RewriteTest {
               package test;
               import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties("database.config"))~~>*/@ConfigurationProperties(prefix = "database.config")
+              /*~~(This class reads the properties under `database.config`.)~~>*/@ConfigurationProperties(prefix = "database.config")
               public class DatabaseProperties {
                   private String url;
 
@@ -236,7 +236,7 @@ class FindConfigurationPropertiesTest implements RewriteTest {
               package test;
               import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties(PREFIX = "spring.cloud.kubernetes.client"))~~>*/@ConfigurationProperties(PREFIX)
+              /*~~(This class reads the properties under `spring.cloud.kubernetes.client`, the value of `PREFIX`.)~~>*/@ConfigurationProperties(PREFIX)
               public class KubernetesClientProperties {
                   public static final String PREFIX = "spring.cloud.kubernetes.client";
 
@@ -289,7 +289,7 @@ class FindConfigurationPropertiesTest implements RewriteTest {
               package test;
               import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties(PREFIX = "app.config"))~~>*/@ConfigurationProperties(value = PREFIX)
+              /*~~(This class reads the properties under `app.config`, the value of `PREFIX`.)~~>*/@ConfigurationProperties(value = PREFIX)
               public class AppProperties {
                   public static final String PREFIX = "app.config";
 

@@ -63,9 +63,7 @@ public class FindConfigurationProperties extends Recipe {
                                 prefixInfo.value
                         ));
 
-                        String marker = prefixInfo.isConstant ?
-                                "@ConfigurationProperties(" + prefixInfo.source + " = \"" + prefixInfo.value + "\")" :
-                                "@ConfigurationProperties(\"" + prefixInfo.value + "\")";
+                        String marker = describe(prefixInfo);
                         c = c.withLeadingAnnotations(ListUtils.map(c.getLeadingAnnotations(),
                                 a -> a == annotation ? SearchResult.found(a, marker) : a));
                         break;
@@ -73,6 +71,16 @@ public class FindConfigurationProperties extends Recipe {
                 }
 
                 return c;
+            }
+
+            private String describe(PrefixInfo prefixInfo) {
+                if (prefixInfo.value.isEmpty()) {
+                    return prefixInfo.isConstant ?
+                            "This class reads the properties under the prefix in `" + prefixInfo.source + "`." :
+                            "This class reads configuration properties.";
+                }
+                return "This class reads the properties under `" + prefixInfo.value + "`" +
+                        (prefixInfo.isConstant ? ", the value of `" + prefixInfo.source + "`." : ".");
             }
 
             @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
