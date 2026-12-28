@@ -30,6 +30,8 @@ preconditions:
   - org.openrewrite.Singleton
 recipeList:
   - org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+  # Before Spring Boot is upgraded, as its BOM can't be resolved with the stale property
+  - org.openrewrite.java.spring.boot3.RemoveStaleAssertjVersionProperty
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
       groupId: org.springframework.boot
       artifactId: "*"
@@ -60,3 +62,23 @@ recipeList:
   - org.openrewrite.hibernate.MigrateToHibernate62
   - org.openrewrite.java.testing.mockito.Mockito4to5Only
   - org.openrewrite.java.springdoc.UpgradeSpringDoc_2_2
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.spring.boot3.RemoveStaleAssertjVersionProperty
+displayName: Remove stale `assertj.version` property predating the AssertJ BOM
+description: >-
+  Spring Boot 3.1 switched to importing `org.assertj:assertj-bom:${assertj.version}`, which was first published
+  with AssertJ 3.24.0. An older `assertj.version` override in a project that inherits from Spring Boot resolves to
+  a BOM that does not exist, which breaks the build. Remove such an override, so that Spring Boot manages the
+  version. Newer versions are kept.
+preconditions:
+  - org.openrewrite.maven.search.ParentPomInsight:
+      groupIdPattern: org.springframework.boot
+      artifactIdPattern: spring-boot-*
+  - org.openrewrite.maven.search.FindProperties:
+      propertyPattern: assertj\.version
+      valuePattern: ([0-2]\..*)|(3\.(\d|1\d|2[0-3])(\..*)?)
+recipeList:
+  - org.openrewrite.maven.RemoveProperty:
+      propertyName: assertj.version

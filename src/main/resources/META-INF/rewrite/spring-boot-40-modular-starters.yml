@@ -357,6 +357,39 @@ recipeList:
       oldPackageName: org.springframework.boot.autoconfigure.kafka
       newPackageName: org.springframework.boot.kafka.autoconfigure
       recursive: true
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.actuate.autoconfigure.metrics.KafkaMetricsAutoConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.kafka.autoconfigure.metrics.KafkaMetricsAutoConfiguration
+  # spring-boot-data-commons
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.actuate.autoconfigure.metrics.PropertiesAutoTimer
+      newFullyQualifiedTypeName: org.springframework.boot.data.autoconfigure.metrics.PropertiesAutoTimer
+  # spring-boot-micrometer-metrics (types that moved elsewhere, here and above, must be listed before their package)
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.actuate.autoconfigure.metrics.JvmMetricsAutoConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.micrometer.metrics.autoconfigure.jvm.JvmMetricsAutoConfiguration
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.actuate.autoconfigure.metrics.Log4J2MetricsAutoConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.micrometer.metrics.autoconfigure.logging.log4j2.Log4J2MetricsAutoConfiguration
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.actuate.autoconfigure.metrics.LogbackMetricsAutoConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.micrometer.metrics.autoconfigure.logging.logback.LogbackMetricsAutoConfiguration
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.actuate.autoconfigure.metrics.SystemMetricsAutoConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.micrometer.metrics.autoconfigure.system.SystemMetricsAutoConfiguration
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: org.springframework.boot.actuate.autoconfigure.metrics
+      newPackageName: org.springframework.boot.micrometer.metrics.autoconfigure
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: org.springframework.boot.actuate.autoconfigure.metrics.export
+      newPackageName: org.springframework.boot.micrometer.metrics.autoconfigure.export
+      recursive: true
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: org.springframework.boot.actuate.autoconfigure.metrics.startup
+      newPackageName: org.springframework.boot.micrometer.metrics.autoconfigure.startup
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: org.springframework.boot.actuate.autoconfigure.metrics.task
+      newPackageName: org.springframework.boot.micrometer.metrics.autoconfigure.task
   # spring-boot-security
   - org.openrewrite.java.ReplaceConstantWithAnotherConstant:
       existingFullyQualifiedConstantName: org.springframework.boot.autoconfigure.security.SecurityProperties.BASIC_AUTH_ORDER
