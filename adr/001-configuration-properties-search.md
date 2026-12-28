@@ -34,7 +34,7 @@ We will implement a search recipe called `FindConfigurationProperties` that:
 
 The implementation follows established patterns in the rewrite-spring project:
 - Uses a `DataTable` to emit structured, queryable results
-- Extends the `Recipe` base class with a `JavaIsoVisitor`
+- Extends `ScanningRecipe`, so that a prefix can be a constant of another class in the same repository
 - Provides clear display names and descriptions for discoverability
 
 ## Consequences
@@ -52,7 +52,7 @@ The implementation follows established patterns in the rewrite-spring project:
 
 - **Maintenance overhead**: New recipe requires ongoing maintenance as Spring Boot evolves
 - **Scope limitations**: Initial implementation only handles class-level annotations, not method-level `@Bean` definitions that might also use configuration properties
-- **Value extraction complexity**: Only extracts literal string values; doesn't handle dynamic or computed prefixes
+- **Value extraction complexity**: Only extracts string literals and constants that are set to one in the same repository. Constants from libraries and computed prefixes have no value in the data table
 
 ### Neutral
 

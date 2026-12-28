@@ -19,23 +19,29 @@ import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
-import org.openrewrite.Recipe;
+import org.openrewrite.ScanningRecipe;
 import org.openrewrite.SourceFile;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.spring.table.ConfigurationPropertiesTable;
 import org.openrewrite.java.tree.Expression;
+import org.openrewrite.java.tree.Flag;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.marker.SearchResult;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import static java.util.Objects.requireNonNull;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
-public class FindConfigurationProperties extends Recipe {
+public class FindConfigurationProperties extends ScanningRecipe<Map<String, String>> {
 
     transient ConfigurationPropertiesTable configProperties = new ConfigurationPropertiesTable(this);
 
@@ -45,7 +51,35 @@ public class FindConfigurationProperties extends Recipe {
             "This is useful for discovering all externalized configuration properties in Spring Boot applications.";
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    public Map<String, String> getInitialValue(ExecutionContext ctx) {
+        return new HashMap<>();
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getScanner(Map<String, String> constants) {
+        return new JavaIsoVisitor<ExecutionContext>() {
+            @Override
+            public J.VariableDeclarations.NamedVariable visitVariable(J.VariableDeclarations.NamedVariable variable, ExecutionContext ctx) {
+                JavaType.Variable field = variable.getVariableType();
+                if (field != null && field.hasFlags(Flag.Static, Flag.Final) && variable.getInitializer() instanceof J.Literal) {
+                    String name = constantName(field.getOwner(), field.getName());
+                    Object value = ((J.Literal) variable.getInitializer()).getValue();
+                    if (name != null && value instanceof String) {
+                        constants.put(name, (String) value);
+                    }
+                }
+                return super.visitVariable(variable, ctx);
+            }
+        };
+    }
+
+    private static @Nullable String constantName(@Nullable JavaType owner, String field) {
+        JavaType.FullyQualified type = TypeUtils.asFullyQualified(owner);
+        return type == null ? null : type.getFullyQualifiedName() + "." + field;
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getVisitor(Map<String, String> constants) {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
@@ -153,14 +187,18 @@ public class FindConfigurationProperties extends Recipe {
                     }
                 }
 
-                return new PrefixInfo("", fieldName, true);
+                return resolveConstant(identifier, null);
             }
 
             private PrefixInfo resolveFieldAccessValue(J.FieldAccess fieldAccess) {
-                // For now, just return empty string for qualified field access
-                // A more complete implementation would resolve the field from the referenced class
-                String fieldName = fieldAccess.getSimpleName();
-                return new PrefixInfo("", fieldName, true);
+                return resolveConstant(fieldAccess.getName(), fieldAccess.getTarget().getType());
+            }
+
+            private PrefixInfo resolveConstant(J.Identifier name, @Nullable JavaType target) {
+                JavaType owner = name.getFieldType() == null ? target : name.getFieldType().getOwner();
+                // The value of a constant in a compiled class is not known
+                String value = constants.getOrDefault(constantName(owner, name.getSimpleName()), "");
+                return new PrefixInfo(value, name.getSimpleName(), true);
             }
         };
     }
