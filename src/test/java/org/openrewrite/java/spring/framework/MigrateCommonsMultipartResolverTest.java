@@ -494,6 +494,18 @@ class MigrateCommonsMultipartResolverTest implements RewriteTest {
         );
     }
 
+    @Test
+    void documentWithoutRoot() {
+        rewriteRun(
+          xml(
+            """
+              <%@ page contentType="text/html;charset=UTF-8" %>
+              """,
+            spec -> spec.path("src/main/webapp/WEB-INF/jsp/include.jsp")
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
