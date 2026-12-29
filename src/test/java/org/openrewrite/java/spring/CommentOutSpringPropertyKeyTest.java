@@ -67,9 +67,9 @@ class CommentOutSpringPropertyKeyTest implements RewriteTest {
                   """,
                 """
                   test:
-                    # my comment 2
                     # my comment 1
                     # propertyKey1: xxx
+                    # my comment 2
                     # propertyKey2: yyy
                     propertyKey3: zzz
                   """,
@@ -84,9 +84,9 @@ class CommentOutSpringPropertyKeyTest implements RewriteTest {
                       .isEqualTo(
                         """
 
-                            # my comment 2
                             # my comment 1
                             # propertyKey1: xxx
+                            # my comment 2
                             # propertyKey2: yyy
                             \
                           """

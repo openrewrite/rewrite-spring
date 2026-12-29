@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.batch;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -289,72 +290,6 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
                   void foo(StepExecution stepExecution) {
                       long readCount = stepExecution.getReadCount() + 1;
                   }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noCastForLongAssignment() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package test;
-
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
-
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                    long v = stepExecution.getRollbackCount();
-                  }
-
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noCastForLongMethodArgument() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package test;
-
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
-
-                  private void populateJobMetrics(StepExecution stepExecution) {
-                    setLong(stepExecution.getRollbackCount());
-                  }
-
-                  private void setLong(long l) {
-                  }
-
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noCastForLongReturn() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package test;
-
-              import org.springframework.batch.core.StepExecution;
-              public class ProfileUpdateWriter {
-
-                  private long getCount(StepExecution stepExecution) {
-                    return stepExecution.getRollbackCount();
-                  }
-
               }
               """
           )

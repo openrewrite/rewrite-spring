@@ -1113,13 +1113,13 @@ class RenameBeanTest implements RewriteTest {
                 }
                 """
             );
-            List<RenameBean> found = new JavaIsoVisitor<List<RenameBean>>() {
+            var found = new JavaIsoVisitor<List<RenameBean>>() {
                 @Override
                 public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, List<RenameBean> found) {
                     found.add(RenameBean.fromDeclaration(getCursor(), "bar"));
                     return method;
                 }
-            }.reduce(cu, new ArrayList<>());
+            }.reduce(cu, new ArrayList<RenameBean>());
             assertThat(found).containsExactly(new RenameBean("sample.MyType", "foo", "bar"));
         }
 
@@ -1137,13 +1137,13 @@ class RenameBeanTest implements RewriteTest {
                 }
                 """
             );
-            List<RenameBean> found = new JavaIsoVisitor<List<RenameBean>>() {
+            var found = new JavaIsoVisitor<List<RenameBean>>() {
                 @Override
                 public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, List<RenameBean> found) {
                     found.add(RenameBean.fromDeclaration(getCursor(), "bar"));
                     return classDecl;
                 }
-            }.reduce(cu, new ArrayList<>());
+            }.reduce(cu, new ArrayList<RenameBean>());
             assertThat(found).containsExactly(new RenameBean("sample.MyComponent", "myComponent", "bar"));
         }
 

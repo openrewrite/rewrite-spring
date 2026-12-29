@@ -378,7 +378,7 @@ class WebSecurityConfigurerAdapterTest implements RewriteTest {
               @Configuration
               public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
 
-                  /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Override
+                  /*~~(This method has to be moved off `WebSecurityConfigurerAdapter` by hand. [Spring's migration post](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) shows how.)~~>*/@Override
                   protected void configure(AuthenticationManagerBuilder auth) {
                       auth
                           .ldapAuthentication()
@@ -451,12 +451,12 @@ class WebSecurityConfigurerAdapterTest implements RewriteTest {
                           .httpBasic(withDefaults());
                   }
 
-                  /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Override
+                  /*~~(This method has to be moved off `WebSecurityConfigurerAdapter` by hand. [Spring's migration post](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) shows how.)~~>*/@Override
                   public UserDetailsService userDetailsServiceBean() throws Exception  {
                       return null;
                   }
 
-                  /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Override
+                  /*~~(This method has to be moved off `WebSecurityConfigurerAdapter` by hand. [Spring's migration post](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) shows how.)~~>*/@Override
                   public AuthenticationManager authenticationManagerBean() throws Exception {
                       return null;
                   }
@@ -1038,7 +1038,7 @@ class WebSecurityConfigurerAdapterTest implements RewriteTest {
 
               @Configuration
               class SecurityConfiguration extends WebSecurityConfigurerAdapter {
-                  /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Override
+                  /*~~(This method has to be moved off `WebSecurityConfigurerAdapter` by hand. [Spring's migration post](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) shows how.)~~>*/@Override
                   protected void configure(AuthenticationManagerBuilder auth) throws Exception {
                       auth.inMemoryAuthentication()
                           .passwordEncoder(NoOpPasswordEncoder.getInstance())
@@ -1076,7 +1076,7 @@ class WebSecurityConfigurerAdapterTest implements RewriteTest {
 
               @Configuration
               class SecurityConfiguration extends WebSecurityConfigurerAdapter {
-                  /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Override
+                  /*~~(This method has to be moved off `WebSecurityConfigurerAdapter` by hand. [Spring's migration post](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) shows how.)~~>*/@Override
                   protected void configure(AuthenticationManagerBuilder auth) throws Exception {
                       auth.inMemoryAuthentication().withUser("user").password("{noop}user").roles("USER");
                       auth.inMemoryAuthentication().withUser("admin").password("{noop}admin").roles("ADMIN");
@@ -1129,7 +1129,7 @@ class WebSecurityConfigurerAdapterTest implements RewriteTest {
                 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
                 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 
-                /*~~(Migrate off the end-of-life spring-security-oauth2 project first: it registers a WebSecurityConfigurerAdapter of its own, which cannot be combined with a SecurityFilterChain bean)~~>*/@Configuration
+                /*~~(`spring-security-oauth2` registers its own `WebSecurityConfigurerAdapter`, which can't be combined with a `SecurityFilterChain` bean. Migrate off that end-of-life project before changing this class.)~~>*/@Configuration
                 public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
 
                     @Override
@@ -1814,7 +1814,7 @@ class WebSecurityConfigurerAdapterTest implements RewriteTest {
                           http.httpBasic()
                       }
 
-                      /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Bean
+                      /*~~(This method has to be moved off `WebSecurityConfigurerAdapter` by hand. [Spring's migration post](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) shows how.)~~>*/@Bean
                       override fun authenticationManagerBean(): AuthenticationManager {
                           return super.authenticationManagerBean()
                       }
