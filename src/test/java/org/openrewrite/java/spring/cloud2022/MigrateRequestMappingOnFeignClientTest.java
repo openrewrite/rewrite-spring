@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.cloud2022;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -221,51 +222,6 @@ class MigrateRequestMappingOnFeignClientTest implements RewriteTest {
     }
 
     @Test
-    void withNonRequestMappingOnFeignClientButWithOneOnMethod() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
-
-              @FeignClient(name = "myService", url = "http://localhost:8080")
-              public interface MyServiceClient {
-
-                  @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void requestMappingAnnotationWithMultipleAttributes() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
-
-              @FeignClient(name = "myService", url = "http://localhost:8080")
-              @RequestMapping(headers = "X-My-Header=MyValue", path = "/posts")
-              public interface MyServiceClient {
-
-                  @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void requestMappingAnnotationWithNonAttributes() {
         rewriteRun(
           //language=java
@@ -301,50 +257,99 @@ class MigrateRequestMappingOnFeignClientTest implements RewriteTest {
         );
     }
 
-    @Test
-    void requestMappingAnnotationWithOnlyHeadersAttribute() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
+    @Nested
+    class NoChange {
 
-              @FeignClient(name = "myService", url = "http://localhost:8080")
-              @RequestMapping(headers = "X-My-Header=MyValue")
-              public interface MyServiceClient {
+        @Test
+        void withNonRequestMappingOnFeignClientButWithOneOnMethod() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.cloud.openfeign.FeignClient;
+                  import org.springframework.web.bind.annotation.RequestMapping;
+                  import org.springframework.web.bind.annotation.RequestMethod;
+                  import org.springframework.web.bind.annotation.PathVariable;
 
-                  @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """
-          )
-        );
-    }
+                  @FeignClient(name = "myService", url = "http://localhost:8080")
+                  public interface MyServiceClient {
 
-    @Test
-    void feignClientAnnotationAlreadyHasPathAttribute() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.cloud.openfeign.FeignClient;
-              import org.springframework.web.bind.annotation.RequestMapping;
-              import org.springframework.web.bind.annotation.RequestMethod;
-              import org.springframework.web.bind.annotation.PathVariable;
+                      @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                      String getPostById(@PathVariable("postId") Long postId);
+                  }
+                  """
+              )
+            );
+        }
 
-              @FeignClient(name = "myService", url = "http://localhost:8080", path = "/api/v1")
-              @RequestMapping(path = "/posts")
-              public interface MyServiceClient {
+        @Test
+        void requestMappingAnnotationWithMultipleAttributes() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.cloud.openfeign.FeignClient;
+                  import org.springframework.web.bind.annotation.RequestMapping;
+                  import org.springframework.web.bind.annotation.RequestMethod;
+                  import org.springframework.web.bind.annotation.PathVariable;
 
-                  @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
-                  String getPostById(@PathVariable("postId") Long postId);
-              }
-              """
-          )
-        );
+                  @FeignClient(name = "myService", url = "http://localhost:8080")
+                  @RequestMapping(headers = "X-My-Header=MyValue", path = "/posts")
+                  public interface MyServiceClient {
+
+                      @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                      String getPostById(@PathVariable("postId") Long postId);
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void requestMappingAnnotationWithOnlyHeadersAttribute() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.cloud.openfeign.FeignClient;
+                  import org.springframework.web.bind.annotation.RequestMapping;
+                  import org.springframework.web.bind.annotation.RequestMethod;
+                  import org.springframework.web.bind.annotation.PathVariable;
+
+                  @FeignClient(name = "myService", url = "http://localhost:8080")
+                  @RequestMapping(headers = "X-My-Header=MyValue")
+                  public interface MyServiceClient {
+
+                      @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                      String getPostById(@PathVariable("postId") Long postId);
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void feignClientAnnotationAlreadyHasPathAttribute() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.cloud.openfeign.FeignClient;
+                  import org.springframework.web.bind.annotation.RequestMapping;
+                  import org.springframework.web.bind.annotation.RequestMethod;
+                  import org.springframework.web.bind.annotation.PathVariable;
+
+                  @FeignClient(name = "myService", url = "http://localhost:8080", path = "/api/v1")
+                  @RequestMapping(path = "/posts")
+                  public interface MyServiceClient {
+
+                      @RequestMapping(method = RequestMethod.GET, value = "/{postId}", produces = "application/json")
+                      String getPostById(@PathVariable("postId") Long postId);
+                  }
+                  """
+              )
+            );
+        }
     }
 
 }

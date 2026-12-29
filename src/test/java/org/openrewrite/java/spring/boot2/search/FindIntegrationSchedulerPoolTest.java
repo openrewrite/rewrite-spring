@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.boot2.search;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -109,80 +110,6 @@ class FindIntegrationSchedulerPoolTest implements RewriteTest {
                   }
                   """
               )
-            )
-          )
-        );
-    }
-
-    @Test
-    void wrongBootVersion() {
-        rewriteRun(
-          mavenProject("sample",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>2.5.7</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>acme</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter</artifactId>
-                        </dependency>
-
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-test</artifactId>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
-        );
-    }
-
-    @Test
-    void noIntegrationDependency() {
-        rewriteRun(
-          mavenProject("sample",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>2.4.13</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>acme</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter</artifactId>
-                        </dependency>
-
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-test</artifactId>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
             )
           )
         );
@@ -435,57 +362,135 @@ class FindIntegrationSchedulerPoolTest implements RewriteTest {
         );
     }
 
-    @Test
-    void commentAddedByPreviousRun() {
-        rewriteRun(
-          mavenProject("sample",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>2.4.13</version>
-                        <relativePath/> <!-- lookup parent from repository -->
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>acme</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter</artifactId>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-starter-integration</artifactId>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            ),
-            srcMainJava(
-              //language=java
-              java(
-                """
-                  package demo;
+    @Nested
+    class NoChange {
 
-                  import org.springframework.boot.SpringApplication;
-                  import org.springframework.boot.autoconfigure.SpringBootApplication;
-
-                  // TODO: Scheduler thread pool size for Spring Integration either in properties or config server
-                  @SpringBootApplication
-                  public class ExampleApplication {
-                      public static void main(String[] args) {
-                          SpringApplication.run(ExampleApplication.class, args);
-                      }
-                  }
+        @Test
+        void wrongBootVersion() {
+            rewriteRun(
+              mavenProject("sample",
+                pomXml(
+                  //language=xml
                   """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <parent>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-parent</artifactId>
+                            <version>2.5.7</version>
+                            <relativePath/> <!-- lookup parent from repository -->
+                        </parent>
+                        <groupId>com.example</groupId>
+                        <artifactId>acme</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-starter</artifactId>
+                            </dependency>
+
+                            <dependency>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-starter-test</artifactId>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
               )
-            )
-          )
-        );
+            );
+        }
+
+        @Test
+        void noIntegrationDependency() {
+            rewriteRun(
+              mavenProject("sample",
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <parent>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-parent</artifactId>
+                            <version>2.4.13</version>
+                            <relativePath/> <!-- lookup parent from repository -->
+                        </parent>
+                        <groupId>com.example</groupId>
+                        <artifactId>acme</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-starter</artifactId>
+                            </dependency>
+
+                            <dependency>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-starter-test</artifactId>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void commentAddedByPreviousRun() {
+            rewriteRun(
+              mavenProject("sample",
+                pomXml(
+                  //language=xml
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <parent>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-parent</artifactId>
+                            <version>2.4.13</version>
+                            <relativePath/> <!-- lookup parent from repository -->
+                        </parent>
+                        <groupId>com.example</groupId>
+                        <artifactId>acme</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-starter</artifactId>
+                            </dependency>
+                            <dependency>
+                                <groupId>org.springframework.boot</groupId>
+                                <artifactId>spring-boot-starter-integration</artifactId>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                ),
+                srcMainJava(
+                  //language=java
+                  java(
+                    """
+                      package demo;
+
+                      import org.springframework.boot.SpringApplication;
+                      import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+                      // TODO: Scheduler thread pool size for Spring Integration either in properties or config server
+                      @SpringBootApplication
+                      public class ExampleApplication {
+                          public static void main(String[] args) {
+                              SpringApplication.run(ExampleApplication.class, args);
+                          }
+                      }
+                      """
+                  )
+                )
+              )
+            );
+        }
     }
 }

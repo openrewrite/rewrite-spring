@@ -18,13 +18,17 @@ package org.openrewrite.java.spring.framework;
 import org.junit.jupiter.api.Test;
 import org.junitpioneer.jupiter.SetSystemProperty;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
+import static org.openrewrite.java.Assertions.*;
 import static org.openrewrite.maven.Assertions.pomXml;
+import static org.openrewrite.xml.Assertions.xml;
 
 class UpgradeSpringFramework_6_0Test implements RewriteTest {
 
@@ -46,6 +50,9 @@ class UpgradeSpringFramework_6_0Test implements RewriteTest {
                   <groupId>com.example</groupId>
                   <artifactId>app</artifactId>
                   <version>1.0.0</version>
+                  <properties>
+                      <maven.compiler.release>17</maven.compiler.release>
+                  </properties>
                   <dependencies>
                       <dependency>
                           <groupId>org.hibernate</groupId>
@@ -61,6 +68,9 @@ class UpgradeSpringFramework_6_0Test implements RewriteTest {
                   <groupId>com.example</groupId>
                   <artifactId>app</artifactId>
                   <version>1.0.0</version>
+                  <properties>
+                      <maven.compiler.release>17</maven.compiler.release>
+                  </properties>
                   <dependencies>
                       <dependency>
                           <groupId>org.hibernate</groupId>
@@ -141,6 +151,164 @@ class UpgradeSpringFramework_6_0Test implements RewriteTest {
               """,
             spec -> spec.after(actual ->
               assertThat(actual).containsPattern("'1\\.1\\.\\d+'").actual())
+          )
+        );
+    }
+
+    @Test
+    void upgradesToJava17() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              repositories {
+                  mavenCentral()
+              }
+              java {
+                  sourceCompatibility = JavaVersion.VERSION_1_8
+                  targetCompatibility = JavaVersion.VERSION_1_8
+              }
+              dependencies {
+                  implementation 'org.springframework:spring-context:5.3.39'
+              }
+              """,
+            spec -> spec.after(gradle -> assertThat(gradle)
+              .contains(
+                "sourceCompatibility = JavaVersion.VERSION_17",
+                "targetCompatibility = JavaVersion.VERSION_17")
+              .containsPattern("org.springframework:spring-context:6\\.0\\.\\d+")
+              .actual())
+          )
+        );
+    }
+
+    @Test
+    void replacesRemovedSpringMvcClasses() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(),
+              "javax.servlet-api-4", "spring-beans-4", "spring-context-4", "spring-core-4", "spring-web-4")
+            //language=java
+            .dependsOn(
+              """
+                package org.springframework.web.servlet.mvc.multiaction;
+
+                import javax.servlet.http.HttpServletRequest;
+
+                public interface MethodNameResolver {
+                    String getHandlerMethodName(HttpServletRequest request);
+                }
+                """
+            )),
+          mavenProject("app",
+            srcMainJava(
+              //language=java
+              java(
+                """
+                  package com.example;
+
+                  import org.springframework.web.bind.ServletRequestDataBinder;
+                  import org.springframework.web.bind.support.WebBindingInitializer;
+                  import org.springframework.web.context.request.ServletWebRequest;
+                  import org.springframework.web.servlet.mvc.multiaction.MethodNameResolver;
+
+                  import javax.servlet.http.HttpServletRequest;
+
+                  abstract class FormController {
+                      private MethodNameResolver methodNameResolver;
+                      private WebBindingInitializer webBindingInitializer;
+
+                      String methodName(HttpServletRequest request, ServletRequestDataBinder binder) throws Exception {
+                          webBindingInitializer.initBinder(binder, new ServletWebRequest(request));
+                          return methodNameResolver.getHandlerMethodName(request);
+                      }
+                  }
+                  """,
+                """
+                  package com.example;
+
+                  import org.springframework.web.bind.ServletRequestDataBinder;
+                  import org.springframework.web.bind.support.WebBindingInitializer;
+                  import org.springframework.web.servlet.mvc.multiaction.MethodNameResolver;
+
+                  import jakarta.servlet.http.HttpServletRequest;
+
+                  abstract class FormController {
+                      private MethodNameResolver methodNameResolver;
+                      private WebBindingInitializer webBindingInitializer;
+
+                      String methodName(HttpServletRequest request, ServletRequestDataBinder binder) throws Exception {
+                          webBindingInitializer.initBinder(binder);
+                          return methodNameResolver.getHandlerMethodName(request);
+                      }
+                  }
+                  """
+              ),
+              java(null, spec -> spec
+                .path("org/springframework/web/servlet/mvc/multiaction/MethodNameResolver.java")
+                .after(actual -> {
+                    assertThat(actual).contains("import jakarta.servlet.http.HttpServletRequest;");
+                    return actual;
+                })),
+              java(null, spec -> spec
+                .path("org/springframework/web/servlet/mvc/multiaction/NoSuchRequestHandlingMethodException.java")
+                .after(actual -> {
+                    assertThat(actual).contains("import jakarta.servlet.ServletException;");
+                    return actual;
+                }))
+            ),
+            //language=xml
+            xml(
+              """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <beans xmlns="http://www.springframework.org/schema/beans">
+                    <bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+                        <property name="maxUploadSize" value="10485760"/>
+                    </bean>
+                </beans>
+                """,
+              """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <beans xmlns="http://www.springframework.org/schema/beans">
+                    <bean id="multipartResolver" class="org.springframework.web.multipart.support.StandardServletMultipartResolver"/>
+                </beans>
+                """,
+              spec -> spec.path("src/main/webapp/WEB-INF/app-servlet.xml")
+            ),
+            //language=xml
+            xml(
+              """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+                         version="6.0">
+                    <servlet>
+                        <servlet-name>app</servlet-name>
+                        <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+                    </servlet>
+                </web-app>
+                """,
+              """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+                         version="6.0">
+                    <servlet>
+                        <servlet-name>app</servlet-name>
+                        <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+                        <multipart-config>
+                            <max-request-size>10485760</max-request-size>
+                        </multipart-config>
+                    </servlet>
+                </web-app>
+                """,
+              spec -> spec.path("src/main/webapp/WEB-INF/web.xml")
+            )
           )
         );
     }

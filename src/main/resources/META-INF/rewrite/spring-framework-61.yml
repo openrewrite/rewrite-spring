@@ -29,6 +29,11 @@ recipeList:
       groupId: org.springframework
       artifactId: "*"
       newVersion: 6.1.x
+  # The minimum that Spring Framework 6.1 supports
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: com.fasterxml.jackson*
+      artifactId: "*"
+      newVersion: 2.14.x
   - org.openrewrite.java.RemoveMethodInvocations:
       methodPattern: org.springframework.http.client.SimpleClientHttpRequestFactory setOutputStreaming(boolean)
   # Spring Framework 6.1 no longer falls back to reading parameter names from the local variable table
