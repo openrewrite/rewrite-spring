@@ -25,6 +25,7 @@ import org.openrewrite.test.RewriteTest;
 import org.openrewrite.test.TypeValidation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.openrewrite.PathUtils.separatorsToSystem;
 import static org.openrewrite.java.Assertions.java;
 
@@ -78,7 +79,7 @@ class FindConfigurationPropertiesTest implements RewriteTest {
               package test;
               import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties("my.service"))~~>*/@ConfigurationProperties("my.service")
+              /*~~(This class reads the properties under `my.service`.)~~>*/@ConfigurationProperties("my.service")
               public class MyProperties {
                   private boolean enabled;
                   private String url;
@@ -136,7 +137,7 @@ class FindConfigurationPropertiesTest implements RewriteTest {
               package test;
               import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties("app.server"))~~>*/@ConfigurationProperties(value = "app.server")
+              /*~~(This class reads the properties under `app.server`.)~~>*/@ConfigurationProperties(value = "app.server")
               public class ServerProperties {
                   private int port;
 
@@ -185,7 +186,7 @@ class FindConfigurationPropertiesTest implements RewriteTest {
               package test;
               import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties("database.config"))~~>*/@ConfigurationProperties(prefix = "database.config")
+              /*~~(This class reads the properties under `database.config`.)~~>*/@ConfigurationProperties(prefix = "database.config")
               public class DatabaseProperties {
                   private String url;
 
@@ -236,7 +237,7 @@ class FindConfigurationPropertiesTest implements RewriteTest {
               package test;
               import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties(PREFIX = "spring.cloud.kubernetes.client"))~~>*/@ConfigurationProperties(PREFIX)
+              /*~~(This class reads the properties under `spring.cloud.kubernetes.client`, the value of `PREFIX`.)~~>*/@ConfigurationProperties(PREFIX)
               public class KubernetesClientProperties {
                   public static final String PREFIX = "spring.cloud.kubernetes.client";
 
@@ -289,7 +290,7 @@ class FindConfigurationPropertiesTest implements RewriteTest {
               package test;
               import org.springframework.boot.context.properties.ConfigurationProperties;
 
-              /*~~(@ConfigurationProperties(PREFIX = "app.config"))~~>*/@ConfigurationProperties(value = PREFIX)
+              /*~~(This class reads the properties under `app.config`, the value of `PREFIX`.)~~>*/@ConfigurationProperties(value = PREFIX)
               public class AppProperties {
                   public static final String PREFIX = "app.config";
 
@@ -302,6 +303,140 @@ class FindConfigurationPropertiesTest implements RewriteTest {
                   public void setName(String name) {
                       this.name = name;
                   }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void findConfigurationPropertiesWithConstantOfAnotherClass() {
+        rewriteRun(
+          spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
+              assertThat(rows).extracting(ConfigurationPropertiesTable.Row::getClassType, ConfigurationPropertiesTable.Row::getPrefix)
+                .containsExactlyInAnyOrder(
+                  tuple("test.QualifiedProperties", "app.qualified"),
+                  tuple("test.ImportedProperties", "app.imported"),
+                  tuple("test.OwnProperties", "app.own"))),
+          //language=java
+          java(
+            """
+              package test;
+              import org.springframework.boot.context.properties.ConfigurationProperties;
+
+              @ConfigurationProperties(prefix = Prefixes.QUALIFIED)
+              public class QualifiedProperties {
+              }
+              """,
+            """
+              package test;
+              import org.springframework.boot.context.properties.ConfigurationProperties;
+
+              /*~~(This class reads the properties under `app.qualified`, the value of `QUALIFIED`.)~~>*/@ConfigurationProperties(prefix = Prefixes.QUALIFIED)
+              public class QualifiedProperties {
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              package test;
+              import org.springframework.boot.context.properties.ConfigurationProperties;
+
+              import static test.MorePrefixes.IMPORTED;
+
+              @ConfigurationProperties(IMPORTED)
+              public class ImportedProperties {
+              }
+              """,
+            """
+              package test;
+              import org.springframework.boot.context.properties.ConfigurationProperties;
+
+              import static test.MorePrefixes.IMPORTED;
+
+              /*~~(This class reads the properties under `app.imported`, the value of `IMPORTED`.)~~>*/@ConfigurationProperties(IMPORTED)
+              public class ImportedProperties {
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              package test;
+              import org.springframework.boot.context.properties.ConfigurationProperties;
+
+              @ConfigurationProperties(OwnProperties.PREFIX)
+              public class OwnProperties {
+                  static final String PREFIX = "app.own";
+              }
+              """,
+            """
+              package test;
+              import org.springframework.boot.context.properties.ConfigurationProperties;
+
+              /*~~(This class reads the properties under `app.own`, the value of `PREFIX`.)~~>*/@ConfigurationProperties(OwnProperties.PREFIX)
+              public class OwnProperties {
+                  static final String PREFIX = "app.own";
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              package test;
+
+              public class Prefixes {
+                  public static final String QUALIFIED = "app.qualified";
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              package test;
+
+              public interface MorePrefixes {
+                  String IMPORTED = "app.imported";
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void nameTheConstantOfACompiledClass() {
+        rewriteRun(
+          spec -> spec.dataTable(ConfigurationPropertiesTable.Row.class, rows ->
+              assertThat(rows).singleElement().matches(row -> row.getPrefix().isEmpty()))
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "spring-boot-2.7")
+              .dependsOn(
+                """
+                  package lib;
+
+                  public class Prefixes {
+                      public static final String LIBRARY = "app.library";
+                  }
+                  """)),
+          //language=java
+          java(
+            """
+              package test;
+              import lib.Prefixes;
+              import org.springframework.boot.context.properties.ConfigurationProperties;
+
+              @ConfigurationProperties(Prefixes.LIBRARY)
+              public class LibraryProperties {
+              }
+              """,
+            """
+              package test;
+              import lib.Prefixes;
+              import org.springframework.boot.context.properties.ConfigurationProperties;
+
+              /*~~(This class reads the properties under the prefix in `LIBRARY`.)~~>*/@ConfigurationProperties(Prefixes.LIBRARY)
+              public class LibraryProperties {
               }
               """
           )
