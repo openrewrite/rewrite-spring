@@ -61,8 +61,8 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
 
     private static final String FQN_ENABLE_OAUTH2_SSO = "org.springframework.boot.autoconfigure.security.oauth2.client.EnableOAuth2Sso";
     private static final String FQN_ENABLE_AUTHORIZATION_SERVER = "org.springframework.security.oauth2.config.annotation.web.configuration.EnableAuthorizationServer";
-    private static final String LEGACY_OAUTH2_MESSAGE = "Migrate off the end-of-life spring-security-oauth2 project first: " +
-            "it registers a WebSecurityConfigurerAdapter of its own, which cannot be combined with a SecurityFilterChain bean";
+    private static final String LEGACY_OAUTH2_MESSAGE = "`spring-security-oauth2` registers its own `WebSecurityConfigurerAdapter`, " +
+            "which can't be combined with a `SecurityFilterChain` bean. Migrate off that end-of-life project before changing this class.";
 
     private static final MethodMatcher CONFIGURE_HTTP_SECURITY_METHOD_MATCHER =
             new MethodMatcher("org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter configure(org.springframework.security.config.annotation.web.builders.HttpSecurity)", true);
@@ -313,7 +313,7 @@ public class WebSecurityConfigurerAdapter extends ScanningRecipe<AtomicBoolean> 
                     return m;
                 }
                 if (isConflictingMethod(m)) {
-                    m = SearchResult.found(m, "Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter");
+                    m = SearchResult.found(m, "This method has to be moved off `WebSecurityConfigurerAdapter` by hand. [Spring's migration post](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) shows how.");
                 } else if (!classCursor.getMessage(HAS_CONFLICT, true)) {
                     J.ClassDeclaration c = classCursor.getValue();
                     if (CONFIGURE_HTTP_SECURITY_METHOD_MATCHER.matches(m, c)) {

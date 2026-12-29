@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.boot2;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -206,48 +207,6 @@ class MergeBootstrapYamlWithApplicationYamlTest implements RewriteTest {
                 """,
               spec -> spec.path("application.yaml")
             )
-          )
-        );
-    }
-
-    @Test
-    void doNotMergeWhenNotValidApplicationYaml() {
-        rewriteRun(
-          srcMainResources(
-            //language=yaml
-            yaml(
-              """
-                name: test
-                """,
-              spec -> spec.path("bootstrap.yaml")
-            ),
-            //language=yaml
-            other("""
-                spring:
-                  application.name: main
-                """,
-              spec -> spec.path("application.yaml"))
-          )
-        );
-    }
-
-    @Test
-    void doNotMergeWhenNotValidBootstrapYaml() {
-        rewriteRun(
-          srcMainResources(
-            //language=yaml
-            other(
-              """
-                name: test
-                """,
-              spec -> spec.path("bootstrap.yaml")
-            ),
-            //language=yaml
-            yaml("""
-                spring:
-                  application.name: main
-                """,
-              spec -> spec.path("application.yaml"))
           )
         );
     }
@@ -539,81 +498,127 @@ class MergeBootstrapYamlWithApplicationYamlTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotMergeWhenSpringCloudStarterBootstrapPresentGradle() {
-        rewriteRun(spec -> spec.beforeRecipe(withToolingApi()),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
+    @Nested
+    class NoChange {
 
-              repositories {
-                  mavenCentral()
-              }
+        @Test
+        void doNotMergeWhenNotValidApplicationYaml() {
+            rewriteRun(
+              srcMainResources(
+                //language=yaml
+                yaml(
+                  """
+                    name: test
+                    """,
+                  spec -> spec.path("bootstrap.yaml")
+                ),
+                //language=yaml
+                other("""
+                    spring:
+                      application.name: main
+                    """,
+                  spec -> spec.path("application.yaml"))
+              )
+            );
+        }
 
-              dependencies {
-                  implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap:3.1.0'
-              }
-              """
-          ),
-          //language=yaml
-          yaml(
-            """
-              name: test
-              """,
-            spec -> spec.path("src/main/resources/bootstrap.yaml")
-          ),
-          //language=yaml
-          yaml(
-            """
-              spring.application.name: main
-              """,
-            spec -> spec.path("src/main/resources/application.yaml")
-          )
-        );
-    }
+        @Test
+        void doNotMergeWhenNotValidBootstrapYaml() {
+            rewriteRun(
+              srcMainResources(
+                //language=yaml
+                other(
+                  """
+                    name: test
+                    """,
+                  spec -> spec.path("bootstrap.yaml")
+                ),
+                //language=yaml
+                yaml("""
+                    spring:
+                      application.name: main
+                    """,
+                  spec -> spec.path("application.yaml"))
+              )
+            );
+        }
 
-    @Test
-    void doNotMergeWhenSpringCloudStarterBootstrapPresent() {
-        rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.springframework.cloud</groupId>
-                            <artifactId>spring-cloud-starter-bootstrap</artifactId>
-                            <version>3.1.0</version>
-                        </dependency>
-                    </dependencies>
-                </project>
+        @Test
+        void doNotMergeWhenSpringCloudStarterBootstrapPresentGradle() {
+            rewriteRun(spec -> spec.beforeRecipe(withToolingApi()),
+              //language=groovy
+              buildGradle(
                 """
-            ),
-            srcMainResources(
+                  plugins {
+                      id 'java'
+                  }
+
+                  repositories {
+                      mavenCentral()
+                  }
+
+                  dependencies {
+                      implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap:3.1.0'
+                  }
+                  """
+              ),
               //language=yaml
               yaml(
                 """
                   name: test
                   """,
-                spec -> spec.path("bootstrap.yaml")
+                spec -> spec.path("src/main/resources/bootstrap.yaml")
               ),
               //language=yaml
               yaml(
                 """
                   spring.application.name: main
                   """,
-                spec -> spec.path("application.yaml")
+                spec -> spec.path("src/main/resources/application.yaml")
               )
-            )
-          )
-        );
+            );
+        }
+
+        @Test
+        void doNotMergeWhenSpringCloudStarterBootstrapPresent() {
+            rewriteRun(
+              mavenProject("project",
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.springframework.cloud</groupId>
+                                <artifactId>spring-cloud-starter-bootstrap</artifactId>
+                                <version>3.1.0</version>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                ),
+                srcMainResources(
+                  //language=yaml
+                  yaml(
+                    """
+                      name: test
+                      """,
+                    spec -> spec.path("bootstrap.yaml")
+                  ),
+                  //language=yaml
+                  yaml(
+                    """
+                      spring.application.name: main
+                      """,
+                    spec -> spec.path("application.yaml")
+                  )
+                )
+              )
+            );
+        }
     }
 }
