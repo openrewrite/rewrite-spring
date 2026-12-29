@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.boot4;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -87,77 +88,81 @@ class AddAutoConfigureWebTestClientTest implements RewriteTest {
         );
     }
 
-    @Test
-    void shouldNotAddAnnotationIfNoWebTestClient() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.boot.test.context.SpringBootTest;
+    @Nested
+    class NoChange {
 
-              @SpringBootTest
-              class ExampleTest {
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void shouldNotAddAnnotationIfNoWebTestClient() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.boot.test.context.SpringBootTest;
 
-    @Test
-    void shouldNotAddAnnotationIfNoSpringBootTest() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
-
-              class ExampleTest {
-                  WebTestClient webTestClient;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void shouldNotAddAnnotationIfConfiguredManual() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.test.web.reactive.server.WebTestClient;
-
-              class ExampleTest {
-                  WebTestClient webTestClient;
-
-                  void setUp() {
-                      webTestClient = WebTestClient.bindToServer().build();
+                  @SpringBootTest
+                  class ExampleTest {
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void shouldNotAddAnnotationIfSpringBoot3AnnotationPresent() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.beans.factory.annotation.Autowired;
-              import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
-              import org.springframework.boot.test.context.SpringBootTest;
-              import org.springframework.test.web.reactive.server.WebTestClient;
+        @Test
+        void shouldNotAddAnnotationIfNoSpringBootTest() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.test.web.reactive.server.WebTestClient;
 
-              @AutoConfigureWebTestClient(timeout = "3600000")
-              @SpringBootTest
-              class CalendarApplicationTests {
-                  @Autowired
-                  WebTestClient webTestClient;
-              }
-              """
-          )
-        );
+                  class ExampleTest {
+                      WebTestClient webTestClient;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void shouldNotAddAnnotationIfConfiguredManual() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.test.web.reactive.server.WebTestClient;
+
+                  class ExampleTest {
+                      WebTestClient webTestClient;
+
+                      void setUp() {
+                          webTestClient = WebTestClient.bindToServer().build();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void shouldNotAddAnnotationIfSpringBoot3AnnotationPresent() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.beans.factory.annotation.Autowired;
+                  import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
+                  import org.springframework.boot.test.context.SpringBootTest;
+                  import org.springframework.test.web.reactive.server.WebTestClient;
+
+                  @AutoConfigureWebTestClient(timeout = "3600000")
+                  @SpringBootTest
+                  class CalendarApplicationTests {
+                      @Autowired
+                      WebTestClient webTestClient;
+                  }
+                  """
+              )
+            );
+        }
     }
 }

@@ -23,8 +23,10 @@ import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.kotlin.Assertions.kotlin;
+import static org.openrewrite.maven.Assertions.pomXml;
 
 class UpgradeSpringFramework_6_2Test implements RewriteTest {
 
@@ -118,6 +120,67 @@ class UpgradeSpringFramework_6_2Test implements RewriteTest {
                       UriComponentsBuilder.fromUriString(url).queryParam("foo", "bar")
                   }
               }
+              """
+          )
+        );
+    }
+
+    @Test
+    void upgradesJacksonToSupportedVersion() {
+        rewriteRun(
+          //language=xml
+          pomXml(
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1.0.0</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>org.springframework</groupId>
+                          <artifactId>spring-web</artifactId>
+                          <version>5.3.39</version>
+                      </dependency>
+                      <dependency>
+                          <groupId>com.fasterxml.jackson.core</groupId>
+                          <artifactId>jackson-databind</artifactId>
+                          <version>2.6.3</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """,
+            spec -> spec.after(pom -> assertThat(pom)
+              .containsPattern("<artifactId>spring-web</artifactId>\\s*<version>6\\.2\\.\\d+</version>")
+              .containsPattern("<artifactId>jackson-databind</artifactId>\\s*<version>2\\.18\\.\\d+</version>")
+              .actual())
+          )
+        );
+    }
+
+    @Test
+    void doesNotDowngradeJackson() {
+        rewriteRun(
+          //language=xml
+          pomXml(
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1.0.0</version>
+                  <properties>
+                      <maven.compiler.parameters>true</maven.compiler.parameters>
+                      <maven.compiler.release>17</maven.compiler.release>
+                  </properties>
+                  <dependencies>
+                      <dependency>
+                          <groupId>com.fasterxml.jackson.core</groupId>
+                          <artifactId>jackson-databind</artifactId>
+                          <version>2.19.0</version>
+                      </dependency>
+                  </dependencies>
+              </project>
               """
           )
         );
