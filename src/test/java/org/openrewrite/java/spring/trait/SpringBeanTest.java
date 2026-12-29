@@ -24,13 +24,14 @@ import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.test.RewriteTest.toRecipe;
 import static org.openrewrite.xml.Assertions.xml;
 
 class SpringBeanTest implements RewriteTest {
 
     @Override
     public void defaults(RecipeSpec spec) {
-        spec.recipe(RewriteTest.toRecipe(() -> new SpringBean.Matcher()
+        spec.recipe(toRecipe(() -> new SpringBean.Matcher()
             .asVisitor(bean -> SearchResult.found(bean.getTree(), bean.getName()))))
           .parser(JavaParser.fromJavaVersion().dependsOn(
             //language=java

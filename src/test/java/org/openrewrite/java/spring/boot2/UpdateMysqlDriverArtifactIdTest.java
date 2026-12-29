@@ -187,7 +187,7 @@ class UpdateMysqlDriverArtifactIdTest implements RewriteTest {
         // Spring Boot 2 and dependency management 1.0 plugins use the `Upload` task, which Gradle 9 removed
         @SetSystemProperty(key = "org.openrewrite.test.gradleVersion", value = "8.14.5")
         @Test
-        void doNotPinWhenNotVersioned() {
+        void pinWhenSpringBootDoesNotManageNewCoordinates() {
             rewriteRun(spec -> spec.beforeRecipe(withToolingApi()),
               buildGradle(
                 //language=gradle
@@ -225,13 +225,59 @@ class UpdateMysqlDriverArtifactIdTest implements RewriteTest {
                       }
 
                       dependencies {
-                          runtimeOnly 'com.mysql:mysql-connector-j'
+                          runtimeOnly 'com.mysql:mysql-connector-j:8.0.33'
                       }
                       tasks.withType(Test).configureEach {
                           useJUnitPlatform()
                       }
                       """.formatted(version.group());
                 })
+              )
+            );
+        }
+
+        @SetSystemProperty(key = "org.openrewrite.test.gradleVersion", value = "8.14.5")
+        @Test
+        void doNotPinWhenSpringBootManagesNewCoordinates() {
+            rewriteRun(spec -> spec.beforeRecipe(withToolingApi()),
+              //language=groovy
+              buildGradle(
+                """
+                  plugins {
+                    id 'java'
+                    id 'org.springframework.boot' version '2.7.18'
+                    id 'io.spring.dependency-management' version '1.0.15.RELEASE'
+                  }
+
+                  repositories {
+                     mavenCentral()
+                  }
+
+                  dependencies {
+                      runtimeOnly 'mysql:mysql-connector-java'
+                  }
+                  tasks.withType(Test).configureEach {
+                      useJUnitPlatform()
+                  }
+                  """,
+                """
+                  plugins {
+                    id 'java'
+                    id 'org.springframework.boot' version '2.7.18'
+                    id 'io.spring.dependency-management' version '1.0.15.RELEASE'
+                  }
+
+                  repositories {
+                     mavenCentral()
+                  }
+
+                  dependencies {
+                      runtimeOnly 'com.mysql:mysql-connector-j'
+                  }
+                  tasks.withType(Test).configureEach {
+                      useJUnitPlatform()
+                  }
+                  """
               )
             );
         }

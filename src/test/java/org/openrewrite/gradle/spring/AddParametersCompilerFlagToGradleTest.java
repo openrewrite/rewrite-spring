@@ -15,6 +15,7 @@
  */
 package org.openrewrite.gradle.spring;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.gradle.marker.GradlePluginDescriptor;
@@ -293,77 +294,6 @@ class AddParametersCompilerFlagToGradleTest implements RewriteTest {
     }
 
     @Test
-    void noChangeWhenParametersFlagAlreadyPresentGroovy() {
-        rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin()))),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-
-              tasks.withType(JavaCompile).configureEach {
-                  options.compilerArgs.add('-parameters')
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenSpringBootPluginApplied() {
-        // The Spring Boot Gradle plugin already configures -parameters on JavaCompile tasks
-        rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin(), springBootPlugin()))),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-                  id 'org.springframework.boot' version '3.3.0'
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenJavaPluginNotApplied() {
-        rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject())),
-          //language=groovy
-          buildGradle(
-            """
-              subprojects {
-                  repositories {
-                      mavenCentral()
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWithoutGradleProjectMarker() {
-        rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle()),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void addsJavaCompileBlockKotlinDsl() {
         rewriteRun(
           spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
@@ -417,23 +347,98 @@ class AddParametersCompilerFlagToGradleTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeWhenParametersFlagAlreadyPresentKotlinDsl() {
-        rewriteRun(
-          spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
-            .allSources(source -> source.markers(gradleProject(javaPlugin()))),
-          //language=kotlin
-          buildGradleKts(
-            """
-              plugins {
-                  java
-              }
+    @Nested
+    class NoChange {
 
-              tasks.withType<JavaCompile>().configureEach {
-                  options.compilerArgs.add("-parameters")
-              }
-              """
-          )
-        );
+        @Test
+        void noChangeWhenParametersFlagAlreadyPresentGroovy() {
+            rewriteRun(
+              spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                .allSources(source -> source.markers(gradleProject(javaPlugin()))),
+              //language=groovy
+              buildGradle(
+                """
+                  plugins {
+                      id 'java'
+                  }
+
+                  tasks.withType(JavaCompile).configureEach {
+                      options.compilerArgs.add('-parameters')
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenSpringBootPluginApplied() {
+            // The Spring Boot Gradle plugin already configures -parameters on JavaCompile tasks
+            rewriteRun(
+              spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                .allSources(source -> source.markers(gradleProject(javaPlugin(), springBootPlugin()))),
+              //language=groovy
+              buildGradle(
+                """
+                  plugins {
+                      id 'java'
+                      id 'org.springframework.boot' version '3.3.0'
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenJavaPluginNotApplied() {
+            rewriteRun(
+              spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                .allSources(source -> source.markers(gradleProject())),
+              //language=groovy
+              buildGradle(
+                """
+                  subprojects {
+                      repositories {
+                          mavenCentral()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWithoutGradleProjectMarker() {
+            rewriteRun(
+              spec -> spec.recipe(new AddParametersCompilerFlagToGradle()),
+              //language=groovy
+              buildGradle(
+                """
+                  plugins {
+                      id 'java'
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenParametersFlagAlreadyPresentKotlinDsl() {
+            rewriteRun(
+              spec -> spec.recipe(new AddParametersCompilerFlagToGradle())
+                .allSources(source -> source.markers(gradleProject(javaPlugin()))),
+              //language=kotlin
+              buildGradleKts(
+                """
+                  plugins {
+                      java
+                  }
+
+                  tasks.withType<JavaCompile>().configureEach {
+                      options.compilerArgs.add("-parameters")
+                  }
+                  """
+              )
+            );
+        }
     }
 }
