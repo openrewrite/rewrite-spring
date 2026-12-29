@@ -29,6 +29,11 @@ recipeList:
       groupId: org.springframework
       artifactId: "*"
       newVersion: 6.2.x
+  # The version that Spring Framework 6.2 is built with and recommends
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: com.fasterxml.jackson*
+      artifactId: "*"
+      newVersion: 2.18.x
   - org.openrewrite.java.spring.framework.MigrateBase64Utils
   - org.openrewrite.java.spring.framework.MigrateHandlerResultHasExceptionHandlerMethod
   - org.openrewrite.java.spring.framework.MigrateHandlerResultSetExceptionHandlerMethod
