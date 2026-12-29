@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.security5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -379,125 +380,129 @@ class ConvertSecurityMatchersToSecurityMatcherTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeWhenAntMatchersHasHttpMethod() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.http.HttpMethod;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+    @Nested
+    class NoChange {
 
-              class SecurityConfig {
-                  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-                      http.requestMatchers().antMatchers(HttpMethod.GET, "/api/**");
-                      return http.build();
+        @Test
+        void noChangeWhenAntMatchersHasHttpMethod() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.http.HttpMethod;
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                  import org.springframework.security.web.SecurityFilterChain;
+
+                  class SecurityConfig {
+                      SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+                          http.requestMatchers().antMatchers(HttpMethod.GET, "/api/**");
+                          return http.build();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeWhenAntMatchersInsideAuthorizeRequests() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+        @Test
+        void noChangeWhenAntMatchersInsideAuthorizeRequests() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.context.annotation.Bean;
+                  import org.springframework.context.annotation.Configuration;
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                  import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              @EnableWebSecurity
-              class SecurityConfig {
-                  @Bean
-                  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-                      http
-                              .authorizeRequests()
-                                  .antMatchers("/public/**").permitAll()
-                                  .anyRequest().authenticated();
-                      return http.build();
+                  @Configuration
+                  @EnableWebSecurity
+                  class SecurityConfig {
+                      @Bean
+                      SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+                          http
+                                  .authorizeRequests()
+                                      .antMatchers("/public/**").permitAll()
+                                      .anyRequest().authenticated();
+                          return http.build();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeWhenRequestMatchersInsideAuthorizeRequests() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
-              import org.springframework.security.web.util.matcher.RequestMatcher;
+        @Test
+        void noChangeWhenRequestMatchersInsideAuthorizeRequests() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                  import org.springframework.security.web.SecurityFilterChain;
+                  import org.springframework.security.web.util.matcher.RequestMatcher;
 
-              class SecurityConfig {
-                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher endpoints) throws Exception {
-                      http.authorizeRequests().requestMatchers(endpoints).permitAll();
-                      return http.build();
+                  class SecurityConfig {
+                      SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher endpoints) throws Exception {
+                          http.authorizeRequests().requestMatchers(endpoints).permitAll();
+                          return http.build();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeWhenMatchersAreChained() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
-              import org.springframework.security.web.util.matcher.RequestMatcher;
+        @Test
+        void noChangeWhenMatchersAreChained() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                  import org.springframework.security.web.SecurityFilterChain;
+                  import org.springframework.security.web.util.matcher.RequestMatcher;
 
-              class SecurityConfig {
-                  SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher endpoints) throws Exception {
-                      http.requestMatchers().antMatchers("/oauth/**").requestMatchers(endpoints);
-                      return http.build();
+                  class SecurityConfig {
+                      SecurityFilterChain securityFilterChain(HttpSecurity http, RequestMatcher endpoints) throws Exception {
+                          http.requestMatchers().antMatchers("/oauth/**").requestMatchers(endpoints);
+                          return http.build();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeWhenRequestMatchersHasLambdaArg() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.context.annotation.Bean;
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.web.SecurityFilterChain;
+        @Test
+        void noChangeWhenRequestMatchersHasLambdaArg() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.context.annotation.Bean;
+                  import org.springframework.context.annotation.Configuration;
+                  import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+                  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+                  import org.springframework.security.web.SecurityFilterChain;
 
-              @Configuration
-              @EnableWebSecurity
-              class SecurityConfig {
-                  @Bean
-                  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-                      http
-                              .requestMatchers(matchers -> matchers
-                                  .antMatchers("/api/**"))
-                              .authorizeRequests()
-                                  .anyRequest().authenticated();
-                      return http.build();
+                  @Configuration
+                  @EnableWebSecurity
+                  class SecurityConfig {
+                      @Bean
+                      SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+                          http
+                                  .requestMatchers(matchers -> matchers
+                                      .antMatchers("/api/**"))
+                                  .authorizeRequests()
+                                      .anyRequest().authenticated();
+                          return http.build();
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

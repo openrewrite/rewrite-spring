@@ -262,7 +262,7 @@ public class EntityIdForRepositoryVisitor<T> extends JavaIsoVisitor<T> {
     }
 
     protected Marker createMarker(JavaType domainIdType) {
-        return new SearchResult(Tree.randomId(), "Expected Domain Type ID is '" + domainIdType + "'");
+        return new SearchResult(Tree.randomId(), "The entity's ID is a `" + domainIdType + "`, but this repository declares a different ID type.");
     }
 
     private static J.@Nullable Annotation findAnnotation(Collection<J.Annotation> annotations, String fqName) {

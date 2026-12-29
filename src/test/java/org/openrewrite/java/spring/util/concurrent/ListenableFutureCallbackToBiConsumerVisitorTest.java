@@ -41,16 +41,16 @@ class ListenableFutureCallbackToBiConsumerVisitorTest implements RewriteTest {
           java(
             """
               import org.springframework.util.concurrent.ListenableFutureCallback;
-              
+
               class MyCallback implements ListenableFutureCallback<String> {
-              
+
                   private String greeting = "Hi ";
-              
+
                   @Override
                   public void onSuccess(String result) {
                       System.out.println(greeting + result);
                   }
-              
+
                   @Override
                   public void onFailure(Throwable ex) {
                       System.err.println(ex.getMessage());
@@ -59,11 +59,11 @@ class ListenableFutureCallbackToBiConsumerVisitorTest implements RewriteTest {
               """,
             """
               import java.util.function.BiConsumer;
-              
+
               class MyCallback implements BiConsumer<String, Throwable> {
-              
+
                   private String greeting = "Hi ";
-              
+
                   @Override
                   public void accept(String result, Throwable ex) {
                       if (ex == null) {
@@ -220,7 +220,7 @@ class ListenableFutureCallbackToBiConsumerVisitorTest implements RewriteTest {
           java(
             """
               import org.springframework.util.concurrent.ListenableFutureCallback;
-              
+
               class Holder {
                   Object callback = new ListenableFutureCallback<String>() {
                       @Override
@@ -256,12 +256,12 @@ class ListenableFutureCallbackToBiConsumerVisitorTest implements RewriteTest {
           java(
             """
               import org.springframework.util.concurrent.ListenableFutureCallback;
-              
+
               class Holder {
                   Object callback = new ListenableFutureCallback<String>() {
-              
+
                       private String greeting = "Hi ";
-              
+
                       @Override
                       public void onSuccess(String result) {
                           System.out.println(greeting + result);
@@ -275,12 +275,12 @@ class ListenableFutureCallbackToBiConsumerVisitorTest implements RewriteTest {
               """,
             """
               import java.util.function.BiConsumer;
-              
+
               class Holder {
                   Object callback = new BiConsumer<String, Throwable>() {
-              
+
                       private String greeting = "Hi ";
-              
+
                       @Override
                       public void accept(String result, Throwable ex) {
                           if (ex == null) {

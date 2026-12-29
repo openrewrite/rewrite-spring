@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.data;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -50,53 +51,6 @@ class MigratePagingAndSortingRepositoryTest implements RewriteTest {
               import org.springframework.data.repository.PagingAndSortingRepository;
 
               public interface UserRepository extends PagingAndSortingRepository<User, Long>, CrudRepository<User, Long> {
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              public class User {
-                  private Long id;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenAlreadyExtendsCrudRepository() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.data.repository.CrudRepository;
-              import org.springframework.data.repository.PagingAndSortingRepository;
-
-              public interface UserRepository extends PagingAndSortingRepository<User, Long>, CrudRepository<User, Long> {
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              public class User {
-                  private Long id;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenExtendsJpaRepository() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.data.jpa.repository.JpaRepository;
-
-              public interface UserRepository extends JpaRepository<User, Long> {
               }
               """
           ),
@@ -148,72 +102,123 @@ class MigratePagingAndSortingRepositoryTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeWhenTransitivelyExtendsCrudRepository() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.data.jpa.repository.JpaRepository;
+    @Nested
+    class NoChange {
 
-              public interface BaseRepository extends JpaRepository<User, Long> {
-              }
-              """
-          ),
-          java(
-            """
-              import org.springframework.data.repository.PagingAndSortingRepository;
+        @Test
+        void noChangeWhenAlreadyExtendsCrudRepository() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.data.repository.CrudRepository;
+                  import org.springframework.data.repository.PagingAndSortingRepository;
 
-              public interface UserRepository extends PagingAndSortingRepository<User, Long>, BaseRepository {
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              public class User {
-                  private Long id;
-              }
-              """
-          )
-        );
-    }
+                  public interface UserRepository extends PagingAndSortingRepository<User, Long>, CrudRepository<User, Long> {
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  public class User {
+                      private Long id;
+                  }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeForClass() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              public class NotAnInterface {
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void noChangeWhenExtendsJpaRepository() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.data.jpa.repository.JpaRepository;
 
-    @Test
-    void noChangeWhenAlreadyOnSpringData3() {
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-data-commons-3.*")),
-          //language=java
-          java(
-            """
-              import org.springframework.data.repository.PagingAndSortingRepository;
+                  public interface UserRepository extends JpaRepository<User, Long> {
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  public class User {
+                      private Long id;
+                  }
+                  """
+              )
+            );
+        }
 
-              public interface UserRepository extends PagingAndSortingRepository<User, Long> {
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              public class User {
-                  private Long id;
-              }
-              """
-          )
-        );
+        @Test
+        void noChangeWhenTransitivelyExtendsCrudRepository() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.data.jpa.repository.JpaRepository;
+
+                  public interface BaseRepository extends JpaRepository<User, Long> {
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.springframework.data.repository.PagingAndSortingRepository;
+
+                  public interface UserRepository extends PagingAndSortingRepository<User, Long>, BaseRepository {
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  public class User {
+                      private Long id;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeForClass() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  public class NotAnInterface {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenAlreadyOnSpringData3() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                "spring-data-commons-3.*")),
+              //language=java
+              java(
+                """
+                  import org.springframework.data.repository.PagingAndSortingRepository;
+
+                  public interface UserRepository extends PagingAndSortingRepository<User, Long> {
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  public class User {
+                      private Long id;
+                  }
+                  """
+              )
+            );
+        }
     }
 }
