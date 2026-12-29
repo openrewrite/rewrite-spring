@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.boot2.search;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -61,55 +62,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
             """
                 import org.springframework.data.repository.RepositoryDefinition;
 
-              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Number.class)
-              interface EmployeeRepository {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void noId() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              public class Employee {
-                  String id;
-              }
-              """
-          ),
-          java(
-            """
-                import org.springframework.data.repository.RepositoryDefinition;
-
-              @RepositoryDefinition(domainClass = Employee.class, idClass = Number.class)
-              interface EmployeeRepository {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void noRepoBean() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.data.annotation.Id;
-
-              public class Employee {
-                  @Id String id;
-              }
-              """
-          ),
-          java(
-            """
-                import org.springframework.data.repository.NoRepositoryBean;
-              import org.springframework.data.repository.RepositoryDefinition;
-
-              @RepositoryDefinition(domainClass = Employee.class, idClass = Number.class)
-              @NoRepositoryBean
+              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Number.class)
               interface EmployeeRepository {}
               """
           )
@@ -139,7 +92,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
             """
                 import org.springframework.data.repository.RepositoryDefinition;
 
-              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Long.class)
+              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Long.class)
               interface EmployeeRepository {}
               """
           )
@@ -169,79 +122,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
             """
                 import org.springframework.data.repository.RepositoryDefinition;
 
-              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(Expected Domain Type ID is 'java.lang.Integer')~~>*/Double.class)
-              interface EmployeeRepository {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void validDomainId_CharSequence_String() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.data.annotation.Id;
-
-              public class Employee {
-                  @Id String id;
-              }
-              """
-          ),
-          java(
-            """
-                import org.springframework.data.repository.RepositoryDefinition;
-
-              @RepositoryDefinition(domainClass = Employee.class, idClass = CharSequence.class)
-              interface EmployeeRepository {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void validDomainId_String_CharSequence() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.data.annotation.Id;
-
-              public class Employee {
-                  @Id CharSequence id;
-              }
-              """
-          ),
-          java(
-            """
-                import org.springframework.data.repository.RepositoryDefinition;
-
-              @RepositoryDefinition(domainClass = Employee.class, idClass = String.class)
-              interface EmployeeRepository {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void validDomainId_int_Integer() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.data.annotation.Id;
-
-              public class Employee {
-                  @Id int id;
-              }
-              """
-          ),
-          java(
-            """
-                import org.springframework.data.repository.RepositoryDefinition;
-
-              @RepositoryDefinition(domainClass = Employee.class, idClass = Integer.class)
+              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(The entity's ID is a `java.lang.Integer`, but this repository declares a different ID type.)~~>*/Double.class)
               interface EmployeeRepository {}
               """
           )
@@ -270,7 +151,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
             """
                 import org.springframework.data.repository.Repository;
 
-              interface CustomerRepository extends Repository<Customer, /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Long>{}
+              interface CustomerRepository extends Repository<Customer, /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Long>{}
               """
           )
         );
@@ -298,7 +179,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
             """
                 import org.springframework.data.repository.Repository;
 
-              interface CustomerRepository<T extends Customer, /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/ID extends Long> extends Repository<T, ID>{}
+              interface CustomerRepository<T extends Customer, /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/ID extends Long> extends Repository<T, ID>{}
               """
           )
         );
@@ -331,7 +212,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
               interface MyConcreteRepository extends MyIntermediateRepository<Customer, Long>{}
               """,
             """
-              interface MyConcreteRepository extends MyIntermediateRepository<Customer, /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Long>{}
+              interface MyConcreteRepository extends MyIntermediateRepository<Customer, /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Long>{}
               """
           )
         );
@@ -364,7 +245,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
               interface MyOtherConcreteRepository1 extends MyOtherIntermediateRepository1<Customer>{}
               """,
             """
-              interface MyOtherConcreteRepository1 extends /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/MyOtherIntermediateRepository1<Customer>{}
+              interface MyOtherConcreteRepository1 extends /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/MyOtherIntermediateRepository1<Customer>{}
               """
           )
         );
@@ -397,7 +278,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
               interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2<Long>{}
               """,
             """
-              interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2</*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Long>{}
+              interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2</*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Long>{}
               """
           )
         );
@@ -430,7 +311,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
               interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2<Long, String>{}
               """,
             """
-              interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2</*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Long, String>{}
+              interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2</*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Long, String>{}
               """
 
           )
@@ -473,7 +354,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
               interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2<Long, Customer>{}
               """,
             """
-              interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2</*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Long, Customer>{}
+              interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2</*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Long, Customer>{}
               """
           )
         );
@@ -506,7 +387,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
               interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository1<Long, Customer>{}
               """,
             """
-              interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository1</*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Long, Customer>{}
+              interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository1</*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Long, Customer>{}
               """
           )
         );
@@ -539,7 +420,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
               interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2<Long, String, Long, Customer>{}
               """,
             """
-              interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2<Long, String, /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Long, Customer>{}
+              interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2<Long, String, /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Long, Customer>{}
               """
           )
         );
@@ -572,7 +453,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
               interface MyOtherIntermediateRepository2<S> extends MyOtherIntermediateRepository1<S, String, Long, Customer>{}
               """,
             """
-              interface MyOtherIntermediateRepository2<S> extends MyOtherIntermediateRepository1<S, String, /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Long, Customer>{}
+              interface MyOtherIntermediateRepository2<S> extends MyOtherIntermediateRepository1<S, String, /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Long, Customer>{}
               """
           ),
           java(
@@ -580,7 +461,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
               interface MyOtherConcreteRepository2 extends MyOtherIntermediateRepository2<Long>{}
               """,
             """
-              interface MyOtherConcreteRepository2 extends /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/MyOtherIntermediateRepository2<Long>{}
+              interface MyOtherConcreteRepository2 extends /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/MyOtherIntermediateRepository2<Long>{}
               """
           )
         );
@@ -607,29 +488,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
             """
                 import org.springframework.data.repository.RepositoryDefinition;
 
-              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Number.class)
-              interface EmployeeRepository {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void valid_DomainId_record() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.data.annotation.Id;
-
-              public record Employee(@Id String id) {}
-              """
-          ),
-          java(
-            """
-                import org.springframework.data.repository.RepositoryDefinition;
-
-              @RepositoryDefinition(domainClass = Employee.class, idClass = String.class)
+              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Number.class)
               interface EmployeeRepository {}
               """
           )
@@ -665,38 +524,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
             """
                 import org.springframework.data.repository.RepositoryDefinition;
 
-              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Number.class)
-              interface EmployeeRepository {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void domain_type_with_inheritance_2() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.data.annotation.Id;
-
-              public class Person {
-                  @Id String id;
-              }
-              """
-          ),
-          java(
-            """
-              public class Employee extends Person {
-                  String id;
-              }
-              """
-          ),
-          java(
-            """
-                import org.springframework.data.repository.RepositoryDefinition;
-
-              @RepositoryDefinition(domainClass = Employee.class, idClass = Number.class)
+              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Number.class)
               interface EmployeeRepository {}
               """
           )
@@ -725,7 +553,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
             """
                 import org.springframework.data.repository.RepositoryDefinition;
 
-              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Number.class)
+              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Number.class)
               interface EmployeeRepository {}
               """
           )
@@ -761,30 +589,7 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
             """
                 import org.springframework.data.repository.RepositoryDefinition;
 
-              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(Expected Domain Type ID is 'java.lang.String')~~>*/Number.class)
-              interface EmployeeRepository {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void id_field_no_validation() {
-        //language=java
-        rewriteRun(spec ->
-              spec.recipe(toRecipe(() -> new EntityIdForRepositoryVisitor<>(false))),
-          java(
-            """
-              public class Employee {
-                  String id;
-              }
-              """
-          ),
-          java(
-            """
-                import org.springframework.data.repository.RepositoryDefinition;
-
-              @RepositoryDefinition(domainClass = Employee.class, idClass = Number.class)
+              @RepositoryDefinition(domainClass = Employee.class, idClass = /*~~(The entity's ID is a `java.lang.String`, but this repository declares a different ID type.)~~>*/Number.class)
               interface EmployeeRepository {}
               """
           )
@@ -825,6 +630,206 @@ class EntityIdForRepositoryVisitorTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void noId() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  public class Employee {
+                      String id;
+                  }
+                  """
+              ),
+              java(
+                """
+                    import org.springframework.data.repository.RepositoryDefinition;
+
+                  @RepositoryDefinition(domainClass = Employee.class, idClass = Number.class)
+                  interface EmployeeRepository {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noRepoBean() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.data.annotation.Id;
+
+                  public class Employee {
+                      @Id String id;
+                  }
+                  """
+              ),
+              java(
+                """
+                    import org.springframework.data.repository.NoRepositoryBean;
+                  import org.springframework.data.repository.RepositoryDefinition;
+
+                  @RepositoryDefinition(domainClass = Employee.class, idClass = Number.class)
+                  @NoRepositoryBean
+                  interface EmployeeRepository {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void validDomainId_CharSequence_String() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.data.annotation.Id;
+
+                  public class Employee {
+                      @Id String id;
+                  }
+                  """
+              ),
+              java(
+                """
+                    import org.springframework.data.repository.RepositoryDefinition;
+
+                  @RepositoryDefinition(domainClass = Employee.class, idClass = CharSequence.class)
+                  interface EmployeeRepository {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void validDomainId_String_CharSequence() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.data.annotation.Id;
+
+                  public class Employee {
+                      @Id CharSequence id;
+                  }
+                  """
+              ),
+              java(
+                """
+                    import org.springframework.data.repository.RepositoryDefinition;
+
+                  @RepositoryDefinition(domainClass = Employee.class, idClass = String.class)
+                  interface EmployeeRepository {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void validDomainId_int_Integer() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.data.annotation.Id;
+
+                  public class Employee {
+                      @Id int id;
+                  }
+                  """
+              ),
+              java(
+                """
+                    import org.springframework.data.repository.RepositoryDefinition;
+
+                  @RepositoryDefinition(domainClass = Employee.class, idClass = Integer.class)
+                  interface EmployeeRepository {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void valid_DomainId_record() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.data.annotation.Id;
+
+                  public record Employee(@Id String id) {}
+                  """
+              ),
+              java(
+                """
+                    import org.springframework.data.repository.RepositoryDefinition;
+
+                  @RepositoryDefinition(domainClass = Employee.class, idClass = String.class)
+                  interface EmployeeRepository {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void domain_type_with_inheritance_2() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.data.annotation.Id;
+
+                  public class Person {
+                      @Id String id;
+                  }
+                  """
+              ),
+              java(
+                """
+                  public class Employee extends Person {
+                      String id;
+                  }
+                  """
+              ),
+              java(
+                """
+                    import org.springframework.data.repository.RepositoryDefinition;
+
+                  @RepositoryDefinition(domainClass = Employee.class, idClass = Number.class)
+                  interface EmployeeRepository {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void id_field_no_validation() {
+            //language=java
+            rewriteRun(spec ->
+                  spec.recipe(toRecipe(() -> new EntityIdForRepositoryVisitor<>(false))),
+              java(
+                """
+                  public class Employee {
+                      String id;
+                  }
+                  """
+              ),
+              java(
+                """
+                    import org.springframework.data.repository.RepositoryDefinition;
+
+                  @RepositoryDefinition(domainClass = Employee.class, idClass = Number.class)
+                  interface EmployeeRepository {}
+                  """
+              )
+            );
+        }
     }
 
 }

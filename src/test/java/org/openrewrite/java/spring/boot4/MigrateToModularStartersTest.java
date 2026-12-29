@@ -18,9 +18,11 @@ package org.openrewrite.java.spring.boot4;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -528,6 +530,87 @@ class MigrateToModularStartersTest implements RewriteTest {
                       WebFluxTypeExcludeFilter filter;
                   }
                   """
+              )
+            );
+        }
+    }
+
+    @Nested
+    class MigrateActuateMetricsPackage implements RewriteTest {
+        @Override
+        public void defaults(RecipeSpec spec) {
+            spec.recipeFromResource(
+              "/META-INF/rewrite/spring-boot-40-modular-starters.yml",
+              "org.openrewrite.java.spring.boot4.MigrateToModularStarters"
+            ).parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(),
+                "spring-boot-actuator-autoconfigure-3.4"));
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/1395")
+        @Test
+        void migrateMeterRegistryCustomizer() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.boot.actuate.autoconfigure.metrics.MeterRegistryCustomizer;
+
+                  class MetricConfig {
+                      MeterRegistryCustomizer<?> metricsCommonTags;
+                  }
+                  """,
+                """
+                  import org.springframework.boot.micrometer.metrics.autoconfigure.MeterRegistryCustomizer;
+
+                  class MetricConfig {
+                      MeterRegistryCustomizer<?> metricsCommonTags;
+                  }
+                  """
+              )
+            );
+        }
+
+        @CsvSource(textBlock = """
+          MetricsAutoConfiguration, MetricsAutoConfiguration
+          JvmMetricsAutoConfiguration, jvm.JvmMetricsAutoConfiguration
+          Log4J2MetricsAutoConfiguration, logging.log4j2.Log4J2MetricsAutoConfiguration
+          LogbackMetricsAutoConfiguration, logging.logback.LogbackMetricsAutoConfiguration
+          SystemMetricsAutoConfiguration, system.SystemMetricsAutoConfiguration
+          export.ConditionalOnEnabledMetricsExport, export.ConditionalOnEnabledMetricsExport
+          export.prometheus.PrometheusMetricsExportAutoConfiguration, export.prometheus.PrometheusMetricsExportAutoConfiguration
+          startup.StartupTimeMetricsListenerAutoConfiguration, startup.StartupTimeMetricsListenerAutoConfiguration
+          task.TaskExecutorMetricsAutoConfiguration, task.TaskExecutorMetricsAutoConfiguration
+          """)
+        @ParameterizedTest
+        void migrateToMicrometerMetricsModule(String oldName, String newName) {
+            migrates(oldName, "org.springframework.boot.micrometer.metrics.autoconfigure." + newName);
+        }
+
+        @CsvSource(textBlock = """
+          KafkaMetricsAutoConfiguration, org.springframework.boot.kafka.autoconfigure.metrics.KafkaMetricsAutoConfiguration
+          PropertiesAutoTimer, org.springframework.boot.data.autoconfigure.metrics.PropertiesAutoTimer
+          orm.jpa.HibernateMetricsAutoConfiguration, org.springframework.boot.hibernate.autoconfigure.metrics.HibernateMetricsAutoConfiguration
+          mongo.MongoMetricsAutoConfiguration, org.springframework.boot.mongodb.autoconfigure.metrics.MongoMetricsAutoConfiguration
+          """)
+        @ParameterizedTest
+        void migrateToTechnologyModule(String oldName, String newType) {
+            migrates(oldName, newType);
+        }
+
+        private void migrates(String oldName, String newType) {
+            var source = """
+              import %s;
+
+              class A {
+                  Class<?> c = %s.class;
+              }
+              """;
+            String simpleName = newType.substring(newType.lastIndexOf('.') + 1);
+            rewriteRun(
+              java(
+                source.formatted("org.springframework.boot.actuate.autoconfigure.metrics." + oldName, simpleName),
+                source.formatted(newType, simpleName)
               )
             );
         }
