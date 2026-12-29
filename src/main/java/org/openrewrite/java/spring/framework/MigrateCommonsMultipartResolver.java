@@ -74,6 +74,10 @@ public class MigrateCommonsMultipartResolver extends ScanningRecipe<MigrateCommo
             @Override
             public Xml visitDocument(Xml.Document document, ExecutionContext ctx) {
                 Xml.Tag root = document.getRoot();
+                // JSP and HTML fragments parse as XML documents without a root element
+                if (root == null) {
+                    return document;
+                }
                 JavaProject project = document.getMarkers().findFirst(JavaProject.class).orElse(null);
                 if ("web-app".equals(localName(root))) {
                     scanServlets(root, document.getSourcePath(), project);
