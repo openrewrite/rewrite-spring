@@ -16,6 +16,7 @@
 package org.openrewrite.java.spring.security5;
 
 import org.junit.jupiter.api.Test;
+import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
@@ -102,7 +103,7 @@ class UpgradeSpringSecurityTest implements RewriteTest {
                   @Configuration
                   public static class AdminWebSecurityConfig extends WebSecurityConfigurerAdapter {
 
-                      /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Override
+                      /*~~(This method has to be moved off `WebSecurityConfigurerAdapter` by hand. [Spring's migration post](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) shows how.)~~>*/@Override
                       protected void configure( final AuthenticationManagerBuilder auth ) throws Exception {}
 
                       @Override
@@ -118,6 +119,7 @@ class UpgradeSpringSecurityTest implements RewriteTest {
         );
     }
 
+    @DocumentExample
     @Test
     void kotlinWebSecurityConfigurerAdapterToSpringSecurity6() {
         rewriteRun(

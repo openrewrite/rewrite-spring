@@ -15,20 +15,21 @@
  */
 package org.openrewrite.java.spring.boot4;
 
-import org.openrewrite.Tree;
-import org.openrewrite.gradle.marker.GradleBuildscript;
-import org.openrewrite.gradle.marker.GradlePluginDescriptor;
-import org.openrewrite.gradle.marker.GradleProject;
-import org.openrewrite.maven.tree.MavenRepository;
-import java.util.List;
-import static java.util.Collections.emptyMap;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.Tree;
+import org.openrewrite.gradle.marker.GradleBuildscript;
+import org.openrewrite.gradle.marker.GradlePluginDescriptor;
+import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.maven.tree.MavenRepository;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+
+import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
@@ -551,7 +552,7 @@ class UpgradeSpringBoot_4_0Test implements RewriteTest {
                     new GradlePluginDescriptor("org.jetbrains.kotlin.gradle.plugin.KotlinPluginWrapper", "org.jetbrains.kotlin.jvm")))
                   .mavenRepositories(List.of(MavenRepository.MAVEN_CENTRAL))
                   .buildscript(new GradleBuildscript(Tree.randomId(), List.of(MavenRepository.MAVEN_CENTRAL.withId("Gradle Central Plugin Repository")
-                    .withUri("https://plugins.gradle.org/m2")), emptyMap()))
+                    .withUri("https://plugins.gradle.org/m2")), Map.of()))
                   .build()).after(actual -> assertThat(actual)
                   .describedAs("Java should reach 17 once Kotlin is on 2.2.x, which can target it")
                   .contains("java.sourceCompatibility = JavaVersion.VERSION_17")

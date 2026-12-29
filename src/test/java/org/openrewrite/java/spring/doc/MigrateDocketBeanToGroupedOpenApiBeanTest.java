@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.doc;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -662,82 +663,6 @@ class MigrateDocketBeanToGroupedOpenApiBeanTest implements RewriteTest {
     }
 
     @Test
-    void ignoreDocketWhenRequestHandlerSelectorsExternal() {
-        rewriteRun(
-          srcMainJava(
-            //language=java
-            java(
-              """
-                package org.project.example;
-
-                import org.springframework.context.annotation.Bean;
-                import springfox.documentation.RequestHandler;
-                import springfox.documentation.builders.PathSelectors;
-                import springfox.documentation.builders.RequestHandlerSelectors;
-                import springfox.documentation.spi.DocumentationType;
-                import springfox.documentation.spring.web.plugins.Docket;
-                import java.util.function.Predicate;
-
-                class ApplicationConfiguration {
-
-                    private static final String GROUPNAME = "internal";
-                    private static final String BASEPACKAGE = "com.example.api";
-                    private static final Predicate<RequestHandler> requestHandlerPredicate = RequestHandlerSelectors.basePackage(BASEPACKAGE);
-                    private static final String PATH = "/api/v1/**";
-
-                    @Bean
-                    public Docket publicApi() {
-                       return new Docket(DocumentationType.SWAGGER_2)
-                               .groupName(GROUPNAME)
-                               .select()
-                               .apis(requestHandlerPredicate)
-                               .paths(PathSelectors.ant(PATH))
-                               .build()
-                               .pathMapping("/");
-                    }
-                }
-                """
-            )
-          )
-        );
-    }
-
-    @Test
-    void ignoreDocketWhenPathSelectorsRegex() {
-        rewriteRun(
-          srcMainJava(
-            //language=java
-            java(
-              """
-                package org.project.example;
-
-                import org.springframework.context.annotation.Bean;
-                import springfox.documentation.RequestHandler;
-                import springfox.documentation.builders.PathSelectors;
-                import springfox.documentation.builders.RequestHandlerSelectors;
-                import springfox.documentation.spi.DocumentationType;
-                import springfox.documentation.spring.web.plugins.Docket;
-                import java.util.function.Predicate;
-
-                class ApplicationConfiguration {
-
-                    @Bean
-                    public Docket publicApi() {
-                       return new Docket(DocumentationType.SWAGGER_2)
-                               .select()
-                               .apis(RequestHandlerSelectors.basePackage("com.example"))
-                               .paths(PathSelectors.regex(""))
-                               .build()
-                               .pathMapping("/");
-                    }
-                }
-                """
-            )
-          )
-        );
-    }
-
-    @Test
     void rewriteDocketWithAnnotationBasedSelectorsToMethodFilter() {
         rewriteRun(
           srcMainJava(
@@ -874,75 +799,155 @@ class MigrateDocketBeanToGroupedOpenApiBeanTest implements RewriteTest {
         );
     }
 
-    @Test
-    void ignoreDocketWhenPathSelectorsExternal() {
-        rewriteRun(
-          srcMainJava(
-            //language=java
-            java(
-              """
-                package org.project.example;
+    @Nested
+    class NoChange {
 
-                import org.springframework.context.annotation.Bean;
-                import springfox.documentation.builders.PathSelectors;
-                import springfox.documentation.builders.RequestHandlerSelectors;
-                import springfox.documentation.spi.DocumentationType;
-                import springfox.documentation.spring.web.plugins.Docket;
-                import java.util.function.Predicate;
+        @Test
+        void ignoreDocketWhenRequestHandlerSelectorsExternal() {
+            rewriteRun(
+              srcMainJava(
+                //language=java
+                java(
+                  """
+                    package org.project.example;
 
-                class ApplicationConfiguration {
+                    import org.springframework.context.annotation.Bean;
+                    import springfox.documentation.RequestHandler;
+                    import springfox.documentation.builders.PathSelectors;
+                    import springfox.documentation.builders.RequestHandlerSelectors;
+                    import springfox.documentation.spi.DocumentationType;
+                    import springfox.documentation.spring.web.plugins.Docket;
+                    import java.util.function.Predicate;
 
-                    private static final String GROUPNAME = "internal";
-                    private static final String BASEPACKAGE = "com.example.api";
-                    private static final String PATH = "/api/v1/**";
-                    private static final Predicate<String> pathSelectorsPredicate = PathSelectors.ant(PATH);
+                    class ApplicationConfiguration {
 
-                    @Bean
-                    public Docket publicApi() {
-                        return new Docket(DocumentationType.SWAGGER_2)
-                                .groupName(GROUPNAME)
-                                .select()
-                                .apis(RequestHandlerSelectors.basePackage(BASEPACKAGE))
-                                .paths(pathSelectorsPredicate)
-                                .build()
-                                .pathMapping("/");
+                        private static final String GROUPNAME = "internal";
+                        private static final String BASEPACKAGE = "com.example.api";
+                        private static final Predicate<RequestHandler> requestHandlerPredicate = RequestHandlerSelectors.basePackage(BASEPACKAGE);
+                        private static final String PATH = "/api/v1/**";
+
+                        @Bean
+                        public Docket publicApi() {
+                           return new Docket(DocumentationType.SWAGGER_2)
+                                   .groupName(GROUPNAME)
+                                   .select()
+                                   .apis(requestHandlerPredicate)
+                                   .paths(PathSelectors.ant(PATH))
+                                   .build()
+                                   .pathMapping("/");
+                        }
                     }
-                }
-                """
-            )
-          )
-        );
-    }
+                    """
+                )
+              )
+            );
+        }
 
-    @Test
-    void ignoreDocketWhenDocumentationTypeStaticImported() {
-        rewriteRun(
-          srcMainJava(
-            //language=java
-            java(
-              """
-                package org.project.example;
+        @Test
+        void ignoreDocketWhenPathSelectorsRegex() {
+            rewriteRun(
+              srcMainJava(
+                //language=java
+                java(
+                  """
+                    package org.project.example;
 
-                import org.springframework.context.annotation.Bean;
-                import springfox.documentation.builders.PathSelectors;
-                import springfox.documentation.builders.RequestHandlerSelectors;
-                import springfox.documentation.spring.web.plugins.Docket;
+                    import org.springframework.context.annotation.Bean;
+                    import springfox.documentation.RequestHandler;
+                    import springfox.documentation.builders.PathSelectors;
+                    import springfox.documentation.builders.RequestHandlerSelectors;
+                    import springfox.documentation.spi.DocumentationType;
+                    import springfox.documentation.spring.web.plugins.Docket;
+                    import java.util.function.Predicate;
 
-                import static springfox.documentation.spi.DocumentationType.SWAGGER_2;
+                    class ApplicationConfiguration {
 
-                class ApplicationConfiguration {
-                    @Bean
-                    public Docket publicApi() {
-                        return new Docket(SWAGGER_2)
-                                .select()
-                                .apis(RequestHandlerSelectors.any())
-                                .paths(PathSelectors.any())
-                                .build();
+                        @Bean
+                        public Docket publicApi() {
+                           return new Docket(DocumentationType.SWAGGER_2)
+                                   .select()
+                                   .apis(RequestHandlerSelectors.basePackage("com.example"))
+                                   .paths(PathSelectors.regex(""))
+                                   .build()
+                                   .pathMapping("/");
+                        }
                     }
-                }
-                """
-            )
-          )
-        );
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void ignoreDocketWhenPathSelectorsExternal() {
+            rewriteRun(
+              srcMainJava(
+                //language=java
+                java(
+                  """
+                    package org.project.example;
+
+                    import org.springframework.context.annotation.Bean;
+                    import springfox.documentation.builders.PathSelectors;
+                    import springfox.documentation.builders.RequestHandlerSelectors;
+                    import springfox.documentation.spi.DocumentationType;
+                    import springfox.documentation.spring.web.plugins.Docket;
+                    import java.util.function.Predicate;
+
+                    class ApplicationConfiguration {
+
+                        private static final String GROUPNAME = "internal";
+                        private static final String BASEPACKAGE = "com.example.api";
+                        private static final String PATH = "/api/v1/**";
+                        private static final Predicate<String> pathSelectorsPredicate = PathSelectors.ant(PATH);
+
+                        @Bean
+                        public Docket publicApi() {
+                            return new Docket(DocumentationType.SWAGGER_2)
+                                    .groupName(GROUPNAME)
+                                    .select()
+                                    .apis(RequestHandlerSelectors.basePackage(BASEPACKAGE))
+                                    .paths(pathSelectorsPredicate)
+                                    .build()
+                                    .pathMapping("/");
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void ignoreDocketWhenDocumentationTypeStaticImported() {
+            rewriteRun(
+              srcMainJava(
+                //language=java
+                java(
+                  """
+                    package org.project.example;
+
+                    import org.springframework.context.annotation.Bean;
+                    import springfox.documentation.builders.PathSelectors;
+                    import springfox.documentation.builders.RequestHandlerSelectors;
+                    import springfox.documentation.spring.web.plugins.Docket;
+
+                    import static springfox.documentation.spi.DocumentationType.SWAGGER_2;
+
+                    class ApplicationConfiguration {
+                        @Bean
+                        public Docket publicApi() {
+                            return new Docket(SWAGGER_2)
+                                    .select()
+                                    .apis(RequestHandlerSelectors.any())
+                                    .paths(PathSelectors.any())
+                                    .build();
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
     }
 }

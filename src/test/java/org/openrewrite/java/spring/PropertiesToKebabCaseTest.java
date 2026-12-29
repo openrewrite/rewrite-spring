@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -138,40 +139,6 @@ class PropertiesToKebabCaseTest implements RewriteTest {
     }
 
     @Test
-    void jpaPassThroughPropertiesUnchangedYaml() {
-        rewriteRun(
-          srcMainResources(
-            yaml(
-              """
-                spring:
-                  jpa:
-                    properties:
-                      hibernate:
-                        default_schema: my_schema
-                        default_batch_fetch_size: 16
-                """,
-              spec -> spec.path("application.yaml")
-            )
-          )
-        );
-    }
-
-    @Test
-    void jpaPassThroughPropertiesUnchangedProperties() {
-        rewriteRun(
-          srcMainResources(
-            properties(
-              """
-                spring.jpa.properties.hibernate.default_schema=my_schema
-                spring.jpa.properties.hibernate.default_batch_fetch_size=16
-                """,
-              spec -> spec.path("application.properties")
-            )
-          )
-        );
-    }
-
-    @Test
     void jpaPassThroughButOtherKeysStillConverted() {
         rewriteRun(
           srcMainResources(
@@ -191,110 +158,6 @@ class PropertiesToKebabCaseTest implements RewriteTest {
                     properties:
                       hibernate:
                         default_schema: my_schema
-                """,
-              spec -> spec.path("application.yaml")
-            )
-          )
-        );
-    }
-
-    @Test
-    void kafkaPassThroughPropertiesUnchanged() {
-        rewriteRun(
-          srcMainResources(
-            yaml(
-              """
-                spring:
-                  kafka:
-                    properties:
-                      sasl.jaas.config: something
-                    consumer:
-                      properties:
-                        max.poll_interval.ms: 300000
-                """,
-              spec -> spec.path("application.yaml")
-            )
-          )
-        );
-    }
-
-    @Test
-    void quartzPassThroughPropertiesUnchanged() {
-        rewriteRun(
-          srcMainResources(
-            properties(
-              """
-                spring.quartz.properties.org.quartz.threadPool.threadCount=5
-                """,
-              spec -> spec.path("application.properties")
-            )
-          )
-        );
-    }
-
-    @Test
-    void flatYamlJpaPassThroughUnchanged() {
-        rewriteRun(
-          srcMainResources(
-            yaml(
-              """
-                spring.jpa.properties.hibernate.default_schema: my_schema
-                """,
-              spec -> spec.path("application.yaml")
-            )
-          )
-        );
-    }
-
-    @Test
-    void passThroughPropertiesUnchangedProperties() {
-        rewriteRun(
-          srcMainResources(
-            properties(
-              """
-                logging.level.org.springframework.web=DEBUG
-                logging.level.com.example.MyService=TRACE
-                management.metrics.tags.applicationName=myApp
-                management.metrics.tags.teamName=backend
-                management.metrics.enable.jvm=false
-                management.metrics.enable.process=true
-                management.metrics.distribution.percentiles.http.server.requests=0.5,0.95,0.99
-                management.metrics.distribution.percentiles-histogram.http.server.requests=true
-                spring.flyway.placeholders.schema_name=public
-                spring.flyway.placeholders.appVersion=1.0
-                """,
-              spec -> spec.path("application.properties")
-            )
-          )
-        );
-    }
-
-    @Test
-    void passThroughPropertiesUnchangedYaml() {
-        rewriteRun(
-          srcMainResources(
-            yaml(
-              """
-                logging:
-                  level:
-                    org.springframework.web: DEBUG
-                    com.example.MyService: TRACE
-                management:
-                  metrics:
-                    tags:
-                      applicationName: myApp
-                      teamName: backend
-                    enable:
-                      jvm: false
-                      process: true
-                    distribution:
-                      percentiles:
-                        http.server.requests: 0.5,0.95,0.99
-                spring:
-                  flyway:
-                    placeholders:
-                      schema_name: public
-                      appVersion: 1.0
                 """,
               spec -> spec.path("application.yaml")
             )
@@ -335,52 +198,6 @@ class PropertiesToKebabCaseTest implements RewriteTest {
                         prepStmtCacheSize: 250
                 """,
               spec -> spec.path("application.yaml")
-            )
-          )
-        );
-    }
-
-    @Test
-    void clientRegistrationIdsKeepTheirNames() {
-        rewriteRun(
-          srcMainResources(
-            properties(
-              """
-                spring.security.oauth2.client.registration.myClient.client-id=abc
-                spring.security.oauth2.client.provider.myProvider.issuer-uri=https://idp.example.com
-                """,
-              spec -> spec.path("application.properties")
-            ),
-            yaml(
-              """
-                spring:
-                  security:
-                    oauth2:
-                      client:
-                        registration:
-                          myClient:
-                            client-id: abc
-                """,
-              spec -> spec.path("application.yaml")
-            )
-          )
-        );
-    }
-
-    @Test
-    void userDefinedNamesUnchanged() {
-        rewriteRun(
-          srcMainResources(
-            properties(
-              """
-                info.app.buildVersion=1.0
-                logging.group.myGroup=com.example
-                management.endpoint.health.group.customGroup.include=db
-                spring.profiles.group.myProd=db,cache
-                spring.cloud.stream.bindings.processOrder-in-0.destination=orders
-                resilience4j.circuitbreaker.instances.backendA.sliding-window-size=10
-                """,
-              spec -> spec.path("application.properties")
             )
           )
         );
@@ -439,33 +256,221 @@ class PropertiesToKebabCaseTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotChange() {
-        //language=yaml
-        rewriteRun(
-          srcMainResources(
-            yaml(
-              """
-                  some.example-custom:
-                    first-nested:
-                      first-value: first-example
-                      second-value: second-example
-                    second-nested: second_nested_example
-                  another:
-                    example-goes:
-                      here: example
-                """,
-              spec -> spec.path("application.yaml")
-            ),
-            properties(
-              """
-                some.example-custom.first-nested.first-value=first-example
-                some.example-custom.first-nested.second-value=second-example
-                some.example-custom.second-nested=second_nested_example
-                another.example-goes.here=example
-                """
-            )
-          )
-        );
+    @Nested
+    class NoChange {
+
+        @Test
+        void jpaPassThroughPropertiesUnchangedYaml() {
+            rewriteRun(
+              srcMainResources(
+                yaml(
+                  """
+                    spring:
+                      jpa:
+                        properties:
+                          hibernate:
+                            default_schema: my_schema
+                            default_batch_fetch_size: 16
+                    """,
+                  spec -> spec.path("application.yaml")
+                )
+              )
+            );
+        }
+
+        @Test
+        void jpaPassThroughPropertiesUnchangedProperties() {
+            rewriteRun(
+              srcMainResources(
+                properties(
+                  """
+                    spring.jpa.properties.hibernate.default_schema=my_schema
+                    spring.jpa.properties.hibernate.default_batch_fetch_size=16
+                    """,
+                  spec -> spec.path("application.properties")
+                )
+              )
+            );
+        }
+
+        @Test
+        void kafkaPassThroughPropertiesUnchanged() {
+            rewriteRun(
+              srcMainResources(
+                yaml(
+                  """
+                    spring:
+                      kafka:
+                        properties:
+                          sasl.jaas.config: something
+                        consumer:
+                          properties:
+                            max.poll_interval.ms: 300000
+                    """,
+                  spec -> spec.path("application.yaml")
+                )
+              )
+            );
+        }
+
+        @Test
+        void quartzPassThroughPropertiesUnchanged() {
+            rewriteRun(
+              srcMainResources(
+                properties(
+                  """
+                    spring.quartz.properties.org.quartz.threadPool.threadCount=5
+                    """,
+                  spec -> spec.path("application.properties")
+                )
+              )
+            );
+        }
+
+        @Test
+        void flatYamlJpaPassThroughUnchanged() {
+            rewriteRun(
+              srcMainResources(
+                yaml(
+                  """
+                    spring.jpa.properties.hibernate.default_schema: my_schema
+                    """,
+                  spec -> spec.path("application.yaml")
+                )
+              )
+            );
+        }
+
+        @Test
+        void passThroughPropertiesUnchangedProperties() {
+            rewriteRun(
+              srcMainResources(
+                properties(
+                  """
+                    logging.level.org.springframework.web=DEBUG
+                    logging.level.com.example.MyService=TRACE
+                    management.metrics.tags.applicationName=myApp
+                    management.metrics.tags.teamName=backend
+                    management.metrics.enable.jvm=false
+                    management.metrics.enable.process=true
+                    management.metrics.distribution.percentiles.http.server.requests=0.5,0.95,0.99
+                    management.metrics.distribution.percentiles-histogram.http.server.requests=true
+                    spring.flyway.placeholders.schema_name=public
+                    spring.flyway.placeholders.appVersion=1.0
+                    """,
+                  spec -> spec.path("application.properties")
+                )
+              )
+            );
+        }
+
+        @Test
+        void passThroughPropertiesUnchangedYaml() {
+            rewriteRun(
+              srcMainResources(
+                yaml(
+                  """
+                    logging:
+                      level:
+                        org.springframework.web: DEBUG
+                        com.example.MyService: TRACE
+                    management:
+                      metrics:
+                        tags:
+                          applicationName: myApp
+                          teamName: backend
+                        enable:
+                          jvm: false
+                          process: true
+                        distribution:
+                          percentiles:
+                            http.server.requests: 0.5,0.95,0.99
+                    spring:
+                      flyway:
+                        placeholders:
+                          schema_name: public
+                          appVersion: 1.0
+                    """,
+                  spec -> spec.path("application.yaml")
+                )
+              )
+            );
+        }
+
+        @Test
+        void clientRegistrationIdsKeepTheirNames() {
+            rewriteRun(
+              srcMainResources(
+                properties(
+                  """
+                    spring.security.oauth2.client.registration.myClient.client-id=abc
+                    spring.security.oauth2.client.provider.myProvider.issuer-uri=https://idp.example.com
+                    """,
+                  spec -> spec.path("application.properties")
+                ),
+                yaml(
+                  """
+                    spring:
+                      security:
+                        oauth2:
+                          client:
+                            registration:
+                              myClient:
+                                client-id: abc
+                    """,
+                  spec -> spec.path("application.yaml")
+                )
+              )
+            );
+        }
+
+        @Test
+        void userDefinedNamesUnchanged() {
+            rewriteRun(
+              srcMainResources(
+                properties(
+                  """
+                    info.app.buildVersion=1.0
+                    logging.group.myGroup=com.example
+                    management.endpoint.health.group.customGroup.include=db
+                    spring.profiles.group.myProd=db,cache
+                    spring.cloud.stream.bindings.processOrder-in-0.destination=orders
+                    resilience4j.circuitbreaker.instances.backendA.sliding-window-size=10
+                    """,
+                  spec -> spec.path("application.properties")
+                )
+              )
+            );
+        }
+
+        @Test
+        void doNotChange() {
+            //language=yaml
+            rewriteRun(
+              srcMainResources(
+                yaml(
+                  """
+                      some.example-custom:
+                        first-nested:
+                          first-value: first-example
+                          second-value: second-example
+                        second-nested: second_nested_example
+                      another:
+                        example-goes:
+                          here: example
+                    """,
+                  spec -> spec.path("application.yaml")
+                ),
+                properties(
+                  """
+                    some.example-custom.first-nested.first-value=first-example
+                    some.example-custom.first-nested.second-value=second-example
+                    some.example-custom.second-nested=second_nested_example
+                    another.example-goes.here=example
+                    """
+                )
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -224,43 +225,6 @@ class SeparateApplicationYamlByProfileTest implements RewriteTest {
     }
 
     @Test
-    void leaveProfileExpressionsAlone() {
-        rewriteRun(
-          srcMainResources(
-            yaml(
-              //language=yaml
-              """
-                spring:
-                  config:
-                    activate:
-                      on-profile: !test
-                name: test
-                """,
-              spec -> spec.path("application.yml")
-            )
-          )
-        );
-    }
-
-    @Test
-    void doNotModifyTestResourcesApplicationYaml() {
-        rewriteRun(
-          srcTestResources(
-            yaml(
-              """
-                spring:
-                  config:
-                    activate:
-                      on-profile: test
-                name: test
-                """,
-              spec -> spec.path("application.yml")
-            )
-          )
-        );
-    }
-
-    @Test
     void doNotModifyTestResourcesWhenMainResourcesAreSeparated() {
         rewriteRun(
           srcMainResources(
@@ -300,28 +264,69 @@ class SeparateApplicationYamlByProfileTest implements RewriteTest {
         );
     }
 
-    @Test
-    void onCloudPlatformLeftAsIs() {
-        rewriteRun(
-          srcMainResources(
-            yaml(
-              //language=yaml
-              """
-                name: main
-                ---
-                spring:
-                  config:
-                    activate:
-                      on-cloud-platform: kubernetes
-                logging:
-                  structured:
-                    format:
-                      console: logstash
-                name: test
-                """,
-              spec -> spec.path("application.yml")
-            )
-          )
-        );
+    @Nested
+    class NoChange {
+
+        @Test
+        void leaveProfileExpressionsAlone() {
+            rewriteRun(
+              srcMainResources(
+                yaml(
+                  //language=yaml
+                  """
+                    spring:
+                      config:
+                        activate:
+                          on-profile: !test
+                    name: test
+                    """,
+                  spec -> spec.path("application.yml")
+                )
+              )
+            );
+        }
+
+        @Test
+        void doNotModifyTestResourcesApplicationYaml() {
+            rewriteRun(
+              srcTestResources(
+                yaml(
+                  """
+                    spring:
+                      config:
+                        activate:
+                          on-profile: test
+                    name: test
+                    """,
+                  spec -> spec.path("application.yml")
+                )
+              )
+            );
+        }
+
+        @Test
+        void onCloudPlatformLeftAsIs() {
+            rewriteRun(
+              srcMainResources(
+                yaml(
+                  //language=yaml
+                  """
+                    name: main
+                    ---
+                    spring:
+                      config:
+                        activate:
+                          on-cloud-platform: kubernetes
+                    logging:
+                      structured:
+                        format:
+                          console: logstash
+                    name: test
+                    """,
+                  spec -> spec.path("application.yml")
+                )
+              )
+            );
+        }
     }
 }

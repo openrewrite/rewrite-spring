@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.security5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -121,67 +122,71 @@ class UpdateSCryptPasswordEncoderTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeInsideTargetClass() {
-        // language=java
-        rewriteRun(
-          java(
-            """
-              package org.springframework.security.crypto.scrypt;
+    @Nested
+    class NoChange {
 
-              public class SCryptPasswordEncoder {
-                  public static SCryptPasswordEncoder defaultsForSpringSecurity_v4_1() {
-                      return new SCryptPasswordEncoder(16384, 8, 1, 32, 64);
+        @Test
+        void noChangeInsideTargetClass() {
+            // language=java
+            rewriteRun(
+              java(
+                """
+                  package org.springframework.security.crypto.scrypt;
+
+                  public class SCryptPasswordEncoder {
+                      public static SCryptPasswordEncoder defaultsForSpringSecurity_v4_1() {
+                          return new SCryptPasswordEncoder(16384, 8, 1, 32, 64);
+                      }
+                      public static SCryptPasswordEncoder defaultsForSpringSecurity_v5_8() {
+                          return new SCryptPasswordEncoder(65536, 8, 1, 32, 16);
+                      }
+                      public SCryptPasswordEncoder() {}
+                      public SCryptPasswordEncoder(int cpuCost, int memoryCost, int parallelization, int keyLength, int saltLength) {}
                   }
-                  public static SCryptPasswordEncoder defaultsForSpringSecurity_v5_8() {
-                      return new SCryptPasswordEncoder(65536, 8, 1, 32, 16);
-                  }
-                  public SCryptPasswordEncoder() {}
-                  public SCryptPasswordEncoder(int cpuCost, int memoryCost, int parallelization, int keyLength, int saltLength) {}
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void leaveFullConstructorCallUsingNonFinalConstant() {
-        // language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
+        @Test
+        void leaveFullConstructorCallUsingNonFinalConstant() {
+            // language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
 
-              class T {
-                  int saltLength = 64;
-                  void encoderWithDefaultsNotAsConstant() {
-                      SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, saltLength);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void leaveConstructorCallWhoseArgumentALoopVariableShadows() {
-        // language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
-
-              class T {
-                  final int saltLength = 64;
-                  void m(List<Integer> lengths) {
-                      for (int saltLength : lengths) {
+                  class T {
+                      int saltLength = 64;
+                      void encoderWithDefaultsNotAsConstant() {
                           SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, saltLength);
                       }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leaveConstructorCallWhoseArgumentALoopVariableShadows() {
+            // language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+                  import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
+
+                  class T {
+                      final int saltLength = 64;
+                      void m(List<Integer> lengths) {
+                          for (int saltLength : lengths) {
+                              SCryptPasswordEncoder encoder = new SCryptPasswordEncoder(16384, 8, 1, 32, saltLength);
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.boot3;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -195,64 +196,6 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
     }
 
     @Test
-    void topLevelTypeAnnotationWithoutConfigProperties() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConstructorBinding;
-
-              @ConstructorBinding
-              class A {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void constructorAnnotationWithMultipleConstructors() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
-
-              @ConfigurationProperties
-              class A {
-                  A() {
-                  }
-                  @ConstructorBinding
-                  A(int n) {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noConstrBindingAnnotation() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-
-              @ConfigurationProperties
-              class A {
-                  A() {
-                  }
-                  A(int n) {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void topLevelTypeAnnotationInnerClass() {
         //language=java
         rewriteRun(
@@ -322,30 +265,6 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
                   static class B {
                      \s
                       B() {
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void constructorAndTypeAnnotationWithMultipleConstructorsInnerClass() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.boot.context.properties.ConfigurationProperties;
-              import org.springframework.boot.context.properties.ConstructorBinding;
-
-              class A {
-                  @ConfigurationProperties
-                  static class B {
-                      B() {
-                      }
-                      @ConstructorBinding
-                      B(int n) {
                       }
                   }
               }
@@ -426,5 +345,91 @@ class RemoveConstructorBindingAnnotationTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void topLevelTypeAnnotationWithoutConfigProperties() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.boot.context.properties.ConstructorBinding;
+
+                  @ConstructorBinding
+                  class A {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void constructorAnnotationWithMultipleConstructors() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.boot.context.properties.ConfigurationProperties;
+                  import org.springframework.boot.context.properties.ConstructorBinding;
+
+                  @ConfigurationProperties
+                  class A {
+                      A() {
+                      }
+                      @ConstructorBinding
+                      A(int n) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noConstrBindingAnnotation() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.boot.context.properties.ConfigurationProperties;
+
+                  @ConfigurationProperties
+                  class A {
+                      A() {
+                      }
+                      A(int n) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void constructorAndTypeAnnotationWithMultipleConstructorsInnerClass() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.boot.context.properties.ConfigurationProperties;
+                  import org.springframework.boot.context.properties.ConstructorBinding;
+
+                  class A {
+                      @ConfigurationProperties
+                      static class B {
+                          B() {
+                          }
+                          @ConstructorBinding
+                          B(int n) {
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

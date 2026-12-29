@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.data;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -118,57 +119,61 @@ class MigrateQueryToNativeQueryTest implements RewriteTest {
         );
     }
 
-    @Test
-    void nonNativeQuery() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.data.jpa.repository.Query;
+    @Nested
+    class NoChange {
 
-              interface Test {
+        @Test
+        void nonNativeQuery() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.data.jpa.repository.Query;
 
-                  @Query(value = "select * from Foo", nativeQuery = false)
-                  void customQuery();
-              }
-              """
-          )
-        );
-    }
+                  interface Test {
 
-    @Test
-    void nonNativeQueryUsingDefaultNativeQueryValue() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.data.jpa.repository.Query;
+                      @Query(value = "select * from Foo", nativeQuery = false)
+                      void customQuery();
+                  }
+                  """
+              )
+            );
+        }
 
-              interface Test {
+        @Test
+        void nonNativeQueryUsingDefaultNativeQueryValue() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.data.jpa.repository.Query;
 
-                  @Query("select * from Foo")
-                  void customQuery();
-              }
-              """
-          )
-        );
-    }
+                  interface Test {
 
-    @Test
-    void noChangeWhenAlreadyUsingNativeQuery() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.springframework.data.jpa.repository.NativeQuery;
+                      @Query("select * from Foo")
+                      void customQuery();
+                  }
+                  """
+              )
+            );
+        }
 
-              interface Test {
+        @Test
+        void noChangeWhenAlreadyUsingNativeQuery() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.data.jpa.repository.NativeQuery;
 
-                  @NativeQuery("select * from foo")
-                  void customQuery();
-              }
-              """
-          )
-        );
+                  interface Test {
+
+                      @NativeQuery("select * from foo")
+                      void customQuery();
+                  }
+                  """
+              )
+            );
+        }
     }
 }

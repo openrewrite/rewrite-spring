@@ -15,6 +15,7 @@
  */
 package org.openrewrite.maven.spring;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
@@ -139,164 +140,6 @@ class AddParametersCompilerFlagToMavenTest implements RewriteTest {
                           </plugin>
                       </plugins>
                   </build>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenCompilerArgsContainParameters() {
-        rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <artifactId>maven-compiler-plugin</artifactId>
-                              <configuration>
-                                  <compilerArgs>
-                                      <arg>-parameters</arg>
-                                  </compilerArgs>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenParametersOptionConfigured() {
-        rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.apache.maven.plugins</groupId>
-                              <artifactId>maven-compiler-plugin</artifactId>
-                              <configuration>
-                                  <parameters>true</parameters>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenPropertyAlreadyDecided() {
-        // An explicit "false" is a decision to respect, not a missing flag
-        rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <properties>
-                      <maven.compiler.parameters>false</maven.compiler.parameters>
-                  </properties>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenCompilerArgumentDecidesParameters() {
-        rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <artifactId>maven-compiler-plugin</artifactId>
-                              <configuration>
-                                  <compilerArgument>-parameters</compilerArgument>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenPluginManagementDecidesParameters() {
-        rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <build>
-                      <pluginManagement>
-                          <plugins>
-                              <plugin>
-                                  <groupId>org.apache.maven.plugins</groupId>
-                                  <artifactId>maven-compiler-plugin</artifactId>
-                                  <configuration>
-                                      <parameters>true</parameters>
-                                  </configuration>
-                              </plugin>
-                          </plugins>
-                      </pluginManagement>
-                  </build>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotModifyWhenInheritingFromSpringBootStarterParent() {
-        rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <parent>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-parent</artifactId>
-                      <version>3.3.0</version>
-                      <relativePath/>
-                  </parent>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
               </project>
               """
           )
@@ -442,70 +285,6 @@ class AddParametersCompilerFlagToMavenTest implements RewriteTest {
     }
 
     @Test
-    void noChangeToKotlinPluginWhenJavaParametersArgPresent() {
-        rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <properties>
-                      <maven.compiler.parameters>true</maven.compiler.parameters>
-                  </properties>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.jetbrains.kotlin</groupId>
-                              <artifactId>kotlin-maven-plugin</artifactId>
-                              <configuration>
-                                  <args>
-                                      <arg>-java-parameters</arg>
-                                  </args>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
-    void respectsExplicitKotlinJavaParametersFalse() {
-        rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <properties>
-                      <maven.compiler.parameters>true</maven.compiler.parameters>
-                  </properties>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>org.jetbrains.kotlin</groupId>
-                              <artifactId>kotlin-maven-plugin</artifactId>
-                              <configuration>
-                                  <javaParameters>false</javaParameters>
-                              </configuration>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """
-          )
-        );
-    }
-
-    @Test
     void addsJavaParametersToKotlinPluginDeclaredInProfile() {
         // kotlin-maven-plugin declared only inside an active profile's <build><plugins>, not the top-level build
         rewriteRun(
@@ -625,51 +404,6 @@ class AddParametersCompilerFlagToMavenTest implements RewriteTest {
     }
 
     @Test
-    void multiModuleWithStarterParentIsUntouched() {
-        rewriteRun(
-          mavenProject("parent",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.3.0</version>
-                        <relativePath/>
-                    </parent>
-                    <groupId>com.example</groupId>
-                    <artifactId>parent</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <packaging>pom</packaging>
-                    <modules>
-                        <module>child</module>
-                    </modules>
-                </project>
-                """
-            ),
-            mavenProject("child",
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>com.example</groupId>
-                          <artifactId>parent</artifactId>
-                          <version>1.0-SNAPSHOT</version>
-                      </parent>
-                      <artifactId>child</artifactId>
-                  </project>
-                  """
-              )
-            )
-          )
-        );
-    }
-
-    @Test
     void childModuleInheritsFlagFromInProjectParent() {
         rewriteRun(
           mavenProject("parent",
@@ -721,5 +455,276 @@ class AddParametersCompilerFlagToMavenTest implements RewriteTest {
             )
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void noChangeWhenCompilerArgsContainParameters() {
+            rewriteRun(
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>com.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <artifactId>maven-compiler-plugin</artifactId>
+                                  <configuration>
+                                      <compilerArgs>
+                                          <arg>-parameters</arg>
+                                      </compilerArgs>
+                                  </configuration>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenParametersOptionConfigured() {
+            rewriteRun(
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>com.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.apache.maven.plugins</groupId>
+                                  <artifactId>maven-compiler-plugin</artifactId>
+                                  <configuration>
+                                      <parameters>true</parameters>
+                                  </configuration>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenPropertyAlreadyDecided() {
+            // An explicit "false" is a decision to respect, not a missing flag
+            rewriteRun(
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>com.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <properties>
+                          <maven.compiler.parameters>false</maven.compiler.parameters>
+                      </properties>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenCompilerArgumentDecidesParameters() {
+            rewriteRun(
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>com.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <artifactId>maven-compiler-plugin</artifactId>
+                                  <configuration>
+                                      <compilerArgument>-parameters</compilerArgument>
+                                  </configuration>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenPluginManagementDecidesParameters() {
+            rewriteRun(
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>com.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <build>
+                          <pluginManagement>
+                              <plugins>
+                                  <plugin>
+                                      <groupId>org.apache.maven.plugins</groupId>
+                                      <artifactId>maven-compiler-plugin</artifactId>
+                                      <configuration>
+                                          <parameters>true</parameters>
+                                      </configuration>
+                                  </plugin>
+                              </plugins>
+                          </pluginManagement>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotModifyWhenInheritingFromSpringBootStarterParent() {
+            rewriteRun(
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <parent>
+                          <groupId>org.springframework.boot</groupId>
+                          <artifactId>spring-boot-starter-parent</artifactId>
+                          <version>3.3.0</version>
+                          <relativePath/>
+                      </parent>
+                      <groupId>com.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeToKotlinPluginWhenJavaParametersArgPresent() {
+            rewriteRun(
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>com.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <properties>
+                          <maven.compiler.parameters>true</maven.compiler.parameters>
+                      </properties>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.jetbrains.kotlin</groupId>
+                                  <artifactId>kotlin-maven-plugin</artifactId>
+                                  <configuration>
+                                      <args>
+                                          <arg>-java-parameters</arg>
+                                      </args>
+                                  </configuration>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void respectsExplicitKotlinJavaParametersFalse() {
+            rewriteRun(
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <modelVersion>4.0.0</modelVersion>
+                      <groupId>com.example</groupId>
+                      <artifactId>demo</artifactId>
+                      <version>0.0.1-SNAPSHOT</version>
+                      <properties>
+                          <maven.compiler.parameters>true</maven.compiler.parameters>
+                      </properties>
+                      <build>
+                          <plugins>
+                              <plugin>
+                                  <groupId>org.jetbrains.kotlin</groupId>
+                                  <artifactId>kotlin-maven-plugin</artifactId>
+                                  <configuration>
+                                      <javaParameters>false</javaParameters>
+                                  </configuration>
+                              </plugin>
+                          </plugins>
+                      </build>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void multiModuleWithStarterParentIsUntouched() {
+            rewriteRun(
+              mavenProject("parent",
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <parent>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-parent</artifactId>
+                            <version>3.3.0</version>
+                            <relativePath/>
+                        </parent>
+                        <groupId>com.example</groupId>
+                        <artifactId>parent</artifactId>
+                        <version>1.0-SNAPSHOT</version>
+                        <packaging>pom</packaging>
+                        <modules>
+                            <module>child</module>
+                        </modules>
+                    </project>
+                    """
+                ),
+                mavenProject("child",
+                  //language=xml
+                  pomXml(
+                    """
+                      <project>
+                          <modelVersion>4.0.0</modelVersion>
+                          <parent>
+                              <groupId>com.example</groupId>
+                              <artifactId>parent</artifactId>
+                              <version>1.0-SNAPSHOT</version>
+                          </parent>
+                          <artifactId>child</artifactId>
+                      </project>
+                      """
+                  )
+                )
+              )
+            );
+        }
     }
 }

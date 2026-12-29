@@ -101,7 +101,7 @@ class RemoveDefaultBatchConfigurerTest implements RewriteTest {
               """,
             """
               class Foo {
-                  /*~~(TODO Used to override a DefaultBatchConfigurer method; reconsider if still needed)~~>*/
+                  /*~~(This was written for `DefaultBatchConfigurer`, which this class no longer extends. Check whether you still need it.)~~>*/
                   public void setDataSource(javax.sql.DataSource dataSource) {
                       System.out.println("Additional statements should ensure method is not removed");
                   }

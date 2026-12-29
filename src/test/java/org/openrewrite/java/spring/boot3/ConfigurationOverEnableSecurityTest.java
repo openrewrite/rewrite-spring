@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.boot3;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -53,84 +54,6 @@ class ConfigurationOverEnableSecurityTest implements RewriteTest {
               @EnableWebSecurity
               class A {}
               """,
-            """
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-
-              @Configuration
-              @EnableWebSecurity
-              class A {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void enableWebSecurity() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-
-              @EnableWebSecurity
-              class A {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void enableRSocketSecurity() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.rsocket.EnableRSocketSecurity;
-
-              @EnableRSocketSecurity
-              class A{}
-              """
-          )
-        );
-    }
-
-    @Test
-    void enableWebFluxSecurity() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
-
-              @EnableWebFluxSecurity
-              class A {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void enableMethodSecurity() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
-
-              @EnableMethodSecurity
-              class A {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIfItExist() {
-        //language=java
-        rewriteRun(
-          spec -> spec.recipe(new ConfigurationOverEnableSecurity(true)),
-          java(
             """
               import org.springframework.context.annotation.Configuration;
               import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -190,5 +113,87 @@ class ConfigurationOverEnableSecurityTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void enableWebSecurity() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+
+                  @EnableWebSecurity
+                  class A {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void enableRSocketSecurity() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.security.config.annotation.rsocket.EnableRSocketSecurity;
+
+                  @EnableRSocketSecurity
+                  class A{}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void enableWebFluxSecurity() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
+
+                  @EnableWebFluxSecurity
+                  class A {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void enableMethodSecurity() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+
+                  @EnableMethodSecurity
+                  class A {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfItExist() {
+            //language=java
+            rewriteRun(
+              spec -> spec.recipe(new ConfigurationOverEnableSecurity(true)),
+              java(
+                """
+                  import org.springframework.context.annotation.Configuration;
+                  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+
+                  @Configuration
+                  @EnableWebSecurity
+                  class A {}
+                  """
+              )
+            );
+        }
     }
 }

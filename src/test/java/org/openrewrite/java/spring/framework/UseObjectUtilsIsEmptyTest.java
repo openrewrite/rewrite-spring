@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.framework;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -90,82 +91,86 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-spring/issues/475")
-    @Test
-    void doesNotReplaceForListArgument() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import org.springframework.util.StringUtils;
+    @Nested
+    class NoChange {
 
-              class A {
-                  boolean test(List<Object> list) {
-                      return StringUtils.isEmpty(list);
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/475")
+        @Test
+        void doesNotReplaceForListArgument() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+                  import org.springframework.util.StringUtils;
+
+                  class A {
+                      boolean test(List<Object> list) {
+                          return StringUtils.isEmpty(list);
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Issue("https://github.com/openrewrite/rewrite-spring/issues/475")
-    @Test
-    void doesNotReplaceForMapArgument() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Map;
-              import org.springframework.util.StringUtils;
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/475")
+        @Test
+        void doesNotReplaceForMapArgument() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Map;
+                  import org.springframework.util.StringUtils;
 
-              class A {
-                  boolean test(Map<String, Object> map) {
-                      return StringUtils.isEmpty(map);
+                  class A {
+                      boolean test(Map<String, Object> map) {
+                          return StringUtils.isEmpty(map);
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Issue("https://github.com/openrewrite/rewrite-spring/issues/475")
-    @Test
-    void doesNotReplaceForArrayArgument() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.util.StringUtils;
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/475")
+        @Test
+        void doesNotReplaceForArrayArgument() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.util.StringUtils;
 
-              class A {
-                  boolean test(String[] arr) {
-                      return StringUtils.isEmpty(arr);
+                  class A {
+                      boolean test(String[] arr) {
+                          return StringUtils.isEmpty(arr);
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Issue("https://github.com/openrewrite/rewrite-spring/issues/475")
-    @Test
-    void doesNotReplaceForOptionalArgument() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Optional;
-              import org.springframework.util.StringUtils;
+        @Issue("https://github.com/openrewrite/rewrite-spring/issues/475")
+        @Test
+        void doesNotReplaceForOptionalArgument() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Optional;
+                  import org.springframework.util.StringUtils;
 
-              class A {
-                  boolean test(Optional<String> opt) {
-                      return StringUtils.isEmpty(opt);
+                  class A {
+                      boolean test(Optional<String> opt) {
+                          return StringUtils.isEmpty(opt);
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

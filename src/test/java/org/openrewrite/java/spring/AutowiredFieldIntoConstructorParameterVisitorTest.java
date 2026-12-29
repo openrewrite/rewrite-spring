@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -189,83 +190,6 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
     }
 
     @Test
-    void noAutowiredConstructor() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package demo;
-
-              import org.springframework.beans.factory.annotation.Autowired;
-
-              public class A {
-
-                  @Autowired
-                  private String a;
-
-                  A() {
-                  }
-
-                  A(long l) {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noAutowiredField() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package demo;
-
-              import org.springframework.beans.factory.annotation.Autowired;
-
-              public class A {
-
-                  private String a;
-
-                  A() {
-                  }
-
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void multipleAutowiredConstructors() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package demo;
-
-              import org.springframework.beans.factory.annotation.Autowired;
-
-              public class A {
-
-                  @Autowired
-                  private String a;
-
-                  @Autowired
-                  A() {
-                  }
-
-                  @Autowired
-                  A(long l) {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void fieldIntoAutowiredConstructorInnerClassPresent() {
         //language=java
         rewriteRun(
@@ -316,56 +240,6 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
                       B() {
 
                       }
-                  }
-
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void fieldInitializedInConstructor() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package demo;
-
-              import org.springframework.beans.factory.annotation.Autowired;
-
-              public class A {
-
-                  @Autowired
-                  private String a;
-
-                  A() {
-                      this.a = "something";
-                  }
-
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void fieldInitializedInConstructorWithoutThis() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package demo;
-
-              import org.springframework.beans.factory.annotation.Autowired;
-
-              public class A {
-
-                  @Autowired
-                  private String a;
-
-                  A() {
-                      a = "something";
                   }
 
               }
@@ -957,5 +831,136 @@ class AutowiredFieldIntoConstructorParameterVisitorTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void noAutowiredConstructor() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package demo;
+
+                  import org.springframework.beans.factory.annotation.Autowired;
+
+                  public class A {
+
+                      @Autowired
+                      private String a;
+
+                      A() {
+                      }
+
+                      A(long l) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noAutowiredField() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package demo;
+
+                  import org.springframework.beans.factory.annotation.Autowired;
+
+                  public class A {
+
+                      private String a;
+
+                      A() {
+                      }
+
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void multipleAutowiredConstructors() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package demo;
+
+                  import org.springframework.beans.factory.annotation.Autowired;
+
+                  public class A {
+
+                      @Autowired
+                      private String a;
+
+                      @Autowired
+                      A() {
+                      }
+
+                      @Autowired
+                      A(long l) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void fieldInitializedInConstructor() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package demo;
+
+                  import org.springframework.beans.factory.annotation.Autowired;
+
+                  public class A {
+
+                      @Autowired
+                      private String a;
+
+                      A() {
+                          this.a = "something";
+                      }
+
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void fieldInitializedInConstructorWithoutThis() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package demo;
+
+                  import org.springframework.beans.factory.annotation.Autowired;
+
+                  public class A {
+
+                      @Autowired
+                      private String a;
+
+                      A() {
+                          a = "something";
+                      }
+
+                  }
+                  """
+              )
+            );
+        }
     }
 }
