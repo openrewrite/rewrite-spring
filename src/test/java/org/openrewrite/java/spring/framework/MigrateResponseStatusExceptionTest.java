@@ -18,10 +18,14 @@ package org.openrewrite.java.spring.framework;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
+import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 
 class MigrateResponseStatusExceptionTest implements RewriteTest {
@@ -109,6 +113,48 @@ class MigrateResponseStatusExceptionTest implements RewriteTest {
                   }
               }
               """
+          )
+        );
+    }
+
+    @Test
+    void keepLineBreakAndCommentBeforeGetStatus() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.http.HttpStatus;
+              import org.springframework.web.server.ResponseStatusException;
+
+              class A {
+                  void foo(ResponseStatusException e) {
+                      HttpStatus i = e
+                          // the status of the response
+                          .getStatus();
+                  }
+              }
+              """,
+            """
+              import org.springframework.http.HttpStatusCode;
+              import org.springframework.web.server.ResponseStatusException;
+
+              class A {
+                  void foo(ResponseStatusException e) {
+                      HttpStatusCode i = e
+                          // the status of the response
+                          .getStatusCode();
+                  }
+              }
+              """,
+            spec -> spec.afterRecipe(cu -> new JavaIsoVisitor<Integer>() {
+                @Override
+                public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Integer p) {
+                    if ("getStatusCode".equals(method.getSimpleName())) {
+                        assertThat(TypeUtils.isOfClassType(method.getMethodType().getReturnType(), "org.springframework.http.HttpStatusCode")).isTrue();
+                    }
+                    return super.visitMethodInvocation(method, p);
+                }
+            }.visit(cu, 0))
           )
         );
     }

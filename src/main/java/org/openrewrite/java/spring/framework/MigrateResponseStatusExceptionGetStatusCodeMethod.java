@@ -52,13 +52,14 @@ public class MigrateResponseStatusExceptionGetStatusCodeMethod extends Recipe {
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
                 if (GET_STATUS_METHOD_MATCHER.matches(mi)) {
-                    return JavaTemplate.builder("#{any()}.getStatusCode()")
+                    return JavaTemplate.builder("getStatusCode()")
+                            .contextSensitive()
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx,
                                     "spring-core-6",
                                     "spring-beans-6",
                                     "spring-web-6"))
                             .build()
-                            .apply(getCursor(), mi.getCoordinates().replace(), mi.getSelect());
+                            .apply(getCursor(), mi.getCoordinates().replaceMethod());
                 }
                 return mi;
             }
