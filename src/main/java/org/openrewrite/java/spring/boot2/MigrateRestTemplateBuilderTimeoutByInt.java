@@ -26,6 +26,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.staticanalysis.SimplifyDurationCreationUnits;
 
 public class MigrateRestTemplateBuilderTimeoutByInt extends Recipe {
 
@@ -58,6 +59,7 @@ public class MigrateRestTemplateBuilderTimeoutByInt extends Recipe {
                                             m.getCoordinates().replaceArguments(),
                                             m.getArguments().get(0));
                             maybeAddImport("java.time.Duration");
+                            doAfterVisit(new SimplifyDurationCreationUnits().getVisitor());
                         }
                         return m;
                     }
