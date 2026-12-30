@@ -150,6 +150,43 @@ class ReplaceRestTemplateBuilderMethodsTest implements RewriteTest {
     }
 
     @Test
+    void keepLineBreakAndCommentBeforeRequestFactory() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
+              import org.springframework.boot.web.client.RestTemplateBuilder;
+              import org.springframework.http.client.ClientHttpRequestFactory;
+              import java.util.function.Function;
+
+              class Example {
+                  public void configure(RestTemplateBuilder builder, Function<ClientHttpRequestFactorySettings, ClientHttpRequestFactory> requestFactoryFunction) {
+                      builder
+                          // custom factory
+                          .requestFactory(requestFactoryFunction);
+                  }
+              }
+              """,
+            """
+              import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
+              import org.springframework.boot.web.client.RestTemplateBuilder;
+              import org.springframework.http.client.ClientHttpRequestFactory;
+              import java.util.function.Function;
+
+              class Example {
+                  public void configure(RestTemplateBuilder builder, Function<ClientHttpRequestFactorySettings, ClientHttpRequestFactory> requestFactoryFunction) {
+                      builder
+                          // custom factory
+                          .requestFactoryBuilder(settings -> requestFactoryFunction.apply(ClientHttpRequestFactorySettings.of(settings)));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void doesNothingWhenNoDeprecatedMethodsPresent() {
         rewriteRun(
           //language=java
