@@ -76,6 +76,10 @@ Most of this is mechanical, so fix it directly:
   - Pass existing LST elements as `#{any()}` arguments instead of calling `toString()`, which loses type information and forces `contextSensitive()` (#727).
   - `#{any()}` already takes the argument's type, generics included, so declare a type only to pick an overload. Never declare a raw generic type such as `#{any(java.util.List)}`, which erases the generics of the result (#1295).
   - Keep a bare `#{}` for text such as names, keywords and type names. Given any tree other than a literal or block it throws, and tests that only pass literals don't catch that (#1366).
+  - Use the narrowest coordinate that covers the change. When the receiver stays the same, `replaceMethod()` replaces only the name and arguments, and `replaceArguments()` only the arguments. Both keep the receiver along with the line breaks and comments before `.name`, and work without a receiver too. `replace()` with `getSelect()` passed as `#{any()}` pulls a chained call onto the previous line and loses those comments. On declarations, prefer `replaceBody()`, `replaceParameters()` or `addAnnotation()`.
+    - **Signs of too wide a coordinate:** `getSelect()` as a template argument, a second template for `getSelect() == null`, or `getPadding()`, `withPrefix` or `autoFormat` on the result to repair its layout. `replace()` already keeps the prefix of the tree it replaces, so `.withPrefix(mi.getPrefix())` after it is redundant.
+    - **When `replaceMethod()` doesn't fit:** it takes only the last call of the template, so `getStatusCode().value()` silently loses `getStatusCode()`. Use `replace()` when the template chains calls or the receiver changes.
+    - **Types:** give `replaceMethod()` a `contextSensitive()` template when the new method isn't in the classpath being migrated from. Otherwise the receiver doesn't resolve, and the call silently keeps the old method's return type.
 - **No options for one behaviour:** if only one value makes sense, drop the option and make it the default (#752).
 - **Structure:**
   - Inline single-use helpers and fields (#821, #1189).
