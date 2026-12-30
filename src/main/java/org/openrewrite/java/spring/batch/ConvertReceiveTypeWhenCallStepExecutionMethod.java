@@ -117,10 +117,9 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
                             }
                         }.visit(method, ctx);
                         if (findWhen.get()) {
-                            j = JavaTemplate.builder("#{any(org.mockito.stubbing.OngoingStubbing)}.thenReturn((long) #{any(int)})")
+                            j = JavaTemplate.builder("(long) #{any(int)}")
                                     .contextSensitive()
-                                    .build().apply(getCursor(), method.getCoordinates().replace(), method.getSelect(), method.getArguments().get(0))
-                                    .withPrefix(method.getPrefix());
+                                    .build().apply(getCursor(), method.getCoordinates().replaceArguments(), method.getArguments().get(0));
                         }
                     }
                     return j;
@@ -171,8 +170,7 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
                         contextExpectsInt(getCursor())) {
                     return JavaTemplate.builder("(int) #{any(int)}")
                             .contextSensitive()
-                            .build().apply(getCursor(), method.getCoordinates().replace(), method)
-                            .withPrefix(method.getPrefix());
+                            .build().apply(getCursor(), method.getCoordinates().replace(), method);
                 }
                 return super.visitMethodInvocation(method, ctx);
             }
