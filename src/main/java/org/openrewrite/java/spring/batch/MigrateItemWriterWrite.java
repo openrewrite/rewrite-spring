@@ -73,12 +73,12 @@ public class MigrateItemWriterWrite extends Recipe {
                     return mi;
                 }
                 maybeAddImport(CHUNK_FQN);
-                return JavaTemplate.builder("#{any(org.springframework.batch.item.ItemWriter)}.write(new Chunk<>(#{any(java.util.List)}))")
+                return JavaTemplate.builder("new Chunk<>(#{any(java.util.List)})")
                         .imports(CHUNK_FQN)
                         .javaParser(JavaParser.fromJavaVersion()
                                 .classpathFromResources(ctx, "spring-batch-core-5.1.+", "spring-batch-infrastructure-5.1.+"))
                         .build()
-                        .apply(getCursor(), mi.getCoordinates().replace(), mi.getSelect(), arg);
+                        .apply(getCursor(), mi.getCoordinates().replaceArguments(), arg);
             }
 
             private boolean isEnclosingWriteParameter(J.Identifier ident) {

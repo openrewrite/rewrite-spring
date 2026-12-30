@@ -19,10 +19,14 @@ import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
+import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 
 @SuppressWarnings("RedundantThrows")
@@ -174,6 +178,59 @@ class MigrateItemWriterWriteTest implements RewriteTest {
                   }
               }
               """
+          )
+        );
+    }
+
+    @Test
+    void keepLineBreakAndCommentBeforeCall() {
+        // language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.ArrayList;
+              import java.util.List;
+              import org.springframework.batch.item.ItemWriter;
+
+              class Flusher {
+                  ItemWriter<String> delegate;
+
+                  void flush() throws Exception {
+                      List<String> batch = new ArrayList<>();
+                      delegate
+                          // flush what is left
+                          .write(batch);
+                  }
+              }
+              """,
+            """
+              import java.util.ArrayList;
+              import java.util.List;
+
+              import org.springframework.batch.item.Chunk;
+              import org.springframework.batch.item.ItemWriter;
+
+              class Flusher {
+                  ItemWriter<String> delegate;
+
+                  void flush() throws Exception {
+                      List<String> batch = new ArrayList<>();
+                      delegate
+                          // flush what is left
+                          .write(new Chunk<>(batch));
+                  }
+              }
+              """,
+            spec -> spec.afterRecipe(cu -> new JavaIsoVisitor<Integer>() {
+                @Override
+                public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Integer p) {
+                    if ("write".equals(method.getSimpleName())) {
+                        assertThat(method.getMethodType().getParameterTypes()).singleElement()
+                          .satisfies(type -> assertThat(TypeUtils.isOfClassType(type, "org.springframework.batch.item.Chunk")).isTrue());
+                    }
+                    return super.visitMethodInvocation(method, p);
+                }
+            }.visit(cu, 0))
           )
         );
     }
