@@ -62,10 +62,10 @@ class KafkaTestUtilsDurationTest implements RewriteTest {
 
               class Foo {
                   void bar(Consumer<String, String> consumer) {
-                      KafkaTestUtils.getRecords(consumer, Duration.ofMillis(1000L));
-                      KafkaTestUtils.getRecords(consumer, Duration.ofMillis(1000L), 1);
-                      KafkaTestUtils.getSingleRecord(consumer, "topic", Duration.ofMillis(1000L));
-                      KafkaTestUtils.getOneRecord("topic", "key", "value", 1, true, true, Duration.ofMillis(1000L));
+                      KafkaTestUtils.getRecords(consumer, Duration.ofSeconds(1));
+                      KafkaTestUtils.getRecords(consumer, Duration.ofSeconds(1), 1);
+                      KafkaTestUtils.getSingleRecord(consumer, "topic", Duration.ofSeconds(1));
+                      KafkaTestUtils.getOneRecord("topic", "key", "value", 1, true, true, Duration.ofSeconds(1));
                   }
               }
               """
