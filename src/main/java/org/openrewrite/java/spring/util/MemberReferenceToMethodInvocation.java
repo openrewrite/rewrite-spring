@@ -61,8 +61,7 @@ public class MemberReferenceToMethodInvocation extends JavaVisitor<ExecutionCont
                 .build()
                 .apply(getCursor(), mr.getCoordinates().replace());
 
-        return new AddLambdaTypeInformation(mr, args).visitNonNull(lambda, ctx)
-                .withPrefix(mr.getPrefix());
+        return new AddLambdaTypeInformation(mr, args).visitNonNull(lambda, ctx);
     }
 
     private List<Param> getLambdaArgNames(JavaType.Method methodType) {

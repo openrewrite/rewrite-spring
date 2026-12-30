@@ -138,7 +138,7 @@ class ListenableFutureCallbackToBiConsumerVisitor extends JavaVisitor<ExecutionC
                 successCallback.getParameters().get(0),
                 failureCallback.getParameters().get(0)
         );
-        J.Lambda newClassDeclaration = JavaTemplate.builder(template)
+        return JavaTemplate.builder(template)
                 .contextSensitive()
                 .imports(BI_CONSUMER)
                 .build()
@@ -146,7 +146,6 @@ class ListenableFutureCallbackToBiConsumerVisitor extends JavaVisitor<ExecutionC
                         failureParam,
                         successCallback.getBody(),
                         failureCallback.getBody());
-        return newClassDeclaration.withPrefix(nc.getPrefix());
     }
 
     private static boolean implementsListenableFutureCallback(J.ClassDeclaration cd) {

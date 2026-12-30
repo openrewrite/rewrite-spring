@@ -252,8 +252,7 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
                         mr.getReference().getSimpleName());
                 return JavaTemplate.builder(templateCode)
                         .contextSensitive()
-                        .build().apply(getCursor(), mr.getCoordinates().replace())
-                        .withPrefix(mr.getPrefix());
+                        .build().apply(getCursor(), mr.getCoordinates().replace());
             }
             return super.visitMemberReference(memberRef, ctx);
         }
