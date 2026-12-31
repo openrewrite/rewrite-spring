@@ -50,7 +50,13 @@ public class MigrateHandlerResultSetExceptionHandlerMethod extends Recipe {
                         return JavaTemplate.apply("(exchange, ex) ->  #{any()}.apply(ex)", getCursor(), m.getCoordinates().replaceArguments(), m.getArguments().get(0));
                     }
                     if (m.getArguments().get(0) instanceof J.Lambda) {
-                        return JavaTemplate.apply("(exchange, ex) ->  #{any()}", getCursor(), m.getCoordinates().replaceArguments(), ((J.Lambda) m.getArguments().get(0)).getBody());
+                        J.Lambda lambda = (J.Lambda) m.getArguments().get(0);
+                        // The body refers to the exception by the name the lambda gave it
+                        J exception = lambda.getParameters().getParameters().get(0);
+                        String ex = exception instanceof J.VariableDeclarations ?
+                                ((J.VariableDeclarations) exception).getVariables().get(0).getSimpleName() : "ex";
+                        String exchange = "exchange".equals(ex) ? "serverWebExchange" : "exchange";
+                        return JavaTemplate.apply("(" + exchange + ", " + ex + ") ->  #{any()}", getCursor(), m.getCoordinates().replaceArguments(), lambda.getBody());
                     }
                 }
                 return m;
