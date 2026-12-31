@@ -32,7 +32,11 @@ class RemoveWebRequestFromInitBinderTest implements RewriteTest {
         spec
           .recipe(new RemoveWebRequestFromInitBinder())
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "spring-beans-4", "spring-context-4", "spring-core-4", "spring-web-4", "javax.servlet-api-4"));
+            "spring-beans-4",
+            "spring-context-4",
+            "spring-core-4",
+            "spring-web-4",
+            "javax.servlet-api-4"));
     }
 
     @DocumentExample
@@ -195,7 +199,10 @@ class RemoveWebRequestFromInitBinderTest implements RewriteTest {
         void alreadyHasReplacement() {
             rewriteRun(
               spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-                "spring-beans-5", "spring-context-5", "spring-core-5", "spring-web-5.3")),
+                "spring-beans-5",
+                "spring-context-5",
+                "spring-core-5",
+                "spring-web-5.3")),
               //language=java
               java(
                 """

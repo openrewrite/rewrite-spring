@@ -190,7 +190,11 @@ class UpgradeSpringFramework_6_0Test implements RewriteTest {
         rewriteRun(
           spec -> spec.parser(JavaParser.fromJavaVersion()
             .classpathFromResources(new InMemoryExecutionContext(),
-              "javax.servlet-api-4", "spring-beans-4", "spring-context-4", "spring-core-4", "spring-web-4")
+              "javax.servlet-api-4",
+              "spring-beans-4",
+              "spring-context-4",
+              "spring-core-4",
+              "spring-web-4")
             //language=java
             .dependsOn(
               """
@@ -249,16 +253,10 @@ class UpgradeSpringFramework_6_0Test implements RewriteTest {
               ),
               java(null, spec -> spec
                 .path("org/springframework/web/servlet/mvc/multiaction/MethodNameResolver.java")
-                .after(actual -> {
-                    assertThat(actual).contains("import jakarta.servlet.http.HttpServletRequest;");
-                    return actual;
-                })),
+                .after(actual -> assertThat(actual).contains("import jakarta.servlet.http.HttpServletRequest;").actual())),
               java(null, spec -> spec
                 .path("org/springframework/web/servlet/mvc/multiaction/NoSuchRequestHandlingMethodException.java")
-                .after(actual -> {
-                    assertThat(actual).contains("import jakarta.servlet.ServletException;");
-                    return actual;
-                }))
+                .after(actual -> assertThat(actual).contains("import jakarta.servlet.ServletException;").actual()))
             ),
             //language=xml
             xml(

@@ -36,7 +36,12 @@ class CopyRemovedMultiActionControllerTest implements RewriteTest {
           .recipe(new CopyRemovedMultiActionController())
           .parser(JavaParser.fromJavaVersion()
             .classpathFromResources(new InMemoryExecutionContext(),
-              "javax.servlet-api-4", "spring-beans-5", "spring-context-5", "spring-core-5", "spring-web-5.3", "spring-webmvc-5.3")
+              "javax.servlet-api-4",
+              "spring-beans-5",
+              "spring-context-5",
+              "spring-core-5",
+              "spring-web-5.3",
+              "spring-webmvc-5.3")
             //language=java
             .dependsOn(
               """
@@ -159,11 +164,8 @@ class CopyRemovedMultiActionControllerTest implements RewriteTest {
         //noinspection LanguageMismatch
         return java(null, spec -> spec
           .path("org/springframework/web/servlet/mvc/multiaction/" + className + ".java")
-          .after(actual -> {
-              assertThat(actual)
-                .contains("Licensed under the Apache License, Version 2.0", "Copied from Spring Framework 4.3.30", declaration);
-              return actual;
-          }));
+          .after(actual -> assertThat(actual)
+                    .contains("Licensed under the Apache License, Version 2.0", "Copied from Spring Framework 4.3.30", declaration).actual()));
     }
 
     @Nested
