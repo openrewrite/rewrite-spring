@@ -61,7 +61,8 @@ public class JdbcTemplateObjectArrayArgToVarArgs extends Recipe {
                     newArgs.add(sql);
                     newArgs.add(rowMapper.withPrefix(arr.getPrefix()));
 
-                    if (arr instanceof J.NewArray && ((J.NewArray) arr).getInitializer() != null) {
+                    if (arr instanceof J.NewArray && ((J.NewArray) arr).getInitializer() != null &&
+                            !mustStayInArray(((J.NewArray) arr).getInitializer())) {
                         newArgs.addAll(ListUtils.mapFirst(((J.NewArray) arr).getInitializer(),
                                 first -> first.getPrefix().getWhitespace().isEmpty() ? first.withPrefix(Space.SINGLE_SPACE) : first));
                     } else {
@@ -72,6 +73,17 @@ public class JdbcTemplateObjectArrayArgToVarArgs extends Recipe {
                 }
             }
             return mi;
+        }
+
+        // Without its array, a lone `null` or array of objects would become the varargs array itself, and an empty
+        // initializer would leave an empty argument
+        private boolean mustStayInArray(List<Expression> elements) {
+            if (elements.size() != 1) {
+                return false;
+            }
+            JavaType type = elements.get(0).getType();
+            return elements.get(0) instanceof J.Empty || type == null || type == JavaType.Primitive.Null ||
+                    type instanceof JavaType.Array && !(((JavaType.Array) type).getElemType() instanceof JavaType.Primitive);
         }
 
         private JavaType.@Nullable Method varArgsOverload(J.MethodInvocation mi, List<Expression> newArgs) {

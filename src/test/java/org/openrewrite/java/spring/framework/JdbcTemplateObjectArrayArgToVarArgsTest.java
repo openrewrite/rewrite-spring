@@ -391,6 +391,49 @@ class JdbcTemplateObjectArrayArgToVarArgsTest implements RewriteTest {
 
 
     @Test
+    void keepArrayAroundNullOrAnotherArray() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.jdbc.core.JdbcTemplate;
+
+              class MyDao {
+                  final JdbcTemplate jdbcTemplate = new JdbcTemplate();
+
+                  void test(String name, String[] names, Object[] rows, int[] ids) {
+                      jdbcTemplate.queryForList("a", new Object[]{null}, String.class);
+                      jdbcTemplate.queryForList("b", new Object[]{names}, String.class);
+                      jdbcTemplate.queryForList("c", new Object[]{rows}, String.class);
+                      jdbcTemplate.queryForList("d", new Object[]{ids}, String.class);
+                      jdbcTemplate.queryForList("e", new Object[]{null, names}, String.class);
+                      jdbcTemplate.queryForList("f", new Object[]{name}, String.class);
+                      jdbcTemplate.queryForList("g", new Object[]{}, String.class);
+                  }
+              }
+              """,
+            """
+              import org.springframework.jdbc.core.JdbcTemplate;
+
+              class MyDao {
+                  final JdbcTemplate jdbcTemplate = new JdbcTemplate();
+
+                  void test(String name, String[] names, Object[] rows, int[] ids) {
+                      jdbcTemplate.queryForList("a", String.class, new Object[]{null});
+                      jdbcTemplate.queryForList("b", String.class, new Object[]{names});
+                      jdbcTemplate.queryForList("c", String.class, new Object[]{rows});
+                      jdbcTemplate.queryForList("d", String.class, ids);
+                      jdbcTemplate.queryForList("e", String.class, null, names);
+                      jdbcTemplate.queryForList("f", String.class, name);
+                      jdbcTemplate.queryForList("g", String.class, new Object[]{});
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void methodTypeFollowsVarArgsOverload() {
         //language=java
         rewriteRun(
