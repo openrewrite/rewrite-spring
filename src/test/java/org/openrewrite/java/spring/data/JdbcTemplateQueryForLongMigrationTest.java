@@ -164,6 +164,79 @@ class JdbcTemplateQueryForLongMigrationTest implements RewriteTest {
         );
     }
 
+    @Test
+    void staysPrimitiveWhereLongBehavesDifferently() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.jdbc.core.JdbcTemplate;
+
+              class Test {
+                  int cast(JdbcTemplate t, String q) {
+                      return (int) t.queryForLong(q);
+                  }
+
+                  boolean compare(JdbcTemplate t, String q, String r) {
+                      return t.queryForLong(q) == t.queryForLong(r);
+                  }
+
+                  boolean isEmpty(JdbcTemplate t, String q) {
+                      return t.queryForLong(q) == 0;
+                  }
+
+                  long plusOne(JdbcTemplate t, String q) {
+                      return t.queryForLong(q) + 1;
+                  }
+
+                  void argument(JdbcTemplate t, String q) {
+                      check(1, t.queryForLong(q));
+                  }
+
+                  void check(long expected, long actual) {
+                  }
+
+                  void check(Object expected, Object actual) {
+                  }
+              }
+              """,
+            """
+              import org.springframework.jdbc.core.JdbcTemplate;
+
+              import java.util.Optional;
+
+              class Test {
+                  int cast(JdbcTemplate t, String q) {
+                      return (int) Optional.ofNullable(t.queryForObject(q, Long.class)).orElse(0L).longValue();
+                  }
+
+                  boolean compare(JdbcTemplate t, String q, String r) {
+                      return Optional.ofNullable(t.queryForObject(q, Long.class)).orElse(0L).longValue() == Optional.ofNullable(t.queryForObject(r, Long.class)).orElse(0L).longValue();
+                  }
+
+                  boolean isEmpty(JdbcTemplate t, String q) {
+                      return Optional.ofNullable(t.queryForObject(q, Long.class)).orElse(0L) == 0;
+                  }
+
+                  long plusOne(JdbcTemplate t, String q) {
+                      return Optional.ofNullable(t.queryForObject(q, Long.class)).orElse(0L) + 1;
+                  }
+
+                  void argument(JdbcTemplate t, String q) {
+                      check(1, Optional.ofNullable(t.queryForObject(q, Long.class)).orElse(0L).longValue());
+                  }
+
+                  void check(long expected, long actual) {
+                  }
+
+                  void check(Object expected, Object actual) {
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
