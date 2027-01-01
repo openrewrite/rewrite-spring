@@ -191,6 +191,173 @@ class PreciseBeanTypeTest implements RewriteTest {
         );
     }
 
+    @Test
+    void concreteTypeWithoutTypeParameters() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.function.Function;
+
+              class LengthFunction implements Function<String, Integer> {
+                  @Override
+                  public Integer apply(String s) {
+                      return s.length();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import org.springframework.context.annotation.Bean;
+
+              import java.util.Map;
+              import java.util.Properties;
+              import java.util.function.Function;
+
+              class A {
+                  @Bean
+                  Function<String, Integer> length() {
+                      return new LengthFunction();
+                  }
+
+                  @Bean
+                  Map<Object, Object> settings() {
+                      return new Properties();
+                  }
+              }
+              """,
+            """
+              import org.springframework.context.annotation.Bean;
+
+              import java.util.Properties;
+
+              class A {
+                  @Bean
+                  LengthFunction length() {
+                      return new LengthFunction();
+                  }
+
+                  @Bean
+                  Properties settings() {
+                      return new Properties();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void sameTypeArguments() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.context.annotation.Bean;
+
+              import java.util.ArrayList;
+              import java.util.HashMap;
+              import java.util.List;
+              import java.util.Map;
+
+              class A {
+                  @Bean
+                  List<String> names() {
+                      return new ArrayList<>();
+                  }
+
+                  @Bean
+                  Map<String, Integer> sizes() {
+                      return new HashMap<String, Integer>();
+                  }
+
+                  @Bean
+                  List<Integer> raw() {
+                      return new ArrayList();
+                  }
+
+                  @Bean
+                  List<?> wildcard() {
+                      return new ArrayList<String>();
+                  }
+
+                  @Bean
+                  List<? extends Number> boundedWildcard() {
+                      return new ArrayList<Integer>();
+                  }
+              }
+              """,
+            """
+              import org.springframework.context.annotation.Bean;
+
+              import java.util.ArrayList;
+              import java.util.HashMap;
+
+              class A {
+                  @Bean
+                  ArrayList<String> names() {
+                      return new ArrayList<>();
+                  }
+
+                  @Bean
+                  HashMap<String, Integer> sizes() {
+                      return new HashMap<String, Integer>();
+                  }
+
+                  @Bean
+                  ArrayList<Integer> raw() {
+                      return new ArrayList();
+                  }
+
+                  @Bean
+                  ArrayList<?> wildcard() {
+                      return new ArrayList<String>();
+                  }
+
+                  @Bean
+                  ArrayList<? extends Number> boundedWildcard() {
+                      return new ArrayList<Integer>();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void differentTypeArgumentsKeepDeclaredType() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.function.Function;
+
+              class Parser<T> implements Function<String, T> {
+                  @Override
+                  public T apply(String s) {
+                      return null;
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import org.springframework.context.annotation.Bean;
+
+              import java.util.function.Function;
+
+              class A {
+                  @Bean
+                  Function<String, Integer> parser() {
+                      return new Parser<Integer>();
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
