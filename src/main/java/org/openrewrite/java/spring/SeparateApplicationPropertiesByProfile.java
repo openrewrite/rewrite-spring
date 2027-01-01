@@ -124,9 +124,7 @@ public class SeparateApplicationPropertiesByProfile extends ScanningRecipe<Separ
                             i++;
                             boolean isProfileSection = false;
                             while (i < contentList.size() && !isSeparator(contentList.get(i))) {
-                                if (contentList.get(i) instanceof Properties.Entry &&
-                                        "spring.config.activate.on-profile".equals(
-                                                ((Properties.Entry) contentList.get(i)).getKey())) {
+                                if (isSingleProfile(contentList.get(i))) {
                                     isProfileSection = true;
                                 }
                                 i++;
@@ -187,8 +185,7 @@ public class SeparateApplicationPropertiesByProfile extends ScanningRecipe<Separ
         List<Properties.Content> list = new ArrayList<>();
         boolean hasOnProfile = false;
         while (index < contentList.size() && !isSeparator(contentList.get(index))) {
-            if (contentList.get(index) instanceof Properties.Entry &&
-                    "spring.config.activate.on-profile".equals(((Properties.Entry) contentList.get(index)).getKey())) {
+            if (isSingleProfile(contentList.get(index))) {
                 list.add(0, contentList.get(index));
                 hasOnProfile = true;
             } else {
@@ -197,6 +194,13 @@ public class SeparateApplicationPropertiesByProfile extends ScanningRecipe<Separ
             index++;
         }
         return hasOnProfile ? list : emptyList();
+    }
+
+    // Lists and expressions such as `dev | test` don't name a file that Spring loads
+    private static boolean isSingleProfile(Properties.Content c) {
+        return c instanceof Properties.Entry &&
+                "spring.config.activate.on-profile".equals(((Properties.Entry) c).getKey()) &&
+                ((Properties.Entry) c).getValue().getText().matches("[\\w.@+-]+");
     }
 
     private boolean isSeparator(Properties.Content c) {

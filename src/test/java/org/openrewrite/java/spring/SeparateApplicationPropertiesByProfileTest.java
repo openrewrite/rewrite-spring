@@ -340,4 +340,51 @@ class SeparateApplicationPropertiesByProfileTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepProfileExpressions() {
+        rewriteRun(
+          mavenProject("parent",
+            srcMainResources(
+              properties(
+                """
+                  name=service
+                  #---
+                  spring.config.activate.on-profile=dev | test
+                  url=http://localhost
+                  #---
+                  spring.config.activate.on-profile=!prod
+                  debug=true
+                  #---
+                  spring.config.activate.on-profile=dev,test
+                  pool=1
+                  #---
+                  spring.config.activate.on-profile=prod
+                  url=https://example.com
+                  """,
+                """
+                  name=service
+                  #---
+                  spring.config.activate.on-profile=dev | test
+                  url=http://localhost
+                  #---
+                  spring.config.activate.on-profile=!prod
+                  debug=true
+                  #---
+                  spring.config.activate.on-profile=dev,test
+                  pool=1
+                  """,
+                sourceSpecs -> sourceSpecs.path("application.properties")
+              ),
+              properties(
+                doesNotExist(),
+                """
+                  url=https://example.com
+                  """,
+                sourceSpecs -> sourceSpecs.path("application-prod.properties")
+              )
+            )
+          )
+        );
+    }
 }
