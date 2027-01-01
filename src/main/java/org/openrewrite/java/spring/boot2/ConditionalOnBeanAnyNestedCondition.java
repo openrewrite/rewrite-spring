@@ -59,6 +59,10 @@ public class ConditionalOnBeanAnyNestedCondition extends Recipe {
                 // First check for an array of Class arguments
                 List<String> conditionalOnBeanCandidates = new ArrayList<>();
                 for (Expression p : a.getArguments()) {
+                    if (p instanceof J.Assignment &&
+                            "value".equals(((J.Identifier) ((J.Assignment) p).getVariable()).getSimpleName())) {
+                        p = ((J.Assignment) p).getAssignment();
+                    }
                     if (p instanceof J.NewArray) {
                         J.NewArray na = (J.NewArray) p;
                         if (na.getInitializer() != null && na.getInitializer().size() > 1) {

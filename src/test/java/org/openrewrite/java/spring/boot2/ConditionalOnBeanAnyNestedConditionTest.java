@@ -151,6 +151,63 @@ class ConditionalOnBeanAnyNestedConditionTest implements RewriteTest {
     }
 
     @Test
+    void valueAttribute() {
+        //language=java
+        rewriteRun(
+          // The `Aa.class` references in the annotations the recipe writes are typed by a template that cannot resolve the user's classes
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.all().types(TypeValidation.all().identifiers(false))),
+          java(
+            """
+              import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+              import org.springframework.context.annotation.Bean;
+
+              class Aa {}
+              class Bb {}
+
+              class ConfigClass {
+                  @Bean
+                  @ConditionalOnBean(value = {Aa.class, Bb.class})
+                  public Aa first() {
+                      return new Aa();
+                  }
+              }
+              """,
+            """
+              import org.springframework.boot.autoconfigure.condition.AnyNestedCondition;
+              import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+              import org.springframework.context.annotation.Bean;
+              import org.springframework.context.annotation.Conditional;
+
+              class Aa {}
+              class Bb {}
+
+              class ConfigClass {
+                  @Bean
+                  @Conditional(ConditionAaOrBb.class)
+                  public Aa first() {
+                      return new Aa();
+                  }
+
+                  private static class ConditionAaOrBb extends AnyNestedCondition {
+                      ConditionAaOrBb() {
+                          super(ConfigurationPhase.REGISTER_BEAN);
+                      }
+
+                      @ConditionalOnBean(Aa.class)
+                      class AaCondition {
+                      }
+
+                      @ConditionalOnBean(Bb.class)
+                      class BbCondition {
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void conditionalAnnotationMultipleClassCandidates() {
         //language=java
         rewriteRun(
