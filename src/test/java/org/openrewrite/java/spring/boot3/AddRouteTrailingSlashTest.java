@@ -75,6 +75,47 @@ class AddRouteTrailingSlashTest implements RewriteTest {
     }
 
     @Test
+    void keepEscapesOfRegularExpression() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.web.bind.annotation.*;
+
+              @RestController
+              public class ExampleController {
+
+                  @GetMapping("/get/{id:\\\\d+}")
+                  public String getExample(@PathVariable String id) {
+                      return id;
+                  }
+
+                  @DeleteMapping(value = "/get/{id:\\\\d+}")
+                  public void deleteExample(@PathVariable String id) {
+                  }
+              }
+              """,
+            """
+              import org.springframework.web.bind.annotation.*;
+
+              @RestController
+              public class ExampleController {
+
+                  @GetMapping({"/get/{id:\\\\d+}", "/get/{id:\\\\d+}/"})
+                  public String getExample(@PathVariable String id) {
+                      return id;
+                  }
+
+                  @DeleteMapping(value = {"/get/{id:\\\\d+}", "/get/{id:\\\\d+}/"})
+                  public void deleteExample(@PathVariable String id) {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void doNotChangeIfWithTrailingSlash() {
         rewriteRun(
           //language=java
