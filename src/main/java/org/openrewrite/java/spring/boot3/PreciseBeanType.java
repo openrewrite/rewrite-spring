@@ -19,12 +19,14 @@ import lombok.Getter;
 import org.openrewrite.*;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeTree;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -32,6 +34,12 @@ import static org.openrewrite.java.spring.internal.MethodDeclarations.withReturn
 
 public class PreciseBeanType extends Recipe {
     private static final String BEAN = "org.springframework.context.annotation.Bean";
+
+    private static final List<String> BEAN_CONDITIONS = Arrays.asList(
+            "org.springframework.boot.autoconfigure.condition.ConditionalOnBean",
+            "org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean",
+            "org.springframework.boot.autoconfigure.condition.ConditionalOnSingleCandidate"
+    );
 
     private static final String MSG_KEY = "returnType";
 
@@ -52,7 +60,7 @@ public class PreciseBeanType extends Recipe {
                 // Only narrow the return type when every return statement returns the same type
                 List<JavaType> returnTypes = getCursor().pollMessage(MSG_KEY);
                 JavaType o = returnTypes != null && returnTypes.stream().allMatch(t -> TypeUtils.isOfType(returnTypes.get(0), t)) ? returnTypes.get(0) : null;
-                if (o != null && (method.getReturnTypeExpression() != null && !TypeUtils.isOfType(o, method.getReturnTypeExpression().getType())) && isBeanMethod(m) && isNameable(o)) {
+                if (o != null && (method.getReturnTypeExpression() != null && !TypeUtils.isOfType(o, method.getReturnTypeExpression().getType())) && isBeanMethod(m) && !hasConditionOnReturnType(m) && isNameable(o)) {
                     if (o instanceof JavaType.FullyQualified) {
                         JavaType.FullyQualified actualType = (JavaType.FullyQualified) o;
                         if (m.getReturnTypeExpression() instanceof J.Identifier) {
@@ -117,6 +125,25 @@ public class PreciseBeanType extends Recipe {
                     }
                 }
                 return false;
+            }
+
+            // Spring Boot looks for beans of the method's return type when the condition names neither a type nor a bean
+            private boolean hasConditionOnReturnType(J.MethodDeclaration m) {
+                return m.getLeadingAnnotations().stream()
+                        .filter(a -> BEAN_CONDITIONS.stream().anyMatch(c -> TypeUtils.isOfClassType(a.getType(), c)))
+                        .anyMatch(a -> a.getArguments() == null || a.getArguments().stream().noneMatch(this::namesBean));
+            }
+
+            private boolean namesBean(Expression argument) {
+                if (argument instanceof J.Empty) {
+                    return false;
+                }
+                if (!(argument instanceof J.Assignment)) {
+                    return true;
+                }
+                Expression attribute = ((J.Assignment) argument).getVariable();
+                return attribute instanceof J.Identifier &&
+                        Arrays.asList("value", "type", "name").contains(((J.Identifier) attribute).getSimpleName());
             }
 
             @Override
