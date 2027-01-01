@@ -463,6 +463,31 @@ class RenameBeanTest implements RewriteTest {
             }
 
             @Test
+            void methodThatIsNoBean() {
+                rewriteRun(
+                  //language=java
+                  java(
+                    """
+                      package sample;
+
+                      import org.springframework.context.annotation.Bean;
+
+                      class A {
+                          @Bean
+                          public MyType other() {
+                              return foo();
+                          }
+
+                          private MyType foo() {
+                              return new MyType();
+                          }
+                      }
+                      """
+                  )
+                );
+            }
+
+            @Test
             void wrongAnnotation() {
                 rewriteRun(
                   //language=java
@@ -680,6 +705,28 @@ class RenameBeanTest implements RewriteTest {
 
                       @Configuration("foo")
                       class A {
+                      }
+                      """
+                  )
+                );
+            }
+
+            @Test
+            void classThatIsNoBean() {
+                rewriteRun(
+                  spec -> spec.recipe(new RenameBean(null, "foo", "bar")),
+                  //language=java
+                  java(
+                    """
+                      package sample;
+
+                      import org.springframework.stereotype.Component;
+
+                      @Component
+                      class Other {
+                      }
+
+                      class Foo {
                       }
                       """
                   )
