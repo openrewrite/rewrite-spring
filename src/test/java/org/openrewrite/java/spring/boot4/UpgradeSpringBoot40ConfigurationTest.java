@@ -135,4 +135,123 @@ class UpgradeSpringBoot40ConfigurationTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void migrateUpperCaseJacksonFeatureKeys() {
+        rewriteRun(
+          mavenProject("test",
+            srcMainResources(
+              //language=properties
+              properties(
+                """
+                  spring.jackson.serialization.WRITE_DATES_AS_TIMESTAMPS=false
+                  spring.jackson.serialization.INDENT_OUTPUT=true
+                  spring.jackson.deserialization.READ_UNKNOWN_ENUM_VALUES_AS_NULL=true
+                  """,
+                """
+                  spring.jackson.datatype.datetime.write-dates-as-timestamps=false
+                  spring.jackson.serialization.INDENT_OUTPUT=true
+                  spring.jackson.datatype.enum.read-unknown-enum-values-as-null=true
+                  """
+              ),
+              //language=yaml
+              yaml(
+                """
+                  spring:
+                    jackson:
+                      serialization:
+                        WRITE_DATES_AS_TIMESTAMPS: false
+                  """,
+                """
+                  spring:
+                    jackson:
+                      datatype:
+                        datetime:
+                          write-dates-as-timestamps: false
+                  """
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void migrateSnakeCaseJacksonFeatureKeys() {
+        rewriteRun(
+          mavenProject("test",
+            srcMainResources(
+              //language=properties
+              properties(
+                """
+                  spring.jackson.serialization.write_dates_as_timestamps=false
+                  """,
+                """
+                  spring.jackson.datatype.datetime.write-dates-as-timestamps=false
+                  """
+              ),
+              //language=yaml
+              yaml(
+                """
+                  spring:
+                    jackson:
+                      serialization.write_dates_as_timestamps: false
+                  """,
+                """
+                  spring:
+                    jackson:
+                      datatype.datetime.write-dates-as-timestamps: false
+                  """
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void migrateJsonGeneratorAndParserFeatures() {
+        rewriteRun(
+          mavenProject("test",
+            srcMainResources(
+              //language=properties
+              properties(
+                """
+                  spring.jackson.generator.write-numbers-as-strings=true
+                  spring.jackson.generator.quote-field-names=false
+                  spring.jackson.parser.ALLOW_COMMENTS=true
+                  spring.jackson.parser.allow-unquoted-field-names=true
+                  """,
+                """
+                  spring.jackson.json.write.write-numbers-as-strings=true
+                  spring.jackson.json.write.quote-property-names=false
+                  spring.jackson.json.read.allow-java-comments=true
+                  spring.jackson.json.read.allow-unquoted-property-names=true
+                  """
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void commentOutRemovedJacksonFeatures() {
+        rewriteRun(
+          mavenProject("test",
+            srcMainResources(
+              //language=properties
+              properties(
+                """
+                  spring.jackson.serialization.write-bigdecimal-as-plain=true
+                  spring.jackson.mapper.auto-detect-fields=false
+                  """,
+                """
+                  # Jackson 3 moved WRITE_BIGDECIMAL_AS_PLAIN to StreamWriteFeature. Spring Boot 4.1 binds it as spring.jackson.write.write-bigdecimal-as-plain; on Spring Boot 4.0, enable it in a JsonMapperBuilderCustomizer.
+                  # spring.jackson.serialization.write-bigdecimal-as-plain=true
+                  # Jackson 3 removed AUTO_DETECT_FIELDS. Disabling it is the same as spring.jackson.visibility.field=none.
+                  # spring.jackson.mapper.auto-detect-fields=false
+                  """
+              )
+            )
+          )
+        );
+    }
 }

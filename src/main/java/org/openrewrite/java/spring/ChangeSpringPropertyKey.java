@@ -32,6 +32,7 @@ import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.kotlin.tree.K;
+import org.openrewrite.properties.PropertiesVisitor;
 import org.openrewrite.properties.search.FindProperties;
 import org.openrewrite.properties.tree.Properties;
 import org.openrewrite.yaml.ChangePropertyKey;
@@ -125,7 +126,15 @@ public class ChangeSpringPropertyKey extends ScanningRecipe<SpringConfigFiles> {
                     tree = newTree;
                 } else if (tree instanceof Properties.File) {
                     if (FindProperties.find((Properties.File) tree, newPropertyKey, true).isEmpty()) {
-                        Tree newTree = compiled.propertiesChangePropertyKey.getVisitor().visit(tree, ctx);
+                        Tree newTree = new PropertiesVisitor<ExecutionContext>() {
+                            @Override
+                            public Properties visitEntry(Properties.Entry entry, ExecutionContext ctx) {
+                                if (compiled.relaxedOldPropertyKey.equals(relaxedKey(entry.getKey()))) {
+                                    entry = entry.withKey(newPropertyKey);
+                                }
+                                return super.visitEntry(entry, ctx);
+                            }
+                        }.visit(tree, ctx);
                         // for compatibility with yaml syntax, a spring property key will never have both a (scalar) value and also subproperties
                         if (newTree == tree) {
                             newTree = compiled.subpropertiesChangePropertyKey.getVisitor().visit(tree, ctx);
@@ -156,7 +165,7 @@ public class ChangeSpringPropertyKey extends ScanningRecipe<SpringConfigFiles> {
         final String newPropertyKey;
         final @Nullable List<String> except;
         final ChangePropertyKey yamlChangePropertyKey;
-        final org.openrewrite.properties.ChangePropertyKey propertiesChangePropertyKey;
+        final String relaxedOldPropertyKey;
         final org.openrewrite.properties.ChangePropertyKey subpropertiesChangePropertyKey;
         final UnfoldProperties unfoldNewPropertyKey;
         final Pattern valueReferencePattern;
@@ -171,7 +180,7 @@ public class ChangeSpringPropertyKey extends ScanningRecipe<SpringConfigFiles> {
             String exceptRegex = exceptRegex(except);
             String quotedOldKey = quote(oldPropertyKey);
             yamlChangePropertyKey = new ChangePropertyKey(oldPropertyKey, newPropertyKey, true, except, null);
-            propertiesChangePropertyKey = new org.openrewrite.properties.ChangePropertyKey(oldPropertyKey, newPropertyKey, true, false);
+            relaxedOldPropertyKey = relaxedKey(oldPropertyKey);
             subpropertiesChangePropertyKey = new org.openrewrite.properties.ChangePropertyKey(quotedOldKey + exceptRegex + "([.\\[].+)", newPropertyKey + "$1", true, true);
             unfoldNewPropertyKey = new UnfoldProperties(null, singletonList("$." + newPropertyKey));
             valueReferencePattern = Pattern.compile("\\$\\{(" + quotedOldKey + exceptRegex + "(?:\\.[^.}:]+)*)((:(?:\\\\.|[^}])*)?\\})");
@@ -185,6 +194,24 @@ public class ChangeSpringPropertyKey extends ScanningRecipe<SpringConfigFiles> {
         boolean isFor(String oldPropertyKey, String newPropertyKey, @Nullable List<String> except) {
             return this.oldPropertyKey.equals(oldPropertyKey) && this.newPropertyKey.equals(newPropertyKey) && Objects.equals(this.except, except);
         }
+    }
+
+    /**
+     * Spring's relaxed binding applies to each segment of a key on its own. A key of a map bound to an enum, such as
+     * `spring.jackson.serialization.WRITE_DATES_AS_TIMESTAMPS`, is often written in upper case, and binds just as
+     * `spring.jackson.serialization.write-dates-as-timestamps` does. Formatting the whole key at once would only
+     * lower-case it when every segment is upper case, so format each segment.
+     */
+    static String relaxedKey(String key) {
+        String[] segments = key.split("\\.", -1);
+        StringBuilder relaxed = new StringBuilder(key.length());
+        for (int i = 0; i < segments.length; i++) {
+            if (i > 0) {
+                relaxed.append('.');
+            }
+            relaxed.append(NameCaseConvention.LOWER_CAMEL.format(segments[i]));
+        }
+        return relaxed.toString();
     }
 
     /**

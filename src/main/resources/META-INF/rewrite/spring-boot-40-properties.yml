@@ -282,6 +282,115 @@ recipeList:
       oldPropertyKey: spring.jackson.deserialization.read-unknown-enum-values-using-default-value
       newPropertyKey: spring.jackson.datatype.enum.read-unknown-enum-values-using-default-value
 
+  # Jackson 3 moved the JSON specific `JsonGenerator.Feature` and `JsonParser.Feature` constants to `JsonWriteFeature` and
+  # `JsonReadFeature`, some under a new name. The stream level ones have no Spring Boot 4.0 property, so the generated
+  # entries below comment them out with the rest of `spring.jackson.generator` and `spring.jackson.parser`.
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.generator.quote-field-names
+      newPropertyKey: spring.jackson.json.write.quote-property-names
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.generator.quote-non-numeric-numbers
+      newPropertyKey: spring.jackson.json.write.write-nan-as-strings
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.generator.escape-non-ascii
+      newPropertyKey: spring.jackson.json.write.escape-non-ascii
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.generator.write-numbers-as-strings
+      newPropertyKey: spring.jackson.json.write.write-numbers-as-strings
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.generator.write-hex-upper-case
+      newPropertyKey: spring.jackson.json.write.write-hex-upper-case
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.generator.escape-forward-slashes
+      newPropertyKey: spring.jackson.json.write.escape-forward-slashes
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.generator.combine-unicode-surrogates-in-utf8
+      newPropertyKey: spring.jackson.json.write.combine-unicode-surrogates-in-utf8
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-comments
+      newPropertyKey: spring.jackson.json.read.allow-java-comments
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-yaml-comments
+      newPropertyKey: spring.jackson.json.read.allow-yaml-comments
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-unquoted-field-names
+      newPropertyKey: spring.jackson.json.read.allow-unquoted-property-names
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-single-quotes
+      newPropertyKey: spring.jackson.json.read.allow-single-quotes
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-unquoted-control-chars
+      newPropertyKey: spring.jackson.json.read.allow-unescaped-control-chars
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-rs-control-char
+      newPropertyKey: spring.jackson.json.read.allow-rs-control-char
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-backslash-escaping-any-character
+      newPropertyKey: spring.jackson.json.read.allow-backslash-escaping-any-character
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-numeric-leading-zeros
+      newPropertyKey: spring.jackson.json.read.allow-leading-zeros-for-numbers
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-leading-plus-sign-for-numbers
+      newPropertyKey: spring.jackson.json.read.allow-leading-plus-sign-for-numbers
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-leading-decimal-point-for-numbers
+      newPropertyKey: spring.jackson.json.read.allow-leading-decimal-point-for-numbers
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-trailing-decimal-point-for-numbers
+      newPropertyKey: spring.jackson.json.read.allow-trailing-decimal-point-for-numbers
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-non-numeric-numbers
+      newPropertyKey: spring.jackson.json.read.allow-non-numeric-numbers
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-missing-values
+      newPropertyKey: spring.jackson.json.read.allow-missing-values
+  - org.openrewrite.java.spring.ChangeSpringPropertyKey:
+      oldPropertyKey: spring.jackson.parser.allow-trailing-comma
+      newPropertyKey: spring.jackson.json.read.allow-trailing-comma
+
+  # Features that Jackson 3 removed from `SerializationFeature` and `MapperFeature`. Spring Boot 4 fails to start on an
+  # unknown feature in these maps, so comment them out and say what replaces them.
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.serialization.write-bigdecimal-as-plain
+      comment: "Jackson 3 moved WRITE_BIGDECIMAL_AS_PLAIN to StreamWriteFeature. Spring Boot 4.1 binds it as spring.jackson.write.write-bigdecimal-as-plain; on Spring Boot 4.0, enable it in a JsonMapperBuilderCustomizer."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.serialization.write-null-map-values
+      comment: "Jackson 3 removed WRITE_NULL_MAP_VALUES. To leave out null Map values, set a content inclusion of NON_NULL with JsonMapper.Builder#changeDefaultPropertyInclusion in a JsonMapperBuilderCustomizer."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.auto-detect-creators
+      comment: "Jackson 3 removed AUTO_DETECT_CREATORS. Disabling it is the same as spring.jackson.visibility.creator=none."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.auto-detect-fields
+      comment: "Jackson 3 removed AUTO_DETECT_FIELDS. Disabling it is the same as spring.jackson.visibility.field=none."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.auto-detect-getters
+      comment: "Jackson 3 removed AUTO_DETECT_GETTERS. Disabling it is the same as spring.jackson.visibility.getter=none."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.auto-detect-is-getters
+      comment: "Jackson 3 removed AUTO_DETECT_IS_GETTERS. Disabling it is the same as spring.jackson.visibility.is-getter=none."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.auto-detect-setters
+      comment: "Jackson 3 removed AUTO_DETECT_SETTERS. Disabling it is the same as spring.jackson.visibility.setter=none."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.use-std-bean-naming
+      comment: "Jackson 3 removed USE_STD_BEAN_NAMING and always uses the standard bean naming it enabled."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.sort-creator-properties-by-declaration-order
+      comment: "Jackson 3 removed SORT_CREATOR_PROPERTIES_BY_DECLARATION_ORDER."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.block-unsafe-polymorphic-base-types
+      comment: "Jackson 3 removed BLOCK_UNSAFE_POLYMORPHIC_BASE_TYPES and always blocks unsafe polymorphic base types."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.ignore-duplicate-module-registrations
+      comment: "Jackson 3 removed IGNORE_DUPLICATE_MODULE_REGISTRATIONS and always ignores a module registered twice."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.require-handlers-for-java8-optionals
+      comment: "Jackson 3 removed REQUIRE_HANDLERS_FOR_JAVA8_OPTIONALS, as it supports Optional itself."
+  - org.openrewrite.java.spring.CommentOutSpringPropertyKey:
+      propertyKey: spring.jackson.mapper.require-handlers-for-java8-times
+      comment: "Jackson 3 removed REQUIRE_HANDLERS_FOR_JAVA8_TIMES, as it supports java.time itself."
+
   - org.openrewrite.java.spring.ChangeSpringPropertyKey:
       oldPropertyKey: spring.kafka.retry.topic.backoff.random
       newPropertyKey: spring.kafka.retry.topic.backoff.jitter
