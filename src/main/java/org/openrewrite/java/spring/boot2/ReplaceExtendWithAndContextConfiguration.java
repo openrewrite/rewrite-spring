@@ -38,7 +38,7 @@ import static java.util.Collections.singletonList;
 public class ReplaceExtendWithAndContextConfiguration extends Recipe {
     private static final String FQN_EXTEND_WITH = "org.junit.jupiter.api.extension.ExtendWith";
     private static final String FQN_CONTEXT_CONFIGURATION = "org.springframework.test.context.ContextConfiguration";
-    private static final AnnotationMatcher CONTEXT_CONFIGURATION_ANNOTATION_MATCHER = new AnnotationMatcher("@" + FQN_CONTEXT_CONFIGURATION, true);
+    private static final AnnotationMatcher CONTEXT_CONFIGURATION_ANNOTATION_MATCHER = new AnnotationMatcher("@" + FQN_CONTEXT_CONFIGURATION);
     private static final String FQN_SPRING_JUNIT_CONFIG = "org.springframework.test.context.junit.jupiter.SpringJUnitConfig";
 
     @Getter

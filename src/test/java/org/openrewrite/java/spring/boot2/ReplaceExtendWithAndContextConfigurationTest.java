@@ -300,4 +300,39 @@ class ReplaceExtendWithAndContextConfigurationTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepClassesOfSpringJUnitConfig() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.extension.ExtendWith;
+              import org.springframework.test.context.ContextConfiguration;
+              import org.springframework.test.context.junit.jupiter.SpringExtension;
+              import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+
+              @ExtendWith(SpringExtension.class)
+              @ContextConfiguration(classes = NewTest.class)
+              class OldTest {
+              }
+
+              @SpringJUnitConfig(OldTest.class)
+              class NewTest {
+              }
+              """,
+            """
+              import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+
+              @SpringJUnitConfig(classes = NewTest.class)
+              class OldTest {
+              }
+
+              @SpringJUnitConfig(OldTest.class)
+              class NewTest {
+              }
+              """
+          )
+        );
+    }
 }
