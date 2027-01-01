@@ -17,6 +17,7 @@ package org.openrewrite.java.spring.boot2;
 
 import lombok.Getter;
 import org.openrewrite.*;
+import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
@@ -24,12 +25,13 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.Statement;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
+import java.util.Map;
+import java.util.TreeMap;
 
 import static java.util.stream.Collectors.joining;
 
@@ -98,21 +100,25 @@ public class ConditionalOnBeanAnyNestedCondition extends Recipe {
 
                 if (!conditionalOnBeanCandidates.isEmpty()) {
                     String conditionalClassName = conditionalClassNameFromCandidates(conditionalOnBeanCandidates);
+                    J.ClassDeclaration enclosingClass = getCursor().firstEnclosingOrThrow(J.ClassDeclaration.class);
+                    // An annotation on the class itself is outside its body, where the nested class is only visible
+                    // with a qualified name, and only when it is not private
+                    boolean onClass = getCursor().getParentTreeCursor().getValue() == enclosingClass;
 
                     // Replacing the annotation will be performed by the JavaTemplate.
                     // The associated conditional class must exist for the JavaTemplate to generate a type attributed AST
-                    boolean anyConditionClassExists = false;
-                    for (Statement statement : getCursor().firstEnclosingOrThrow(J.ClassDeclaration.class).getBody().getStatements()) {
+                    J.ClassDeclaration anyConditionClass = null;
+                    for (Statement statement : enclosingClass.getBody().getStatements()) {
                         if (statement instanceof J.ClassDeclaration) {
                             J.ClassDeclaration c = (J.ClassDeclaration) statement;
                             if (c.getSimpleName().equals(conditionalClassName)) {
-                                anyConditionClassExists = true;
+                                anyConditionClass = c;
                                 break;
                             }
                         }
                     }
 
-                    if (anyConditionClassExists) {
+                    if (anyConditionClass != null) {
                         a = JavaTemplate.builder("@Conditional(#{}.class)")
                                 .imports("org.springframework.context.annotation.Conditional")
                                 .javaParser(JavaParser.fromJavaVersion()
@@ -120,18 +126,25 @@ public class ConditionalOnBeanAnyNestedCondition extends Recipe {
                                 .build()
                                 .apply(
                                         getCursor(),
-                                        a.getCoordinates().replace(), conditionalClassName
+                                        a.getCoordinates().replace(),
+                                        onClass ? enclosingClass.getSimpleName() + "." + conditionalClassName : conditionalClassName
                                 );
+                        JavaType conditionType = anyConditionClass.getType();
+                        a = a.withArguments(ListUtils.map(a.getArguments(), arg -> {
+                            J.FieldAccess classLiteral = (J.FieldAccess) arg;
+                            return classLiteral.withTarget(classLiteral.getTarget().withType(conditionType));
+                        }));
                         maybeAddImport("org.springframework.context.annotation.Conditional");
                     } else {
                         // add the new conditional class template string to the parent ClassDeclaration Cursor
                         Cursor classDeclarationCursor = getCursor().dropParentUntil(it -> it instanceof J.ClassDeclaration || it == Cursor.ROOT_VALUE);
-                        Set<String> anyConditionClasses = classDeclarationCursor.getMessage(ANY_CONDITION_TEMPLATES);
-                        if (anyConditionClasses == null) {
-                            anyConditionClasses = new TreeSet<>();
-                            classDeclarationCursor.putMessage(ANY_CONDITION_TEMPLATES, anyConditionClasses);
+                        Map<String, String> anyConditionClasses = classDeclarationCursor.computeMessageIfAbsent(ANY_CONDITION_TEMPLATES, k -> new TreeMap<>());
+                        String template = anyConditionClassTemplate(conditionalOnBeanCandidates, nestedConditionParameterFormat);
+                        if (onClass) {
+                            anyConditionClasses.put(conditionalClassName, template);
+                        } else {
+                            anyConditionClasses.putIfAbsent(conditionalClassName, "private " + template);
                         }
-                        anyConditionClasses.add(anyConditionClassTemplate(conditionalOnBeanCandidates, nestedConditionParameterFormat));
                     }
                 }
             }
@@ -141,9 +154,9 @@ public class ConditionalOnBeanAnyNestedCondition extends Recipe {
         @Override
         public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
             J.ClassDeclaration c = super.visitClassDeclaration(classDecl, ctx);
-            Set<String> conditionalTemplates = getCursor().pollMessage(ANY_CONDITION_TEMPLATES);
+            Map<String, String> conditionalTemplates = getCursor().pollMessage(ANY_CONDITION_TEMPLATES);
             if (conditionalTemplates != null && !conditionalTemplates.isEmpty()) {
-                for (String s : conditionalTemplates) {
+                for (String s : conditionalTemplates.values()) {
                     JavaTemplate t = JavaTemplate.builder(s)
                             .contextSensitive()
                             .imports("org.springframework.boot.autoconfigure.condition.AnyNestedCondition",
@@ -171,7 +184,7 @@ public class ConditionalOnBeanAnyNestedCondition extends Recipe {
         private String anyConditionClassTemplate(List<String> conditionalIdentifiers, String parameterFormatString) {
             String conditionalClassFormat = "@ConditionalOnBean(" + parameterFormatString + ")class %sCondition {}";
             String conditionClassName = conditionalClassNameFromCandidates(conditionalIdentifiers);
-            StringBuilder s = new StringBuilder("private static class ").append(conditionClassName)
+            StringBuilder s = new StringBuilder("static class ").append(conditionClassName)
                     .append(" extends AnyNestedCondition {")
                     .append(conditionClassName).append("(){super(ConfigurationPhase.REGISTER_BEAN);}");
             conditionalIdentifiers.stream().sorted().forEach(ci -> s.append(String.format(conditionalClassFormat, ci, getSimpleName(ci))));
