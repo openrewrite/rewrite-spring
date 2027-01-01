@@ -321,4 +321,58 @@ class SimplifyWebTestClientCallsTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepStatusOfOtherMethods() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.http.HttpStatus;
+              import org.springframework.test.web.reactive.server.StatusAssertions;
+
+              import java.util.Map;
+
+              class Test {
+                  void test(StatusAssertions status, Map<Integer, Integer> expected) {
+                      status.isEqualTo(expected.get(200));
+                      status.isEqualTo(Math.abs(404));
+                      status.isEqualTo(next(200));
+                  }
+
+                  private HttpStatus next(int status) {
+                      return HttpStatus.valueOf(status + 1);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void replaceBoxedInt() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.test.web.reactive.server.StatusAssertions;
+
+              class Test {
+                  void test(StatusAssertions status) {
+                      status.isEqualTo(Integer.valueOf(200));
+                  }
+              }
+              """,
+            """
+              import org.springframework.test.web.reactive.server.StatusAssertions;
+
+              class Test {
+                  void test(StatusAssertions status) {
+                      status.isOk();
+                  }
+              }
+              """
+          )
+        );
+    }
 }
