@@ -165,12 +165,14 @@ public class SeparateApplicationPropertiesByProfile extends ScanningRecipe<Separ
                 List<Properties.Content> newContent = extractProfileContent(contentList, ++index);
                 if (!newContent.isEmpty() && newContent.get(0) instanceof Properties.Entry) {
                     String profileName = ((Properties.Entry) newContent.get(0)).getValue().getText();
-                    map.put(applicationProperties.resolveSibling(String.format("application-%s.properties", profileName)),
+                    map.merge(applicationProperties.resolveSibling(String.format("application-%s.properties", profileName)),
                             propertyFile.withContent(newContent.subList(1, newContent.size())).withEof("")
-                                    .printAll(new PrintOutputCapture<>(0, PrintOutputCapture.MarkerPrinter.SANITIZED)));
+                                    .printAll(new PrintOutputCapture<>(0, PrintOutputCapture.MarkerPrinter.SANITIZED)),
+                            String::concat);
                 }
+            } else {
+                index++;
             }
-            index++;
         }
         return map;
     }
