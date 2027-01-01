@@ -115,8 +115,20 @@ public class AddRouteTrailingSlash extends Recipe {
                 path.withId(Tree.randomId())
                         .withPrefix(Space.SINGLE_SPACE)
                         .withValue(pathWithTrailingSlash)
-                        .withValueSource("\"" + pathWithTrailingSlash + "\"")
+                        .withValueSource(sourceWithTrailingSlash(path, pathWithTrailingSlash))
         };
+    }
+
+    /**
+     * Adds the slash to the source of the path, which keeps its escapes, such as those of a regular expression.
+     */
+    private static String sourceWithTrailingSlash(J.Literal path, String pathWithTrailingSlash) {
+        String source = path.getValueSource();
+        if (source == null) {
+            return "\"" + pathWithTrailingSlash + "\"";
+        }
+        int closingQuotes = source.length() - (source.startsWith("\"\"\"") ? 3 : 1);
+        return source.substring(0, closingQuotes) + '/' + source.substring(closingQuotes);
     }
 
     private static boolean isHttpVerbMappingAnnotation(String fqn) {
