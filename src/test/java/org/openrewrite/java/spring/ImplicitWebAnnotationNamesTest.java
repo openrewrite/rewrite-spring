@@ -169,6 +169,30 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
     }
 
     @Test
+    void keepNamesOfMaps() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.web.bind.annotation.PathVariable;
+              import org.springframework.web.bind.annotation.RequestParam;
+
+              import java.util.HashMap;
+              import java.util.Map;
+
+              class UsersController {
+                  void search(@RequestParam("filter") Map<String, String> filter, @RequestParam(name = "sort", required = false) HashMap<String, String> sort) {
+                  }
+
+                  void find(@PathVariable("keys") Map<String, String> keys) {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void doesNotRenamePathVariable() {
         //language=java
         rewriteRun(
