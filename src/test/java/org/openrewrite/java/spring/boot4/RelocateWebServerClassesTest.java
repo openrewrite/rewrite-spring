@@ -247,4 +247,35 @@ class RelocateWebServerClassesTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void movesContextsWithoutWebServer() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.boot.web.reactive.context.ReactiveWebApplicationContext;
+              import org.springframework.boot.web.servlet.context.AnnotationConfigServletWebApplicationContext;
+              import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
+
+              class A {
+                  ReactiveWebApplicationContext a;
+                  AnnotationConfigServletWebApplicationContext b;
+                  ServletWebServerApplicationContext c;
+              }
+              """,
+            """
+              import org.springframework.boot.web.context.reactive.ReactiveWebApplicationContext;
+              import org.springframework.boot.web.context.servlet.AnnotationConfigServletWebApplicationContext;
+              import org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext;
+
+              class A {
+                  ReactiveWebApplicationContext a;
+                  AnnotationConfigServletWebApplicationContext b;
+                  ServletWebServerApplicationContext c;
+              }
+              """
+          )
+        );
+    }
 }
