@@ -24,7 +24,6 @@ import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.RemoveAnnotationVisitor;
-import org.openrewrite.java.search.FindAnnotations;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
@@ -33,7 +32,6 @@ import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 
 import static java.util.Collections.singletonList;
 
@@ -43,6 +41,7 @@ public class UnnecessarySpringExtension extends Recipe {
     private static final String SPRING_EXTENSION = "org.springframework.test.context.junit.jupiter.SpringExtension";
     private static final String EXTEND_WITH_SPRING_EXTENSION_ANNOTATION_PATTERN = String.format("@%s(%s.class)", EXTEND_WITH, SPRING_EXTENSION);
     private static final AnnotationMatcher EXTENDS_WITH_SPRING_EXACT_MATCHER = new AnnotationMatcher(EXTEND_WITH_SPRING_EXTENSION_ANNOTATION_PATTERN, false);
+    private static final AnnotationMatcher EXTENDS_WITH_SPRING_META_MATCHER = new AnnotationMatcher(EXTEND_WITH_SPRING_EXTENSION_ANNOTATION_PATTERN, true);
 
     private static final List<String> SPRING_BOOT_TEST_ANNOTATIONS = Arrays.asList(
             "org.springframework.boot.test.context.SpringBootTest",
@@ -78,18 +77,20 @@ public class UnnecessarySpringExtension extends Recipe {
                 new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
-                        Set<J.Annotation> extendsWithMetaAnnotations = FindAnnotations.find(classDecl, EXTEND_WITH_SPRING_EXTENSION_ANNOTATION_PATTERN, true);
-                        if (1 < extendsWithMetaAnnotations.size() || extendsWithMetaAnnotations.size() == 1 && usesOlderSpringTestAnnotation(classDecl)) {
-                            return classDecl.withLeadingAnnotations(ListUtils.map(classDecl.getLeadingAnnotations(), annotation -> {
+                        long extendsWithMetaAnnotations = classDecl.getLeadingAnnotations().stream()
+                                .filter(EXTENDS_WITH_SPRING_META_MATCHER::matches)
+                                .count();
+                        if (1 < extendsWithMetaAnnotations || extendsWithMetaAnnotations == 1 && usesOlderSpringTestAnnotation(classDecl)) {
+                            classDecl = classDecl.withLeadingAnnotations(ListUtils.map(classDecl.getLeadingAnnotations(), annotation -> {
                                 if (EXTENDS_WITH_SPRING_EXACT_MATCHER.matches(annotation)) {
                                     Expression expression = annotation.getArguments().get(0);
                                     if (expression instanceof J.FieldAccess) {
-                                        doAfterVisit(new RemoveAnnotationVisitor(EXTENDS_WITH_SPRING_EXACT_MATCHER));
+                                        doAfterVisit(new RemoveAnnotationVisitor(isSame(annotation)));
                                         maybeRemoveImport(SPRING_EXTENSION);
                                     } else if (expression instanceof J.NewArray &&
                                             ((J.NewArray) expression).getInitializer() != null) {
                                         if (((J.NewArray) expression).getInitializer().size() == 1) {
-                                            doAfterVisit(new RemoveAnnotationVisitor(EXTENDS_WITH_SPRING_EXACT_MATCHER));
+                                            doAfterVisit(new RemoveAnnotationVisitor(isSame(annotation)));
                                             maybeRemoveImport(SPRING_EXTENSION);
                                         } else {
                                             maybeRemoveImport(EXTEND_WITH);
@@ -105,6 +106,15 @@ public class UnnecessarySpringExtension extends Recipe {
                             }));
                         }
                         return super.visitClassDeclaration(classDecl, ctx);
+                    }
+
+                    private AnnotationMatcher isSame(J.Annotation annotation) {
+                        return new AnnotationMatcher(EXTEND_WITH_SPRING_EXTENSION_ANNOTATION_PATTERN) {
+                            @Override
+                            public boolean matches(J.Annotation other) {
+                                return annotation.getId().equals(other.getId());
+                            }
+                        };
                     }
 
                     /**
