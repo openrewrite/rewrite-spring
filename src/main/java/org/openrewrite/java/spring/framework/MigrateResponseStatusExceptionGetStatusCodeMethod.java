@@ -16,6 +16,7 @@
 package org.openrewrite.java.spring.framework;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -26,10 +27,13 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeTree;
 import org.openrewrite.java.tree.TypeUtils;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MigrateResponseStatusExceptionGetStatusCodeMethod extends Recipe {
     private static final MethodMatcher GET_STATUS_METHOD_MATCHER = new MethodMatcher(
@@ -67,10 +71,12 @@ public class MigrateResponseStatusExceptionGetStatusCodeMethod extends Recipe {
             @Override
             public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
                 J.VariableDeclarations vd = super.visitVariableDeclarations(multiVariable, ctx);
-                if (vd.getTypeExpression() != null && TypeUtils.isOfClassType(vd.getTypeExpression().getType(), FULL_HTTP_STATUS_CLASS)) {
+                if (vd.getTypeExpression() != null && TypeUtils.isOfClassType(vd.getTypeExpression().getType(), FULL_HTTP_STATUS_CLASS) &&
+                        multiVariable.getVariables().stream().anyMatch(this::holdsStatusOfException)) {
                     JavaType.ShallowClass httpStatusCodeJavaType = JavaType.ShallowClass.build(FULL_HTTP_STATUS_CODE_CLASS);
                     vd = vd
-                            .withTypeExpression(TypeTree.build(HTTP_STATUS_CODE_CLASS).withType(httpStatusCodeJavaType))
+                            .withTypeExpression(TypeTree.build(HTTP_STATUS_CODE_CLASS).withType(httpStatusCodeJavaType)
+                                    .withPrefix(vd.getTypeExpression().getPrefix()))
                             .withVariables(ListUtils.map(vd.getVariables(), variable -> {
                                         if (variable.getVariableType() != null && TypeUtils.isAssignableTo(FULL_HTTP_STATUS_CLASS, variable.getType())) {
                                             return variable
@@ -84,6 +90,40 @@ public class MigrateResponseStatusExceptionGetStatusCodeMethod extends Recipe {
                     maybeAddImport(FULL_HTTP_STATUS_CODE_CLASS);
                 }
                 return vd;
+            }
+
+            private boolean holdsStatusOfException(J.VariableDeclarations.NamedVariable variable) {
+                if (isStatusOfException(variable.getInitializer())) {
+                    return true;
+                }
+                J.ClassDeclaration enclosing = getCursor().firstEnclosing(J.ClassDeclaration.class);
+                return enclosing != null && new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.Assignment visitAssignment(J.Assignment assignment, AtomicBoolean found) {
+                        if (isStatusOfException(assignment.getAssignment()) &&
+                                isSameVariable(variable.getVariableType(), assignment.getVariable())) {
+                            found.set(true);
+                        }
+                        return super.visitAssignment(assignment, found);
+                    }
+                }.reduce(enclosing, new AtomicBoolean()).get();
+            }
+
+            private boolean isStatusOfException(@Nullable Expression expression) {
+                Expression value = expression == null ? null : expression.unwrap();
+                if (value instanceof J.Ternary) {
+                    return isStatusOfException(((J.Ternary) value).getTruePart()) ||
+                            isStatusOfException(((J.Ternary) value).getFalsePart());
+                }
+                return GET_STATUS_METHOD_MATCHER.matches(value);
+            }
+
+            private boolean isSameVariable(JavaType.@Nullable Variable variable, Expression assigned) {
+                J.Identifier name = assigned instanceof J.FieldAccess ? ((J.FieldAccess) assigned).getName() :
+                        assigned instanceof J.Identifier ? (J.Identifier) assigned : null;
+                return variable != null && name != null && name.getFieldType() != null &&
+                        variable.getName().equals(name.getSimpleName()) &&
+                        TypeUtils.isOfType(variable.getOwner(), name.getFieldType().getOwner());
             }
         });
     }
