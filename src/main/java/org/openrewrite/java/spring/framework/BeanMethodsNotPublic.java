@@ -16,9 +16,10 @@
 package org.openrewrite.java.spring.framework;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
-import org.openrewrite.Recipe;
+import org.openrewrite.ScanningRecipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.ChangeMethodAccessLevelVisitor;
@@ -27,9 +28,14 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaSourceFile;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
-public class BeanMethodsNotPublic extends Recipe {
+import java.util.HashSet;
+import java.util.Set;
+
+public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
     private static final String BEAN = "org.springframework.context.annotation.Bean";
     private static final AnnotationMatcher BEAN_ANNOTATION_MATCHER = new AnnotationMatcher("@" + BEAN);
 
@@ -39,15 +45,58 @@ public class BeanMethodsNotPublic extends Recipe {
     @Getter
     final String description = "Remove public modifier from `@Bean` methods. They no longer have to be public visibility to be usable by Spring.";
 
+    // The `@Bean` methods that code in another package calls, references or overrides
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    public Set<String> getInitialValue(ExecutionContext ctx) {
+        return new HashSet<>();
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getScanner(Set<String> usedElsewhere) {
+        return new JavaIsoVisitor<ExecutionContext>() {
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                addUse(method.getMethodType());
+                return super.visitMethodInvocation(method, ctx);
+            }
+
+            @Override
+            public J.MemberReference visitMemberReference(J.MemberReference memberRef, ExecutionContext ctx) {
+                addUse(memberRef.getMethodType());
+                return super.visitMemberReference(memberRef, ctx);
+            }
+
+            @Override
+            public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
+                addUse(TypeUtils.findOverriddenMethod(method.getMethodType()).orElse(null));
+                return super.visitMethodDeclaration(method, ctx);
+            }
+
+            private void addUse(JavaType.@Nullable Method method) {
+                if (method != null && method.getAnnotations().stream().anyMatch(a -> TypeUtils.isOfClassType(a, BEAN)) &&
+                        !method.getDeclaringType().getPackageName().equals(packageName())) {
+                    usedElsewhere.add(MethodMatcher.methodPattern(method));
+                }
+            }
+
+            private String packageName() {
+                J.Package pkg = getCursor().firstEnclosingOrThrow(JavaSourceFile.class).getPackageDeclaration();
+                return pkg == null ? "" : pkg.getPackageName();
+            }
+        };
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getVisitor(Set<String> usedElsewhere) {
         return Preconditions.check(new UsesType<>(BEAN, false), new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
                 if (service(AnnotationService.class).matches(getCursor(), BEAN_ANNOTATION_MATCHER) &&
                         !TypeUtils.isOverride(method.getMethodType())) {
                     // remove public modifier and copy any associated comments to the method
-                    doAfterVisit(new ChangeMethodAccessLevelVisitor<>(new MethodMatcher(method), null));
+                    if (!usedElsewhere.contains(MethodMatcher.methodPattern(method))) {
+                        doAfterVisit(new ChangeMethodAccessLevelVisitor<>(new MethodMatcher(method), null));
+                    }
                 }
                 return super.visitMethodDeclaration(method, ctx);
             }
