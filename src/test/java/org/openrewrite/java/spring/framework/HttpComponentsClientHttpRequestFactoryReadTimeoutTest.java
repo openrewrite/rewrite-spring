@@ -573,4 +573,47 @@ class HttpComponentsClientHttpRequestFactoryReadTimeoutTest implements RewriteTe
           )
         );
     }
+
+    @Test
+    void doNotMigrateSeveralReadTimeouts() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+              import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+
+              class RestContextInitializer {
+                  void quick(HttpComponentsClientHttpRequestFactory factory) {
+                      PoolingHttpClientConnectionManager manager = new PoolingHttpClientConnectionManager();
+                      factory.setReadTimeout(1000);
+                  }
+
+                  void slow(HttpComponentsClientHttpRequestFactory factory) {
+                      PoolingHttpClientConnectionManager manager = new PoolingHttpClientConnectionManager();
+                      factory.setReadTimeout(60000);
+                  }
+              }
+              """,
+            """
+              import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+              import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+
+              class RestContextInitializer {
+                  void quick(HttpComponentsClientHttpRequestFactory factory) {
+                      PoolingHttpClientConnectionManager manager = new PoolingHttpClientConnectionManager();
+                      // Manual migration to `SocketConfig.Builder.setSoTimeout(Timeout)` necessary; see: https://docs.spring.io/spring-framework/docs/6.0.0/javadoc-api/org/springframework/http/client/HttpComponentsClientHttpRequestFactory.html#setReadTimeout(int)
+                      factory.setReadTimeout(1000);
+                  }
+
+                  void slow(HttpComponentsClientHttpRequestFactory factory) {
+                      PoolingHttpClientConnectionManager manager = new PoolingHttpClientConnectionManager();
+                      // Manual migration to `SocketConfig.Builder.setSoTimeout(Timeout)` necessary; see: https://docs.spring.io/spring-framework/docs/6.0.0/javadoc-api/org/springframework/http/client/HttpComponentsClientHttpRequestFactory.html#setReadTimeout(int)
+                      factory.setReadTimeout(60000);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
