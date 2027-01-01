@@ -118,6 +118,57 @@ class ConvertReceiveTypeWhenCallStepExecutionMethodTest implements RewriteTest {
     }
 
     @Test
+    void castInAssignmentToFieldAndConstructorArguments() {
+        // language=java
+        rewriteRun(
+          java(
+            """
+              package test;
+
+              import org.springframework.batch.core.StepExecution;
+              public class Counts {
+                  private int reads;
+                  private long writes;
+
+                  Counts(int reads, long writes) {
+                      this.reads = reads;
+                      this.writes = writes;
+                  }
+
+                  Counts copy(StepExecution stepExecution) {
+                      reads = stepExecution.getReadCount();
+                      writes = stepExecution.getWriteCount();
+                      Integer skips = stepExecution.getSkipCount();
+                      return new Counts(stepExecution.getReadCount(), stepExecution.getWriteCount());
+                  }
+              }
+              """,
+            """
+              package test;
+
+              import org.springframework.batch.core.StepExecution;
+              public class Counts {
+                  private int reads;
+                  private long writes;
+
+                  Counts(int reads, long writes) {
+                      this.reads = reads;
+                      this.writes = writes;
+                  }
+
+                  Counts copy(StepExecution stepExecution) {
+                      reads = (int) stepExecution.getReadCount();
+                      writes = stepExecution.getWriteCount();
+                      Integer skips = (int) stepExecution.getSkipCount();
+                      return new Counts((int) stepExecution.getReadCount(), stepExecution.getWriteCount());
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void castInMethodInvocationArguments() {
         //language=java
         rewriteRun(

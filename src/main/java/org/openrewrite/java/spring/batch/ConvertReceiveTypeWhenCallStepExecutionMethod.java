@@ -17,6 +17,7 @@ package org.openrewrite.java.spring.batch;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -150,6 +151,31 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
             return j;
         }
 
+        @Override
+        public J visitAssignment(J.Assignment assignment, ExecutionContext ctx) {
+            J j = super.visitAssignment(assignment, ctx);
+            VisitMethodInvocation visitMethodInvocation = new VisitMethodInvocation(selfMethodInvocation);
+            visitMethodInvocation.visit(assignment, ctx, getCursor().getParentTreeCursor());
+            if (visitMethodInvocation.isFound) {
+                doAfterVisit(new AddCast());
+            }
+            return j;
+        }
+
+        @Override
+        public J visitNewClass(J.NewClass newClass, ExecutionContext ctx) {
+            J j = super.visitNewClass(newClass, ctx);
+            VisitMethodInvocation visitMethodInvocation = new VisitMethodInvocation(selfMethodInvocation);
+            // The body of an anonymous class is not an argument
+            for (Expression argument : newClass.getArguments()) {
+                visitMethodInvocation.visit(argument, ctx, getCursor());
+            }
+            if (visitMethodInvocation.isFound) {
+                doAfterVisit(new AddCast());
+            }
+            return j;
+        }
+
         private class AddCast extends JavaVisitor<ExecutionContext> {
             @Override
             protected JavadocVisitor<ExecutionContext> getJavadocVisitor() {
@@ -180,39 +206,37 @@ public class ConvertReceiveTypeWhenCallStepExecutionMethod extends Recipe {
 
                 if (parent instanceof J.VariableDeclarations.NamedVariable) {
                     JavaType.Variable varType = ((J.VariableDeclarations.NamedVariable) parent).getVariableType();
-                    return varType != null && TypeUtils.isOfType(varType.getType(), JavaType.Primitive.Int);
+                    return varType != null && isInt(varType.getType());
                 }
 
                 if (parent instanceof J.Return) {
                     J.MethodDeclaration enclosingMethod = cursor.firstEnclosing(J.MethodDeclaration.class);
                     if (enclosingMethod != null && enclosingMethod.getMethodType() != null) {
-                        return TypeUtils.isOfType(enclosingMethod.getMethodType().getReturnType(), JavaType.Primitive.Int);
+                        return isInt(enclosingMethod.getMethodType().getReturnType());
                     }
                     return true;
                 }
 
+                if (parent instanceof J.Assignment) {
+                    return isInt(((J.Assignment) parent).getVariable().getType());
+                }
                 if (parent instanceof J.MethodInvocation) {
-                    J.MethodInvocation parentMethod = (J.MethodInvocation) parent;
-                    if (parentMethod.getMethodType() != null) {
-                        List<Expression> args = parentMethod.getArguments();
-                        int argIndex = -1;
-                        for (int i = 0; i < args.size(); i++) {
-                            if (args.get(i) == selfMethodInvocation) {
-                                argIndex = i;
-                                break;
-                            }
-                        }
-                        if (argIndex >= 0) {
-                            List<JavaType> paramTypes = parentMethod.getMethodType().getParameterTypes();
-                            if (argIndex < paramTypes.size()) {
-                                return TypeUtils.isOfType(paramTypes.get(argIndex), JavaType.Primitive.Int);
-                            }
-                        }
-                    }
-                    return true;
+                    return parameterExpectsInt(((J.MethodInvocation) parent).getMethodType(), ((J.MethodInvocation) parent).getArguments());
                 }
-
+                if (parent instanceof J.NewClass) {
+                    return parameterExpectsInt(((J.NewClass) parent).getConstructorType(), ((J.NewClass) parent).getArguments());
+                }
                 return true;
+            }
+
+            private boolean parameterExpectsInt(JavaType.@Nullable Method methodType, List<Expression> arguments) {
+                int argIndex = arguments.indexOf(selfMethodInvocation);
+                return methodType == null || argIndex < 0 || argIndex >= methodType.getParameterTypes().size() ||
+                       isInt(methodType.getParameterTypes().get(argIndex));
+            }
+
+            private boolean isInt(@Nullable JavaType type) {
+                return type == JavaType.Primitive.Int || TypeUtils.isOfClassType(type, "java.lang.Integer");
             }
         }
 
