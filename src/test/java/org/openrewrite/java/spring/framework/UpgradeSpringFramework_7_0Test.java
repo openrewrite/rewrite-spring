@@ -186,4 +186,60 @@ class UpgradeSpringFramework_7_0Test implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void movesHibernateSupport() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "spring-orm-5.3")),
+          //language=java
+          java(
+            """
+              import org.springframework.orm.hibernate5.HibernateTransactionManager;
+              import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
+
+              class PersistenceConfig {
+                  LocalSessionFactoryBean sessionFactory;
+                  HibernateTransactionManager transactionManager;
+              }
+              """,
+            """
+              import org.springframework.orm.jpa.hibernate.HibernateTransactionManager;
+              import org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean;
+
+              class PersistenceConfig {
+                  LocalSessionFactoryBean sessionFactory;
+                  HibernateTransactionManager transactionManager;
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void movesReactorResourceFactory() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.http.client.reactive.ReactorResourceFactory;
+
+              class ClientConfig {
+                  ReactorResourceFactory resourceFactory() {
+                      return new ReactorResourceFactory();
+                  }
+              }
+              """,
+            """
+              import org.springframework.http.client.ReactorResourceFactory;
+
+              class ClientConfig {
+                  ReactorResourceFactory resourceFactory() {
+                      return new ReactorResourceFactory();
+                  }
+              }
+              """
+          )
+        );
+    }
 }

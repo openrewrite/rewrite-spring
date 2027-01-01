@@ -48,6 +48,32 @@ recipeList:
       methodPattern: org.springframework.web.reactive.function.client.WebClient.RequestBodySpec syncBody(java.lang.Object)
       newMethodName: bodyValue
       matchOverrides: true
+  # The Hibernate 5 support was replaced by support for Hibernate 7 under `orm.jpa.hibernate`, without `HibernateTemplate`
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.orm.hibernate5.HibernateExceptionTranslator
+      newFullyQualifiedTypeName: org.springframework.orm.jpa.hibernate.HibernateExceptionTranslator
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.orm.hibernate5.HibernateTransactionManager
+      newFullyQualifiedTypeName: org.springframework.orm.jpa.hibernate.HibernateTransactionManager
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.orm.hibernate5.LocalSessionFactoryBean
+      newFullyQualifiedTypeName: org.springframework.orm.jpa.hibernate.LocalSessionFactoryBean
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.orm.hibernate5.LocalSessionFactoryBuilder
+      newFullyQualifiedTypeName: org.springframework.orm.jpa.hibernate.LocalSessionFactoryBuilder
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.orm.hibernate5.SessionHolder
+      newFullyQualifiedTypeName: org.springframework.orm.jpa.hibernate.SessionHolder
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.orm.hibernate5.SpringBeanContainer
+      newFullyQualifiedTypeName: org.springframework.orm.jpa.hibernate.SpringBeanContainer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.orm.hibernate5.SpringSessionContext
+      newFullyQualifiedTypeName: org.springframework.orm.jpa.hibernate.SpringSessionContext
+  # Deprecated since 6.1 in favor of the class of the same name one package up, and removed
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.http.client.reactive.ReactorResourceFactory
+      newFullyQualifiedTypeName: org.springframework.http.client.ReactorResourceFactory
   - org.openrewrite.java.testing.junit6.JUnit5to6Migration
   - org.openrewrite.java.jackson.UpgradeJackson_2_3
   - org.openrewrite.java.spring.kafka.UpgradeSpringKafka_4_0
