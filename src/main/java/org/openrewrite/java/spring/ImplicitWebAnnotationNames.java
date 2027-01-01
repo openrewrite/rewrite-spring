@@ -21,7 +21,10 @@ import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
+import java.beans.Introspector;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -50,6 +53,7 @@ public class ImplicitWebAnnotationNames extends Recipe {
     }
 
     private static class ImplicitWebAnnotationNamesVisitor extends JavaIsoVisitor<ExecutionContext> {
+        private static final String MODEL_ATTRIBUTE = "org.springframework.web.bind.annotation.ModelAttribute";
         private static final Set<String> PARAM_ANNOTATIONS = Stream.of(
                 "PathVariable",
                 "RequestParam",
@@ -96,6 +100,10 @@ public class ImplicitWebAnnotationNames extends Recipe {
 
             if (PARAM_ANNOTATIONS.stream().anyMatch(annotationClass -> isOfClassType(annotation.getType(), annotationClass)) &&
                     annotation.getArguments() != null && getCursor().getParentOrThrow().getValue() instanceof J.VariableDeclarations) {
+                if (isOfClassType(annotation.getType(), MODEL_ATTRIBUTE) &&
+                        !isNamedAfterItsType(getCursor().getParentOrThrow().<J.VariableDeclarations>getValue().getVariables().get(0))) {
+                    return a;
+                }
 
                 // Copying the first argument whitespace to use it later on in case we remove the original first argument.
                 String firstWhitespace = a.getArguments() != null && !a.getArguments().isEmpty() ?
@@ -135,6 +143,16 @@ public class ImplicitWebAnnotationNames extends Recipe {
 
         private boolean maybeRemoveArg(J.VariableDeclarations.NamedVariable namedVariable, J.Literal assignValue) {
             return namedVariable.getSimpleName().equals(assignValue.getValue());
+        }
+
+        // Without a name, Spring names a model attribute after the type of the parameter
+        private boolean isNamedAfterItsType(J.VariableDeclarations.NamedVariable namedVariable) {
+            JavaType type = namedVariable.getType();
+            if (!(type instanceof JavaType.Class) || TypeUtils.isAssignableTo("java.util.Collection", type)) {
+                return false;
+            }
+            String className = ((JavaType.Class) type).getClassName();
+            return namedVariable.getSimpleName().equals(Introspector.decapitalize(className.substring(className.lastIndexOf('.') + 1)));
         }
     }
 }
