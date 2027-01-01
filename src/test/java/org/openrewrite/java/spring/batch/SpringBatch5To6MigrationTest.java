@@ -85,4 +85,62 @@ class SpringBatch5To6MigrationTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void moveJobParametersValidators() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.batch.core.JobParametersValidator;
+              import org.springframework.batch.core.job.CompositeJobParametersValidator;
+              import org.springframework.batch.core.job.DefaultJobParametersValidator;
+
+              class MyJobConfig {
+                  JobParametersValidator validator;
+                  CompositeJobParametersValidator composite;
+                  DefaultJobParametersValidator defaults;
+              }
+              """,
+            """
+              import org.springframework.batch.core.job.parameters.CompositeJobParametersValidator;
+              import org.springframework.batch.core.job.parameters.DefaultJobParametersValidator;
+              import org.springframework.batch.core.job.parameters.JobParametersValidator;
+
+              class MyJobConfig {
+                  JobParametersValidator validator;
+                  CompositeJobParametersValidator composite;
+                  DefaultJobParametersValidator defaults;
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void moveMongoDaos() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.batch.core.repository.dao.MongoJobInstanceDao;
+              import org.springframework.batch.core.repository.dao.MongoSequenceIncrementer;
+
+              class MyDaos {
+                  MongoJobInstanceDao instances;
+                  MongoSequenceIncrementer incrementer;
+              }
+              """,
+            """
+              import org.springframework.batch.core.repository.dao.mongodb.MongoJobInstanceDao;
+              import org.springframework.batch.core.repository.dao.mongodb.MongoSequenceIncrementer;
+
+              class MyDaos {
+                  MongoJobInstanceDao instances;
+                  MongoSequenceIncrementer incrementer;
+              }
+              """
+          )
+        );
+    }
 }

@@ -64,19 +64,19 @@ recipeList:
       newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.jdbc.JdbcStepExecutionDao
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.MongoExecutionContextDao
-      newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.mongo.MongoExecutionContextDao
+      newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.mongodb.MongoExecutionContextDao
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.MongoJobExecutionDao
-      newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.mongo.MongoJobExecutionDao
+      newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.mongodb.MongoJobExecutionDao
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.MongoJobInstanceDao
-      newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.mongo.MongoJobInstanceDao
+      newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.mongodb.MongoJobInstanceDao
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.MongoStepExecutionDao
-      newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.mongo.MongoStepExecutionDao
+      newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.mongodb.MongoStepExecutionDao
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.MongoSequenceIncrementer
-      newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.mongo.MongoSequenceIncrementer
+      newFullyQualifiedTypeName: org.springframework.batch.core.repository.dao.mongodb.MongoSequenceIncrementer
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.batch.core.partition.support.Partitioner
       newFullyQualifiedTypeName: org.springframework.batch.core.partition.Partitioner
@@ -141,10 +141,10 @@ recipeList:
       oldFullyQualifiedTypeName: org.springframework.batch.core.UnexpectedJobExecutionException
       newFullyQualifiedTypeName: org.springframework.batch.core.job.UnexpectedJobExecutionException
   - org.openrewrite.java.ChangeType:
-      oldFullyQualifiedTypeName: org.springframework.batch.core.CompositeJobParametersValidator
+      oldFullyQualifiedTypeName: org.springframework.batch.core.job.CompositeJobParametersValidator
       newFullyQualifiedTypeName: org.springframework.batch.core.job.parameters.CompositeJobParametersValidator
   - org.openrewrite.java.ChangeType:
-      oldFullyQualifiedTypeName: org.springframework.batch.core.DefaultJobParametersValidator
+      oldFullyQualifiedTypeName: org.springframework.batch.core.job.DefaultJobParametersValidator
       newFullyQualifiedTypeName: org.springframework.batch.core.job.parameters.DefaultJobParametersValidator
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.batch.core.JobParameter
