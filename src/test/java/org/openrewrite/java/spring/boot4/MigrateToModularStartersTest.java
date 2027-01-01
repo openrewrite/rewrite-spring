@@ -900,6 +900,49 @@ class MigrateToModularStartersTest implements RewriteTest {
         }
 
         @Test
+        void migrateTypesThatLeftTheirPackage() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.boot.autoconfigure.batch.BatchDataSource;
+                  import org.springframework.boot.autoconfigure.cache.CacheType;
+                  import org.springframework.boot.autoconfigure.orm.jpa.HibernateProperties;
+                  import org.springframework.boot.autoconfigure.orm.jpa.JpaProperties;
+                  import org.springframework.boot.autoconfigure.web.servlet.MultipartProperties;
+                  import org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties;
+
+                  class A {
+                      BatchDataSource a;
+                      CacheType b;
+                      HibernateProperties c;
+                      JpaProperties d;
+                      MultipartProperties e;
+                      WebMvcProperties f;
+                  }
+                  """,
+                """
+                  import org.springframework.boot.autoconfigure.cache.CacheType;
+                  import org.springframework.boot.hibernate.autoconfigure.HibernateProperties;
+                  import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties;
+                  import org.springframework.boot.batch.jdbc.autoconfigure.BatchDataSource;
+                  import org.springframework.boot.jpa.autoconfigure.JpaProperties;
+                  import org.springframework.boot.servlet.autoconfigure.MultipartProperties;
+
+                  class A {
+                      BatchDataSource a;
+                      CacheType b;
+                      HibernateProperties c;
+                      JpaProperties d;
+                      MultipartProperties e;
+                      WebMvcProperties f;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void migrateSpringBootWebtestclient() {
             rewriteRun(
               //language=java

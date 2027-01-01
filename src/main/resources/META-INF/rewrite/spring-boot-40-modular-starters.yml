@@ -201,15 +201,48 @@ recipeList:
       newPackageName: org.springframework.boot.artemis.autoconfigure
       recursive: true
   # spring-boot-batch
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.batch.BatchDataSource
+      newFullyQualifiedTypeName: org.springframework.boot.batch.jdbc.autoconfigure.BatchDataSource
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.batch.BatchDataSourceScriptDatabaseInitializer
+      newFullyQualifiedTypeName: org.springframework.boot.batch.jdbc.autoconfigure.BatchDataSourceScriptDatabaseInitializer
   - org.openrewrite.java.ChangePackage:
       oldPackageName: org.springframework.boot.autoconfigure.batch
       newPackageName: org.springframework.boot.batch.autoconfigure
       recursive: true
   # spring-boot-cache
-  - org.openrewrite.java.ChangePackage:
-      oldPackageName: org.springframework.boot.autoconfigure.cache
-      newPackageName: org.springframework.boot.cache.autoconfigure
-      recursive: true
+  # CacheType stays in org.springframework.boot.autoconfigure.cache
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.cache.CacheAutoConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.cache.CacheManagerCustomizer
+      newFullyQualifiedTypeName: org.springframework.boot.cache.autoconfigure.CacheManagerCustomizer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.cache.CacheManagerCustomizers
+      newFullyQualifiedTypeName: org.springframework.boot.cache.autoconfigure.CacheManagerCustomizers
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.cache.CacheProperties
+      newFullyQualifiedTypeName: org.springframework.boot.cache.autoconfigure.CacheProperties
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.cache.Cache2kBuilderCustomizer
+      newFullyQualifiedTypeName: org.springframework.boot.cache.autoconfigure.Cache2kBuilderCustomizer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.cache.CouchbaseCacheManagerBuilderCustomizer
+      newFullyQualifiedTypeName: org.springframework.boot.cache.autoconfigure.CouchbaseCacheManagerBuilderCustomizer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.cache.InfinispanCacheConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.cache.autoconfigure.InfinispanCacheConfiguration
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.cache.JCacheManagerCustomizer
+      newFullyQualifiedTypeName: org.springframework.boot.cache.autoconfigure.JCacheManagerCustomizer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.cache.JCachePropertiesCustomizer
+      newFullyQualifiedTypeName: org.springframework.boot.cache.autoconfigure.JCachePropertiesCustomizer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.cache.RedisCacheManagerBuilderCustomizer
+      newFullyQualifiedTypeName: org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer
   # spring-boot-cache-test
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.boot.test.autoconfigure.core.AutoConfigureCache
@@ -262,6 +295,18 @@ recipeList:
       newPackageName: org.springframework.boot.persistence.autoconfigure
       recursive: true
   # spring-boot-hibernate
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.orm.jpa.EntityManagerFactoryBuilderCustomizer
+      newFullyQualifiedTypeName: org.springframework.boot.jpa.autoconfigure.EntityManagerFactoryBuilderCustomizer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.orm.jpa.EntityManagerFactoryDependsOnPostProcessor
+      newFullyQualifiedTypeName: org.springframework.boot.jpa.autoconfigure.EntityManagerFactoryDependsOnPostProcessor
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.jpa.autoconfigure.JpaBaseConfiguration
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.orm.jpa.JpaProperties
+      newFullyQualifiedTypeName: org.springframework.boot.jpa.autoconfigure.JpaProperties
   - org.openrewrite.java.ChangePackage:
       oldPackageName: org.springframework.boot.autoconfigure.orm.jpa
       newPackageName: org.springframework.boot.hibernate.autoconfigure
@@ -286,6 +331,9 @@ recipeList:
       newPackageName: org.springframework.boot.data.jpa.test.autoconfigure
       recursive: true
   # spring-boot-jdbc
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.jdbc.metadata.DataSourcePoolMetadataProvidersConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.jdbc.autoconfigure.DataSourcePoolMetadataProvidersConfiguration
   - org.openrewrite.java.ChangePackage:
       oldPackageName: org.springframework.boot.autoconfigure.jdbc
       newPackageName: org.springframework.boot.jdbc.autoconfigure
@@ -437,6 +485,9 @@ recipeList:
       newPackageName: org.springframework.boot.security.oauth2.server.authorization.autoconfigure.servlet
       recursive: true
   # spring-boot-security-oauth2-client (must run before the broad ChangePackage)
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientAutoConfiguration
   - org.openrewrite.java.ChangePackage:
       oldPackageName: org.springframework.boot.autoconfigure.security.oauth2.client
       newPackageName: org.springframework.boot.security.oauth2.client.autoconfigure
@@ -452,6 +503,9 @@ recipeList:
       newPackageName: org.springframework.boot.security.saml2.autoconfigure
       recursive: true
   # Remaining security types are handled by this broad ChangePackage (e.g. SecurityProperties)
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.security.servlet.RequestMatcherProvider
+      newFullyQualifiedTypeName: org.springframework.boot.security.autoconfigure.actuate.web.servlet.RequestMatcherProvider
   - org.openrewrite.java.ChangePackage:
       oldPackageName: org.springframework.boot.autoconfigure.security
       newPackageName: org.springframework.boot.security.autoconfigure
@@ -462,6 +516,27 @@ recipeList:
       newPackageName: org.springframework.boot.validation.autoconfigure
       recursive: true
   # spring-boot-webmvc
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.web.servlet.ConditionalOnMissingFilterBean
+      newFullyQualifiedTypeName: org.springframework.boot.autoconfigure.condition.ConditionalOnMissingFilterBean
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.web.servlet.DefaultJerseyApplicationPath
+      newFullyQualifiedTypeName: org.springframework.boot.jersey.autoconfigure.DefaultJerseyApplicationPath
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.web.servlet.HttpEncodingAutoConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.servlet.autoconfigure.HttpEncodingAutoConfiguration
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.web.servlet.JerseyApplicationPath
+      newFullyQualifiedTypeName: org.springframework.boot.jersey.autoconfigure.JerseyApplicationPath
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.web.servlet.MultipartAutoConfiguration
+      newFullyQualifiedTypeName: org.springframework.boot.servlet.autoconfigure.MultipartAutoConfiguration
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.web.servlet.MultipartProperties
+      newFullyQualifiedTypeName: org.springframework.boot.servlet.autoconfigure.MultipartProperties
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.autoconfigure.web.servlet.ServletWebServerFactoryCustomizer
+      newFullyQualifiedTypeName: org.springframework.boot.web.server.autoconfigure.servlet.ServletWebServerFactoryCustomizer
   - org.openrewrite.java.ChangePackage:
       oldPackageName: org.springframework.boot.autoconfigure.web.servlet
       newPackageName: org.springframework.boot.webmvc.autoconfigure
@@ -519,6 +594,15 @@ recipeList:
       newPackageName: org.springframework.boot.restclient.test.autoconfigure
       recursive: true
   # spring-boot-resttestclient
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.test.web.client.MockServerRestClientCustomizer
+      newFullyQualifiedTypeName: org.springframework.boot.restclient.test.MockServerRestClientCustomizer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.test.web.client.MockServerRestTemplateCustomizer
+      newFullyQualifiedTypeName: org.springframework.boot.restclient.test.MockServerRestTemplateCustomizer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.test.web.client.RootUriRequestExpectationManager
+      newFullyQualifiedTypeName: org.springframework.boot.restclient.test.RootUriRequestExpectationManager
   - org.openrewrite.java.ChangePackage:
       oldPackageName: org.springframework.boot.test.web.client
       newPackageName: org.springframework.boot.resttestclient
@@ -780,10 +864,31 @@ recipeList:
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.springframework.boot.web.servlet.server.ServletWebServerFactory
       newFullyQualifiedTypeName: org.springframework.boot.web.server.servlet.ServletWebServerFactory
-  # Servlet and reactive application context packages moved wholesale under web.server.
+  # The contexts that start a web server moved under web.server, the others under web.context.
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.web.servlet.context.AnnotationConfigServletWebApplicationContext
+      newFullyQualifiedTypeName: org.springframework.boot.web.context.servlet.AnnotationConfigServletWebApplicationContext
   - org.openrewrite.java.ChangePackage:
       oldPackageName: org.springframework.boot.web.servlet.context
       newPackageName: org.springframework.boot.web.server.servlet.context
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.web.reactive.context.AnnotationConfigReactiveWebApplicationContext
+      newFullyQualifiedTypeName: org.springframework.boot.web.context.reactive.AnnotationConfigReactiveWebApplicationContext
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.web.reactive.context.ConfigurableReactiveWebApplicationContext
+      newFullyQualifiedTypeName: org.springframework.boot.web.context.reactive.ConfigurableReactiveWebApplicationContext
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.web.reactive.context.ConfigurableReactiveWebEnvironment
+      newFullyQualifiedTypeName: org.springframework.boot.web.context.reactive.ConfigurableReactiveWebEnvironment
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.web.reactive.context.GenericReactiveWebApplicationContext
+      newFullyQualifiedTypeName: org.springframework.boot.web.context.reactive.GenericReactiveWebApplicationContext
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.web.reactive.context.ReactiveWebApplicationContext
+      newFullyQualifiedTypeName: org.springframework.boot.web.context.reactive.ReactiveWebApplicationContext
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.boot.web.reactive.context.StandardReactiveWebEnvironment
+      newFullyQualifiedTypeName: org.springframework.boot.web.context.reactive.StandardReactiveWebEnvironment
   - org.openrewrite.java.ChangePackage:
       oldPackageName: org.springframework.boot.web.reactive.context
       newPackageName: org.springframework.boot.web.server.reactive.context
