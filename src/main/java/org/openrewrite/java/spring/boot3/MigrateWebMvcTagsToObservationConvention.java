@@ -76,6 +76,9 @@ public class MigrateWebMvcTagsToObservationConvention extends Recipe {
                 new JavaVisitor<ExecutionContext>() {
                     @Override
                     public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
+                        if (!TypeUtils.isAssignableTo(WEBMVCTAGSPROVIDER_FQ, classDecl.getType())) {
+                            return (J.ClassDeclaration) super.visitClassDeclaration(classDecl, ctx);
+                        }
                         J.MethodDeclaration getTagsMethod = null;
                         Statement droppedLastStatement = null;
                         List<Statement> getTagsBodyStatements = new ArrayList<>();
