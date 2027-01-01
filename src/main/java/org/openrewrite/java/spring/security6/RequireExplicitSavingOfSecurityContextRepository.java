@@ -20,6 +20,7 @@ import lombok.Value;
 import lombok.With;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
+import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
@@ -30,7 +31,6 @@ import org.openrewrite.marker.Marker;
 import java.util.List;
 import java.util.UUID;
 
-import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toList;
 import static org.openrewrite.Tree.randomId;
 
@@ -126,18 +126,24 @@ public class RequireExplicitSavingOfSecurityContextRepository extends Recipe {
             public J.Block visitBlock(J.Block block, ExecutionContext ctx) {
                 block = super.visitBlock(block, ctx);
                 List<Statement> statements = block.getStatements();
-                if (!statements.isEmpty() && statements.stream().allMatch(ToBeRemoved::hasMarker)) {
-                    changed = true;
-                    return ToBeRemoved.withMarker(block.withStatements(emptyList()));
+                if (statements.stream().noneMatch(ToBeRemoved::hasMarker)) {
+                    return block;
                 }
-                if (statements.stream().anyMatch(ToBeRemoved::hasMarker)) {
-                    changed = true;
-                    return block.withStatements(statements.stream()
-                            .filter(s -> !ToBeRemoved.hasMarker(s) || s instanceof J.MethodInvocation && ((J.MethodInvocation) s).getSelect() instanceof J.MethodInvocation)
-                            .map(s -> s instanceof J.MethodInvocation && ToBeRemoved.hasMarker(s) ? ((J.MethodInvocation) s).getSelect().withPrefix(s.getPrefix()) : s)
-                            .collect(toList()));
+                changed = true;
+                J.Block b = block.withStatements(ListUtils.map(statements, this::withoutRemovedCalls));
+                return b.getStatements().isEmpty() ? ToBeRemoved.withMarker(b) : b;
+            }
+
+            // Only the last calls of a chain are removed, and not what the chain configured before them
+            private @Nullable Statement withoutRemovedCalls(Statement statement) {
+                Statement s = statement;
+                while (ToBeRemoved.hasMarker(s)) {
+                    if (!(s instanceof J.MethodInvocation) || !(((J.MethodInvocation) s).getSelect() instanceof J.MethodInvocation)) {
+                        return null;
+                    }
+                    s = ((J.MethodInvocation) ((J.MethodInvocation) s).getSelect()).withPrefix(statement.getPrefix());
                 }
-                return block;
+                return s;
             }
         });
     }
