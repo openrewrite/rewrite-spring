@@ -126,13 +126,15 @@ public class SeparateApplicationYamlByProfile extends ScanningRecipe<SeparateApp
                 docs.addAll(profile.getDocuments());
             }
         }
+        // Merging keeps the values that are there already, while the last document wins
+        Collections.reverse(docs);
         return docs;
     }
 
     /**
      * The application file without the documents of its profiles, which go to the files of the profiles.
      */
-    private static Yaml.Documents separateProfiles(Yaml.Documents yaml, Collection<Yaml.Documents> profiles, ExecutionContext ctx) {
+    private static Yaml.Documents separateProfiles(Yaml.Documents yaml, List<Yaml.Documents> profiles, ExecutionContext ctx) {
         return yaml.withDocuments(ListUtils.map(
                 yaml.getDocuments(),
                 doc -> {
@@ -154,16 +156,33 @@ public class SeparateApplicationYamlByProfile extends ScanningRecipe<SeparateApp
                     if (!profileNames.isEmpty() && profileNames.stream().allMatch(name -> name.matches("[A-z0-9-]+"))) {
                         Yaml.Document profileDoc = (Yaml.Document) new DeleteProperty("spring.config.activate.on-profile", null, true, null)
                                 .getVisitor().visitNonNull(doc, ctx, new Cursor(null, yaml));
-                        profileNames.forEach(profileName ->
-                            profiles.add(yaml
-                                    .withId(Tree.randomId())
-                                    .withDocuments(singletonList(profileDoc.withExplicit(false)))
-                                    .withSourcePath(yaml.getSourcePath().resolveSibling("application-" + profileName + ".yml"))));
+                        profileNames.forEach(profileName -> addToProfileFile(
+                                yaml.getSourcePath().resolveSibling("application-" + profileName + ".yml"), profileDoc, yaml, profiles));
                         return null;
                     }
 
                     return doc;
                 }));
+    }
+
+    /**
+     * Several documents of one profile stay separate documents of its file, in the same order, as the last one wins.
+     */
+    private static void addToProfileFile(Path path, Yaml.Document doc, Yaml.Documents application, List<Yaml.Documents> profiles) {
+        for (int i = 0; i < profiles.size(); i++) {
+            Yaml.Documents profile = profiles.get(i);
+            if (profile.getSourcePath().equals(path)) {
+                List<Yaml.Document> docs = profile.getDocuments();
+                boolean onNewLine = docs.get(docs.size() - 1).getEnd().getPrefix().endsWith("\n") || doc.getPrefix().startsWith("\n");
+                profiles.set(i, profile.withDocuments(ListUtils.concat(docs,
+                        doc.withId(Tree.randomId()).withPrefix(onNewLine ? doc.getPrefix() : "\n" + doc.getPrefix()))));
+                return;
+            }
+        }
+        profiles.add(application
+                .withId(Tree.randomId())
+                .withDocuments(singletonList(doc.withExplicit(false)))
+                .withSourcePath(path));
     }
 
     public static class ApplicationProfiles {

@@ -62,6 +62,93 @@ class SeparateApplicationYamlByProfileTest implements RewriteTest {
     }
 
     @Test
+    void separateProfileOfSeveralDocuments() {
+        rewriteRun(
+          //language=yaml
+          srcMainResources(
+            yaml(
+              """
+                name: main
+                ---
+                spring:
+                  config:
+                    activate:
+                      on-profile: test
+                name: first
+                url: http://localhost
+                ---
+                spring:
+                  config:
+                    activate:
+                      on-profile: test
+                name: second
+                debug: true
+                """,
+              """
+                name: main
+                """,
+              spec -> spec.path("application.yml").noTrim()
+            ),
+            yaml(
+              doesNotExist(),
+              """
+                name: first
+                url: http://localhost
+                ---
+                name: second
+                debug: true
+                """,
+              spec -> spec.path("application-test.yml")
+            )
+          )
+        );
+    }
+
+    @Test
+    void mergeProfileOfSeveralDocumentsIntoExistingProfileFile() {
+        rewriteRun(
+          //language=yaml
+          srcMainResources(
+            yaml(
+              """
+                name: main
+                ---
+                spring:
+                  config:
+                    activate:
+                      on-profile: test
+                name: first
+                url: http://localhost
+                ---
+                spring:
+                  config:
+                    activate:
+                      on-profile: test
+                name: second
+                debug: true
+                """,
+              """
+                name: main
+                """,
+              spec -> spec.path("application.yml").noTrim()
+            ),
+            yaml(
+              """
+                port: 80
+                """,
+              """
+                port: 80
+                name: second
+                debug: true
+                url: http://localhost
+                """,
+              spec -> spec.path("application-test.yml")
+            )
+          )
+        );
+    }
+
+    @Test
     void separateProfileList() {
         rewriteRun(
           //language=yaml
