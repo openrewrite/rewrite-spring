@@ -30,6 +30,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toSet;
+import static org.openrewrite.java.tree.TypeUtils.isAssignableTo;
 import static org.openrewrite.java.tree.TypeUtils.isOfClassType;
 
 public class ImplicitWebAnnotationNames extends Recipe {
@@ -142,7 +143,9 @@ public class ImplicitWebAnnotationNames extends Recipe {
         }
 
         private boolean maybeRemoveArg(J.VariableDeclarations.NamedVariable namedVariable, J.Literal assignValue) {
-            return namedVariable.getSimpleName().equals(assignValue.getValue());
+            // Without a name, Spring passes a map of every request parameter or path variable
+            return namedVariable.getSimpleName().equals(assignValue.getValue()) &&
+                    !isAssignableTo("java.util.Map", namedVariable.getType());
         }
 
         // Without a name, Spring names a model attribute after the type of the parameter
