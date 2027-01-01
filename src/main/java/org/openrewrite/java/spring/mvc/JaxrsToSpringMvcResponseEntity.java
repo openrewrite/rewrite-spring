@@ -17,22 +17,29 @@ package org.openrewrite.java.spring.mvc;
 
 import lombok.EqualsAndHashCode;
 import lombok.Value;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.ChangeType;
 import org.openrewrite.java.JavaIsoVisitor;
+import org.openrewrite.java.JavaParser;
+import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.Space;
+import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import static java.util.Collections.*;
+import static java.util.Objects.requireNonNull;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
@@ -61,9 +68,17 @@ public class JaxrsToSpringMvcResponseEntity extends Recipe {
                     Expression body = null;
                     J.MethodInvocation rebuilt = chain.get(0);
                     if (OK_MATCHER.matches(rebuilt) && !rebuilt.getArguments().isEmpty() && !(rebuilt.getArguments().get(0) instanceof J.Empty)) {
-                        if (chain.size() > 2) {
+                        if (rebuilt.getArguments().size() > 1) {
+                            // `ResponseEntity.ok(..)` takes no media type
+                            J.MethodInvocation withMediaType = withMediaType(rebuilt, ctx);
+                            if (withMediaType == null) {
+                                return super.visitMethodInvocation(methodInv, ctx);
+                            }
                             body = rebuilt.getArguments().get(0);
-                            rebuilt = rebuilt.withArguments(emptyList());
+                            rebuilt = withMediaType;
+                        } else if (chain.size() > 2) {
+                            body = rebuilt.getArguments().get(0);
+                            rebuilt = withoutArguments(rebuilt);
                         } else {
                             return rebuilt.withPrefix(methodInv.getPrefix());
                         }
@@ -83,6 +98,36 @@ public class JaxrsToSpringMvcResponseEntity extends Recipe {
                     return rebuilt;
                 }
                 return super.visitMethodInvocation(methodInv, ctx);
+            }
+
+            /**
+             * @return `ok().header("Content-Type", mediaType)` for `ok(entity, mediaType)`, or `null` for a `Variant`.
+             */
+            private J.@Nullable MethodInvocation withMediaType(J.MethodInvocation ok, ExecutionContext ctx) {
+                Expression mediaType = ok.getArguments().get(1);
+                String response = requireNonNull(ok.getMethodType()).getDeclaringType().getFullyQualifiedName();
+                String mediaTypeClass = response.replace(".Response", ".MediaType");
+                String value;
+                if (TypeUtils.isString(mediaType.getType())) {
+                    value = "#{any(java.lang.String)}";
+                } else if (TypeUtils.isOfClassType(mediaType.getType(), mediaTypeClass)) {
+                    value = "#{any(" + mediaTypeClass + ")}.toString()";
+                } else {
+                    return null;
+                }
+                J.MethodInvocation header = JavaTemplate.builder("#{any(" + response + ".ResponseBuilder)}.header(\"Content-Type\", " + value + ")")
+                        .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "javax.ws.rs-api-2", "jakarta.ws.rs-api-4"))
+                        .build()
+                        .apply(getCursor(), ((J.MethodInvocation) getCursor().getValue()).getCoordinates().replace(),
+                                withoutArguments(ok), mediaType.withPrefix(Space.EMPTY));
+                return header.withPrefix(Space.EMPTY);
+            }
+
+            private J.MethodInvocation withoutArguments(J.MethodInvocation ok) {
+                JavaType.Method type = requireNonNull(ok.getMethodType())
+                        .withParameterNames(emptyList())
+                        .withParameterTypes(emptyList());
+                return ok.withArguments(emptyList()).withMethodType(type).withName(ok.getName().withType(type));
             }
         });
     }

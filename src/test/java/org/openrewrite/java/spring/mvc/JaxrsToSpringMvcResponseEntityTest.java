@@ -16,6 +16,8 @@
 package org.openrewrite.java.spring.mvc;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
@@ -402,4 +404,39 @@ class JaxrsToSpringMvcResponseEntityTest implements RewriteTest {
         );
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"javax", "jakarta"})
+    void keepMediaTypeOfOk(String namespace) {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import %s.ws.rs.core.Response;
+
+              class TestExample {
+                  Response constant() {
+                      return Response.ok("{}", %s.ws.rs.core.MediaType.APPLICATION_JSON).header("X-Total", "1").build();
+                  }
+
+                  Response mediaType(String entity, %s.ws.rs.core.MediaType type) {
+                      return Response.ok(entity, type).build();
+                  }
+              }
+              """.formatted(namespace, namespace, namespace),
+            """
+              import org.springframework.http.ResponseEntity;
+
+              class TestExample {
+                  ResponseEntity constant() {
+                      return ResponseEntity.ok().header("Content-Type", %s.ws.rs.core.MediaType.APPLICATION_JSON).header("X-Total", "1").body("{}");
+                  }
+
+                  ResponseEntity mediaType(String entity, %s.ws.rs.core.MediaType type) {
+                      return ResponseEntity.ok().header("Content-Type", type.toString()).body(entity);
+                  }
+              }
+              """.formatted(namespace, namespace)
+          )
+        );
+    }
 }
