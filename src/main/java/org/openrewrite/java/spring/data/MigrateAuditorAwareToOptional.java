@@ -84,7 +84,7 @@ public class MigrateAuditorAwareToOptional extends Recipe {
         @Override
         public J.Return visitReturn(J.Return return_, ExecutionContext ctx) {
             Expression expression = return_.getExpression();
-            if (expression == null) {
+            if (expression == null || IS_OPTIONAL.matches(expression.getType())) {
                 return return_;
             }
             J.Return altered = JavaTemplate.builder("Optional.ofNullable(#{any()})")
@@ -134,7 +134,7 @@ public class MigrateAuditorAwareToOptional extends Recipe {
                         (((J.MethodInvocation) body).getMethodType() != null && IS_OPTIONAL.matches(((J.MethodInvocation) body).getMethodType().getReturnType()))) {
                     return return_;
                 }
-                if (body instanceof J.Literal || body instanceof J.MethodInvocation) {
+                if (body instanceof Expression && !IS_OPTIONAL.matches(((Expression) body).getType())) {
                     body = JavaTemplate.builder("Optional.ofNullable(#{any()})")
                             .contextSensitive()
                             .imports("java.util.Optional")
@@ -148,7 +148,12 @@ public class MigrateAuditorAwareToOptional extends Recipe {
                     maybeAddImport("java.util.Optional");
                     return return_.withExpression(lambda.withBody(body));
                 }
-                return super.visitReturn(return_, ctx);
+                if (body instanceof J.Block) {
+                    maybeAddImport("java.util.Optional");
+                    return return_.withExpression(lambda.withBody(
+                            implementationVisitor.visitNonNull(body, ctx, new Cursor(getCursor(), lambda))));
+                }
+                return return_;
             }
             if (expression instanceof J.MethodInvocation) {
                 JavaType.Method methodType = ((J.MethodInvocation) expression).getMethodType();

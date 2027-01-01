@@ -134,6 +134,56 @@ class MigrateAuditorAwareToOptionalTest implements RewriteTest {
     }
 
     @Test
+    void rewriteLambdaReturningVariable() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.data.domain.AuditorAware;
+
+              import java.util.stream.Stream;
+
+              public class Configuration {
+                  public AuditorAware<String> variable(String user) {
+                      return () -> user;
+                  }
+
+                  public AuditorAware<String> block() {
+                      return () -> {
+                          String user = Stream.of(" admin ").map(s -> {
+                              return s.trim();
+                          }).findFirst().orElse(null);
+                          return user;
+                      };
+                  }
+              }
+              """,
+            """
+              import org.springframework.data.domain.AuditorAware;
+
+              import java.util.Optional;
+              import java.util.stream.Stream;
+
+              public class Configuration {
+                  public AuditorAware<String> variable(String user) {
+                      return () -> Optional.ofNullable(user);
+                  }
+
+                  public AuditorAware<String> block() {
+                      return () -> {
+                          String user = Stream.of(" admin ").map(s -> {
+                              return s.trim();
+                          }).findFirst().orElse(null);
+                          return Optional.ofNullable(user);
+                      };
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void rewriteInterfaceInstantiation() {
         rewriteRun(
           //language=java
