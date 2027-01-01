@@ -21,6 +21,7 @@ import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
+import org.openrewrite.java.search.IsLikelyTest;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.*;
@@ -118,13 +119,13 @@ public class AddConfigurationAnnotationIfBeansPresent extends ScanningRecipe<Set
             @Override
             public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                 J.ClassDeclaration c = super.visitClassDeclaration(classDecl, ctx);
-                if (isApplicableClass(c, getCursor()) && !isScopedConfiguration(c, scopedConfigurationClasses)) {
+                if (isApplicableClass(c, getCursor(), ctx) && !isScopedConfiguration(c, scopedConfigurationClasses)) {
                     c = addConfigurationAnnotation(c);
                 }
                 return c;
             }
 
-            boolean isApplicableClass(J.ClassDeclaration classDecl, Cursor cursor) {
+            boolean isApplicableClass(J.ClassDeclaration classDecl, Cursor cursor, ExecutionContext ctx) {
                 if (classDecl.getKind() != J.ClassDeclaration.Kind.Type.Class) {
                     return false;
                 }
@@ -139,10 +140,10 @@ public class AddConfigurationAnnotationIfBeansPresent extends ScanningRecipe<Set
                     }
                 }
 
-                if (!isStatic) {
-                    // no static keyword? check if it is top level class in the CU
-                    Object enclosing = cursor.dropParentUntil(it -> it instanceof J.ClassDeclaration || it == Cursor.ROOT_VALUE).getValue();
-                    if (enclosing instanceof J.ClassDeclaration) {
+                Object enclosing = cursor.dropParentUntil(it -> it instanceof J.ClassDeclaration || it == Cursor.ROOT_VALUE).getValue();
+                if (enclosing instanceof J.ClassDeclaration) {
+                    // A test uses the `@Configuration` classes nested in it instead of the application's own configuration
+                    if (!isStatic || isLikelyTest(cursor, ctx)) {
                         return false;
                     }
                 }
@@ -167,6 +168,11 @@ public class AddConfigurationAnnotationIfBeansPresent extends ScanningRecipe<Set
                 return hasBeanMethod;
             }
 
+
+            private boolean isLikelyTest(Cursor cursor, ExecutionContext ctx) {
+                JavaSourceFile sourceFile = cursor.firstEnclosingOrThrow(JavaSourceFile.class);
+                return new IsLikelyTest().getVisitor().visit(sourceFile, ctx) != sourceFile;
+            }
 
             private J.ClassDeclaration addConfigurationAnnotation(J.ClassDeclaration c) {
                 maybeAddImport(FQN_CONFIGURATION);
