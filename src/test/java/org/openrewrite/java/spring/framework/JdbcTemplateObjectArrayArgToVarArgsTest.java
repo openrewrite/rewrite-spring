@@ -437,4 +437,77 @@ class JdbcTemplateObjectArrayArgToVarArgsTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void everyOverloadWithTheArrayInTheMiddle() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.jdbc.core.JdbcTemplate;
+              import org.springframework.jdbc.core.ResultSetExtractor;
+              import org.springframework.jdbc.core.RowCallbackHandler;
+              import org.springframework.jdbc.core.RowMapper;
+
+              class A {
+                  Object extract(JdbcTemplate t, String sql, Object[] args, ResultSetExtractor<String> x) {
+                      return t.query(sql, args, x);
+                  }
+
+                  void handle(JdbcTemplate t, String sql, Object[] args, RowCallbackHandler x) {
+                      t.query(sql, args, x);
+                  }
+
+                  Object map(JdbcTemplate t, String sql, Object[] args, RowMapper<String> x) {
+                      return t.query(sql, args, x);
+                  }
+
+                  Object mapOne(JdbcTemplate t, String sql, Object[] args, RowMapper<String> x) {
+                      return t.queryForObject(sql, args, x);
+                  }
+
+                  Object one(JdbcTemplate t, String sql, Object[] args, Class<String> x) {
+                      return t.queryForObject(sql, args, x);
+                  }
+
+                  Object list(JdbcTemplate t, String sql, Object[] args, Class<String> x) {
+                      return t.queryForList(sql, args, x);
+                  }
+              }
+              """,
+            """
+              import org.springframework.jdbc.core.JdbcTemplate;
+              import org.springframework.jdbc.core.ResultSetExtractor;
+              import org.springframework.jdbc.core.RowCallbackHandler;
+              import org.springframework.jdbc.core.RowMapper;
+
+              class A {
+                  Object extract(JdbcTemplate t, String sql, Object[] args, ResultSetExtractor<String> x) {
+                      return t.query(sql, x, args);
+                  }
+
+                  void handle(JdbcTemplate t, String sql, Object[] args, RowCallbackHandler x) {
+                      t.query(sql, x, args);
+                  }
+
+                  Object map(JdbcTemplate t, String sql, Object[] args, RowMapper<String> x) {
+                      return t.query(sql, x, args);
+                  }
+
+                  Object mapOne(JdbcTemplate t, String sql, Object[] args, RowMapper<String> x) {
+                      return t.queryForObject(sql, x, args);
+                  }
+
+                  Object one(JdbcTemplate t, String sql, Object[] args, Class<String> x) {
+                      return t.queryForObject(sql, x, args);
+                  }
+
+                  Object list(JdbcTemplate t, String sql, Object[] args, Class<String> x) {
+                      return t.queryForList(sql, x, args);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
