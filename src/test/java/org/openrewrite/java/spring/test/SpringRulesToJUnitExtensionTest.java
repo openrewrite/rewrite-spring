@@ -143,4 +143,43 @@ class SpringRulesToJUnitExtensionTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void extendOnlyTheClassWithTheRules() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.test.context.junit4.rules.SpringMethodRule;
+              import org.junit.Rule;
+
+              class SomeTest {
+
+                  @Rule
+                  public final SpringMethodRule springMethodRule = new SpringMethodRule();
+
+                  static class Config {
+                  }
+              }
+
+              class OtherTest {
+              }
+              """,
+            """
+              import org.junit.jupiter.api.extension.ExtendWith;
+              import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+              @ExtendWith(SpringExtension.class)
+              class SomeTest {
+
+                  static class Config {
+                  }
+              }
+
+              class OtherTest {
+              }
+              """
+          )
+        );
+    }
 }

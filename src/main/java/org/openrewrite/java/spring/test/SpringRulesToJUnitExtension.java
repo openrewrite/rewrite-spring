@@ -37,6 +37,7 @@ public class SpringRulesToJUnitExtension extends Recipe {
     private static final String SPRING_METHOD_RULE = "org.springframework.test.context.junit4.rules.SpringMethodRule";
     private static final String EXTEND_WITH = "org.junit.jupiter.api.extension.ExtendWith";
     private static final String SPRING_EXTENSION = "org.springframework.test.context.junit.jupiter.SpringExtension";
+    private static final String HAS_SPRING_RULE = "HAS_SPRING_RULE";
     private static final AnnotationMatcher ANNOTATION_MATCHER = new AnnotationMatcher(String.format("@%s(%s.class)", EXTEND_WITH, SPRING_EXTENSION), true);
 
 
@@ -56,6 +57,22 @@ public class SpringRulesToJUnitExtension extends Recipe {
                 new JavaIsoVisitor<ExecutionContext>() {
 
                     @Override
+                    public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
+                        J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
+                        if (getCursor().getMessage(HAS_SPRING_RULE, false) &&
+                                cd.getLeadingAnnotations().stream().noneMatch(ANNOTATION_MATCHER::matches)) {
+                            maybeAddImport(EXTEND_WITH);
+                            maybeAddImport(SPRING_EXTENSION);
+                            return JavaTemplate.builder("@ExtendWith(SpringExtension.class)")
+                                    .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api", "spring-test"))
+                                    .imports(EXTEND_WITH, SPRING_EXTENSION)
+                                    .build()
+                                    .apply(updateCursor(cd), cd.getCoordinates().addAnnotation(comparing(J.Annotation::getSimpleName)));
+                        }
+                        return cd;
+                    }
+
+                    @Override
                     public J.@Nullable VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
                         J.VariableDeclarations vd = super.visitVariableDeclarations(multiVariable, ctx);
                         if (TypeUtils.isOfClassType(vd.getTypeAsFullyQualified(), SPRING_CLASS_RULE) ||
@@ -65,24 +82,7 @@ public class SpringRulesToJUnitExtension extends Recipe {
                             maybeRemoveImport("org.junit.ClassRule");
                             maybeRemoveImport("org.junit.Rule");
 
-                            doAfterVisit(new JavaIsoVisitor<ExecutionContext>() {
-                                @Override
-                                public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
-                                    J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
-                                    if (cd.getLeadingAnnotations().stream().noneMatch(ANNOTATION_MATCHER::matches)) {
-                                        maybeAddImport(EXTEND_WITH);
-                                        maybeAddImport(SPRING_EXTENSION);
-                                        return JavaTemplate.builder("@ExtendWith(SpringExtension.class)")
-                                                .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api", "spring-test"))
-                                                .imports(EXTEND_WITH, SPRING_EXTENSION)
-                                                .build()
-                                                .apply(getCursor(), cd.getCoordinates().addAnnotation(comparing(J.Annotation::getSimpleName)));
-
-                                    }
-                                    return cd;
-                                }
-                            });
-
+                            getCursor().putMessageOnFirstEnclosing(J.ClassDeclaration.class, HAS_SPRING_RULE, true);
                             return null;
                         }
                         return vd;
