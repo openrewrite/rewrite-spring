@@ -103,6 +103,37 @@ class MigrateHandlerResultSetExceptionHandlerMethodTest implements RewriteTest {
     }
 
     @Test
+    void lambdaBodyUsesItsParameter() {
+        rewriteRun(
+          // language=java
+          java(
+            """
+              import org.springframework.web.reactive.HandlerResult;
+              import reactor.core.publisher.Mono;
+
+              class MyHandler {
+                  void configureHandler(HandlerResult result) {
+                      result.setExceptionHandler(error -> Mono.error(error));
+                      result.setExceptionHandler(exchange -> Mono.error(exchange));
+                  }
+              }
+              """,
+            """
+              import org.springframework.web.reactive.HandlerResult;
+              import reactor.core.publisher.Mono;
+
+              class MyHandler {
+                  void configureHandler(HandlerResult result) {
+                      result.setExceptionHandler((exchange, error) -> Mono.error(error));
+                      result.setExceptionHandler((serverWebExchange, exchange) -> Mono.error(exchange));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void migrateHandlerResultSetExceptionHandlerMethodParameterIsIdentifier() {
         rewriteRun(
           // language=java
