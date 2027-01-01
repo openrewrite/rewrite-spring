@@ -51,6 +51,16 @@ recipeList:
       methodPattern: org.springframework.security.authorization.event.AuthorizationEvent getAuthorizationDecision()
       newMethodName: getAuthorizationResult
       matchOverrides: true
+  # Deprecated in favor of types of the same name in other packages, and removed
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.security.config.annotation.ObjectPostProcessor
+      newFullyQualifiedTypeName: org.springframework.security.config.ObjectPostProcessor
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.security.oauth2.server.resource.BearerTokenAuthenticationToken
+      newFullyQualifiedTypeName: org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationFilter
+      newFullyQualifiedTypeName: org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter
   - org.openrewrite.java.spring.security7.MigrateOpenSaml4ToOpenSaml5
 
 ---

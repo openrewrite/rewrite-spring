@@ -199,4 +199,82 @@ class UpgradeSpringSecurity70Test implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void moveObjectPostProcessor() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "spring-security-config-6.2")),
+          java(
+            """
+              import org.springframework.security.config.annotation.ObjectPostProcessor;
+
+              class LoggingPostProcessor implements ObjectPostProcessor<Object> {
+                  @Override
+                  public <O extends Object> O postProcess(O object) {
+                      return object;
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.ObjectPostProcessor;
+
+              class LoggingPostProcessor implements ObjectPostProcessor<Object> {
+                  @Override
+                  public <O extends Object> O postProcess(O object) {
+                      return object;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void moveBearerTokenTypes() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+            """
+              package org.springframework.security.oauth2.server.resource;
+
+              public class BearerTokenAuthenticationToken {
+                  public BearerTokenAuthenticationToken(String token) {
+                  }
+              }
+              """,
+            """
+              package org.springframework.security.oauth2.server.resource.web;
+
+              public class BearerTokenAuthenticationFilter {
+              }
+              """
+          )),
+          java(
+            """
+              import org.springframework.security.oauth2.server.resource.BearerTokenAuthenticationToken;
+              import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationFilter;
+
+              class Tokens {
+                  Class<?> filter = BearerTokenAuthenticationFilter.class;
+
+                  Object authentication(String token) {
+                      return new BearerTokenAuthenticationToken(token);
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
+              import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+
+              class Tokens {
+                  Class<?> filter = BearerTokenAuthenticationFilter.class;
+
+                  Object authentication(String token) {
+                      return new BearerTokenAuthenticationToken(token);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
