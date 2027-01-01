@@ -41,7 +41,13 @@ public class AdapterSuperCallsToInterface extends JavaIsoVisitor<ExecutionContex
     public J.@Nullable MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
         J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
         JavaType.Method methodType = mi.getMethodType();
-        if (!adapterMethods.matches(methodType) || !isSuperCall(mi)) {
+        if (methodType == null || !isSuperCall(mi)) {
+            return mi;
+        }
+        boolean declaredByAdapter = adapterMethods.matches(methodType);
+        // An adapter may also inherit default methods, such as most methods of
+        // `InstantiationAwareBeanPostProcessorAdapter` since Spring Framework 5.3
+        if (!declaredByAdapter && methodType.getDeclaringType().getKind() != JavaType.FullyQualified.Kind.Interface) {
             return mi;
         }
         if (getCursor().getParentTreeCursor().getValue() instanceof J.Block) {
@@ -55,7 +61,7 @@ public class AdapterSuperCallsToInterface extends JavaIsoVisitor<ExecutionContex
                 new J.Identifier(randomId(), Space.EMPTY, Markers.EMPTY, emptyList(), interfaceType.getClassName(), interfaceType, null),
                 JLeftPadded.build(superKeyword.withPrefix(Space.EMPTY).withType(interfaceType)),
                 interfaceType);
-        JavaType.Method interfaceMethodType = methodType.withDeclaringType(interfaceType);
+        JavaType.Method interfaceMethodType = declaredByAdapter ? methodType.withDeclaringType(interfaceType) : methodType;
         return mi.withSelect(interfaceSuper)
                 .withMethodType(interfaceMethodType)
                 .withName(mi.getName().withType(interfaceMethodType));

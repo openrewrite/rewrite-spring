@@ -76,4 +76,46 @@ class MigrateInstantiationAwareBeanPostProcessorAdapterTest implements RewriteTe
           )
         );
     }
+
+    @Test
+    void superCalls() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.beans.factory.config.InstantiationAwareBeanPostProcessorAdapter;
+
+              class A extends InstantiationAwareBeanPostProcessorAdapter {
+                  private final String name;
+
+                  A(String name) {
+                      super();
+                      this.name = name;
+                  }
+
+                  @Override
+                  public boolean postProcessAfterInstantiation(Object bean, String beanName) {
+                      return !name.equals(beanName) && super.postProcessAfterInstantiation(bean, beanName);
+                  }
+              }
+              """,
+            """
+              import org.springframework.beans.factory.config.SmartInstantiationAwareBeanPostProcessor;
+
+              class A implements SmartInstantiationAwareBeanPostProcessor {
+                  private final String name;
+
+                  A(String name) {
+                      this.name = name;
+                  }
+
+                  @Override
+                  public boolean postProcessAfterInstantiation(Object bean, String beanName) {
+                      return !name.equals(beanName) && SmartInstantiationAwareBeanPostProcessor.super.postProcessAfterInstantiation(bean, beanName);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

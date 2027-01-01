@@ -21,6 +21,7 @@ import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.ChangeType;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.spring.internal.AdapterSuperCallsToInterface;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.Space;
@@ -53,6 +54,8 @@ public class MigrateInstantiationAwareBeanPostProcessorAdapter extends Recipe {
                     J.Identifier ident = new J.Identifier(Tree.randomId(), Space.format(" "), Markers.EMPTY, emptyList(),
                             "SmartInstantiationAwareBeanPostProcessor", JavaType.buildType(TO_IMPLEMENTS_FQN), null);
                     cd = maybeAutoFormat(cd, cd.withImplements(ListUtils.concat(cd.getImplements(), ident)), ident, ctx, getCursor().getParentOrThrow());
+                    cd = (J.ClassDeclaration) new AdapterSuperCallsToInterface(FROM_EXTENDING_FQN, TO_IMPLEMENTS_FQN)
+                            .visitNonNull(cd, ctx, getCursor().getParentOrThrow());
                 }
                 return cd;
             }
