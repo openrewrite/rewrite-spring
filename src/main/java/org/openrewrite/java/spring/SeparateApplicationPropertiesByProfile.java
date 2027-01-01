@@ -32,6 +32,7 @@ import java.util.*;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
 import static org.openrewrite.properties.tree.Properties.Comment.Delimiter.EXCLAMATION_MARK;
 import static org.openrewrite.properties.tree.Properties.Comment.Delimiter.HASH_TAG;
 
@@ -149,7 +150,13 @@ public class SeparateApplicationPropertiesByProfile extends ScanningRecipe<Separ
                 if (extracted == null) {
                     return file;
                 }
-                return file.withContent(ListUtils.concatAll(file.getContent(), parse(extracted).getContent()));
+                // A value in the profile-specific file takes precedence over one in the section
+                Set<String> existingKeys = file.getContent().stream()
+                        .filter(Properties.Entry.class::isInstance)
+                        .map(content -> ((Properties.Entry) content).getKey())
+                        .collect(toSet());
+                return file.withContent(ListUtils.concatAll(file.getContent(), ListUtils.filter(parse(extracted).getContent(),
+                        content -> !(content instanceof Properties.Entry) || !existingKeys.contains(((Properties.Entry) content).getKey()))));
             }
         };
     }

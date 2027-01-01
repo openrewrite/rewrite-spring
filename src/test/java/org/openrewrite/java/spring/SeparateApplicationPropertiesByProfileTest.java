@@ -236,6 +236,39 @@ class SeparateApplicationPropertiesByProfileTest implements RewriteTest {
     }
 
     @Test
+    void keepValuesOfExistingProfileFile() {
+        rewriteRun(
+          mavenProject("parent",
+            srcMainResources(
+              properties(
+                """
+                  url=http://localhost
+                  """,
+                """
+                  url=http://localhost
+                  debug=true
+                  """,
+                sourceSpecs -> sourceSpecs.path("application-dev.properties")
+              ),
+              properties(
+                """
+                  name=service
+                  #---
+                  spring.config.activate.on-profile=dev
+                  url=http://dev.example.com
+                  debug=true
+                  """,
+                """
+                  name=service
+                  """,
+                sourceSpecs -> sourceSpecs.path("application.properties")
+              )
+            )
+          )
+        );
+    }
+
+    @Test
     void mixedProfileAndCloudPlatform() {
         rewriteRun(
           mavenProject("parent",
