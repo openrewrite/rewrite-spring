@@ -263,4 +263,51 @@ class MigrateResponseStatusExceptionTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepOtherHttpStatusVariables() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.http.HttpStatus;
+              import org.springframework.web.server.ResponseStatusException;
+
+              class A {
+                  private HttpStatus fallback = HttpStatus.OK;
+
+                  String name(HttpStatus status) {
+                      return status.name() + fallback.name();
+                  }
+
+                  Object foo(ResponseStatusException e, boolean ok) {
+                      final HttpStatus initialized = ok ? HttpStatus.OK : e.getStatus();
+                      HttpStatus assigned;
+                      assigned = e.getStatus();
+                      return ok ? initialized : assigned;
+                  }
+              }
+              """,
+            """
+              import org.springframework.http.HttpStatus;
+              import org.springframework.http.HttpStatusCode;
+              import org.springframework.web.server.ResponseStatusException;
+
+              class A {
+                  private HttpStatus fallback = HttpStatus.OK;
+
+                  String name(HttpStatus status) {
+                      return status.name() + fallback.name();
+                  }
+
+                  Object foo(ResponseStatusException e, boolean ok) {
+                      final HttpStatusCode initialized = ok ? HttpStatus.OK : e.getStatusCode();
+                      HttpStatusCode assigned;
+                      assigned = e.getStatusCode();
+                      return ok ? initialized : assigned;
+                  }
+              }
+              """
+          )
+        );
+    }
 }
