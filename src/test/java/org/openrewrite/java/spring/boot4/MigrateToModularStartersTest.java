@@ -877,6 +877,72 @@ class MigrateToModularStartersTest implements RewriteTest {
         }
 
         @Test
+        void migratePackagesOfOwnModules() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.boot.autoconfigure.quartz.QuartzProperties;
+                  import org.springframework.boot.autoconfigure.r2dbc.R2dbcProperties;
+                  import org.springframework.boot.autoconfigure.web.ServerProperties;
+                  import org.springframework.boot.autoconfigure.web.reactive.WebFluxProperties;
+
+                  class A {
+                      QuartzProperties a;
+                      R2dbcProperties b;
+                      ServerProperties c;
+                      WebFluxProperties d;
+                  }
+                  """,
+                """
+                  import org.springframework.boot.quartz.autoconfigure.QuartzProperties;
+                  import org.springframework.boot.r2dbc.autoconfigure.R2dbcProperties;
+                  import org.springframework.boot.web.server.autoconfigure.ServerProperties;
+                  import org.springframework.boot.webflux.autoconfigure.WebFluxProperties;
+
+                  class A {
+                      QuartzProperties a;
+                      R2dbcProperties b;
+                      ServerProperties c;
+                      WebFluxProperties d;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void migrateRenamedTypes() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+                  import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
+                  import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
+                  import org.springframework.boot.autoconfigure.security.reactive.ReactiveSecurityAutoConfiguration;
+
+                  @EnableAutoConfiguration(exclude = {RedisAutoConfiguration.class, ReactiveSecurityAutoConfiguration.class})
+                  class A {
+                      RedisProperties properties;
+                  }
+                  """,
+                """
+                  import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+                  import org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration;
+                  import org.springframework.boot.data.redis.autoconfigure.DataRedisProperties;
+                  import org.springframework.boot.security.autoconfigure.web.reactive.ReactiveWebSecurityAutoConfiguration;
+
+                  @EnableAutoConfiguration(exclude = {DataRedisAutoConfiguration.class, ReactiveWebSecurityAutoConfiguration.class})
+                  class A {
+                      DataRedisProperties properties;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void migrateSecurityAutoConfiguration() {
             rewriteRun(
               //language=java

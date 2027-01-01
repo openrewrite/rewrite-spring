@@ -60,6 +60,41 @@ class RelocateWebServerClassesTest implements RewriteTest {
     }
 
     @Test
+    void movesErrorPagesFiltersAndComponentScan() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.boot.web.server.ErrorPage;
+              import org.springframework.boot.web.servlet.ServletComponentScan;
+              import org.springframework.boot.web.servlet.error.ErrorAttributes;
+              import org.springframework.boot.web.servlet.filter.OrderedFormContentFilter;
+
+              class A {
+                  ErrorPage a;
+                  ServletComponentScan b;
+                  ErrorAttributes c;
+                  OrderedFormContentFilter d;
+              }
+              """,
+            """
+              import org.springframework.boot.web.error.ErrorPage;
+              import org.springframework.boot.web.server.servlet.context.ServletComponentScan;
+              import org.springframework.boot.webmvc.error.ErrorAttributes;
+              import org.springframework.boot.servlet.filter.OrderedFormContentFilter;
+
+              class A {
+                  ErrorPage a;
+                  ServletComponentScan b;
+                  ErrorAttributes c;
+                  OrderedFormContentFilter d;
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void movesEmbeddedJettyClasses() {
         rewriteRun(
           //language=java
