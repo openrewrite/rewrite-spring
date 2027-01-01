@@ -52,9 +52,10 @@ public class BeanMethodReturnNull extends Recipe {
                         !TypeUtils.isOverride(md.getMethodType()) && md.getBody() != null &&
                         md.getReturnTypeExpression() != null && md.getReturnTypeExpression().getType() == JavaType.Primitive.Void) {
 
-                    // Add `return null;` if the method does not have a return statement
+                    // Add `return null;` unless the method ends with a `return` or a `throw`
                     List<Statement> statements = md.getBody().getStatements();
-                    if (statements.isEmpty() || !(statements.get(statements.size() - 1) instanceof J.Return)) {
+                    Statement last = statements.isEmpty() ? null : statements.get(statements.size() - 1);
+                    if (!(last instanceof J.Return || last instanceof J.Throw)) {
                         md = JavaTemplate.apply("return null;", updateCursor(md), md.getBody().getCoordinates().lastStatement());
                     }
 

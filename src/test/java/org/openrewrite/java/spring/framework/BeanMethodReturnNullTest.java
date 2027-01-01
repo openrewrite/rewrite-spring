@@ -145,4 +145,33 @@ class BeanMethodReturnNullTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void noReturnAfterThrow() {
+        // language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.context.annotation.Bean;
+
+              class Test {
+                  @Bean
+                  public void myBean() {
+                      throw new UnsupportedOperationException();
+                  }
+              }
+              """,
+            """
+              import org.springframework.context.annotation.Bean;
+
+              class Test {
+                  @Bean
+                  public Object myBean() {
+                      throw new UnsupportedOperationException();
+                  }
+              }
+              """
+          )
+        );
+    }
 }
