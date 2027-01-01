@@ -156,4 +156,73 @@ class UpgradeSpringKafkaErrorHandlersTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void movesHandlerBelowItsBackOff() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.kafka.listener.SeekToCurrentBatchErrorHandler;
+              import org.springframework.util.backoff.ExponentialBackOff;
+
+              class A {
+                  void method() {
+                      SeekToCurrentBatchErrorHandler handler = new SeekToCurrentBatchErrorHandler();
+                      ExponentialBackOff backOff = new ExponentialBackOff();
+                      backOff.setMaxElapsedTime(1000);
+                      handler.setBackOff(backOff);
+                  }
+              }
+              """,
+            """
+              import org.springframework.kafka.listener.DefaultErrorHandler;
+              import org.springframework.util.backoff.ExponentialBackOff;
+
+              class A {
+                  void method() {
+                      ExponentialBackOff backOff = new ExponentialBackOff();
+                      backOff.setMaxElapsedTime(1000);
+                      DefaultErrorHandler handler = new DefaultErrorHandler(backOff);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepsHandlerUsedBeforeItsBackOff() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.kafka.listener.SeekToCurrentBatchErrorHandler;
+              import org.springframework.util.backoff.ExponentialBackOff;
+
+              class A {
+                  void method() {
+                      SeekToCurrentBatchErrorHandler handler = new SeekToCurrentBatchErrorHandler();
+                      System.out.println(handler);
+                      ExponentialBackOff backOff = new ExponentialBackOff();
+                      handler.setBackOff(backOff);
+                  }
+              }
+              """,
+            """
+              import org.springframework.kafka.listener.DefaultErrorHandler;
+              import org.springframework.util.backoff.ExponentialBackOff;
+
+              class A {
+                  void method() {
+                      DefaultErrorHandler handler = new DefaultErrorHandler();
+                      System.out.println(handler);
+                      ExponentialBackOff backOff = new ExponentialBackOff();
+                      handler.setBackOff(backOff);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
