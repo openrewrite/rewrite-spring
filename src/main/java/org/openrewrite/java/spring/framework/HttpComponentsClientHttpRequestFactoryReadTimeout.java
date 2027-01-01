@@ -52,11 +52,16 @@ public class HttpComponentsClientHttpRequestFactoryReadTimeout extends Recipe {
             public J.CompilationUnit visitCompilationUnit(J.CompilationUnit compilationUnit, ExecutionContext ctx) {
                 // Extract the argument to `setReadTimeout`
                 AtomicReference<Expression> readTimeout = new AtomicReference<>();
+                AtomicBoolean readTimeoutFound = new AtomicBoolean(false);
                 AtomicBoolean incompatibilityFound = new AtomicBoolean(false);
                 J.CompilationUnit cuWithComment = (J.CompilationUnit) new JavaIsoVisitor<ExecutionContext>() {
                     @Override
                     public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                         if (SET_READ_TIMEOUT_METHOD_MATCHER.matches(method)) {
+                            if (!readTimeoutFound.compareAndSet(false, true)) {
+                                // It is not known which connection manager each time out belongs to
+                                incompatibilityFound.set(true);
+                            }
                             Expression expression = method.getArguments().get(0);
                             if (expression instanceof J.Literal || expression instanceof J.FieldAccess) {
                                 readTimeout.set(expression);
