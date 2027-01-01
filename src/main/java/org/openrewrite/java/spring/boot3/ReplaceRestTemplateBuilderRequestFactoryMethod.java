@@ -22,6 +22,8 @@ import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.*;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.trait.Scope;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 
 public class ReplaceRestTemplateBuilderRequestFactoryMethod extends Recipe {
@@ -40,8 +42,9 @@ public class ReplaceRestTemplateBuilderRequestFactoryMethod extends Recipe {
             @Override
             public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
-                if (REQUEST_FACTORY_MATCHER.matches(mi) && mi.getSelect() != null) {
-                    J replacement = JavaTemplate.builder("requestFactoryBuilder(settings -> #{any()}.apply(ClientHttpRequestFactorySettings.of(settings)))")
+                if (REQUEST_FACTORY_MATCHER.matches(mi) && mi.getSelect() != null && canMoveIntoLambda(mi.getArguments().get(0))) {
+                    String settings = Scope.at(getCursor()).freeName("settings");
+                    J replacement = JavaTemplate.builder("requestFactoryBuilder(" + settings + " -> #{any()}.apply(ClientHttpRequestFactorySettings.of(" + settings + ")))")
                             .contextSensitive()
                             .imports("org.springframework.boot.web.client.ClientHttpRequestFactorySettings")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-web-6.2", "spring-boot-3.+"))
@@ -51,6 +54,17 @@ public class ReplaceRestTemplateBuilderRequestFactoryMethod extends Recipe {
                     return replacement;
                 }
                 return mi;
+            }
+
+            /**
+             * The lambda reads the function each time it runs, and the original call read it once.
+             */
+            private boolean canMoveIntoLambda(Expression function) {
+                return function instanceof J.Identifier &&
+                       Scope.at(getCursor()).lookup(((J.Identifier) function).getSimpleName(), Scope.Namespace.VARIABLE)
+                               .filter(binding -> binding.getKind() == Scope.Kind.LOCAL || binding.getKind() == Scope.Kind.PARAMETER)
+                               .filter(Scope.Binding::isEffectivelyFinal)
+                               .isPresent();
             }
         });
     }

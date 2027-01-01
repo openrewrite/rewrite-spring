@@ -187,6 +187,77 @@ class ReplaceRestTemplateBuilderMethodsTest implements RewriteTest {
     }
 
     @Test
+    void keepFunctionThatLambdaCannotCapture() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
+              import org.springframework.boot.web.client.RestTemplateBuilder;
+              import org.springframework.http.client.ClientHttpRequestFactory;
+              import org.springframework.http.client.SimpleClientHttpRequestFactory;
+              import java.util.function.Function;
+
+              class Example {
+                  // a lambda has no target type in front of `.apply(..)`
+                  void lambda(RestTemplateBuilder builder) {
+                      builder.requestFactory(settings -> new SimpleClientHttpRequestFactory());
+                  }
+
+                  // the new lambda would call `create()` again for each request factory
+                  void call(RestTemplateBuilder builder) {
+                      builder.requestFactory(create());
+                  }
+
+                  // a lambda can only read a local variable that is never reassigned
+                  void reassigned(RestTemplateBuilder builder, Function<ClientHttpRequestFactorySettings, ClientHttpRequestFactory> function) {
+                      function = function.andThen(factory -> factory);
+                      builder.requestFactory(function);
+                  }
+
+                  Function<ClientHttpRequestFactorySettings, ClientHttpRequestFactory> create() {
+                      return settings -> new SimpleClientHttpRequestFactory();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void freeNameForLambdaParameter() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
+              import org.springframework.boot.web.client.RestTemplateBuilder;
+              import org.springframework.http.client.ClientHttpRequestFactory;
+              import java.util.function.Function;
+
+              class Example {
+                  void configure(RestTemplateBuilder builder, Function<ClientHttpRequestFactorySettings, ClientHttpRequestFactory> settings) {
+                      builder.requestFactory(settings);
+                  }
+              }
+              """,
+            """
+              import org.springframework.boot.web.client.ClientHttpRequestFactorySettings;
+              import org.springframework.boot.web.client.RestTemplateBuilder;
+              import org.springframework.http.client.ClientHttpRequestFactory;
+              import java.util.function.Function;
+
+              class Example {
+                  void configure(RestTemplateBuilder builder, Function<ClientHttpRequestFactorySettings, ClientHttpRequestFactory> settings) {
+                      builder.requestFactoryBuilder(settings1 -> settings.apply(ClientHttpRequestFactorySettings.of(settings1)));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void doesNothingWhenNoDeprecatedMethodsPresent() {
         rewriteRun(
           //language=java
