@@ -77,7 +77,7 @@ public class MigrateBase64Utils extends Recipe {
                             return JavaTemplate.builder(entry.getValue())
                                     .imports("java.util.Base64")
                                     .build()
-                                    .apply(updateCursor(m), m.getCoordinates().replace(), method.getArguments().get(0));
+                                    .apply(updateCursor(m), m.getCoordinates().replace(), m.getArguments().get(0));
                         }
                     }
                 }

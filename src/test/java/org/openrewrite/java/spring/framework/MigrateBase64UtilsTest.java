@@ -80,4 +80,30 @@ class MigrateBase64UtilsTest implements RewriteTest {
         );
     }
 
+    @Test
+    void nestedCalls() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.util.Base64Utils;
+
+              class Test {
+                  String toUrlSafe(String key) {
+                      return Base64Utils.encodeToUrlSafeString(Base64Utils.decodeFromString(key));
+                  }
+              }
+              """,
+            """
+              import java.util.Base64;
+
+              class Test {
+                  String toUrlSafe(String key) {
+                      return Base64.getUrlEncoder().encodeToString(Base64.getDecoder().decode(key));
+                  }
+              }
+              """
+          )
+        );
+    }
 }
