@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.spring.boot3;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -32,6 +33,7 @@ class RemoveEnableBatchProcessingTest implements RewriteTest {
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
             "spring-batch-core-4",
             "spring-beans-5",
+            "spring-context-5",
             "spring-boot-autoconfigure-2.7"));
     }
 
@@ -62,20 +64,139 @@ class RemoveEnableBatchProcessingTest implements RewriteTest {
     }
 
     @Test
-    void keepAnnotationWithAttributes() {
+    void removeFromConfigurationClassOnSpringBoot2() {
         rewriteRun(
           //language=java
           java(
             """
-              import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
               import org.springframework.boot.autoconfigure.SpringBootApplication;
 
               @SpringBootApplication
-              @EnableBatchProcessing(modular = true)
               public class Application {
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+              import org.springframework.context.annotation.Configuration;
+
+              @Configuration
+              @EnableBatchProcessing
+              public class BatchConfiguration {
+              }
+              """,
+            """
+              import org.springframework.context.annotation.Configuration;
+
+              @Configuration
+              public class BatchConfiguration {
               }
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void configurationClassWithoutSpringBoot() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+                  import org.springframework.context.annotation.Configuration;
+
+                  @Configuration
+                  @EnableBatchProcessing
+                  public class BatchConfiguration {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void configurationClassExtendingBatchConfigurer() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+                  @SpringBootApplication
+                  public class Application {
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import org.springframework.batch.core.configuration.annotation.DefaultBatchConfigurer;
+                  import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+                  import org.springframework.context.annotation.Configuration;
+
+                  @Configuration
+                  @EnableBatchProcessing
+                  public class BatchConfiguration extends DefaultBatchConfigurer {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void configurationClassOnSpringBatch5() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                "spring-batch-core-5",
+                "spring-beans-6",
+                "spring-context-6",
+                "spring-boot-autoconfigure-3")),
+              //language=java
+              java(
+                """
+                  import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+                  @SpringBootApplication
+                  public class Application {
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+                  import org.springframework.context.annotation.Configuration;
+
+                  @Configuration
+                  @EnableBatchProcessing
+                  public class BatchConfiguration {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepAnnotationWithAttributes() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+                  import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+                  @SpringBootApplication
+                  @EnableBatchProcessing(modular = true)
+                  public class Application {
+                  }
+                  """
+              )
+            );
+        }
     }
 }
