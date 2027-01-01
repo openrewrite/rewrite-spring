@@ -342,6 +342,70 @@ class RequireExplicitSavingOfSecurityContextRepositoryTest implements RewriteTes
     }
 
     @Test
+    void onlyStatementOfMethodKeepsRestOfChain() {
+        // language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+
+              class T {
+                  void configure(HttpSecurity http) throws Exception {
+                      http.csrf(csrf -> csrf.disable())
+                              .securityContext(context -> context.requireExplicitSave(true));
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+
+              class T {
+                  void configure(HttpSecurity http) throws Exception {
+                      http.csrf(csrf -> csrf.disable());
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void onlyStatementOfLambdaKeepsRestOfChain() {
+        // language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+
+              class T {
+                  void configure(HttpSecurity http) throws Exception {
+                      http.securityContext(context -> {
+                          context.securityContextRepository(new HttpSessionSecurityContextRepository())
+                                  .requireExplicitSave(true);
+                      });
+                  }
+              }
+              """,
+            """
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+
+              class T {
+                  void configure(HttpSecurity http) throws Exception {
+                      http.securityContext(context -> {
+                          context.securityContextRepository(new HttpSessionSecurityContextRepository());
+                      });
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void unrelatedEmptyLambda() {
         // language=java
         rewriteRun(
