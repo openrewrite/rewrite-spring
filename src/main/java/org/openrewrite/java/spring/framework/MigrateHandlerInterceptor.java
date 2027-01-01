@@ -55,19 +55,32 @@ public class MigrateHandlerInterceptor extends Recipe {
                     return cd;
                 }
 
-                String interfaceName = overridesAfterConcurrentHandlingStarted(cd) ?
-                        ASYNC_HANDLER_INTERCEPTOR_INTERFACE : HANDLER_INTERCEPTOR_INTERFACE;
-                maybeRemoveImport(HANDLER_INTERCEPTOR_ADAPTER);
-                maybeAddImport(interfaceName);
-
-                JavaType.ShallowClass interfaceType = JavaType.ShallowClass.build(interfaceName);
-                TypeTree handlerInterceptor = TypeTree.build(interfaceType.getClassName()).withType(interfaceType);
+                TypeTree handlerInterceptor = interceptorInterface(cd.getBody());
                 cd = cd.withExtends(null).withImplements(ListUtils.concat(cd.getImplements(), handlerInterceptor));
                 return autoFormat(cd, handlerInterceptor, ctx, getCursor().getParentOrThrow());
             }
 
-            private boolean overridesAfterConcurrentHandlingStarted(J.ClassDeclaration cd) {
-                for (Statement statement : cd.getBody().getStatements()) {
+            @Override
+            public J visitNewClass(J.NewClass newClass, ExecutionContext ctx) {
+                J.NewClass nc = (J.NewClass) super.visitNewClass(newClass, ctx);
+                if (nc.getBody() == null || nc.getClazz() == null ||
+                    !TypeUtils.isOfClassType(nc.getClazz().getType(), HANDLER_INTERCEPTOR_ADAPTER)) {
+                    return nc;
+                }
+                return nc.withClazz(interceptorInterface(nc.getBody()).withPrefix(nc.getClazz().getPrefix()));
+            }
+
+            private TypeTree interceptorInterface(J.Block body) {
+                String interfaceName = overridesAfterConcurrentHandlingStarted(body) ?
+                        ASYNC_HANDLER_INTERCEPTOR_INTERFACE : HANDLER_INTERCEPTOR_INTERFACE;
+                maybeRemoveImport(HANDLER_INTERCEPTOR_ADAPTER);
+                maybeAddImport(interfaceName);
+                JavaType.ShallowClass interfaceType = JavaType.ShallowClass.build(interfaceName);
+                return TypeTree.build(interfaceType.getClassName()).withType(interfaceType);
+            }
+
+            private boolean overridesAfterConcurrentHandlingStarted(J.Block body) {
+                for (Statement statement : body.getStatements()) {
                     if (statement instanceof J.MethodDeclaration &&
                             AFTER_CONCURRENT_HANDLING_STARTED.matches(((J.MethodDeclaration) statement).getMethodType())) {
                         return true;

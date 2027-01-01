@@ -261,6 +261,55 @@ class MigrateHandlerInterceptorTest implements RewriteTest {
         );
     }
 
+    @Test
+    void migrateAnonymousClasses() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.web.servlet.HandlerInterceptor;
+              import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+
+              import javax.servlet.http.*;
+
+              class Interceptors {
+                  HandlerInterceptor logged = new HandlerInterceptorAdapter() {
+                      @Override
+                      public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                          return super.preHandle(request, response, handler);
+                      }
+                  };
+                  HandlerInterceptor async = new HandlerInterceptorAdapter() {
+                      @Override
+                      public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                      }
+                  };
+              }
+              """,
+            """
+              import org.springframework.web.servlet.AsyncHandlerInterceptor;
+              import org.springframework.web.servlet.HandlerInterceptor;
+
+              import javax.servlet.http.*;
+
+              class Interceptors {
+                  HandlerInterceptor logged = new HandlerInterceptor() {
+                      @Override
+                      public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+                          return true;
+                      }
+                  };
+                  HandlerInterceptor async = new AsyncHandlerInterceptor() {
+                      @Override
+                      public void afterConcurrentHandlingStarted(HttpServletRequest request, HttpServletResponse response, Object handler) {
+                      }
+                  };
+              }
+              """
+          )
+        );
+    }
+
     @Issue("https://github.com/openrewrite/rewrite-spring/issues/620")
     @Test
     void doesNotReplaceInterceptorsExtendingOwnInterceptors() {
@@ -317,6 +366,23 @@ class MigrateHandlerInterceptorTest implements RewriteTest {
                   @Override
                   public String test() {
                       new HandlerInterceptorAdapter() {};
+                      return super.test();
+                  }
+              }
+
+              class A {
+                  public String test() {
+                      return "test";
+                  }
+              }
+              """,
+            """
+              import org.springframework.web.servlet.HandlerInterceptor;
+
+              class B extends A {
+                  @Override
+                  public String test() {
+                      new HandlerInterceptor() {};
                       return super.test();
                   }
               }
