@@ -28,6 +28,8 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
+import static java.util.Collections.emptyList;
+
 public class NoRepoAnnotationOnRepoInterface extends Recipe {
 
     private static final String INTERFACE_REPOSITORY = "org.springframework.data.repository.Repository";
@@ -56,8 +58,11 @@ public class NoRepoAnnotationOnRepoInterface extends Recipe {
                     });
                     if (hasRepoAnnotation && TypeUtils.isAssignableTo(INTERFACE_REPOSITORY, c.getType())) {
                         maybeRemoveImport(ANNOTATION_REPOSITORY);
-                        return (J.ClassDeclaration) new RemoveAnnotationVisitor(new AnnotationMatcher("@" + ANNOTATION_REPOSITORY))
-                                .visit(c, ctx, getCursor().getParentOrThrow());
+                        // leave the body out of the visit, since classes nested in it keep their annotations
+                        J.Block body = c.getBody();
+                        J.ClassDeclaration withoutAnnotation = (J.ClassDeclaration) new RemoveAnnotationVisitor(new AnnotationMatcher("@" + ANNOTATION_REPOSITORY))
+                                .visitNonNull(c.withBody(body.withStatements(emptyList())), ctx, getCursor().getParentOrThrow());
+                        return withoutAnnotation.withBody(body);
                     }
                 }
                 return c;
