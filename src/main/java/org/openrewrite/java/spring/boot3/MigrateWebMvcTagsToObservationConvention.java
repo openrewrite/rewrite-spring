@@ -28,6 +28,7 @@ import org.openrewrite.java.search.FindImplementations;
 import org.openrewrite.java.tree.*;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -240,10 +241,10 @@ public class MigrateWebMvcTagsToObservationConvention extends Recipe {
                                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "micrometer-commons-1.11.+"))
                                             .build()
                                             .apply(getCursor(), coords.replace(), init.getArguments().get(0), init.getArguments().get(1));
-                                    return JavaTemplate.builder("#{any()}.and(#{any(io.micrometer.common.KeyValue)})")
+                                    return JavaTemplate.builder("#{any(" + KEYVALUES_FQ + ")} = #{any(" + KEYVALUES_FQ + ")}.and(#{any(io.micrometer.common.KeyValue)})")
                                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "micrometer-commons-1.11.+"))
                                             .build()
-                                            .apply(getCursor(), coords.replace(), returnIdentifier, createKeyValue);
+                                            .apply(getCursor(), coords.replace(), returnIdentifier, returnIdentifier, createKeyValue);
                                 }
                                 if (TAGS_AND_STRING_ARRAY.matches(init) || TAGS_OF_STRING_ARRAY.matches(init)) {
                                     List<J> args = new ArrayList<>();
@@ -285,13 +286,13 @@ public class MigrateWebMvcTagsToObservationConvention extends Recipe {
                                 if (TAGS_AND_TAG_ITERABLE.matches(init) || TAGS_OF_TAG_ITERABLE.matches(init)) {
                                     Expression iterable = init.getArguments().get(0);
                                     String template = "for (Tag tag : #{any()}) {\n" +
-                                            "    #{any()}.and(KeyValue.of(tag.getKey(), tag.getValue()));\n" +
+                                            "    #{any(" + KEYVALUES_FQ + ")} = #{any(" + KEYVALUES_FQ + ")}.and(KeyValue.of(tag.getKey(), tag.getValue()));\n" +
                                             "}\n";
                                     J.ForEachLoop foreach = JavaTemplate.builder(template)
                                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "micrometer-core-1.11.+", "micrometer-commons-1.11.+"))
                                             .imports(TAG_FQ, KEYVALUE_FQ)
                                             .build()
-                                            .apply(getCursor(), coords.replace(), iterable, returnIdentifier);
+                                            .apply(getCursor(), coords.replace(), iterable, returnIdentifier, returnIdentifier);
                                     return foreach.withControl(foreach.getControl().withIterable(foreach.getControl().getIterable().withPrefix(Space.SINGLE_SPACE)));
                                 }
                             }
@@ -302,15 +303,20 @@ public class MigrateWebMvcTagsToObservationConvention extends Recipe {
                     private Statement getMultiKeyValueStatement(ExecutionContext ctx, CoordinateBuilder.Statement coords, List<J> args, J.Identifier returnIdentifier) {
                         String keyValueVarArg = "#{any(io.micrometer.common.KeyValue)}";
                         String keyValueVarArgsCombined = String.join(", ", nCopies(args.size(), keyValueVarArg));
-                        return JavaTemplate.builder("#{any()}.and(" + keyValueVarArgsCombined + ")")
+                        return JavaTemplate.builder("#{any(" + KEYVALUES_FQ + ")} = #{any(" + KEYVALUES_FQ + ")}.and(" + keyValueVarArgsCombined + ")")
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "micrometer-commons-1.11.+"))
                                 .build()
-                                .apply(getCursor(), coords.replace(), ListUtils.insert(args, returnIdentifier, 0).toArray());
+                                .apply(getCursor(), coords.replace(), ListUtils.concatAll(Arrays.asList(returnIdentifier, returnIdentifier), args).toArray());
                     }
 
                     @Override
-                    public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                        J.MethodInvocation m = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
+                    public @Nullable J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                        J j = super.visitMethodInvocation(method, ctx);
+                        if (!(j instanceof J.MethodInvocation)) {
+                            // A returned `Tags.of(..)` has become an assignment
+                            return j;
+                        }
+                        J.MethodInvocation m = (J.MethodInvocation) j;
                         J.MethodDeclaration enclosingMethod = getCursor().firstEnclosing(J.MethodDeclaration.class);
                         if (enclosingMethod != null && "getHighCardinalityKeyValues".equals(enclosingMethod.getSimpleName())) {
                             if (m.getMethodType() != null && TypeUtils.isOfType(m.getMethodType().getDeclaringType(), JavaType.buildType(HTTPSERVLETREQUEST_FQ))) {

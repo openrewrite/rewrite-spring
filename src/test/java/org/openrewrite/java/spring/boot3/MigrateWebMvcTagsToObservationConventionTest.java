@@ -82,7 +82,7 @@ class MigrateWebMvcTagsToObservationConventionTest implements RewriteTest {
 
                       String customHeader = request.getHeader("X-Custom-Header");
                       if (customHeader != null) {
-                          values.and(KeyValue.of("custom.header", customHeader));
+                          values = values.and(KeyValue.of("custom.header", customHeader));
                       }
                       return values;
                   }
@@ -137,11 +137,11 @@ class MigrateWebMvcTagsToObservationConventionTest implements RewriteTest {
                   @Override
                   public KeyValues getHighCardinalityKeyValues(ServerRequestObservationContext context) {
                       KeyValues values = super.getHighCardinalityKeyValues(context);
-                      values.and(KeyValue.of("a", "b"));
-                      values.and(KeyValue.of("a", "b"), KeyValue.of("c", "d"));
-                      values.and(KeyValue.of("a", "b"), KeyValue.of(staticTag.getKey(), staticTag.getValue()));
+                      values = values.and(KeyValue.of("a", "b"));
+                      values = values.and(KeyValue.of("a", "b"), KeyValue.of("c", "d"));
+                      values = values.and(KeyValue.of("a", "b"), KeyValue.of(staticTag.getKey(), staticTag.getValue()));
                       for (Tag tag : staticTags) {
-                          values.and(KeyValue.of(tag.getKey(), tag.getValue()));
+                          values = values.and(KeyValue.of(tag.getKey(), tag.getValue()));
                       }
                       return values;
                   }
@@ -215,18 +215,18 @@ class MigrateWebMvcTagsToObservationConventionTest implements RewriteTest {
 
                       String customHeader = request.getHeader("X-Custom-Header");
                       if (customHeader != null) {
-                          values.and(KeyValue.of("custom.header", customHeader));
+                          values = values.and(KeyValue.of("custom.header", customHeader));
                       }
                       if (response.getStatus() >= 400) {
-                          values.and(KeyValue.of("error", "true"));
+                          values = values.and(KeyValue.of("error", "true"));
                       }
-                      values.and(KeyValue.of("a", "b"), KeyValue.of("c", "d"));
-                      values.and(KeyValue.of("a", "b"), KeyValue.of(staticTag.getKey(), staticTag.getValue()));
+                      values = values.and(KeyValue.of("a", "b"), KeyValue.of("c", "d"));
+                      values = values.and(KeyValue.of("a", "b"), KeyValue.of(staticTag.getKey(), staticTag.getValue()));
                       for (Tag tag : staticTags) {
-                          values.and(KeyValue.of(tag.getKey(), tag.getValue()));
+                          values = values.and(KeyValue.of(tag.getKey(), tag.getValue()));
                       }
                       for (Tag tag : methodTags()) {
-                          values.and(KeyValue.of(tag.getKey(), tag.getValue()));
+                          values = values.and(KeyValue.of(tag.getKey(), tag.getValue()));
                       }
                       return values;
                   }
@@ -271,7 +271,7 @@ class MigrateWebMvcTagsToObservationConventionTest implements RewriteTest {
                   @Override
                   public KeyValues getHighCardinalityKeyValues(ServerRequestObservationContext context) {
                       KeyValues values = super.getHighCardinalityKeyValues(context);
-                      values.and(KeyValue.of("a", "b"));
+                      values = values.and(KeyValue.of("a", "b"));
                       return values;
                   }
               }
