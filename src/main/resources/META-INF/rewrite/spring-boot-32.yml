@@ -87,6 +87,7 @@ recipeList:
   - org.openrewrite.java.spring.boot3.MigrateHooksToReactorContextProperty
   - org.openrewrite.java.spring.boot3.RelocateLauncherClasses
   - org.openrewrite.java.spring.boot3.UpgradeMyBatisToSpringBoot_3_2
+  - org.openrewrite.java.spring.boot3.UpgradeUapJavaForSnakeYaml2
   - org.openrewrite.java.springdoc.UpgradeSpringDoc_2_5
   - org.openrewrite.maven.RemoveProperty:
       propertyName: jakarta-servlet.version
@@ -126,3 +127,23 @@ recipeList:
       artifactId: "*"
       newVersion: 3.0.3
       overrideManagedVersion: true
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.spring.boot3.UpgradeUapJavaForSnakeYaml2
+displayName: Upgrade uap-java to a version that works with SnakeYAML 2
+description: >-
+  Spring Boot 3.2 manages SnakeYAML 2, which no longer has the no-argument `SafeConstructor` constructor that
+  uap-java calls before 1.5.4. Creating a `ua_parser.Parser` then fails with a `NoSuchMethodError`. Upgrade uap-java
+  to 1.6, which is built against SnakeYAML 2.
+tags:
+  - spring
+  - boot
+  - snakeyaml
+preconditions:
+  - org.openrewrite.Singleton
+recipeList:
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: com.github.ua-parser
+      artifactId: uap-java
+      newVersion: 1.6.x
