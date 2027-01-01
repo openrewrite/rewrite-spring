@@ -180,6 +180,41 @@ class SeparateApplicationPropertiesByProfileTest implements RewriteTest {
     }
 
     @Test
+    void keepEverySectionOfProfile() {
+        rewriteRun(
+          mavenProject("parent",
+            srcMainResources(
+              properties(
+                """
+                  name=service
+                  #---
+                  spring.config.activate.on-profile=dev
+                  url=http://localhost
+                  #---
+                  #---
+                  spring.config.activate.on-profile=dev
+                  debug=true
+                  """,
+                """
+                  name=service
+                  #---
+                  """,
+                sourceSpecs -> sourceSpecs.path("application.properties")
+              ),
+              properties(
+                doesNotExist(),
+                """
+                  url=http://localhost
+                  debug=true
+                  """,
+                sourceSpecs -> sourceSpecs.path("application-dev.properties")
+              )
+            )
+          )
+        );
+    }
+
+    @Test
     void multiModuleProject() {
         rewriteRun(
           mavenProject("parent",
