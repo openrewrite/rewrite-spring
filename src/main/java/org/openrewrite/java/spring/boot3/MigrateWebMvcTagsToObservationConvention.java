@@ -32,6 +32,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static java.util.Collections.nCopies;
 
@@ -59,6 +60,9 @@ public class MigrateWebMvcTagsToObservationConvention extends Recipe {
     private static final MethodMatcher TAGS_OF_STRING_ARRAY = new MethodMatcher("io.micrometer.core.instrument.Tags of(java.lang.String[])");
     private static final MethodMatcher TAGS_OF_TAG_ARRAY = new MethodMatcher("io.micrometer.core.instrument.Tags of(io.micrometer.core.instrument.Tag[])");
     private static final MethodMatcher TAGS_OF_TAG_ITERABLE = new MethodMatcher("io.micrometer.core.instrument.Tags of(java.lang.Iterable)");
+    private static final MethodMatcher TAGS_AND_ANY = new MethodMatcher("io.micrometer.core.instrument.Tags and(..)");
+    private static final MethodMatcher TAGS_EMPTY = new MethodMatcher("io.micrometer.core.instrument.Tags empty()");
+    private static final MethodMatcher EMPTY_LIST = new MethodMatcher("java.util.Collections empty*()");
     private static final MethodMatcher TAGS_OF_ANY = new MethodMatcher("io.micrometer.core.instrument.Tags of(..)");
 
     @Getter
@@ -104,6 +108,10 @@ public class MigrateWebMvcTagsToObservationConvention extends Recipe {
                             }
                         }
 
+                        if (droppedLastStatement != null && !returnsLocalTagsOrNothing(droppedLastStatement) || hasChainedTags(getTagsBodyStatements)) {
+                            // Better code that no longer compiles than an observation convention without some of the tags
+                            return classDecl;
+                        }
                         String tmpl = "class " + classDecl.getSimpleName() + " extends DefaultServerRequestObservationConvention {\n" +
                                 "    @Override\n" +
                                 "    public KeyValues getHighCardinalityKeyValues(ServerRequestObservationContext context) {\n" +
@@ -151,6 +159,35 @@ public class MigrateWebMvcTagsToObservationConvention extends Recipe {
                         maybeAddImport(SERVERREQUESTOBSERVATIONCONVENTION_FQ);
                         updateCursor(newClassDeclaration);
                         return (J.ClassDeclaration) super.visitClassDeclaration(newClassDeclaration, ctx);
+                    }
+
+                    private boolean returnsLocalTagsOrNothing(Statement last) {
+                        if (!(last instanceof J.Return)) {
+                            return false;
+                        }
+                        Expression returned = ((J.Return) last).getExpression();
+                        if (returned instanceof J.Identifier) {
+                            JavaType.Variable variable = ((J.Identifier) returned).getFieldType();
+                            return variable != null && variable.getOwner() instanceof JavaType.Method &&
+                                   TypeUtils.isOfClassType(variable.getType(), TAGS_FQ);
+                        }
+                        return EMPTY_LIST.matches(returned) || TAGS_EMPTY.matches(returned);
+                    }
+
+                    private boolean hasChainedTags(List<Statement> statements) {
+                        AtomicBoolean chained = new AtomicBoolean();
+                        for (Statement statement : statements) {
+                            new JavaIsoVisitor<AtomicBoolean>() {
+                                @Override
+                                public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
+                                    if (TAGS_AND_ANY.matches(method) && method.getSelect() instanceof J.MethodInvocation) {
+                                        found.set(true);
+                                    }
+                                    return super.visitMethodInvocation(method, found);
+                                }
+                            }.visit(statement, chained);
+                        }
+                        return chained.get();
                     }
 
                     private void maybeRemoveImportsOf(J dropped) {
