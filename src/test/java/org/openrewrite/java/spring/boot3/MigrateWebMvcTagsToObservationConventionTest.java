@@ -16,6 +16,8 @@
 package org.openrewrite.java.spring.boot3;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
@@ -319,6 +321,43 @@ class MigrateWebMvcTagsToObservationConventionTest implements RewriteTest {
                   void shouldNotFailOnEmptyMethod() {}
               }
               """
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "return Tags.of(\"a\", \"b\").and(\"c\", \"d\");",
+      "return Arrays.asList(Tag.of(\"a\", \"b\"));",
+      "Tags tags = Tags.of(\"a\", \"b\").and(\"c\", \"d\"); return tags;",
+      "return common;",
+      "List<Tag> tags = new ArrayList<>(); tags.add(Tag.of(\"a\", \"b\")); return tags;"
+    })
+    void shouldNotDropTags(String body) {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import io.micrometer.core.instrument.Tag;
+              import io.micrometer.core.instrument.Tags;
+              import jakarta.servlet.http.HttpServletRequest;
+              import jakarta.servlet.http.HttpServletResponse;
+              import org.springframework.boot.actuate.metrics.web.servlet.WebMvcTagsProvider;
+
+              import java.util.ArrayList;
+              import java.util.Arrays;
+              import java.util.List;
+
+              class CustomWebMvcTagsProvider implements WebMvcTagsProvider {
+
+                  private final Tags common = Tags.of("a", "b");
+
+                  @Override
+                  public Iterable<Tag> getTags(HttpServletRequest request, HttpServletResponse response, Object handler, Throwable exception) {
+                      %s
+                  }
+              }
+              """.formatted(body)
           )
         );
     }
