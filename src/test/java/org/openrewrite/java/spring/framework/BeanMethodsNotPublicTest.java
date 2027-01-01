@@ -102,6 +102,107 @@ class BeanMethodsNotPublicTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepPublicWhereAnotherPackageUsesTheMethod() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              package a;
+
+              import org.springframework.context.annotation.Bean;
+
+              public class Beans {
+                  @Bean
+                  public Object called(String name) {
+                      return new Object();
+                  }
+
+                  @Bean
+                  public Object called() {
+                      return new Object();
+                  }
+
+                  @Bean
+                  public Object referenced() {
+                      return new Object();
+                  }
+
+                  @Bean
+                  public Object overridden() {
+                      return new Object();
+                  }
+
+                  @Bean
+                  public Object samePackage() {
+                      return new Object();
+                  }
+              }
+              """,
+            """
+              package a;
+
+              import org.springframework.context.annotation.Bean;
+
+              public class Beans {
+                  @Bean
+                  public Object called(String name) {
+                      return new Object();
+                  }
+
+                  @Bean
+                  Object called() {
+                      return new Object();
+                  }
+
+                  @Bean
+                  public Object referenced() {
+                      return new Object();
+                  }
+
+                  @Bean
+                  public Object overridden() {
+                      return new Object();
+                  }
+
+                  @Bean
+                  Object samePackage() {
+                      return new Object();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package a;
+
+              class Neighbour {
+                  Object o = new Beans().samePackage();
+              }
+              """
+          ),
+          java(
+            """
+              package b;
+
+              import a.Beans;
+
+              import java.util.function.Supplier;
+
+              class Caller extends Beans {
+                  Object o = new Beans().called("name");
+                  Supplier<Object> s = new Beans()::referenced;
+
+                  @Override
+                  public Object overridden() {
+                      return "b";
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Issue("https://github.com/openrewrite/rewrite-spring/issues/70")
     @Test
     void leaveOverridesUnchanged() {

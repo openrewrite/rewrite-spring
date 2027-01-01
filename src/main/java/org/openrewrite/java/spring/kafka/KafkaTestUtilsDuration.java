@@ -25,6 +25,7 @@ import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.staticanalysis.SimplifyDurationCreationUnits;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -69,6 +70,7 @@ public class KafkaTestUtilsDuration extends Recipe {
                             if (arg == millis) {
                                 newParameterTypes.set(index, durationType);
                                 maybeAddImport(JAVA_TIME_DURATION);
+                                doAfterVisit(new SimplifyDurationCreationUnits().getVisitor());
                                 return JavaTemplate.builder("Duration.ofMillis(#{any()})")
                                         .imports(JAVA_TIME_DURATION)
                                         .build()

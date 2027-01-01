@@ -15,6 +15,7 @@ repositories {
 recipeDependencies {
 
     parserClasspath("javax.persistence:javax.persistence-api:2.+")
+    parserClasspath("javax.servlet:javax.servlet-api:4.+")
     parserClasspath("javax.validation:validation-api:2.0.1.Final")
     parserClasspath("org.junit.jupiter:junit-jupiter-api:5.+")
 
@@ -44,6 +45,8 @@ recipeDependencies {
     parserClasspath("org.springframework:spring-core:5.+")
     parserClasspath("org.springframework:spring-core:6.+")
     parserClasspath("org.springframework:spring-core:7.+")
+
+    parserClasspath("org.springframework:spring-jcl:5.+")
 
     parserClasspath("org.springframework:spring-test:6.+")
 
@@ -122,7 +125,6 @@ recipeDependencies {
     testParserClasspath("jakarta.ws.rs:jakarta.ws.rs-api:2.1.6")
     testParserClasspath("jakarta.xml.bind:jakarta.xml.bind-api:2.3.3")
     testParserClasspath("javax.persistence:javax.persistence-api:2.2")
-    testParserClasspath("javax.servlet:javax.servlet-api:4.+")
     testParserClasspath("junit:junit:latest.release")
     testParserClasspath("org.apache.kafka:kafka-clients:3.2.3")
     testParserClasspath("org.apache.tomcat.embed:tomcat-embed-core:9.0.+")

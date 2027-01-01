@@ -48,7 +48,7 @@ class MigrateRestTemplateBuilderTimeoutByIntTest implements RewriteTest {
               class Test {
                   RestTemplate template = new RestTemplateBuilder()
                           .setConnectTimeout(1)
-                          .setReadTimeout(1)
+                          .setReadTimeout(5000)
                           .build();
               }
               """,
@@ -61,7 +61,7 @@ class MigrateRestTemplateBuilderTimeoutByIntTest implements RewriteTest {
               class Test {
                   RestTemplate template = new RestTemplateBuilder()
                           .setConnectTimeout(Duration.ofMillis(1))
-                          .setReadTimeout(Duration.ofMillis(1))
+                          .setReadTimeout(Duration.ofSeconds(5))
                           .build();
               }
               """

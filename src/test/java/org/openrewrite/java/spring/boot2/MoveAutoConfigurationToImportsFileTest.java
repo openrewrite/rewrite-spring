@@ -16,6 +16,8 @@
 package org.openrewrite.java.spring.boot2;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
@@ -194,6 +196,35 @@ class MoveAutoConfigurationToImportsFileTest implements RewriteTest {
               org.springframework.boot.autoconfigure.admin.SpringApplicationAdminJmxAutoConfiguration
               org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
               org.springframework.boot.autoconfigure.aop.AopAutoConfiguration
+              """,
+            spec -> spec.path("src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports")
+          )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {" = ", " =", "= ", " : ", " "})
+    void whiteSpaceAroundSeparator(String separator) {
+        rewriteRun(
+          text(
+            """
+              org.springframework.boot.diagnostics.FailureAnalyzer%1$scom.acme.Analyzer
+              org.springframework.boot.autoconfigure.EnableAutoConfiguration%1$s\\
+                com.acme.FirstAutoConfiguration,\\
+                com.acme.SecondAutoConfiguration
+              key1=value1
+              """.formatted(separator),
+            """
+              org.springframework.boot.diagnostics.FailureAnalyzer%scom.acme.Analyzer
+              key1=value1
+              """.formatted(separator),
+            spec -> spec.path("src/main/resources/META-INF/spring.factories")
+          ),
+          text(
+            doesNotExist(),
+            """
+              com.acme.FirstAutoConfiguration
+              com.acme.SecondAutoConfiguration
               """,
             spec -> spec.path("src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports")
           )

@@ -42,83 +42,6 @@ class UpgradeSpringSecurityTest implements RewriteTest {
           .recipeFromResources("org.openrewrite.java.spring.security5.UpgradeSpringSecurity_5_8");
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-spring/pull/757")
-    @Test
-    void canBeUpgradedIfAuthenticationManagerBuilderConfigurationPresent() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              package com.example;
-
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.config.http.SessionCreationPolicy;
-
-              /**
-               * Security configuration.
-               */
-              @Configuration
-              @EnableWebSecurity
-              public class  WebSecurityConfig extends WebSecurityConfigurerAdapter {
-
-                  @Configuration
-                  public static class AdminWebSecurityConfig extends WebSecurityConfigurerAdapter {
-
-                      @Override
-                      protected void configure( final AuthenticationManagerBuilder auth ) throws Exception {}
-
-                      @Override
-                      protected void configure( final HttpSecurity http ) throws Exception {
-                          http.antMatcher( "***" )
-                              .authorizeRequests().anyRequest().hasAuthority( "***" )
-                              .and()
-                              .sessionManagement().sessionCreationPolicy( SessionCreationPolicy.STATELESS )
-                              .and().httpBasic().authenticationEntryPoint( null )
-                              .and().csrf().disable();
-                      }
-                  }
-              }
-              """,
-            """
-              package com.example;
-
-              import org.springframework.context.annotation.Configuration;
-              import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-              import org.springframework.security.config.http.SessionCreationPolicy;
-
-              /**
-               * Security configuration.
-               */
-              @Configuration
-              @EnableWebSecurity
-              public class  WebSecurityConfig {
-
-                  @Configuration
-                  public static class AdminWebSecurityConfig extends WebSecurityConfigurerAdapter {
-
-                      /*~~(Migrate manually based on https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter)~~>*/@Override
-                      protected void configure( final AuthenticationManagerBuilder auth ) throws Exception {}
-
-                      @Override
-                      protected void configure( final HttpSecurity http ) throws Exception {
-                          http.securityMatcher("***")
-                                  .authorizeHttpRequests(requests -> requests.anyRequest().hasAuthority("***"))
-                                  .sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).httpBasic(basic -> basic.authenticationEntryPoint(null)).csrf(csrf -> csrf.disable());
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
     @DocumentExample
     @Test
     void kotlinWebSecurityConfigurerAdapterToSpringSecurity6() {
@@ -221,6 +144,83 @@ class UpgradeSpringSecurityTest implements RewriteTest {
                   @Bean
                   fun passwordEncoder(): PasswordEncoder {
                       return MessageDigestPasswordEncoder("MD5")
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Issue("https://github.com/openrewrite/rewrite-spring/pull/757")
+    @Test
+    void canBeUpgradedIfAuthenticationManagerBuilderConfigurationPresent() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              package com.example;
+
+              import org.springframework.context.annotation.Configuration;
+              import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+              import org.springframework.security.config.http.SessionCreationPolicy;
+
+              /**
+               * Security configuration.
+               */
+              @Configuration
+              @EnableWebSecurity
+              public class  WebSecurityConfig extends WebSecurityConfigurerAdapter {
+
+                  @Configuration
+                  public static class AdminWebSecurityConfig extends WebSecurityConfigurerAdapter {
+
+                      @Override
+                      protected void configure( final AuthenticationManagerBuilder auth ) throws Exception {}
+
+                      @Override
+                      protected void configure( final HttpSecurity http ) throws Exception {
+                          http.antMatcher( "***" )
+                              .authorizeRequests().anyRequest().hasAuthority( "***" )
+                              .and()
+                              .sessionManagement().sessionCreationPolicy( SessionCreationPolicy.STATELESS )
+                              .and().httpBasic().authenticationEntryPoint( null )
+                              .and().csrf().disable();
+                      }
+                  }
+              }
+              """,
+            """
+              package com.example;
+
+              import org.springframework.context.annotation.Configuration;
+              import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+              import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+              import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+              import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+              import org.springframework.security.config.http.SessionCreationPolicy;
+
+              /**
+               * Security configuration.
+               */
+              @Configuration
+              @EnableWebSecurity
+              public class  WebSecurityConfig {
+
+                  @Configuration
+                  public static class AdminWebSecurityConfig extends WebSecurityConfigurerAdapter {
+
+                      /*~~(This method has to be moved off `WebSecurityConfigurerAdapter` by hand. [Spring's migration post](https://spring.io/blog/2022/02/21/spring-security-without-the-websecurityconfigureradapter) shows how.)~~>*/@Override
+                      protected void configure( final AuthenticationManagerBuilder auth ) throws Exception {}
+
+                      @Override
+                      protected void configure( final HttpSecurity http ) throws Exception {
+                          http.securityMatcher("***")
+                                  .authorizeHttpRequests(requests -> requests.anyRequest().hasAuthority("***"))
+                                  .sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).httpBasic(basic -> basic.authenticationEntryPoint(null)).csrf(csrf -> csrf.disable());
+                      }
                   }
               }
               """

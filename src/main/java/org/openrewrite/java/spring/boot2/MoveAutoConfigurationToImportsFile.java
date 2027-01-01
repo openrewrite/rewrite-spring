@@ -197,6 +197,12 @@ public class MoveAutoConfigurationToImportsFile extends ScanningRecipe<MoveAutoC
                     state = 0;
                 } else if (contents.charAt(index) == '=' || contents.charAt(index) == ':' || Character.isWhitespace(contents.charAt(index))) {
                     state = 2;
+                    //The separator is `=` or `:`, with any white space around it, or only white space
+                    index = advancePastWhiteSpace(contents, index);
+                    if (index < contents.length() && (contents.charAt(index) == '=' || contents.charAt(index) == ':')) {
+                        index++;
+                    }
+                    continue;
                 } else {
                     if (currentKey.length() == 0) {
                         keyIndexStart = index;

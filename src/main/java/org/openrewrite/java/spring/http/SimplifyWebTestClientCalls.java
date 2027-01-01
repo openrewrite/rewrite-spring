@@ -29,6 +29,7 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static java.util.Collections.emptyList;
@@ -36,6 +37,11 @@ import static java.util.Collections.emptyList;
 public class SimplifyWebTestClientCalls extends Recipe {
 
     private static final MethodMatcher IS_EQUAL_TO_MATCHER = new MethodMatcher("org.springframework.test.web.reactive.server.StatusAssertions isEqualTo(..)");
+    private static final List<MethodMatcher> VALUE_OF_MATCHERS = Arrays.asList(
+            new MethodMatcher("org.springframework.http.HttpStatus valueOf(int)"),
+            new MethodMatcher("org.springframework.http.HttpStatusCode valueOf(int)"),
+            new MethodMatcher("java.lang.Integer valueOf(int)")
+    );
 
     @Getter
     final String displayName = "Simplify `WebTestClient` expressions";
@@ -127,6 +133,9 @@ public class SimplifyWebTestClientCalls extends Recipe {
                     //isEqualTo(HttpStatus.valueOf(200))
                     //isEqualTo(HttpStatusCode.valueOf(200))
                     J.MethodInvocation methodInvocation = (J.MethodInvocation) expression;
+                    if (VALUE_OF_MATCHERS.stream().noneMatch(matcher -> matcher.matches(methodInvocation))) {
+                        return -1;
+                    }
                     List<Expression> arguments = methodInvocation.getArguments();
                     if (arguments.size() == 1 && arguments.get(0) instanceof J.Literal) {
                         Object raw = ((J.Literal) arguments.get(0)).getValue();

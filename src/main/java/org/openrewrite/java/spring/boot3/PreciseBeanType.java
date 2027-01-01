@@ -19,6 +19,7 @@ import lombok.Getter;
 import org.openrewrite.*;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeTree;
@@ -75,13 +76,19 @@ public class PreciseBeanType extends Recipe {
                             );
                         } else if (m.getReturnTypeExpression() instanceof J.ParameterizedType) {
                             J.ParameterizedType parameterizedType = (J.ParameterizedType) m.getReturnTypeExpression();
+                            boolean generic = !actualType.getTypeParameters().isEmpty();
+                            if (generic && !hasTypeArgumentsOf(actualType, parameterizedType)) {
+                                return m;
+                            }
                             maybeAddImport(actualType);
                             if (parameterizedType.getType() instanceof JavaType.FullyQualified) {
                                 maybeRemoveImport((JavaType.FullyQualified) parameterizedType.getType());
                             }
-                            m = withReturnTypeExpression(m, parameterizedType
-                                    .withType(actualType)
-                                    .withClazz(TypeTree.build(actualType.getClassName()).withType(actualType))
+                            TypeTree clazz = TypeTree.build(actualType.getClassName()).withType(actualType instanceof JavaType.Parameterized ?
+                                    ((JavaType.Parameterized) actualType).getType() : actualType);
+                            m = withReturnTypeExpression(m, generic ?
+                                    parameterizedType.withType(actualType).withClazz(clazz) :
+                                    clazz.withPrefix(parameterizedType.getPrefix())
                             );
                         }
 
@@ -102,6 +109,35 @@ public class PreciseBeanType extends Recipe {
                     }
                 }
                 return m;
+            }
+
+            // A raw type has its own type variables as arguments, and takes the declared ones
+            private boolean hasTypeArgumentsOf(JavaType.FullyQualified actualType, J.ParameterizedType declared) {
+                List<JavaType> actual = actualType.getTypeParameters();
+                List<Expression> arguments = declared.getTypeParameters();
+                if (arguments == null || arguments.size() != actual.size()) {
+                    return false;
+                }
+                for (int i = 0; i < actual.size(); i++) {
+                    if (!(actual.get(i) instanceof JavaType.GenericTypeVariable) && !contains(arguments.get(i), actual.get(i))) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            private boolean contains(Expression argument, JavaType type) {
+                if (!(argument instanceof J.Wildcard)) {
+                    return TypeUtils.isOfType(argument.getType(), type);
+                }
+                J.Wildcard wildcard = (J.Wildcard) argument;
+                if (wildcard.getBoundedType() == null) {
+                    return true;
+                }
+                JavaType bound = wildcard.getBoundedType().getType();
+                return wildcard.getBound() == J.Wildcard.Bound.Super ?
+                        TypeUtils.isAssignableTo(type, bound) :
+                        TypeUtils.isAssignableTo(bound, type);
             }
 
             private boolean isNameable(JavaType type) {

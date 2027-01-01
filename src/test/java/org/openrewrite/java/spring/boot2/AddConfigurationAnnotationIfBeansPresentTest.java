@@ -34,6 +34,8 @@ class AddConfigurationAnnotationIfBeansPresentTest implements RewriteTest {
             .classpathFromResources(new InMemoryExecutionContext(),
               "spring-boot-autoconfigure-3",
               "spring-boot-3.5",
+              "spring-boot-test-3.2",
+              "junit-jupiter-api",
               "spring-beans-6",
               "spring-context-6.2",
               "spring-web-6.2",
@@ -452,5 +454,70 @@ class AddConfigurationAnnotationIfBeansPresentTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @Test
+    void keepNestedClassOfTest() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+              import org.springframework.boot.test.context.SpringBootTest;
+              import org.springframework.context.annotation.Bean;
+              import org.springframework.context.annotation.Import;
+
+              @SpringBootTest
+              @Import(ApplicationTest.Beans.class)
+              class ApplicationTest {
+                  static class Beans {
+                      @Bean
+                      String greeting() {
+                          return "hi";
+                      }
+                  }
+
+                  @Test
+                  void starts() {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void nestedClassOutsideTest() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.context.annotation.Bean;
+
+              class Application {
+                  static class Beans {
+                      @Bean
+                      String greeting() {
+                          return "hi";
+                      }
+                  }
+              }
+              """,
+            """
+              import org.springframework.context.annotation.Bean;
+              import org.springframework.context.annotation.Configuration;
+
+              class Application {
+                  @Configuration
+                  static class Beans {
+                      @Bean
+                      String greeting() {
+                          return "hi";
+                      }
+                  }
+              }
+              """
+          )
+        );
     }
 }

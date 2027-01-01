@@ -291,4 +291,67 @@ class UnnecessarySpringExtensionTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepExtensionOfOtherClasses() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.extension.ExtendWith;
+              import org.springframework.boot.test.context.SpringBootTest;
+              import org.springframework.test.context.ContextConfiguration;
+              import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+              @SpringBootTest
+              @ExtendWith(SpringExtension.class)
+              class BootTest {
+              }
+
+              @ExtendWith(SpringExtension.class)
+              @ContextConfiguration
+              class PlainTest {
+              }
+              """,
+            """
+              import org.junit.jupiter.api.extension.ExtendWith;
+              import org.springframework.boot.test.context.SpringBootTest;
+              import org.springframework.test.context.ContextConfiguration;
+              import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+              @SpringBootTest
+              class BootTest {
+              }
+
+              @ExtendWith(SpringExtension.class)
+              @ContextConfiguration
+              class PlainTest {
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepExtensionWhenOnlyNestedClassHasAnother() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.extension.ExtendWith;
+              import org.springframework.boot.test.context.SpringBootTest;
+              import org.springframework.test.context.ContextConfiguration;
+              import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+              @ExtendWith(SpringExtension.class)
+              @ContextConfiguration
+              class PlainTest {
+                  @SpringBootTest
+                  static class BootTest {
+                  }
+              }
+              """
+          )
+        );
+    }
 }

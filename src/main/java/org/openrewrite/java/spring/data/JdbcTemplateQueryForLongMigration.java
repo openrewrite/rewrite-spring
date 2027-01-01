@@ -67,6 +67,9 @@ public class JdbcTemplateQueryForLongMigration extends Recipe {
                     }
                 }
                 template.append(")).orElse(0L)");
+                if (mustStayPrimitive(mi)) {
+                    template.append(".longValue()");
+                }
 
                 List<Object> parameters = new ArrayList<>(arguments.size() + 1);
                 parameters.add(mi.getSelect());
@@ -77,6 +80,22 @@ public class JdbcTemplateQueryForLongMigration extends Recipe {
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "spring-jdbc-4", "spring-tx-5", "spring-beans-5"))
                         .build()
                         .apply(getCursor(), mi.getCoordinates().replace(), parameters.toArray());
+            }
+
+            // A `Long` in place of a `long` can't be cast to `int`, is compared to another `Long` by reference,
+            // and can select another overload
+            private boolean mustStayPrimitive(J.MethodInvocation queryForLong) {
+                Object parent = getCursor().getParentTreeCursor().getValue();
+                if (parent instanceof J.Binary) {
+                    J.Binary binary = (J.Binary) parent;
+                    if (binary.getOperator() != J.Binary.Type.Equal && binary.getOperator() != J.Binary.Type.NotEqual) {
+                        return false;
+                    }
+                    Expression other = binary.getLeft().isScope(queryForLong) ? binary.getRight() : binary.getLeft();
+                    return !(other instanceof J.Literal);
+                }
+                return parent instanceof J.TypeCast || parent instanceof J.Parentheses || parent instanceof J.Ternary ||
+                        parent instanceof J.MethodInvocation || parent instanceof J.NewClass;
             }
         });
     }
