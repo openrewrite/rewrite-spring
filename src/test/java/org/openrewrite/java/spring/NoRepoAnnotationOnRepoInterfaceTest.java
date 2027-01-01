@@ -261,4 +261,33 @@ class NoRepoAnnotationOnRepoInterfaceTest implements RewriteTest {
         }
     }
 
+    @Test
+    void keepAnnotationOfNestedClass() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.stereotype.Repository;
+
+              @Repository
+              public interface MyRepo extends org.springframework.data.repository.Repository<String, Long> {
+
+                  @Repository
+                  class Fragment {
+                  }
+              }
+              """,
+            """
+              import org.springframework.stereotype.Repository;
+
+              public interface MyRepo extends org.springframework.data.repository.Repository<String, Long> {
+
+                  @Repository
+                  class Fragment {
+                  }
+              }
+              """
+          )
+        );
+    }
 }
