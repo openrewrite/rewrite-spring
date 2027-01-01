@@ -92,7 +92,7 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
             @Override
             public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
                 if (service(AnnotationService.class).matches(getCursor(), BEAN_ANNOTATION_MATCHER) &&
-                        !TypeUtils.isOverride(method.getMethodType())) {
+                        method.hasModifier(J.Modifier.Type.Public) && !TypeUtils.isOverride(method.getMethodType())) {
                     // remove public modifier and copy any associated comments to the method
                     if (!usedElsewhere.contains(MethodMatcher.methodPattern(method))) {
                         doAfterVisit(new ChangeMethodAccessLevelVisitor<>(new MethodMatcher(method), null));

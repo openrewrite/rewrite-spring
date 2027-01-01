@@ -237,4 +237,28 @@ class BeanMethodsNotPublicTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepOtherAccessModifiers() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.context.annotation.Bean;
+
+              public class Beans {
+                  @Bean
+                  protected Object a() {
+                      return new Object();
+                  }
+
+                  @Bean
+                  private static Object b() {
+                      return new Object();
+                  }
+              }
+              """
+          )
+        );
+    }
 }
