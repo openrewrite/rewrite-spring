@@ -449,6 +449,92 @@ class PreciseBeanTypeTest implements RewriteTest {
         }
 
         @Test
+        void conditionThatReadsTheReturnType() {
+            //language=java
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion()
+                .classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+", "spring-boot-autoconfigure-3.+")),
+              java(
+                """
+                  import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+                  import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+                  import org.springframework.context.annotation.Bean;
+
+                  import java.util.concurrent.Executor;
+                  import java.util.concurrent.ForkJoinPool;
+
+                  class A {
+                      @Bean
+                      @ConditionalOnMissingBean
+                      Executor executor() {
+                          return new ForkJoinPool();
+                      }
+
+                      @Bean
+                      @ConditionalOnBean(annotation = Deprecated.class)
+                      Executor second() {
+                          return new ForkJoinPool();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void conditionThatNamesItsBean() {
+            //language=java
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion()
+                .classpathFromResources(new InMemoryExecutionContext(), "spring-context-5.+", "spring-boot-autoconfigure-3.+")),
+              java(
+                """
+                  import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+                  import org.springframework.context.annotation.Bean;
+
+                  import java.util.concurrent.Executor;
+                  import java.util.concurrent.ForkJoinPool;
+
+                  class A {
+                      @Bean
+                      @ConditionalOnMissingBean(Executor.class)
+                      Executor executor() {
+                          return new ForkJoinPool();
+                      }
+
+                      @Bean
+                      @ConditionalOnMissingBean(name = "other")
+                      Executor second() {
+                          return new ForkJoinPool();
+                      }
+                  }
+                  """,
+                """
+                  import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+                  import org.springframework.context.annotation.Bean;
+
+                  import java.util.concurrent.Executor;
+                  import java.util.concurrent.ForkJoinPool;
+
+                  class A {
+                      @Bean
+                      @ConditionalOnMissingBean(Executor.class)
+                      ForkJoinPool executor() {
+                          return new ForkJoinPool();
+                      }
+
+                      @Bean
+                      @ConditionalOnMissingBean(name = "other")
+                      ForkJoinPool second() {
+                          return new ForkJoinPool();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void localClassKeepsDeclaredType() {
             //language=java
             rewriteRun(
