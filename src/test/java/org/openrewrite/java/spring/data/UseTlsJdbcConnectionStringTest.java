@@ -92,4 +92,32 @@ class UseTlsJdbcConnectionStringTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepEncodedCharacters() {
+        rewriteRun(
+          //language=yaml
+          yaml(
+            """
+              spring:
+                datasource:
+                  url: 'jdbc:db2://10.2.1.101:5021/DB2INST1:user=app;password=a%3Bb%25c;'
+              """,
+            """
+              spring:
+                datasource:
+                  url: 'jdbc:db2://10.2.1.101:15021/DB2INST1:user=app;password=a%3Bb%25c;sslConnection=true;'
+              """
+          ),
+          //language=properties
+          properties(
+            """
+              spring.datasource.url=jdbc:db2://10.2.1.101:5021/DB2INST1:user=app;password=a%3Bb%25c;
+              """,
+            """
+              spring.datasource.url=jdbc:db2://10.2.1.101:15021/DB2INST1:user=app;password=a%3Bb%25c;sslConnection=true;
+              """
+          )
+        );
+    }
 }

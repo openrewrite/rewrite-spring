@@ -216,16 +216,23 @@ public class UseTlsJdbcConnectionString extends Recipe {
     private static URI maybeUpdateJdbcConnectionString(URI jdbcUrl, @Nullable Integer port, @Nullable String validatedAttribute) throws URISyntaxException {
         URI updatedJdbcUrl = jdbcUrl;
         if (port != null && !jdbcUrl.getSchemeSpecificPart().contains(":" + port + "/")) {
-            updatedJdbcUrl = new URI(jdbcUrl.getScheme(), jdbcUrl.getSchemeSpecificPart()
-                    .replaceFirst(":\\d+/", ":" + port + "/"), jdbcUrl.getFragment());
+            updatedJdbcUrl = withSchemeSpecificPart(jdbcUrl, jdbcUrl.getRawSchemeSpecificPart()
+                    .replaceFirst(":\\d+/", ":" + port + "/"));
         }
         if (validatedAttribute != null && !jdbcUrl.getSchemeSpecificPart().contains(validatedAttribute)) {
-            updatedJdbcUrl = new URI(updatedJdbcUrl.getScheme(),
-                    updatedJdbcUrl.getSchemeSpecificPart() +
-                            (updatedJdbcUrl.getSchemeSpecificPart().endsWith(";") ? "" : ":") +
-                            validatedAttribute,
-                    updatedJdbcUrl.getFragment());
+            String schemeSpecificPart = updatedJdbcUrl.getRawSchemeSpecificPart();
+            updatedJdbcUrl = withSchemeSpecificPart(updatedJdbcUrl, schemeSpecificPart +
+                    (schemeSpecificPart.endsWith(";") ? "" : ":") +
+                    new URI(null, validatedAttribute, null).getRawSchemeSpecificPart());
         }
         return updatedJdbcUrl;
+    }
+
+    /**
+     * The constructors of `URI` encode `%` again, so that an encoded part has to be put in as it is.
+     */
+    private static URI withSchemeSpecificPart(URI uri, String rawSchemeSpecificPart) {
+        String fragment = uri.getRawFragment();
+        return URI.create(uri.getScheme() + ":" + rawSchemeSpecificPart + (fragment == null ? "" : "#" + fragment));
     }
 }
