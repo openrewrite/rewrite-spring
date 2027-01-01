@@ -149,6 +149,51 @@ class ImplicitWebAnnotationNamesTest implements RewriteTest {
     }
 
     @Test
+    void modelAttributeIsNamedAfterItsType() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.web.bind.annotation.ModelAttribute;
+
+              import java.util.List;
+
+              class UserForm {
+                  static class Address {
+                  }
+              }
+
+              class UsersController {
+                  void sameName(@ModelAttribute("userForm") UserForm userForm, @ModelAttribute("address") UserForm.Address address) {
+                  }
+
+                  void otherNames(@ModelAttribute("form") UserForm form, @ModelAttribute("list") List<UserForm> list, @ModelAttribute("forms") UserForm[] forms) {
+                  }
+              }
+              """,
+            """
+              import org.springframework.web.bind.annotation.ModelAttribute;
+
+              import java.util.List;
+
+              class UserForm {
+                  static class Address {
+                  }
+              }
+
+              class UsersController {
+                  void sameName(@ModelAttribute UserForm userForm, @ModelAttribute UserForm.Address address) {
+                  }
+
+                  void otherNames(@ModelAttribute("form") UserForm form, @ModelAttribute("list") List<UserForm> list, @ModelAttribute("forms") UserForm[] forms) {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void doNotRemoveModelAttributeOnMethods() {
         //language=java
         rewriteRun(
