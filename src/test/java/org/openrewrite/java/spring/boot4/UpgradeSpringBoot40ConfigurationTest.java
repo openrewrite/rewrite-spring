@@ -135,4 +135,32 @@ class UpgradeSpringBoot40ConfigurationTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepJacksonStreamFeatureProperties() {
+        rewriteRun(
+          mavenProject("test",
+            srcMainResources(
+              //language=properties
+              properties(
+                """
+                  spring.jackson.read.include-source-in-location=true
+                  spring.jackson.write.write-bigdecimal-as-plain=true
+                  """
+              ),
+              //language=yaml
+              yaml(
+                """
+                  spring:
+                    jackson:
+                      read:
+                        include-source-in-location: true
+                      write:
+                        write-bigdecimal-as-plain: true
+                  """
+              )
+            )
+          )
+        );
+    }
 }
