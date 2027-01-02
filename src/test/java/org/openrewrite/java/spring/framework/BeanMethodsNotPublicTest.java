@@ -204,6 +204,98 @@ class BeanMethodsNotPublicTest implements RewriteTest {
     }
 
     @Test
+    void keepPublicWhereAnotherPackageCallsAGenericMethod() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              package a;
+
+              import org.springframework.context.annotation.Bean;
+
+              public class Beans<T> {
+                  @Bean
+                  public Object ofClassVariable(T t) {
+                      return t;
+                  }
+
+                  @Bean
+                  public <U> U ofMethodVariable(U u) {
+                      return u;
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package b;
+
+              import a.Beans;
+
+              class Caller {
+                  Object a = new Beans<Integer>().ofClassVariable(1);
+                  String b = new Beans<Integer>().ofMethodVariable("b");
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepPublicWhereAnotherPackageImportsTheMethodOrPassesItOn() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              package a;
+
+              import org.springframework.context.annotation.Bean;
+
+              public class Beans {
+                  @Bean
+                  public Object inherited() {
+                      return new Object();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package a;
+
+              import org.springframework.context.annotation.Bean;
+
+              public class StaticBeans {
+                  @Bean
+                  public static Object imported() {
+                      return new Object();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package b;
+
+              import static a.StaticBeans.imported;
+
+              public class Sub extends a.Beans {
+              }
+              """
+          ),
+          java(
+            """
+              package a;
+
+              class Caller {
+                  Object o = new b.Sub().inherited();
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void keepPublicWhereASubclassImplementsAnInterfaceWithTheMethod() {
         //language=java
         rewriteRun(

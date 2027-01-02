@@ -46,8 +46,8 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
     @Getter
     final String description = "Remove public modifier from `@Bean` methods. They no longer have to be public visibility to be usable by Spring.";
 
-    // The `@Bean` methods that code in another package calls, references or overrides, and those with which a subclass
-    // implements an interface
+    // The `@Bean` methods that code in another package calls, references, imports or overrides, and those used
+    // through a class of another package. Also those with which a subclass implements an interface.
     @Override
     public Set<String> getInitialValue(ExecutionContext ctx) {
         return new HashSet<>();
@@ -57,20 +57,41 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
     public TreeVisitor<?, ExecutionContext> getScanner(Set<String> usedElsewhere) {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
+            public J.Import visitImport(J.Import anImport, ExecutionContext ctx) {
+                if (anImport.isStatic()) {
+                    JavaType.FullyQualified type = TypeUtils.asFullyQualified(anImport.getQualid().getTarget().getType());
+                    for (JavaType.FullyQualified t = type; t != null; t = t.getSupertype()) {
+                        for (JavaType.Method method : t.getMethods()) {
+                            if (method.getName().equals(anImport.getQualid().getSimpleName())) {
+                                addUse(method, type);
+                            }
+                        }
+                    }
+                }
+                return super.visitImport(anImport, ctx);
+            }
+
+            @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                addUse(method.getMethodType());
+                if (method.getSelect() != null) {
+                    addUse(method.getMethodType(), method.getSelect().getType());
+                } else {
+                    addUse(method.getMethodType(), null);
+                    getCursor().getPathAsStream(J.ClassDeclaration.class::isInstance)
+                            .forEach(c -> addUse(method.getMethodType(), ((J.ClassDeclaration) c).getType()));
+                }
                 return super.visitMethodInvocation(method, ctx);
             }
 
             @Override
             public J.MemberReference visitMemberReference(J.MemberReference memberRef, ExecutionContext ctx) {
-                addUse(memberRef.getMethodType());
+                addUse(memberRef.getMethodType(), memberRef.getContaining().getType());
                 return super.visitMemberReference(memberRef, ctx);
             }
 
             @Override
             public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
-                addUse(TypeUtils.findOverriddenMethod(method.getMethodType()).orElse(null));
+                addUse(TypeUtils.findOverriddenMethod(method.getMethodType()).orElse(null), null);
                 return super.visitMethodDeclaration(method, ctx);
             }
 
@@ -80,7 +101,7 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
                 for (JavaType.FullyQualified s = type == null ? null : type.getSupertype(); s != null; s = s.getSupertype()) {
                     for (JavaType.Method inherited : s.getMethods()) {
                         if (isBean(inherited) && implementsInterfaceOf(type, inherited)) {
-                            usedElsewhere.add(MethodMatcher.methodPattern(inherited));
+                            usedElsewhere.add(key(inherited));
                         }
                     }
                 }
@@ -102,11 +123,33 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
                 return method.getAnnotations().stream().anyMatch(a -> TypeUtils.isOfClassType(a, BEAN));
             }
 
-            private void addUse(JavaType.@Nullable Method method) {
+            private void addUse(JavaType.@Nullable Method method, @Nullable JavaType through) {
                 if (method != null && isBean(method) &&
-                        !method.getDeclaringType().getPackageName().equals(packageName())) {
-                    usedElsewhere.add(MethodMatcher.methodPattern(method));
+                        (!method.getDeclaringType().getPackageName().equals(packageName()) ||
+                                isInheritedByAnotherPackage(method.getDeclaringType(), through))) {
+                    usedElsewhere.add(key(method));
                 }
+            }
+
+            // A class doesn't inherit the package-private methods of another package, so nobody can use them through it
+            private boolean isInheritedByAnotherPackage(JavaType.FullyQualified declaring, @Nullable JavaType through) {
+                if (through instanceof JavaType.GenericTypeVariable) {
+                    return ((JavaType.GenericTypeVariable) through).getBounds().stream().anyMatch(b -> isInheritedByAnotherPackage(declaring, b));
+                }
+                if (through instanceof JavaType.Intersection) {
+                    return ((JavaType.Intersection) through).getBounds().stream().anyMatch(b -> isInheritedByAnotherPackage(declaring, b));
+                }
+                if (TypeUtils.isAssignableTo(declaring.getFullyQualifiedName(), through)) {
+                    for (JavaType.FullyQualified t = TypeUtils.asFullyQualified(through); t != null; t = t.getSupertype()) {
+                        if (TypeUtils.isOfClassType(t, declaring.getFullyQualifiedName())) {
+                            return false;
+                        }
+                        if (!t.getPackageName().equals(declaring.getPackageName())) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
             }
 
             private String packageName() {
@@ -122,9 +165,9 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
             @Override
             public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
                 if (service(AnnotationService.class).matches(getCursor(), BEAN_ANNOTATION_MATCHER) &&
-                        method.hasModifier(J.Modifier.Type.Public) && !TypeUtils.isOverride(method.getMethodType())) {
+                        method.hasModifier(J.Modifier.Type.Public) && method.getMethodType() != null && !TypeUtils.isOverride(method.getMethodType())) {
                     // remove public modifier and copy any associated comments to the method
-                    if (!usedElsewhere.contains(MethodMatcher.methodPattern(method)) &&
+                    if (!usedElsewhere.contains(key(method.getMethodType())) &&
                             !hidesStaticMethod(method.getMethodType()) && !isRecordAccessor(method)) {
                         doAfterVisit(new ChangeMethodAccessLevelVisitor<>(new MethodMatcher(method), null));
                     }
@@ -132,8 +175,8 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
                 return super.visitMethodDeclaration(method, ctx);
             }
 
-            private boolean hidesStaticMethod(JavaType.@Nullable Method method) {
-                if (method != null && method.hasFlags(Flag.Static)) {
+            private boolean hidesStaticMethod(JavaType.Method method) {
+                if (method.hasFlags(Flag.Static)) {
                     for (JavaType.FullyQualified s = method.getDeclaringType().getSupertype(); s != null; s = s.getSupertype()) {
                         if (s.getMethods().stream().anyMatch(m -> m.hasFlags(Flag.Static) && isSameSignature(m, method))) {
                             return true;
@@ -155,5 +198,10 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
     // Compares no parameter types, as those of a generic supertype's method can differ from its implementation's
     private static boolean isSameSignature(JavaType.Method a, JavaType.Method b) {
         return a.getName().equals(b.getName()) && a.getParameterTypes().size() == b.getParameterTypes().size();
+    }
+
+    // Without the parameter types, as those of a call have the caller's type arguments in place of the type variables
+    private static String key(JavaType.Method method) {
+        return method.getDeclaringType().getFullyQualifiedName() + "#" + method.getName() + "/" + method.getParameterTypes().size();
     }
 }
