@@ -55,7 +55,13 @@ public class RemoveBeanValidatorPluginsConfiguration extends Recipe {
                             a.getArguments().size() == 1 && isBeanValidator(a.getArguments().get(0))) {
                         maybeRemoveImport(ANNOTATION_IMPORT);
                         maybeRemoveImport(BEAN_VALIDATOR_PLUGINS_CONFIGURATION);
-                        return (J.ClassDeclaration) new RemoveAnnotationVisitor(IMPORT_MATCHER).visitNonNull(c, ctx, getCursor().getParentOrThrow());
+                        return (J.ClassDeclaration) new RemoveAnnotationVisitor(new AnnotationMatcher("@" + ANNOTATION_IMPORT) {
+                            @Override
+                            public boolean matches(J.Annotation annotation) {
+                                // A nested class can have an `@Import` of its own.
+                                return annotation == a;
+                            }
+                        }).visitNonNull(c, ctx, getCursor().getParentOrThrow());
                     }
                 }
 

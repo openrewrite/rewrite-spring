@@ -114,4 +114,41 @@ class RemoveBeanValidatorPluginsConfigurationTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepImportOfNestedClass() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.context.annotation.Import;
+              import springfox.bean.validators.configuration.BeanValidatorPluginsConfiguration;
+
+              @Import(BeanValidatorPluginsConfiguration.class)
+              class ApplicationConfiguration {
+
+                  @Import(Other.class)
+                  static class Nested {
+                  }
+
+                  static class Other {
+                  }
+              }
+              """,
+            """
+              import org.springframework.context.annotation.Import;
+
+              class ApplicationConfiguration {
+
+                  @Import(Other.class)
+                  static class Nested {
+                  }
+
+                  static class Other {
+                  }
+              }
+              """
+          )
+        );
+    }
 }
