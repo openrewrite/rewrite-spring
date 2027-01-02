@@ -75,7 +75,7 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
             private void addUse(JavaType.@Nullable Method method) {
                 if (method != null && method.getAnnotations().stream().anyMatch(a -> TypeUtils.isOfClassType(a, BEAN)) &&
                         !method.getDeclaringType().getPackageName().equals(packageName())) {
-                    usedElsewhere.add(MethodMatcher.methodPattern(method));
+                    usedElsewhere.add(key(method));
                 }
             }
 
@@ -92,14 +92,19 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
             @Override
             public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
                 if (service(AnnotationService.class).matches(getCursor(), BEAN_ANNOTATION_MATCHER) &&
-                        method.hasModifier(J.Modifier.Type.Public) && !TypeUtils.isOverride(method.getMethodType())) {
+                        method.hasModifier(J.Modifier.Type.Public) && method.getMethodType() != null && !TypeUtils.isOverride(method.getMethodType())) {
                     // remove public modifier and copy any associated comments to the method
-                    if (!usedElsewhere.contains(MethodMatcher.methodPattern(method))) {
+                    if (!usedElsewhere.contains(key(method.getMethodType()))) {
                         doAfterVisit(new ChangeMethodAccessLevelVisitor<>(new MethodMatcher(method), null));
                     }
                 }
                 return super.visitMethodDeclaration(method, ctx);
             }
         });
+    }
+
+    // Without the parameter types, as those of a call have the caller's type arguments in place of the type variables
+    private static String key(JavaType.Method method) {
+        return method.getDeclaringType().getFullyQualifiedName() + "#" + method.getName() + "/" + method.getParameterTypes().size();
     }
 }

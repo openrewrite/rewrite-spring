@@ -205,6 +205,44 @@ class BeanMethodsNotPublicTest implements RewriteTest {
 
     @Issue("https://github.com/openrewrite/rewrite-spring/issues/70")
     @Test
+    void keepPublicWhereAnotherPackageCallsAGenericMethod() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              package a;
+
+              import org.springframework.context.annotation.Bean;
+
+              public class Beans<T> {
+                  @Bean
+                  public Object ofClassVariable(T t) {
+                      return t;
+                  }
+
+                  @Bean
+                  public <U> U ofMethodVariable(U u) {
+                      return u;
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package b;
+
+              import a.Beans;
+
+              class Caller {
+                  Object a = new Beans<Integer>().ofClassVariable(1);
+                  String b = new Beans<Integer>().ofMethodVariable("b");
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void leaveOverridesUnchanged() {
         //language=java
         rewriteRun(
