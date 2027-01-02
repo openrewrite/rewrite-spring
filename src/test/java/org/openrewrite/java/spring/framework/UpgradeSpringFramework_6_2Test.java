@@ -185,4 +185,35 @@ class UpgradeSpringFramework_6_2Test implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void webClientAdapter() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+            "spring-web-6.1", "spring-webflux-6.1")),
+          //language=java
+          java(
+            """
+              import org.springframework.web.reactive.function.client.WebClient;
+              import org.springframework.web.reactive.function.client.support.WebClientAdapter;
+
+              class Test {
+                  WebClientAdapter adapter(WebClient client) {
+                      return WebClientAdapter.forClient(client);
+                  }
+              }
+              """,
+            """
+              import org.springframework.web.reactive.function.client.WebClient;
+              import org.springframework.web.reactive.function.client.support.WebClientAdapter;
+
+              class Test {
+                  WebClientAdapter adapter(WebClient client) {
+                      return WebClientAdapter.create(client);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

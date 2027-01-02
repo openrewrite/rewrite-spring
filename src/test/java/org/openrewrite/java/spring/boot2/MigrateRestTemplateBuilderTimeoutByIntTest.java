@@ -86,4 +86,49 @@ class MigrateRestTemplateBuilderTimeoutByIntTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void oneMethodForEachTimeout() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.boot.web.client.RestTemplateBuilder;
+
+              class Test {
+                  RestTemplateBuilder connect(RestTemplateBuilder builder, int millis) {
+                      return builder.setConnectTimeout(millis);
+                  }
+
+                  RestTemplateBuilder read(RestTemplateBuilder builder, int millis) {
+                      return builder.setReadTimeout(millis);
+                  }
+
+                  RestTemplateBuilder literal(RestTemplateBuilder builder) {
+                      return builder.setReadTimeout(1);
+                  }
+              }
+              """,
+            """
+              import org.springframework.boot.web.client.RestTemplateBuilder;
+
+              import java.time.Duration;
+
+              class Test {
+                  RestTemplateBuilder connect(RestTemplateBuilder builder, int millis) {
+                      return builder.setConnectTimeout(Duration.ofMillis(millis));
+                  }
+
+                  RestTemplateBuilder read(RestTemplateBuilder builder, int millis) {
+                      return builder.setReadTimeout(Duration.ofMillis(millis));
+                  }
+
+                  RestTemplateBuilder literal(RestTemplateBuilder builder) {
+                      return builder.setReadTimeout(Duration.ofMillis(1));
+                  }
+              }
+              """
+          )
+        );
+    }
 }

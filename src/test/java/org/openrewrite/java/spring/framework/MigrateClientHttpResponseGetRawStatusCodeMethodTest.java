@@ -58,4 +58,35 @@ class MigrateClientHttpResponseGetRawStatusCodeMethodTest implements RewriteTest
           )
         );
     }
+
+    @Test
+    void returnedStatusCode() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.io.IOException;
+
+              import org.springframework.http.client.ClientHttpResponse;
+
+              class Test {
+                  int status(ClientHttpResponse response) throws IOException {
+                      return response.getRawStatusCode();
+                  }
+              }
+              """,
+            """
+              import java.io.IOException;
+
+              import org.springframework.http.client.ClientHttpResponse;
+
+              class Test {
+                  int status(ClientHttpResponse response) throws IOException {
+                      return response.getStatusCode().value();
+                  }
+              }
+              """
+          )
+        );
+    }
 }

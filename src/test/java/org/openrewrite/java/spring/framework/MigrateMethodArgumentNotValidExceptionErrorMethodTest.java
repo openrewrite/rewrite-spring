@@ -122,4 +122,52 @@ class MigrateMethodArgumentNotValidExceptionErrorMethodTest implements RewriteTe
           )
         );
     }
+
+    @Test
+    void oneMethodForEachCall() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.List;
+              import java.util.Locale;
+              import java.util.Map;
+
+              import org.springframework.context.MessageSource;
+              import org.springframework.validation.ObjectError;
+              import org.springframework.web.bind.MethodArgumentNotValidException;
+
+              class Test {
+                  List<String> strings(List<ObjectError> errors) {
+                      return MethodArgumentNotValidException.errorsToStringList(errors);
+                  }
+
+                  Map<ObjectError, String> messages(MethodArgumentNotValidException exception, MessageSource source, Locale locale) {
+                      return exception.resolveErrorMessages(source, locale);
+                  }
+              }
+              """,
+            """
+              import java.util.List;
+              import java.util.Locale;
+              import java.util.Map;
+
+              import org.springframework.context.MessageSource;
+              import org.springframework.validation.ObjectError;
+              import org.springframework.web.bind.MethodArgumentNotValidException;
+              import org.springframework.web.util.BindErrorUtils;
+
+              class Test {
+                  List<String> strings(List<ObjectError> errors) {
+                      return BindErrorUtils.resolve(errors).values().stream().toList();
+                  }
+
+                  Map<ObjectError, String> messages(MethodArgumentNotValidException exception, MessageSource source, Locale locale) {
+                      return BindErrorUtils.resolve(exception.getAllErrors(), source, locale);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

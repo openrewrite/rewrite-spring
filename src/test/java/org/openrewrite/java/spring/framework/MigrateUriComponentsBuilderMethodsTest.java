@@ -108,4 +108,76 @@ class MigrateUriComponentsBuilderMethodsTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void oneMethodForEachCall() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.http.HttpRequest;
+              import org.springframework.web.util.UriComponentsBuilder;
+
+              import java.net.InetSocketAddress;
+
+              class Test {
+                  UriComponentsBuilder uri(HttpRequest request) {
+                      return UriComponentsBuilder.fromHttpRequest(request);
+                  }
+
+                  InetSocketAddress client(HttpRequest request, InetSocketAddress remote) {
+                      return UriComponentsBuilder.parseForwardedFor(request, remote);
+                  }
+              }
+              """,
+            """
+              import org.springframework.http.HttpRequest;
+              import org.springframework.web.util.ForwardedHeaderUtils;
+              import org.springframework.web.util.UriComponentsBuilder;
+
+              import java.net.InetSocketAddress;
+
+              class Test {
+                  UriComponentsBuilder uri(HttpRequest request) {
+                      return ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders());
+                  }
+
+                  InetSocketAddress client(HttpRequest request, InetSocketAddress remote) {
+                      return ForwardedHeaderUtils.parseForwardedFor(request.getURI(), request.getHeaders(), remote);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void fromHttpRequest() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.springframework.http.HttpRequest;
+              import org.springframework.web.util.UriComponentsBuilder;
+
+              class Test {
+                  UriComponentsBuilder uri(HttpRequest request) {
+                      return UriComponentsBuilder.fromHttpRequest(request);
+                  }
+              }
+              """,
+            """
+              import org.springframework.http.HttpRequest;
+              import org.springframework.web.util.ForwardedHeaderUtils;
+              import org.springframework.web.util.UriComponentsBuilder;
+
+              class Test {
+                  UriComponentsBuilder uri(HttpRequest request) {
+                      return ForwardedHeaderUtils.adaptFromForwardedHeaders(request.getURI(), request.getHeaders());
+                  }
+              }
+              """
+          )
+        );
+    }
 }
