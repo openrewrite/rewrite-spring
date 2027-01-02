@@ -241,6 +241,60 @@ class BeanMethodsNotPublicTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepPublicWhereAnotherPackageImportsTheMethodOrPassesItOn() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              package a;
+
+              import org.springframework.context.annotation.Bean;
+
+              public class Beans {
+                  @Bean
+                  public Object inherited() {
+                      return new Object();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package a;
+
+              import org.springframework.context.annotation.Bean;
+
+              public class StaticBeans {
+                  @Bean
+                  public static Object imported() {
+                      return new Object();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package b;
+
+              import static a.StaticBeans.imported;
+
+              public class Sub extends a.Beans {
+              }
+              """
+          ),
+          java(
+            """
+              package a;
+
+              class Caller {
+                  Object o = new b.Sub().inherited();
+              }
+              """
+          )
+        );
+    }
+
     @Issue("https://github.com/openrewrite/rewrite-spring/issues/70")
     @Test
     void leaveOverridesUnchanged() {

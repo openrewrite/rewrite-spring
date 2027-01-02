@@ -45,7 +45,8 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
     @Getter
     final String description = "Remove public modifier from `@Bean` methods. They no longer have to be public visibility to be usable by Spring.";
 
-    // The `@Bean` methods that code in another package calls, references or overrides
+    // The `@Bean` methods that code in another package calls, references, imports or overrides, and those used
+    // through a class of another package
     @Override
     public Set<String> getInitialValue(ExecutionContext ctx) {
         return new HashSet<>();
@@ -55,28 +56,71 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
     public TreeVisitor<?, ExecutionContext> getScanner(Set<String> usedElsewhere) {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
+            public J.Import visitImport(J.Import anImport, ExecutionContext ctx) {
+                if (anImport.isStatic()) {
+                    JavaType.FullyQualified type = TypeUtils.asFullyQualified(anImport.getQualid().getTarget().getType());
+                    for (JavaType.FullyQualified t = type; t != null; t = t.getSupertype()) {
+                        for (JavaType.Method method : t.getMethods()) {
+                            if (method.getName().equals(anImport.getQualid().getSimpleName())) {
+                                addUse(method, type);
+                            }
+                        }
+                    }
+                }
+                return super.visitImport(anImport, ctx);
+            }
+
+            @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                addUse(method.getMethodType());
+                if (method.getSelect() != null) {
+                    addUse(method.getMethodType(), method.getSelect().getType());
+                } else {
+                    addUse(method.getMethodType(), null);
+                    getCursor().getPathAsStream(J.ClassDeclaration.class::isInstance)
+                            .forEach(c -> addUse(method.getMethodType(), ((J.ClassDeclaration) c).getType()));
+                }
                 return super.visitMethodInvocation(method, ctx);
             }
 
             @Override
             public J.MemberReference visitMemberReference(J.MemberReference memberRef, ExecutionContext ctx) {
-                addUse(memberRef.getMethodType());
+                addUse(memberRef.getMethodType(), memberRef.getContaining().getType());
                 return super.visitMemberReference(memberRef, ctx);
             }
 
             @Override
             public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
-                addUse(TypeUtils.findOverriddenMethod(method.getMethodType()).orElse(null));
+                addUse(TypeUtils.findOverriddenMethod(method.getMethodType()).orElse(null), null);
                 return super.visitMethodDeclaration(method, ctx);
             }
 
-            private void addUse(JavaType.@Nullable Method method) {
+            private void addUse(JavaType.@Nullable Method method, @Nullable JavaType through) {
                 if (method != null && method.getAnnotations().stream().anyMatch(a -> TypeUtils.isOfClassType(a, BEAN)) &&
-                        !method.getDeclaringType().getPackageName().equals(packageName())) {
+                        (!method.getDeclaringType().getPackageName().equals(packageName()) ||
+                                isInheritedByAnotherPackage(method.getDeclaringType(), through))) {
                     usedElsewhere.add(key(method));
                 }
+            }
+
+            // A class doesn't inherit the package-private methods of another package, so nobody can use them through it
+            private boolean isInheritedByAnotherPackage(JavaType.FullyQualified declaring, @Nullable JavaType through) {
+                if (through instanceof JavaType.GenericTypeVariable) {
+                    return ((JavaType.GenericTypeVariable) through).getBounds().stream().anyMatch(b -> isInheritedByAnotherPackage(declaring, b));
+                }
+                if (through instanceof JavaType.Intersection) {
+                    return ((JavaType.Intersection) through).getBounds().stream().anyMatch(b -> isInheritedByAnotherPackage(declaring, b));
+                }
+                if (TypeUtils.isAssignableTo(declaring.getFullyQualifiedName(), through)) {
+                    for (JavaType.FullyQualified t = TypeUtils.asFullyQualified(through); t != null; t = t.getSupertype()) {
+                        if (TypeUtils.isOfClassType(t, declaring.getFullyQualifiedName())) {
+                            return false;
+                        }
+                        if (!t.getPackageName().equals(declaring.getPackageName())) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
             }
 
             private String packageName() {
