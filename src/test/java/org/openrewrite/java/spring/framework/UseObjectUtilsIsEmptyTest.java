@@ -17,6 +17,8 @@ package org.openrewrite.java.spring.framework;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
@@ -65,7 +67,7 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
     }
 
     @Test
-    void replacesForObjectArgument() {
+    void replacesForFinalClassArgument() {
         //language=java
         rewriteRun(
           java(
@@ -73,8 +75,8 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
               import org.springframework.util.StringUtils;
 
               class A {
-                  boolean test(Object o) {
-                      return StringUtils.isEmpty(o);
+                  boolean test(Long id) {
+                      return StringUtils.isEmpty(id);
                   }
               }
               """,
@@ -82,8 +84,8 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
               import org.springframework.util.ObjectUtils;
 
               class A {
-                  boolean test(Object o) {
-                      return ObjectUtils.isEmpty(o);
+                  boolean test(Long id) {
+                      return ObjectUtils.isEmpty(id);
                   }
               }
               """
@@ -169,6 +171,25 @@ class UseObjectUtilsIsEmptyTest implements RewriteTest {
                       }
                   }
                   """
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"Object", "CharSequence", "StringBuilder", "Iterable<String>", "Number", "T"})
+        void doesNotReplaceWhereTheArgumentMayBeEmptyInAnotherWay(String type) {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.util.StringUtils;
+
+                  class A<T> {
+                      boolean test(%s o) {
+                          return StringUtils.isEmpty(o);
+                      }
+                  }
+                  """.formatted(type)
               )
             );
         }

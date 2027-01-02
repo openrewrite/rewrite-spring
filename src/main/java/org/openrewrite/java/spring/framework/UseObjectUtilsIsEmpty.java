@@ -16,7 +16,6 @@
 package org.openrewrite.java.spring.framework;
 
 import lombok.Getter;
-import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
@@ -46,7 +45,7 @@ public class UseObjectUtilsIsEmpty extends Recipe {
                 if (!STRING_UTILS_IS_EMPTY.matches(mi)) {
                     return mi;
                 }
-                if (hasCollectionLikeArgument(mi)) {
+                if (!bothGiveTheSameAnswer(mi)) {
                     return mi;
                 }
 
@@ -66,21 +65,22 @@ public class UseObjectUtilsIsEmpty extends Recipe {
                         "ObjectUtils", JavaType.buildType("org.springframework.util.ObjectUtils"), null));
             }
 
-            private boolean hasCollectionLikeArgument(J.MethodInvocation mi) {
-                if (mi.getArguments().isEmpty()) {
-                    return false;
-                }
-                Expression arg = mi.getArguments().get(0);
-                @Nullable JavaType argType = arg.getType();
-                if (argType == null) {
-                    return false;
-                }
-                if (argType instanceof JavaType.Array) {
+            /**
+             * `StringUtils#isEmpty(Object)` is true for `null` and `""` alone, where `ObjectUtils#isEmpty(Object)` is
+             * also true for any other empty `CharSequence`, and for an empty array, `Collection`, `Map` or `Optional`.
+             * So the declared type of the argument has to rule those out, which `Object` or an interface does not.
+             */
+            private boolean bothGiveTheSameAnswer(J.MethodInvocation mi) {
+                JavaType argType = mi.getArguments().get(0).getType();
+                if (TypeUtils.isString(argType) || argType instanceof JavaType.Primitive) {
                     return true;
                 }
-                return TypeUtils.isAssignableTo("java.util.Collection", argType) ||
-                        TypeUtils.isAssignableTo("java.util.Map", argType) ||
-                        TypeUtils.isAssignableTo("java.util.Optional", argType);
+                return argType instanceof JavaType.FullyQualified &&
+                        ((JavaType.FullyQualified) argType).hasFlags(Flag.Final) &&
+                        !TypeUtils.isAssignableTo("java.lang.CharSequence", argType) &&
+                        !TypeUtils.isAssignableTo("java.util.Collection", argType) &&
+                        !TypeUtils.isAssignableTo("java.util.Map", argType) &&
+                        !TypeUtils.isAssignableTo("java.util.Optional", argType);
             }
         });
     }
