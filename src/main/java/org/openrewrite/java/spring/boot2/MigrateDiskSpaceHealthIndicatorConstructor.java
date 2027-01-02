@@ -51,6 +51,7 @@ public class MigrateDiskSpaceHealthIndicatorConstructor extends Recipe {
                         TypeUtils.isOfType(newClass.getConstructorType().getParameterTypes().get(0), JavaType.buildType("java.io.File")) &&
                         TypeUtils.isOfType(newClass.getConstructorType().getParameterTypes().get(1), JavaType.Primitive.Long)) {
 
+                    maybeAddImport(diskSpaceHealthIndicatorFqn);
                     maybeAddImport("org.springframework.util.unit.DataSize");
                     return JavaTemplate.builder("new DiskSpaceHealthIndicator(#{any(java.io.File)}, DataSize.ofBytes(#{any(long)}))")
                             .imports(diskSpaceHealthIndicatorFqn, "org.springframework.util.unit.DataSize")

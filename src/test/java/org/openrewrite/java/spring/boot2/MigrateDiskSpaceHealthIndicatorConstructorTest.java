@@ -92,4 +92,26 @@ class MigrateDiskSpaceHealthIndicatorConstructorTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void addImportForFullyQualifiedConstructor() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              class Test {
+                  Object indicator = new org.springframework.boot.actuate.system.DiskSpaceHealthIndicator(null, 1L);
+              }
+              """,
+            """
+              import org.springframework.boot.actuate.system.DiskSpaceHealthIndicator;
+              import org.springframework.util.unit.DataSize;
+
+              class Test {
+                  Object indicator = new DiskSpaceHealthIndicator(null, DataSize.ofBytes(1L));
+              }
+              """
+          )
+        );
+    }
 }
