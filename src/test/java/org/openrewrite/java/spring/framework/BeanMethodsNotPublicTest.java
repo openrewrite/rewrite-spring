@@ -205,6 +205,96 @@ class BeanMethodsNotPublicTest implements RewriteTest {
 
     @Issue("https://github.com/openrewrite/rewrite-spring/issues/70")
     @Test
+    void keepPublicWhereASubclassImplementsAnInterfaceWithTheMethod() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.context.annotation.Bean;
+
+              class Base {
+                  @Bean
+                  public Object fromInterface() {
+                      return new Object();
+                  }
+              }
+
+              interface Source {
+                  Object fromInterface();
+              }
+
+              class Sub extends Base implements Source {
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepPublicWhereAStaticMethodHidesAnother() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.context.annotation.Bean;
+
+              class Base {
+                  public static Object hidden() {
+                      return new Object();
+                  }
+              }
+
+              class Sub extends Base {
+                  @Bean
+                  public static Object hidden() {
+                      return "sub";
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepPublicOnRecordAccessor() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.context.annotation.Bean;
+
+              record Config(String name) {
+                  @Bean
+                  public String name() {
+                      return name;
+                  }
+
+                  @Bean
+                  public Object other() {
+                      return new Object();
+                  }
+              }
+              """,
+            """
+              import org.springframework.context.annotation.Bean;
+
+              record Config(String name) {
+                  @Bean
+                  public String name() {
+                      return name;
+                  }
+
+                  @Bean
+                  Object other() {
+                      return new Object();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void leaveOverridesUnchanged() {
         //language=java
         rewriteRun(

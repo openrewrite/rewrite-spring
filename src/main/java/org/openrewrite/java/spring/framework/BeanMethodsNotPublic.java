@@ -27,6 +27,7 @@ import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.service.AnnotationService;
+import org.openrewrite.java.tree.Flag;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
@@ -45,7 +46,8 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
     @Getter
     final String description = "Remove public modifier from `@Bean` methods. They no longer have to be public visibility to be usable by Spring.";
 
-    // The `@Bean` methods that code in another package calls, references or overrides
+    // The `@Bean` methods that code in another package calls, references or overrides, and those with which a subclass
+    // implements an interface
     @Override
     public Set<String> getInitialValue(ExecutionContext ctx) {
         return new HashSet<>();
@@ -72,8 +74,36 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
                 return super.visitMethodDeclaration(method, ctx);
             }
 
+            @Override
+            public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
+                JavaType.FullyQualified type = classDecl.getType();
+                for (JavaType.FullyQualified s = type == null ? null : type.getSupertype(); s != null; s = s.getSupertype()) {
+                    for (JavaType.Method inherited : s.getMethods()) {
+                        if (isBean(inherited) && implementsInterfaceOf(type, inherited)) {
+                            usedElsewhere.add(MethodMatcher.methodPattern(inherited));
+                        }
+                    }
+                }
+                return super.visitClassDeclaration(classDecl, ctx);
+            }
+
+            private boolean implementsInterfaceOf(JavaType.@Nullable FullyQualified type, JavaType.Method inherited) {
+                for (JavaType.FullyQualified t = type; t != null; t = t.getSupertype()) {
+                    for (JavaType.FullyQualified i : t.getInterfaces()) {
+                        if (i.getMethods().stream().anyMatch(m -> isSameSignature(m, inherited)) || implementsInterfaceOf(i, inherited)) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
+            private boolean isBean(JavaType.Method method) {
+                return method.getAnnotations().stream().anyMatch(a -> TypeUtils.isOfClassType(a, BEAN));
+            }
+
             private void addUse(JavaType.@Nullable Method method) {
-                if (method != null && method.getAnnotations().stream().anyMatch(a -> TypeUtils.isOfClassType(a, BEAN)) &&
+                if (method != null && isBean(method) &&
                         !method.getDeclaringType().getPackageName().equals(packageName())) {
                     usedElsewhere.add(MethodMatcher.methodPattern(method));
                 }
@@ -94,12 +124,36 @@ public class BeanMethodsNotPublic extends ScanningRecipe<Set<String>> {
                 if (service(AnnotationService.class).matches(getCursor(), BEAN_ANNOTATION_MATCHER) &&
                         method.hasModifier(J.Modifier.Type.Public) && !TypeUtils.isOverride(method.getMethodType())) {
                     // remove public modifier and copy any associated comments to the method
-                    if (!usedElsewhere.contains(MethodMatcher.methodPattern(method))) {
+                    if (!usedElsewhere.contains(MethodMatcher.methodPattern(method)) &&
+                            !hidesStaticMethod(method.getMethodType()) && !isRecordAccessor(method)) {
                         doAfterVisit(new ChangeMethodAccessLevelVisitor<>(new MethodMatcher(method), null));
                     }
                 }
                 return super.visitMethodDeclaration(method, ctx);
             }
+
+            private boolean hidesStaticMethod(JavaType.@Nullable Method method) {
+                if (method != null && method.hasFlags(Flag.Static)) {
+                    for (JavaType.FullyQualified s = method.getDeclaringType().getSupertype(); s != null; s = s.getSupertype()) {
+                        if (s.getMethods().stream().anyMatch(m -> m.hasFlags(Flag.Static) && isSameSignature(m, method))) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
+            private boolean isRecordAccessor(J.MethodDeclaration method) {
+                JavaType.Method type = method.getMethodType();
+                return type != null && type.getParameterTypes().isEmpty() &&
+                        type.getDeclaringType().getKind() == JavaType.FullyQualified.Kind.Record &&
+                        type.getDeclaringType().getMembers().stream().anyMatch(f -> !f.hasFlags(Flag.Static) && f.getName().equals(type.getName()));
+            }
         });
+    }
+
+    // Compares no parameter types, as those of a generic supertype's method can differ from its implementation's
+    private static boolean isSameSignature(JavaType.Method a, JavaType.Method b) {
+        return a.getName().equals(b.getName()) && a.getParameterTypes().size() == b.getParameterTypes().size();
     }
 }
