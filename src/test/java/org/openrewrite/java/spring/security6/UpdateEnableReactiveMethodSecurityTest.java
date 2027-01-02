@@ -94,4 +94,30 @@ class UpdateEnableReactiveMethodSecurityTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepWordsApart() {
+        rewriteRun(
+          java(
+            """
+              import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
+
+              @EnableReactiveMethodSecurity(useAuthorizationManager = true)final class SecurityConfig {
+              }
+
+              @EnableReactiveMethodSecurity(useAuthorizationManager = true)class OtherConfig {
+              }
+              """,
+            """
+              import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
+
+              @EnableReactiveMethodSecurity final class SecurityConfig {
+              }
+
+              @EnableReactiveMethodSecurity class OtherConfig {
+              }
+              """
+          )
+        );
+    }
 }

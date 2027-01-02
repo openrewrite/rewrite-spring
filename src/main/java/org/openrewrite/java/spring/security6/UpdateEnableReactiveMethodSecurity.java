@@ -26,6 +26,7 @@ import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.Space;
 
 import java.time.Duration;
 import java.util.List;
@@ -50,6 +51,24 @@ public class UpdateEnableReactiveMethodSecurity extends Recipe {
         return Preconditions.check(
                 new UsesType<>("org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity", false),
                 new JavaIsoVisitor<ExecutionContext>() {
+                    @Override
+                    public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
+                        J.ClassDeclaration c = super.visitClassDeclaration(classDecl, ctx);
+                        if (c.getLeadingAnnotations() == classDecl.getLeadingAnnotations()) {
+                            return c;
+                        }
+                        // Without its parentheses, the annotation needs a space before the next word
+                        if (!c.getModifiers().isEmpty()) {
+                            return c.withModifiers(ListUtils.mapFirst(c.getModifiers(), m -> m.withPrefix(atLeastOneSpace(m.getPrefix()))));
+                        }
+                        J.ClassDeclaration.Kind kind = c.getPadding().getKind();
+                        return c.getPadding().withKind(kind.withPrefix(atLeastOneSpace(kind.getPrefix())));
+                    }
+
+                    private Space atLeastOneSpace(Space prefix) {
+                        return prefix.isEmpty() ? Space.SINGLE_SPACE : prefix;
+                    }
+
                     @Override
                     public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
                         annotation = super.visitAnnotation(annotation, ctx);
