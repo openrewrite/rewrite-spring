@@ -203,7 +203,6 @@ class BeanMethodsNotPublicTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-spring/issues/70")
     @Test
     void keepPublicWhereAnotherPackageCallsAGenericMethod() {
         //language=java
@@ -242,6 +241,7 @@ class BeanMethodsNotPublicTest implements RewriteTest {
         );
     }
 
+    @Issue("https://github.com/openrewrite/rewrite-spring/issues/70")
     @Test
     void leaveOverridesUnchanged() {
         //language=java
