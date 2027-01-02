@@ -203,7 +203,6 @@ class BeanMethodsNotPublicTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-spring/issues/70")
     @Test
     void keepPublicWhereASubclassImplementsAnInterfaceWithTheMethod() {
         //language=java
@@ -294,6 +293,7 @@ class BeanMethodsNotPublicTest implements RewriteTest {
         );
     }
 
+    @Issue("https://github.com/openrewrite/rewrite-spring/issues/70")
     @Test
     void leaveOverridesUnchanged() {
         //language=java
